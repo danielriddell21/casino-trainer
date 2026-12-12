@@ -635,6 +635,9 @@ details.pan summary{font-weight:800;cursor:pointer}
   <h3>Animations</h3>
   <select id="s_anim"><option value="on">On</option><option value="fast">Fast</option><option value="off">Off</option></select>
   <p class="note">Tap the table or the wheel any time to skip ahead.</p>
+  <h3>Haptics</h3>
+  <select id="s_hap"><option value="on">On</option><option value="off">Off</option></select>
+  <p class="note">Little vibrations on taps, wins and losses. Works on most Android phones and on iPhone with iOS 18+ (taps only). Turn off Silent mode/Reduce Motion if you feel nothing.</p>
   <h3>Practice chips and stats</h3>
   <p class="note" style="margin:6px 0 0">To reset stats, hold the ⚙ button for a second.</p>
 </div></div>
@@ -724,9 +727,17 @@ function Engine(u,R,cond,known){
   return{options:options,stand:stand,hit:hit,dbl:dbl,canDbl:canDbl,split:split,D:D};
 }
 function fbOn(id,on){var w=$(id);if(on){var n=document.querySelector('.nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}w.classList.toggle('on',on)}
+var HSW=null;
+function haptic(kind){
+  if(SET.hap==='off')return;
+  var P={tap:8,chip:12,good:[15,60,25],bad:[40,50,40],win:[20,40,20,40,60],big:[30,40,30,40,30,40,90],lose:[60],coin:6,hold:30,bounce:18,tick:5,land:35}[kind]||10;
+  try{if(navigator.vibrate&&navigator.vibrate(P))return}catch(e){}
+  try{if(!HSW){var l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch>';document.body.appendChild(l);HSW=l}
+    var n=Array.isArray(P)?Math.ceil(P.length/2):1;HSW.click();for(var i=1;i<n;i++)setTimeout(function(){HSW.click()},i*90)}catch(e){}
+}
 var GEARHELD=false;
 (function(){var g=document.querySelector('.gear'),t=null;if(!g)return;
-  function down(e){GEARHELD=false;g.classList.add('hold');t=setTimeout(function(){t=null;GEARHELD=true;g.classList.remove('hold');if(navigator.vibrate)navigator.vibrate(30);$('cmod').hidden=false},900)}
+  function down(e){GEARHELD=false;g.classList.add('hold');t=setTimeout(function(){t=null;GEARHELD=true;g.classList.remove('hold');haptic('hold');$('cmod').hidden=false},900)}
   function up(){if(t){clearTimeout(t);t=null}g.classList.remove('hold')}
   g.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(function(ev){g.addEventListener(ev,up)});g.addEventListener('contextmenu',function(e){e.preventDefault()});
   var cm=document.getElementById('cmod');cm.addEventListener('click',function(e){if(e.target===cm)cm.hidden=true});
@@ -742,7 +753,7 @@ function reward(amt,lab,from){
   for(var i=0;i<n;i++)(function(i){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*20;c.className='flyc '+(amt>=10&&i%3===0?'c10':i%2?'c5':'c2');c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);
     var dx=tx-(cx+jx),dy=ty-(cy+jy);
     var a=c.animate([{opacity:1,transform:'translate(0,0) scale(.6)'},{opacity:1,transform:'translate('+(dx*.35+(Math.random()-.5)*50)+'px,'+(dy*.35-40)+'px) scale(1.15)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:700*spd,delay:i*70*spd,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'});
-    a.onfinish=function(){c.remove();w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120);if(--left===0)count()}})(i);
+    a.onfinish=function(){c.remove();haptic('coin');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120);if(--left===0)count()}})(i);
 }
 function bestAct(o){var b=null;for(var k in o)if(b===null||o[k]>o[b]+1e-12)b=k;return b}
 // overall player return with perfect play (fraction of initial bet)
@@ -1133,7 +1144,7 @@ function finish(){
     if(win){WALLET+=5+win;net+=win;G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Aces: <b class="g">'+lab+' +£'+win+'</b>'}else{net-=5;G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Aces: <span class="b">lost £5</span>'}}
   net+=G.sideNet||0;
   saveW();GS.hands++;GS.net+=net;saveGS();
-  G.phase=WALLET<10?'broke':'done';G.active=null;G.toastClosed=false;
+  haptic(net>=30?'big':net>0?'win':net<0?'lose':'tap');  G.phase=WALLET<10?'broke':'done';G.active=null;G.toastClosed=false;
   G.coach={hd:'Result',html:'Dealer '+(d.t>21?'busts':dbj?'has blackjack':'has '+d.t)+'. This hand: <b class="'+(net>0?'g':net<0?'b':'')+'">'+(net===0?'push':sgn(net))+'</b>.'+(lostExtra?' The no-peek rule took your double/split as well.':'')+(G.sideMsg?'<div class="note" style="color:var(--ink)">'+G.sideMsg+'</div>':'')+review()};
   render();
 }
@@ -1217,7 +1228,7 @@ function drAnswer(a){
   DR.next=null;
   if(a==='H'&&DR.best==='H'){var np=DR.p.concat([draw()]),t=info(np);if(t.t<21){DR.next=np;$('drnx').textContent='Next card'}else{$('fb').innerHTML+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>';$('drnx').textContent='Next hand'}}
   else $('drnx').textContent='Next hand';
-  $('drnx').hidden=false;fbOn('fbw',true);drUpd();if(ok)reward(DS.st%5===0?12:2,DS.st%5===0?'🔥 '+DS.st+' in a row':'',$('fb'));
+  $('drnx').hidden=false;fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad')},30);if(ok)reward(DS.st%5===0?12:2,DS.st%5===0?'🔥 '+DS.st+' in a row':'',$('fb'));
 }
 
 // ---------- blackjack guide: chart, progress, rules
@@ -1402,7 +1413,7 @@ async function spinR(){
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
   var ret=retFor(RB,n,SET.partage),net=ret-tot,ws=rWarn(RB,tot);
-  WALLET+=ret;saveW();RS.spins++;RS.net+=net;RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};RLOSS=net<0?RLOSS+1:0;
+  WALLET+=ret;saveW();RS.spins++;RS.net+=net;RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};haptic(net>=tot*5?'big':net>0?'win':net<0?'lose':'tap');RLOSS=net<0?RLOSS+1:0;
   RHIST.unshift(n);RHIST=RHIST.slice(0,12);ls('ct_rh',RHIST);
   $('rres').textContent=n;$('rres').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
   var cell=document.querySelector('#lay [data-v="n'+n+'"]');if(cell)cell.classList.add('hit');
@@ -1430,7 +1441,7 @@ function showSideBoxes(){
 }
 var BALLEND=false;
 function ballAnim(dur,k,st){
-  var b=$('ball');if(!b)return;var t0=performance.now(),th0=Math.random()*360,spins=SET.anim==='fast'?3:5;BALLEND=false;
+  var b=$('ball');if(!b)return;var hb=-1,hp=null,ht=0,hl=false,t0=performance.now(),th0=Math.random()*360,spins=SET.anim==='fast'?3:5;BALLEND=false;
   function wheelRot(){var m=getComputedStyle($('wheel')).transform;if(!m||m==='none')return 0;var v=m.match(/matrix\(([^)]+)\)/);if(!v)return 0;var p=v[1].split(',').map(parseFloat);return Math.atan2(p[1],p[0])*180/Math.PI}
   function frame(now){
     var t=BALLEND?1:Math.min(1,(now-t0)/(dur*1000)),e=1-Math.pow(1-t,2.2);
@@ -1438,6 +1449,9 @@ function ballAnim(dur,k,st){
     var bl=t<.7?0:t>.9?1:(t-.7)/.2;bl=bl*bl*(3-2*bl);
     var d=((pocket-free)%360+540)%360-180,ang=free+d*bl,r;
     if(t<.58)r=141;else if(t<.86){var u=(t-.58)/.28;r=141-37*u+8*Math.abs(Math.sin(u*Math.PI*3))*(1-u)}else r=104;
+    if(t>=.58&&t<.86){var bn=Math.floor((t-.58)/.28*3);if(bn>hb){hb=bn;haptic('bounce')}}
+    if(t>=.86&&t<1){var pk=Math.round(ang/st);if(hp!==null&&pk!==hp&&now-ht>70){ht=now;haptic('tick')}hp=pk}
+    if(t>=1&&!hl){hl=true;haptic('land')}
     var a=ang*Math.PI/180;b.setAttribute('cx',(r*Math.cos(a)).toFixed(2));b.setAttribute('cy',(r*Math.sin(a)).toFixed(2));
     if(t<1)requestAnimationFrame(frame);
   }
@@ -1475,7 +1489,7 @@ function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
   document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
   $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?'<b class="g">✓ Correct.</b><span class="rwd">+£'+(RQ.st%5===0?12:2)+'</span> ':'<b class="b">✗ It\'s '+Q.ans+'.</b> ')+'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>';
-  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();if(ok)reward(RQ.st%5===0?12:2,RQ.st%5===0?'🔥 '+RQ.st+' in a row':'',$('qfb'));
+  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(ok?(RQ.st%5===0?'win':'good'):'bad')},30);if(ok)reward(RQ.st%5===0?12:2,RQ.st%5===0?'🔥 '+RQ.st+' in a row':'',$('qfb'));
 }
 
 // ---------- visit: date, checklist, tracker
@@ -1520,7 +1534,7 @@ var BTYPES=[['pro','Pro (perfect)'],['avg','Casual (some mistakes)'],['bad','Hun
 for(var bi=0;bi<4;bi++)$('s_b'+bi).innerHTML=BTYPES.map(function(t){return'<option value="'+t[0]+'">'+t[1]+'</option>'}).join('');
 function syncUI(){
   $('r_dk').value=RULES.decks;$('r_pk').value=RULES.peek?1:0;$('r_17').value=RULES.h17?1:0;$('r_db').value=RULES.dbl;$('r_das').value=RULES.das?1:0;$('r_cs').value=RULES.csm?1:0;
-  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_anim').value=SET.anim;$('zr').value=SET.partage?'1':'0';
+  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('zr').value=SET.partage?'1':'0';
   for(var i=0;i<4;i++){$('s_b'+i).value=SET.bots[i];$('bw'+i).hidden=i>=SET.nbots}
 }
 function rulesChanged(){
@@ -1532,8 +1546,8 @@ function rulesChanged(){
 }
 ['r_dk','r_pk','r_17','r_db','r_das','r_cs'].forEach(function(i){$(i).onchange=function(){
   RULES={decks:+$('r_dk').value,peek:$('r_pk').value==='1',h17:$('r_17').value==='1',dbl:$('r_db').value,das:$('r_das').value==='1',csm:$('r_cs').value==='1'};ls('ct_r',RULES);rulesChanged()}});
-['s_nb','s_seat','s_lvl','s_det','s_exp','s_anim','s_b0','s_b1','s_b2','s_b3','zr'].forEach(function(i){$(i).onchange=function(){
-  SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.anim=$('s_anim').value;SET.partage=$('zr').value==='1';
+['s_nb','s_seat','s_lvl','s_det','s_exp','s_anim','s_hap','s_b0','s_b1','s_b2','s_b3','zr'].forEach(function(i){$(i).onchange=function(){
+  SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;SET.partage=$('zr').value==='1';
   SET.bots=[0,1,2,3].map(function(k){return $('s_b'+k).value});saveSet();syncUI();renderR();
   if(G.phase==='bet'||G.phase==='broke'){previewSeats();render()}}});
 $('mode').onchange=function(){var m=$('mode').value;if(m==='weak'&&!weakKeys().length){$('mode').value='smart';$('fb').textContent='No weak spots yet.'}if(m==='review'&&!MIS.length){$('mode').value='smart';$('fb').textContent='No saved mistakes yet.'}newDrill();drShow()};
@@ -1553,7 +1567,7 @@ function show(){
 }
 var resetArm=false;
 document.addEventListener('click',function(e){
-  var b=e.target.closest('[data-k]');
+  var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(/^(spot|behind|bchip|rb|rch)$/.test(b.dataset.k)?'chip':'tap');
   if(!e.target.closest('.lvlpop'))document.querySelectorAll('.lvlpop.open').forEach(function(x){x.classList.remove('open')});
   if(!b){
     if(e.target.closest('#coach')){if(G.phase==='pause')give('c');else if(G.coach&&!G.coach.btns){G.coach=null;renderCoach()}return}
