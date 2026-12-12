@@ -34,6 +34,11 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 #s_bp #tbl{flex:1}
 #s_rp .two>div:last-child{flex:1;display:flex;flex-direction:column}
 #s_rp .row3{margin-top:auto}
+#s_rp .laywrap{flex:1;display:flex;flex-direction:column;min-height:0}
+#s_rp .lay{flex:1;grid-auto-rows:1fr}
+#s_rp .track{flex:1}
+#s_rp .rbar{margin:20px 0 14px}
+#s_rp .row3{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -295,6 +300,8 @@ details.pan summary{font-weight:800;cursor:pointer}
 #s_rp .cell{font-size:12.5px}
 #s_rp .cell.o{font-size:11px}
 #s_rp .laywrap .lvlpop{top:14px;left:12px}
+#s_rp .laywrap .lay.hz~.lvlpop{top:auto;bottom:18px;left:13px}
+#s_rp .laywrap .lay.hz~.lvlpop>button{width:30px;height:30px;padding:0 0 0 6px;overflow:hidden;white-space:nowrap;text-align:left}
 #s_rp .laywrap{margin-bottom:0}
 
 .rch{width:46px;height:46px;min-width:46px;padding:0;aspect-ratio:1;border-radius:50%;border:3px dashed #fff;font-weight:800;font-size:12.5px;color:#fff;opacity:.55;flex:none}
