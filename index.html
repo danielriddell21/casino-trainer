@@ -53,6 +53,15 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 .seg button[aria-pressed=true]{background:var(--gold);color:#2a1f05}
 .wal{padding:5px 10px;border-radius:999px;background:var(--pan);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;margin-left:auto}
 .wal.bump{transform:scale(1.15)}
+.wal.win{transform:scale(1.18);box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
+.gear{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .2s}
+.gear.hold{transform:rotate(180deg) scale(1.1);transition:transform 1s linear;border-color:#e05555}
+.flyc{position:fixed;z-index:60;width:22px;height:22px;border-radius:50%;border:2px dashed rgba(255,255,255,.85);box-shadow:0 2px 5px rgba(0,0,0,.5);pointer-events:none}
+.ftx{position:fixed;z-index:61;font-weight:800;color:var(--ok);font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000;white-space:nowrap}
+.rwd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(134,224,172,.15);color:var(--ok);font-size:12px;font-weight:800}
+.cmod{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
+.cmod>div{width:min(340px,100%);background:#0d2219;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:pop2 calc(.2s*var(--spd)) both}
+.cmod h3{margin:0 0 6px;font-size:17px}.cmod p{margin:0 0 14px;font-size:13.5px;color:var(--mut)}
 .gear{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--pan);font-size:18px;line-height:1;flex:none}
 @media (orientation:landscape) and (max-height:600px){.top{position:static;padding:6px 0}}
 </style>
@@ -589,6 +598,7 @@ details.pan summary{font-weight:800;cursor:pointer}
   <button id="v_guide" role="tab" aria-selected="false" data-k="view" data-v="guide"><i>▤</i>Guide</button>
 </div></nav>
 
+<div class="cmod" id="cmod" hidden><div role="dialog" aria-modal="true" aria-labelledby="cmh"><h3 id="cmh">Reset all stats?</h3><p>Clears hands played, accuracy, weak spots, saved mistakes and roulette history. Your chips go back to £200. This can't be undone.</p><div class="row2"><button class="btn" data-k="cmno">Cancel</button><button class="btn" data-k="resets" style="background:#c33;border-color:#e05555;color:#fff;font-weight:800">Reset</button></div></div></div>
 <div class="sheet" id="sheet" hidden><div class="sh">
   <div class="shh"><b style="font-size:17px">Settings</b><button class="gear" data-k="close" aria-label="Close">✕</button></div>
   <h3>Blackjack table rules</h3>
@@ -626,7 +636,7 @@ details.pan summary{font-weight:800;cursor:pointer}
   <select id="s_anim"><option value="on">On</option><option value="fast">Fast</option><option value="off">Off</option></select>
   <p class="note">Tap the table or the wheel any time to skip ahead.</p>
   <h3>Practice chips and stats</h3>
-  <div class="row2"><button class="btn" data-k="resetw">Reset chips to £200</button><button class="btn" data-k="resets" style="background:rgba(200,50,50,.18);border-color:#e05555;color:#ff8a8a;font-weight:800">⚠ Reset all stats</button></div>
+  <p class="note" style="margin:6px 0 0">To reset stats, hold the ⚙ button for a second.</p>
 </div></div>
 
 <script>
@@ -714,6 +724,26 @@ function Engine(u,R,cond,known){
   return{options:options,stand:stand,hit:hit,dbl:dbl,canDbl:canDbl,split:split,D:D};
 }
 function fbOn(id,on){var w=$(id);if(on){var n=document.querySelector('.nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}w.classList.toggle('on',on)}
+var GEARHELD=false;
+(function(){var g=document.querySelector('.gear'),t=null;if(!g)return;
+  function down(e){GEARHELD=false;g.classList.add('hold');t=setTimeout(function(){t=null;GEARHELD=true;g.classList.remove('hold');if(navigator.vibrate)navigator.vibrate(30);$('cmod').hidden=false},900)}
+  function up(){if(t){clearTimeout(t);t=null}g.classList.remove('hold')}
+  g.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(function(ev){g.addEventListener(ev,up)});g.addEventListener('contextmenu',function(e){e.preventDefault()});
+  var cm=document.getElementById('cmod');cm.addEventListener('click',function(e){if(e.target===cm)cm.hidden=true});
+})();
+function reward(amt,lab,from){
+  var w=$('wal'),start=WALLET;WALLET+=amt;ls('ct_w',WALLET);
+  var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
+  function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+£'+amt;document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
+    if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
+  function count(){var t0=performance.now(),d=450*spd;w.classList.add('win');(function step(n){var k=Math.min(1,(n-t0)/d);w.textContent=gbp(Math.round(start+amt*k));if(k<1)requestAnimationFrame(step);else{w.textContent=gbp(WALLET);setTimeout(function(){w.classList.remove('win')},350)}})(t0);txt()}
+  if(SET.anim==='off'||!from||!w.animate){w.textContent=gbp(WALLET);txt();return}
+  var fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=amt>=10?8:3,cx=fr.left+fr.width/2,cy=fr.top+Math.min(40,fr.height/2),tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,left=n;
+  for(var i=0;i<n;i++)(function(i){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*20;c.className='flyc '+(amt>=10&&i%3===0?'c10':i%2?'c5':'c2');c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);
+    var dx=tx-(cx+jx),dy=ty-(cy+jy);
+    var a=c.animate([{opacity:1,transform:'translate(0,0) scale(.6)'},{opacity:1,transform:'translate('+(dx*.35+(Math.random()-.5)*50)+'px,'+(dy*.35-40)+'px) scale(1.15)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:700*spd,delay:i*70*spd,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'});
+    a.onfinish=function(){c.remove();w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120);if(--left===0)count()}})(i);
+}
 function bestAct(o){var b=null;for(var k in o)if(b===null||o[k]>o[b]+1e-12)b=k;return b}
 // overall player return with perfect play (fraction of initial bet)
 function houseEdge(R){
@@ -945,7 +975,7 @@ function renderCtl(){
   if(CM==='act'){h+='<button class="btn" data-k="hint" style="width:100%;height:46px;padding:0;font-weight:600"'+(act?'':' disabled')+'>💡 Hint</button>';
   h+='<div class="acts" style="margin-top:14px">'+['H','S','D','P'].map(function(a){return'<button class="btn" data-k="in" data-v="'+a+'"'+(act&&o[a]!==undefined?'':' disabled')+'>'+NAME[a]+'</button>'}).join('')+'</div>';
   }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">Tap a chip, then a spot on the table</span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
-  var main=p==='broke'?'<button class="btn pri" data-k="resetw">Reset to £200</button>':p==='done'?'<button class="btn pri" data-k="chg">New bet</button>':'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>';
+  var main=p==='broke'?'<button class="btn pri" data-k="earn">Earn chips in Practice</button>':p==='done'?'<button class="btn pri" data-k="chg">New bet</button>':'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>';
   h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+(bet&&(G.bet+extras())>0?'':' disabled')+'>Clear</button>'+main+'</div>';
   }$('ctl').innerHTML=h;
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
@@ -1182,12 +1212,12 @@ function drAnswer(a){
   if(!ok&&idx<0){MIS.push({p:DR.p.map(function(c){return c.r}),d:DR.d.r});if(MIS.length>60)MIS.shift()}
   if(ok&&idx>=0&&$('mode').value==='review')MIS.splice(idx,1);ls('ct_m',MIS);
   var head=a===DR.best?'<b class="g">✓ '+NAME[DR.best]+'</b>':close?'<b class="g">Close call.</b> '+NAME[DR.best]+' is a hair better, '+NAME[a]+' is fine.':'<b class="b">✗ Best play: '+NAME[DR.best]+'</b> <span class="b">(your pick costs ~£'+(loss*10).toFixed(2)+' per £10)</span>';
-  $('fb').className='fb '+(ok?'good':'bad');$('fb').innerHTML=head+'<div class="note" style="color:var(--ink)">'+why(DR.p,up,DR.best)+'</div>'+evMaybe(o,DR.best,10,a);
+  if(ok)head+='<span class="rwd">+£'+(DS.st%5===0?12:2)+'</span>';$('fb').className='fb '+(ok?'good':'bad');$('fb').innerHTML=head+'<div class="note" style="color:var(--ink)">'+why(DR.p,up,DR.best)+'</div>'+evMaybe(o,DR.best,10,a);
   document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=true});
   DR.next=null;
   if(a==='H'&&DR.best==='H'){var np=DR.p.concat([draw()]),t=info(np);if(t.t<21){DR.next=np;$('drnx').textContent='Next card'}else{$('fb').innerHTML+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>';$('drnx').textContent='Next hand'}}
   else $('drnx').textContent='Next hand';
-  $('drnx').hidden=false;fbOn('fbw',true);drUpd();
+  $('drnx').hidden=false;fbOn('fbw',true);drUpd();if(ok)reward(DS.st%5===0?12:2,DS.st%5===0?'🔥 '+DS.st+' in a row':'',$('fb'));
 }
 
 // ---------- blackjack guide: chart, progress, rules
@@ -1444,8 +1474,8 @@ function newQ(){
 function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
   document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
-  $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?'<b class="g">✓ Correct.</b> ':'<b class="b">✗ It\'s '+Q.ans+'.</b> ')+'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>';
-  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();
+  $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?'<b class="g">✓ Correct.</b><span class="rwd">+£'+(RQ.st%5===0?12:2)+'</span> ':'<b class="b">✗ It\'s '+Q.ans+'.</b> ')+'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>';
+  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();if(ok)reward(RQ.st%5===0?12:2,RQ.st%5===0?'🔥 '+RQ.st+' in a row':'',$('qfb'));
 }
 
 // ---------- visit: date, checklist, tracker
@@ -1539,7 +1569,7 @@ document.addEventListener('click',function(e){
   switch(k){
     case'game':NAV.g=v;show();break;
     case'view':NAV.v=v;show();break;
-    case'open':syncUI();$('sheet').hidden=false;break;
+    case'open':if(GEARHELD){GEARHELD=false;break}syncUI();$('sheet').hidden=false;break;
     case'close':$('sheet').hidden=true;break;
     case'bchip':CHIPB=+v;render();break;
     case'tclose':G.toastClosed=true;renderCoach();break;
@@ -1574,9 +1604,10 @@ document.addEventListener('click',function(e){
     case'less':SET.explain=SET.explain==='all'?'mistakes':'off';saveSet();give('c');break;
     case'hint':if(G.phase==='act'){G.coach={hd:'Hint',html:'Best play: <b>'+NAME[G.best]+'</b>. '+why(G.cur.h.cards,G.cur.up,G.best)+evMaybe(G.opts,G.best,G.cur.h.bet)};renderCoach()}break;
     case'resetw':WALLET=200;saveW();if(G.phase==='broke'||G.phase==='done'||G.phase==='bet'){G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
-    case'resets':if(!resetArm){resetArm=true;b.textContent='Tap again to DELETE';b.style.background='#d33';b.style.color='#fff';setTimeout(function(){resetArm=false;b.textContent='⚠ Reset all stats';b.style.background='rgba(200,50,50,.18)';b.style.color='#ff8a8a'},3000);break}
-      resetArm=false;b.textContent='⚠ Reset all stats';b.style.background='rgba(200,50,50,.18)';b.style.color='#ff8a8a';DS={c:0,n:0,st:0,cost:0};GS={hands:0,net:0,dec:0,ok:0,cost:0};WK={};MIS=[];RS={spins:0,net:0};RHIST=[];RQ={c:0,n:0,st:0,bs:0};
+    case'resets':$('cmod').hidden=true;WALLET=200;saveW();if(G.phase==='broke')G.phase='bet';DS={c:0,n:0,st:0,cost:0};GS={hands:0,net:0,dec:0,ok:0,cost:0};WK={};MIS=[];RS={spins:0,net:0};RHIST=[];RQ={c:0,n:0,st:0,bs:0};
       ['ct_t','ct_gs','ct_wk','ct_m','ct_rs','ct_rh','ct_rq'].forEach(function(x){ls(x,null)});chartDirty=true;drUpd();qUpd();renderR();render();break;
+    case'cmno':$('cmod').hidden=true;break;
+    case'earn':NAV.v='prac';show();break;
     case'dr':drAnswer(v);break;
     case'drnx':if(DR.next){DR={p:DR.next,d:DR.d};drEval()}else newDrill();drShow();break;
     case'drweak':$('mode').value='weak';newDrill();drShow();NAV.v='prac';show();break;
