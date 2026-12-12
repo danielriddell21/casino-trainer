@@ -339,9 +339,23 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 .fc .no{margin-left:18px;padding:6px 0 0 12px;border-left:2px dashed var(--mut);font-size:12px;font-weight:700;color:var(--mut)}
 .fc .t{padding:1px 6px;border-radius:5px;font-size:11.5px;color:#fff;white-space:nowrap}
 details.pan summary{font-weight:800;cursor:pointer}
+.gtabs{margin:2px 0 10px}
+#s_bg [data-gt]:not(.gon),#s_rg [data-gt]:not(.gon){display:none!important}
+.lk .lkh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.lk .lkl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+.lk .kb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lk .kb.u{grid-template-columns:repeat(5,1fr)}
+.lk .kb button{border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);border-radius:10px;padding:9px 0;font-weight:800;font-size:14px;position:relative}
+.lk .kb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.lk .res{margin-top:14px;border-radius:14px;padding:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.lk .res .ab{flex:none;min-width:84px;text-align:center;padding:10px 8px;border-radius:10px;font-weight:900;font-size:16px;color:#fff}
+.lk .res .tx{font-size:13.5px;line-height:1.45}
+.lk .res .tx small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+
 </style>
+<div class="stabs gtabs" id="bgtabs"><button data-k="gtab" data-v="look">Lookup</button><button data-k="gtab" data-v="strat">Strategy</button><button data-k="gtab" data-v="prog">Progress</button><button data-k="gtab" data-v="casino">At the table</button></div>
 <div class="two">
-  <div><div class="pan fc"><b>Every hand: work down this</b>
+  <div><div class="pan lk" data-gt="look" id="lookup"></div><div class="pan fc" data-gt="strat"><b>Every hand: work down this</b>
 <div class="q"><i>1</i>Two cards the same?</div>
 <div class="yes"><em>Yes</em><div><span>A,A</span><span><b class="t aP">Split</b> · <b class="t aH">Hit</b> vs A</span></div><div><span>8,8</span><span><b class="t aP">Split</b> vs 2–9 · <b class="t aH">Hit</b> vs 10, A</span></div><div><span>10,10</span><span><b class="t aS">Stand</b></span></div><div><span>5,5</span><span>Play as hard 10 (step 3)</span></div><div><span>2,2 · 3,3 · 7,7</span><span><b class="t aP">Split</b> vs 2–7</span></div><div><span>6,6</span><span><b class="t aP">Split</b> vs 2–6</span></div><div><span>4,4</span><span><b class="t aP">Split</b> vs 5–6</span></div><div><span>9,9</span><span><b class="t aP">Split</b> vs 2–6, 8, 9 · <b class="t aS">Stand</b> vs 7, 10, A</span></div><p>Not splitting? Go to step 3.</p></div>
 <div class="no">No ↓</div>
@@ -352,15 +366,15 @@ details.pan summary{font-weight:800;cursor:pointer}
 <div class="yes"><em>Your total</em><div><span>17+</span><span><b class="t aS">Stand</b></span></div><div><span>13–16</span><span><b class="t aS">Stand</b> vs 2–6 · <b class="t aH">Hit</b> vs 7–A</span></div><div><span>12</span><span><b class="t aS">Stand</b> vs 4–6 · <b class="t aH">Hit</b> vs 2, 3, 7–A</span></div><div><span>10 · 11</span><span><b class="t aD">Double</b> vs 2–9 · <b class="t aH">Hit</b> vs 10, A</span></div><div><span>9</span><span><b class="t aD">Double</b> vs 3–6 · else <b class="t aH">Hit</b></span></div><div><span>8 or less</span><span><b class="t aH">Hit</b></span></div></div>
 <p class="note" style="margin:10px 0 0">"vs" = dealer's up card. Can't double (3+ cards)? Hit instead, except soft 18 (A,7): stand. Never take insurance or side bets. Same as the chart below, for your table's rules.</p>
 </div>
-<div class="pan" style="padding:8px">
+<div class="pan" style="padding:8px" data-gt="strat">
     <table class="ch" id="chart"></table>
     <div class="lg"><span class="aH">H Hit</span><span class="aS">S Stand</span><span class="aD">D Double, else hit</span><span class="aDs">Ds Double, else stand</span><span class="aP">P Split</span><span style="outline:2px solid var(--red)">Your weak spot</span></div>
     <p class="note">Worked out for the rules in Settings. Columns are the dealer's up card. "Else" means once you have 3+ cards.</p>
   </div></div>
   <div>
-    <div class="pan" id="prog"></div>
-    <div class="pan" id="bjrules"></div>
-    <details class="pan"><summary>At the table</summary><ul class="gl">
+    <div class="pan" id="prog" data-gt="prog"></div>
+    <div class="pan" id="bjrules" data-gt="casino"></div>
+    <details class="pan" open data-gt="casino"><summary>At the table</summary><ul class="gl">
       <li>Hit: tap the felt. Stand: wave a flat hand. Double or split: put an equal stack beside your bet. Don't touch the cards.</li>
       <li>Never take insurance or side bets (the boxes above your spot). They cost several times more than the main game.</li>
       <li>Play behind = betting on someone else's hand. They make the decisions, so skip it.</li>
@@ -550,9 +564,10 @@ details.pan summary{font-weight:800;cursor:pointer}
 .rt td,.rt th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .rt th{color:var(--gold);font-size:12px}
 </style>
+<div class="stabs gtabs" id="rgtabs"><button data-k="rgtab" data-v="bets">Bets</button><button data-k="rgtab" data-v="how">How it works</button><button data-k="rgtab" data-v="myth">Myths</button></div>
 <div class="two">
   <div>
-    <div class="pan"><b>Bets, payouts and chances</b>
+    <div class="pan" data-gt="bets"><b>Bets, payouts and chances</b>
       <table class="rt"><tr><th>Bet</th><th>Numbers</th><th>Pays</th><th>Win chance</th></tr>
       <tr><td>Straight (1 number)</td><td>1</td><td>35:1</td><td>2.7%</td></tr>
       <tr><td>Split (2 next to each other)</td><td>2</td><td>17:1</td><td>5.4%</td></tr>
@@ -563,7 +578,7 @@ details.pan summary{font-weight:800;cursor:pointer}
       <tr><td>Red/Black, Odd/Even, 1-18/19-36</td><td>18</td><td>1:1</td><td>48.6%</td></tr></table>
       <p class="note">Every bet loses 2.7% on average, because zero isn't paid. With "half back on zero" (La Partage), even-money bets lose 1.35%. Ask the croupier which rule they use.</p>
     </div>
-    <div class="pan"><b>4 ways to play a £10 spin</b>
+    <div class="pan" data-gt="bets"><b>4 ways to play a £10 spin</b>
       <table class="rt"><tr><th>Spread</th><th>Win chance</th><th>If it wins</th></tr>
       <tr><td>£10 on red</td><td>48.6%</td><td>+£10</td></tr>
       <tr><td>£5 on two dozens</td><td>64.9%</td><td>+£5</td></tr>
@@ -573,20 +588,20 @@ details.pan summary{font-weight:800;cursor:pointer}
     </div>
   </div>
   <div>
-    <details class="pan" open><summary>How a spin works</summary><ul class="gl">
+    <details class="pan" open data-gt="how"><summary>How a spin works</summary><ul class="gl">
       <li>Buy colour chips at the table. Tell the croupier what each chip is worth (e.g. £2). Only that table uses them.</li>
       <li>Place bets until the croupier says "no more bets".</li>
       <li>A marker goes on the winning number. Don't touch chips until it's lifted.</li>
       <li>Check your payout (practise in Practice). Winning stakes usually stay on the table.</li>
       <li>Swap colour chips back for cash chips before you leave the table.</li>
     </ul></details>
-    <details class="pan"><summary>The racetrack (call bets)</summary><ul class="gl">
+    <details class="pan" open data-gt="how"><summary>The racetrack (call bets)</summary><ul class="gl">
       <li>The oval beside the layout shows numbers in wheel order. You "call" the bet to the croupier, who places it for you.</li>
       <li><b>Neighbours:</b> a number plus 2 either side on the wheel, 5 chips.</li>
       <li><b>Voisins du zéro:</b> the 17 numbers around zero, 9 chips. <b>Tiers:</b> the 12 opposite zero, 6 chips. <b>Orphelins:</b> the 8 left over, 5 chips. <b>Jeu zéro:</b> 7 numbers closest to zero, 4 chips.</li>
       <li>Same 2.7% house edge. They're just a quick way to cover a slice of the wheel.</li>
     </ul></details>
-    <details class="pan" open><summary>Myths</summary><ul class="gl">
+    <details class="pan" open data-gt="myth"><summary>Myths</summary><ul class="gl">
       <li>"Black is due after 5 reds." No. Every spin is 48.6% for black.</li>
       <li>"Hot numbers." Past numbers on the board don't predict anything.</li>
       <li>Doubling after a loss (Martingale) feels safe but a short losing run wipes you out or hits the table maximum.</li>
@@ -883,6 +898,26 @@ function renderSet(){
   body.innerHTML=h;
   body.querySelectorAll('.srw.mnu').forEach(function(r){var e=$(r.dataset.sel);r.appendChild(e);e.addEventListener('change',function(){setTimeout(renderSet,0)},{once:true})});
   var d=$('srules');if(d)d.addEventListener('toggle',function(){if(SROPEN!==d.open){SROPEN=d.open;var v=d.querySelector('summary .val');if(v)v.textContent=SROPEN?'Hide':'Show'}});
+}
+
+var GT='look',RGT='bets',LK={t:'hard',v:16,u:10};
+function gtabs(){document.querySelectorAll('#s_bg [data-gt]').forEach(function(e){e.classList.toggle('gon',e.dataset.gt===GT)});document.querySelectorAll('#bgtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===GT)});
+  document.querySelectorAll('#s_rg [data-gt]').forEach(function(e){e.classList.toggle('gon',e.dataset.gt===RGT)});document.querySelectorAll('#rgtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===RGT)});if(GT==='look')renderLookup()}
+function lkCards(){var t=LK.t,v=LK.v;if(t==='soft')return[1,v];if(t==='pair')return[v,v];
+  return v<=8?[2,6]:v===9?[2,7]:v===10?[3,7]:v===11?[2,9]:v>=17?[10,7]:[10,v-10]}
+function renderLookup(){
+  var el=$('lookup');if(!el)return;var c=lkCards(),u=LK.u;
+  var E=Engine(u,RULES,RULES.peek,c),o=E.options(c),b=bestAct(o),tag=b;
+  if(b==='D'){var vs=c[0]+c[1],a=c[0]===1||c[1]===1;tag=E.stand(a&&vs+10<=21?vs+10:vs)>E.hit(vs,a)?'Ds':'D'}
+  var rk=function(x){return x===1?'A':String(x)},cards=c.map(function(x,i){return{r:rk(x),s:['♠','♥','♦','♣'][i+1]}});
+  var vals=LK.t==='hard'?[[8,'≤8'],[9,'9'],[10,'10'],[11,'11'],[12,'12'],[13,'13'],[14,'14'],[15,'15'],[16,'16'],[17,'17+']]:LK.t==='soft'?[2,3,4,5,6,7,8,9].map(function(x){return[x,'A,'+x]}):[2,3,4,5,6,7,8,9,10,1].map(function(x){return[x,rk(x)+','+rk(x)]});
+  var nm={H:'Hit',S:'Stand',D:'Double',Ds:'Double',P:'Split'}[tag],sub=tag==='D'?'If you can\'t, hit':tag==='Ds'?'If you can\'t, stand':'';
+  var h='<div class="lkh"><b>Quick lookup</b><span class="note" style="margin:0">Any hand, any time</span></div>'+
+    '<div class="pls">'+[['hard','Hard total'],['soft','Soft (Ace)'],['pair','Pair']].map(function(x){return'<button data-k="lk" data-v="t|'+x[0]+'"'+(LK.t===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+
+    '<div class="lkl">Your hand</div><div class="kb">'+vals.map(function(x){return'<button data-k="lk" data-v="v|'+x[0]+'"'+(LK.v===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+
+    '<div class="lkl">Dealer shows</div><div class="kb u">'+[2,3,4,5,6,7,8,9,10,1].map(function(x){return'<button data-k="lk" data-v="u|'+x+'"'+(u===x?' class="on"':'')+'>'+rk(x)+'</button>'}).join('')+'</div>'+
+    '<div class="res"><div class="ab a'+tag+'">'+nm+(sub?'<div style="font-size:10.5px;font-weight:700;opacity:.85;margin-top:3px">'+sub+'</div>':'')+'</div><div class="tx">'+why(cards,u,b)+'</div></div>';
+  el.innerHTML=h;
 }
 var GEARHELD=false;
 function gearOpen(){GEARHELD=false;var g=document.querySelector('.gear');g.classList.remove('hold','armed');$('cmod').hidden=false}
@@ -1721,7 +1756,7 @@ function syncUI(){
   $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'fallback';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'off';$('zr').value=SET.partage?'1':'0';
   for(var i=0;i<4;i++){$('s_b'+i).value=SET.bots[i];$('bw'+i).hidden=i>=SET.nbots}
 }
-function rulesChanged(){
+function rulesChanged(){if(typeof renderLookup==='function')renderLookup();
   EDGE=houseEdge(RULES);BC={};chartDirty=true;
   $('edge').innerHTML='House edge with perfect play: <b>'+(EDGE*100).toFixed(2)+'%</b>, about '+(EDGE*1000).toFixed(0)+'p per £10 hand. Each mistake adds to that.';
   if(DR){drEval();if(!DR.locked)drShow()}
@@ -1746,7 +1781,7 @@ function show(){
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
   $('g_bj').setAttribute('aria-pressed',NAV.g==='bj');$('g_rl').setAttribute('aria-pressed',NAV.g==='rl');
   ['play','prac','guide'].forEach(function(v){$('v_'+v).setAttribute('aria-selected',NAV.v===v)});
-  if(id==='s_bg')drawChart();if(id==='s_rq'&&!Q)newQ();
+  if(id==='s_bg'||id==='s_rg')gtabs();if(id==='s_bg')drawChart();if(id==='s_rq'&&!Q)newQ();
   ls('ct_nav',NAV);window.scrollTo(0,0);
 }
 var resetArm=false;
@@ -1770,6 +1805,9 @@ document.addEventListener('click',function(e){
     case'view':NAV.v=v;show();break;
     case'open':if(GEARHELD){gearOpen();break}syncUI();renderSet();$('sheet').hidden=false;break;
     case'close':$('sheet').hidden=true;break;
+    case'gtab':GT=v;gtabs();break;
+    case'rgtab':RGT=v;gtabs();break;
+    case'lk':var lp=v.split('|');if(lp[0]==='t'){LK.t=lp[1];LK.v=LK.t==='hard'?16:LK.t==='soft'?7:8}else LK[lp[0]]=+lp[1];renderLookup();break;
     case'stab':STAB=v;renderSet();$('spbody').scrollTop=0;break;
     case'sv':var sp=v.indexOf('|');setSel(v.slice(0,sp),v.slice(sp+1));break;
     case'bchip':CHIPB=+v;render();break;
