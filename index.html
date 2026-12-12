@@ -90,10 +90,14 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 @keyframes pop{from{transform:translate(-50%,6px);opacity:0}}
 .mine{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;height:190px;overflow:hidden}
 .hand{text-align:center;padding:6px;border-radius:12px;border:1.5px solid transparent;align-self:flex-start}
-#mine{position:relative;box-sizing:border-box;padding:18px 6px 6px;border-radius:14px;background:rgba(224,191,99,.1);border:1.5px solid rgba(224,191,99,.3);align-items:center;transition:border-color .2s}
+#mine{position:relative;box-sizing:border-box;padding:22px 6px 6px;border-radius:14px;background:rgba(224,191,99,.1);border:1.5px solid rgba(224,191,99,.3);align-items:center;transition:border-color .2s}
 #mine.on{border-color:var(--gold)}
 #mine{container-type:size}
 #mine .spot.sm{width:min(66px,38cqh);height:min(66px,38cqh)}
+.srow.pc{height:min(66px,38cqh);align-items:center;gap:8px;--cw:calc(min(66px,38cqh) / 1.42)}
+.srow.pc{position:static}.srow.pc .cards{--cw:inherit;min-height:0}.srow.pc .tot{position:absolute;top:2px;left:50%;transform:translateX(-50%);margin:0;font-size:12px;line-height:17px;padding:0 8px}
+.spot.pl{cursor:default}.spot.pl .res{white-space:nowrap;font-size:10.5px;margin:0;text-align:center;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.spot.mn .sl,.spot.pl .res{height:13px;line-height:13px}
 #mine .spot.mn{width:min(104px,calc(62cqh - 8px));height:min(104px,calc(62cqh - 8px))}
 #mine::before{content:attr(data-lab);position:absolute;top:5px;left:10px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.3px}
 #mine .hand{width:calc(var(--cw)*3.4 + 15px);flex:none;box-sizing:border-box}
@@ -190,6 +194,8 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 .seat .mt{font-size:9px;color:var(--mut);white-space:nowrap;line-height:1.2}
 .sanim{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:12px;z-index:6;pointer-events:none}
 .sa{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(0,0,0,.55);border:1px dashed rgba(224,191,99,.7);border-radius:14px;padding:6px 10px;animation:pop2 calc(.25s*var(--spd)) both}
+.sanim.bes{top:0;bottom:0;display:block}.sanim.bes .sa{position:absolute;padding:0;border:0;background:none;border-radius:0;display:block}.sanim.bes .sa .sl2{display:none}
+.sanim.bes .sa .rs{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:10px;line-height:14px;padding:0 5px;border-radius:7px;background:rgba(0,0,0,.75);white-space:nowrap;animation:pop calc(.25s*var(--spd)) both}.sanim.bes .sa:not(.w):not(.l) .rs{visibility:hidden}
 .sa .sl2{font-size:11px;font-weight:800;color:var(--gold)}
 .sa .rs{font-size:11px;font-weight:800;white-space:nowrap}
 .sa.w .rs{color:var(--ok)}.sa.l .rs{color:var(--red)}
@@ -895,12 +901,15 @@ function renderPlay(){
     $('mine').innerHTML='<div class="spots"><div class="srow">'+spot('pp','Pairs',SIDE.pp,'sm')+spot('top','Top 3',SIDE.top,'sm')+spot('t3','21+3',SIDE.t3,'sm')+'</div>'+spot('main','Bet',G.bet,'mn')+'</div>';
     $('skiph').hidden=true;return;
   }
+  if(y.hands.length===1&&!y.sit){var h0=y.hands[0];
+    $('mine').innerHTML='<div class="spots"><div class="srow pc"><div class="cards">'+h0.cards.map(cH).join('')+'</div><span class="tot"'+(h0.cards.length?'':' style="visibility:hidden"')+'>'+(tl(h0.cards)||'-')+'</span></div><div class="spot mn pl">'+(h0.res?'<span class="res '+(h0.net>0?'g':h0.net<0?'b':'')+'">'+h0.res+(h0.net?' '+sgn(h0.net):'')+'</span>':'<span class="sl">Bet</span>')+stackHTML(fitChips(((G.stk||[]).filter(function(u){return u[0]==='spot'&&u[1]==='main'}).map(function(u){return u[2]})),h0.bet),38)+'</div></div>';
+    $('skiph').hidden=true;return}
   $('mine').innerHTML=y.hands.map(function(h,i){
     var on=G.active&&G.active.seat===y&&G.active.hi===i;
     if(y.sit)return'<div class="hand"><div class="note" style="margin:0">Sitting out · playing behind</div></div>';
     return'<div class="hand'+(on?' on':'')+'" style="--cw:'+cw+'px"><div class="cards">'+h.cards.map(cH).join('')+'</div><span class="tot"'+(h.cards.length?'':' style="visibility:hidden"')+'>'+(tl(h.cards)||'-')+'</span><div class="hchip">'+stackHTML(fitChips(((G.stk||[]).filter(function(u){return u[0]==='spot'&&u[1]==='main'}).map(function(u){return u[2]})),h.bet),38)+''+(h.res?'<span class="res '+(h.net>0?'g':h.net<0?'b':'')+'">'+h.res+(h.net?' '+sgn(h.net):'')+'</span>':'')+'</div></div>';
   }).join('');
-  $('skiph').hidden=!(G.phase==='busy'&&SET.anim!=='off');
+  $('skiph').hidden=true;
 }
 function renderCoach(){var c=G.coach;$('rtoast').hidden=true;if(G.phase==='bet'){$('tnote').hidden=!c;$('tnote').innerHTML=c?c.html:'';$('coach').innerHTML='';return}$('tnote').hidden=true;$('coach').innerHTML=c?'<div class="coach"><div class="hd">'+(c.hd||'Coach')+'</div>'+c.html+(c.btns?'<div class="row2">'+c.btns+'</div>':'<div class="dm">tap to dismiss</div>')+'</div>':''}
 var CM='bet';
@@ -949,7 +958,7 @@ async function round(){
       G.log.push({side:SN[kd][0]+' behind '+bsn,amt:am,edge:SN[kd][1]})})}
   for(var bn in BEHIND){var bs=G.seats.filter(function(s){return s.name===bn})[0];if(bs)G.log.push({behind:bn,type:bs.type,amt:BEHIND[bn]})}
   var sa=[];['pp','top','t3'].forEach(function(k){if(!SIDE[k])return;var res=k==='pp'?ppResult(yc[0],yc[1]):k==='t3'?t3Result(yc[0],yc[1],G.dealer[0]):(function(){var t=t3Result(yc[0],yc[1],G.dealer[0]),tp={'Suited trips':270,'Straight flush':180,'Three of a kind':90};return t&&tp[t[0]]?[t[0],tp[t[0]]]:null})();sa.push({k:k,lab:{pp:'Pairs',top:'Top 3',t3:'21+3'}[k],am:SIDE[k],res:res,chips:chipsOf('spot',k,SIDE[k])})});
-  if(sa.length&&SET.anim!=='off'){var sel=$('sanim');sa.forEach(function(x){var bx=sel.querySelector('[data-sk="'+x.k+'"]');if(!bx)return;bx.className='sa '+(x.res?'w':'l');bx.querySelector('.rs').textContent=x.res?x.res[0]+' +£'+x.am*x.res[1]:'Lost £'+x.am});sel.hidden=false;await wait(900);sel.className='sanim go';await wait(1000);sel.hidden=true;sel.className='sanim'}else $('sanim').hidden=true;
+  if(sa.length&&SET.anim!=='off'){var sel=$('sanim');sa.forEach(function(x){var bx=sel.querySelector('[data-sk="'+x.k+'"]');if(!bx)return;bx.className='sa '+(x.res?'w':'l');bx.querySelector('.rs').textContent=sel.classList.contains('bes')?(x.res?'+£'+x.am*x.res[1]:'-£'+x.am):x.res?x.res[0]+' +£'+x.am*x.res[1]:'Lost £'+x.am});sel.hidden=false;await wait(900);sel.classList.add('go');await wait(1000);sel.hidden=true;sel.className='sanim'}else $('sanim').hidden=true;
   if(Object.keys(G.bsRes).length&&SET.anim!=='off'){render();await wait(1500)}G.bsDone=true;render();
   if(sm.length){saveW();G.sideMsg=sm.join(' · ');G.coach={hd:'Side bets',html:G.sideMsg};render();await wait(1300);G.coach=null;render()}
   var up=rv(G.dealer[0].r);
@@ -1356,7 +1365,9 @@ function showSideBoxes(){
   var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return SIDE[k]});
   if(!ks.length||SET.anim==='off'){sel.hidden=true;return}
   sel.className='sanim';sel.innerHTML=ks.map(function(k){return'<div class="sa" data-sk="'+k+'"><div class="sl2">'+{pp:'Pairs',top:'Top 3',t3:'21+3'}[k]+'</div>'+stackHTML(chipsOf('spot',k,SIDE[k]),26)+'<div class="rs">…</div></div>'}).join('');
-  sel.hidden=false;var tb=$('tbl').getBoundingClientRect();
+  sel.hidden=false;var tb=$('tbl').getBoundingClientRect(),mr=$('mine').getBoundingClientRect(),bc=document.querySelector('#mine .spot.pl');
+  if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cr=(document.querySelector('#mine .srow.pc .cards')||bc).getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop,els=ks.map(function(k){return sel.querySelector('[data-sk="'+k+'"]')});
+    els.forEach(function(e,i){e.style.left=(cx+(i-(els.length-1)/2)*46-e.offsetWidth/2)+'px';e.style.top=(cy-e.offsetHeight/2)+'px'})}
   ks.forEach(function(k){var bx=sel.querySelector('[data-sk="'+k+'"]'),st=bx.querySelector('.stk'),p=G.sp&&G.sp[k];if(!p||!st)return;var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
     bx.style.animation='none';bx.style.transition='none';bx.style.transform='translate('+dx+'px,'+dy+'px)';bx.style.opacity='.0';bx.getBoundingClientRect();
     bx.style.transition='transform calc(.55s*var(--spd)) cubic-bezier(.3,.7,.3,1),opacity calc(.3s*var(--spd))';bx.style.transform='none';bx.style.opacity='1'});
