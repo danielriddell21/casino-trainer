@@ -300,6 +300,16 @@ details.pan summary{font-weight:800;cursor:pointer}
 #s_rp .cell{font-size:12.5px}
 #s_rp .cell.o{font-size:11px}
 #s_rp .laywrap .lvlpop{top:14px;left:12px}
+#s_rp .laywrap{position:relative;border:6px solid #3b2414;border-radius:22px;padding:10px 8px 12px;background:radial-gradient(120% 90% at 50% 10%,#1e6d48,#0f4129);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4)}
+#s_rp .laywrap .lay,#s_rp .laywrap .track{border:0;border-radius:0;padding:0;background:none;box-shadow:none}
+#s_rp .rhead{position:relative;margin-bottom:8px;z-index:6}
+#s_rp .rstrip{gap:6px;margin:0}
+#s_rp .rstrip .lvlpop{position:relative;top:auto;left:auto;bottom:auto;flex:none}
+#s_rp .rstrip .lvlpop>button{width:auto;height:auto;padding:5px 10px;font-size:12px}
+#s_rp .rstrip .lvlpop .menu{position:absolute;top:100%;left:0;bottom:auto}
+#s_rp .rball{width:34px;height:34px;font-size:15px}
+#s_rp .rstrip .rtog button{width:34px;height:30px;font-size:15px}
+@media (orientation:landscape) and (max-height:600px),(min-width:700px){#s_rp .two{display:block}#s_rp .two>div{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}#s_rp .laywrap{grid-column:1;grid-row:1/3}#s_rp .rbar{grid-column:2;grid-row:1;margin:0 0 14px}#s_rp .row3{grid-column:2;grid-row:2;margin:0;align-self:start}}
 #s_rp .laywrap .lay.hz~.lvlpop{top:auto;bottom:18px;left:13px}
 #s_rp .laywrap .lay.hz~.lvlpop>button{width:30px;height:30px;padding:0 0 0 6px;overflow:hidden;white-space:nowrap;text-align:left}
 #s_rp .laywrap{margin-bottom:0}
@@ -320,13 +330,8 @@ details.pan summary{font-weight:800;cursor:pointer}
 </style>
 <div class="sbar" id="rst"></div>
 <div class="two">
-  <div style="position:relative">
-    <div class="rstrip"><b id="rres" class="rball">?</b><div class="hist" id="rhist"></div><div class="rtog"><button data-k="rview" data-v="grid" id="rv_grid" aria-label="Table layout">▦</button><button data-k="rview" data-v="track" id="rv_track" aria-label="Racetrack">◯</button></div></div>
-    <div class="coach rline" id="rmsg" data-k="rclose" hidden></div>
-  </div>
   <div>
-    
-    <div class="laywrap"><div class="lay" id="lay"></div><div class="track" id="track" hidden><svg id="tsvg" viewBox="0 0 360 176"></svg><p class="note" style="margin:4px 2px 0">Tap a number for a <b>neighbours</b> bet (it plus 2 either side = 5 chips). Tap a section for a call bet. Your chip size is used per chip.</p></div><div class="lvlpop"><button data-k="lvlt" aria-haspopup="true" aria-label="Play mode"></button><div class="menu"><button data-k="lvl" data-v="coach">💡 Coach<small>Hints and warnings as you play</small></button><button data-k="lvl" data-v="score">✓ Score<small>Graded after each hand or spin</small></button><button data-k="lvl" data-v="clean">♠ Clean<small>Just play, no help</small></button><div class="dsel"><span>Hint detail</span><div><button data-k="det" data-v="short">Short</button><button data-k="det" data-v="why">Why</button><button data-k="det" data-v="maths">Maths</button></div></div></div></div></div>
+    <div class="laywrap"><div class="rhead"><div class="rstrip"><div class="lvlpop"><button data-k="lvlt" aria-haspopup="true" aria-label="Play mode"></button><div class="menu"><button data-k="lvl" data-v="coach">💡 Coach<small>Hints and warnings as you play</small></button><button data-k="lvl" data-v="score">✓ Score<small>Graded after each hand or spin</small></button><button data-k="lvl" data-v="clean">♠ Clean<small>Just play, no help</small></button><div class="dsel"><span>Hint detail</span><div><button data-k="det" data-v="short">Short</button><button data-k="det" data-v="why">Why</button><button data-k="det" data-v="maths">Maths</button></div></div></div></div><b id="rres" class="rball">?</b><div class="hist" id="rhist"></div><div class="rtog"><button data-k="rview" data-v="grid" id="rv_grid" aria-label="Table layout">▦</button><button data-k="rview" data-v="track" id="rv_track" aria-label="Racetrack">◯</button></div></div><div class="coach rline" id="rmsg" data-k="rclose" hidden></div></div><div class="lay" id="lay"></div><div class="track" id="track" hidden><svg id="tsvg" viewBox="0 0 360 176"></svg><p class="note" style="margin:4px 2px 0">Tap a number for a <b>neighbours</b> bet (it plus 2 either side = 5 chips). Tap a section for a call bet. Your chip size is used per chip.</p></div></div>
     <div class="rbar"><span class="t">On table <b id="rtot">£0</b><br>£2 a number · £10 outside</span><div class="rchips"><button class="rch" data-k="rchip" data-v="2" style="background:#6b6b6b">£2</button><button class="rch" data-k="rchip" data-v="5" style="background:#c9302c">£5</button><button class="rch" data-k="rchip" data-v="10" style="background:#2f5fd0">£10</button><button class="rch" data-k="rchip" data-v="25" style="background:#1f8a4c">£25</button></div></div>
     <div class="row3" style="grid-template-columns:1fr 1fr 1.6fr"><button class="btn" data-k="rundo">Undo</button><button class="btn" data-k="rclr">Clear</button><button class="btn pri" id="rspin" data-k="rspin" style="font-size:16px">Spin</button></div>
   </div>
