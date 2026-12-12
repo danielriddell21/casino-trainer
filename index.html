@@ -90,10 +90,17 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 @keyframes pop{from{transform:translate(-50%,6px);opacity:0}}
 .mine{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;height:190px;overflow:hidden}
 .hand{text-align:center;padding:6px;border-radius:12px;border:1.5px solid transparent;align-self:flex-start}
+#mine{position:relative;box-sizing:border-box;padding:18px 6px 6px;border-radius:14px;background:rgba(224,191,99,.1);border:1.5px solid rgba(224,191,99,.3);align-items:center;transition:border-color .2s}
+#mine.on{border-color:var(--gold)}
+#mine{container-type:size}
+#mine .spot.sm{width:min(66px,38cqh);height:min(66px,38cqh)}
+#mine .spot.mn{width:min(104px,calc(62cqh - 8px));height:min(104px,calc(62cqh - 8px))}
+#mine::before{content:attr(data-lab);position:absolute;top:5px;left:10px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.3px}
 #mine .hand{width:calc(var(--cw)*3.4 + 15px);flex:none;box-sizing:border-box}
 #mine .hand .cards{--cw:inherit;justify-content:center}
 #mine .hchip{margin-top:6px;min-height:66px}
 .hand.on{border-color:var(--gold);background:rgba(224,191,99,.08)}
+#mine .hand:only-child{border-color:transparent;background:none}
 .chip{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;flex:none;letter-spacing:-.02em;border-radius:999px;background:#c9302c;border:3px dashed #fff;color:#fff;font-weight:800;font-size:11px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .res{display:block;font-size:12.5px;font-weight:800;margin-top:3px}
 .skiph{position:absolute;right:12px;bottom:6px;font-size:10.5px;color:rgba(255,255,255,.45)}
@@ -347,7 +354,8 @@ details.pan summary{font-weight:800;cursor:pointer}
 #s_bp .two,#s_rp .two{min-height:0}
 #s_bp .two>div:first-child,#s_rp .two>div{min-height:0}
 #s_bp #tbl{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-#s_bp .zone{flex:0 1 110px;height:auto;min-height:78px}
+#s_bp .zone{flex:none;height:110px;min-height:0}
+#s_bp .seat{height:108px;box-sizing:border-box}
 #s_bp .seats{flex:none}
 #s_bp .mine{flex:1 1 190px;height:auto;min-height:0}
 #s_rp .laywrap{flex:1 1 0;min-height:0;overflow:hidden}
@@ -355,28 +363,30 @@ details.pan summary{font-weight:800;cursor:pointer}
 #s_rp .track{min-height:0!important}
 #s_bp #tbl{container-type:size}
 @container (max-height:470px){
- #s_bp .zone{flex-basis:96px;min-height:0}
+ #s_bp .zone{height:92px}
+ #s_bp .seat{height:100px;min-height:0}
+ #s_bp #mine .hchip{min-height:40px;margin-top:3px}
  #s_bp .zone .cards{--cw:44px}
- #s_bp .mine .hand{--cw:46px!important}
+ #s_bp .mine .hand{--cw:42px!important}
  #s_bp .arc{margin:4px 0 2px}
  #s_bp .seats{margin:8px 0 4px}
  #s_bp .mine .chip{width:34px;height:34px;font-size:10px}
 }
 @container (max-height:380px){
- #s_bp .zone{flex-basis:78px}
+ #s_bp .zone{height:78px}
  #s_bp .zone .cards{--cw:36px}
  #s_bp .mine .hand{--cw:36px!important}
  #s_bp .arc{display:none}
- #s_bp .seat{min-height:76px}
+ #s_bp .seat{min-height:0;height:92px}
  #s_bp .seat .cards{--cw:22px}
  #s_bp .tot{font-size:12px;margin-top:3px}
  #s_bp .mine .chip{width:30px;height:30px;font-size:9px}
 }
 @container (max-height:320px){
- #s_bp .zone{flex:0 0 74px}
+ #s_bp .zone{height:70px}
  #s_bp .zone .cards{--cw:30px}
  #s_bp .seats{margin:6px 0 2px}
- #s_bp .seat{min-height:66px;padding-top:3px}
+ #s_bp .seat{min-height:0;height:84px;padding-top:3px}
  #s_bp .mine .hand{--cw:32px!important}
 }
 }
@@ -871,14 +881,15 @@ function renderPlay(){
   $('arc').textContent='Blackjack pays 3:2 · '+(RULES.h17?'Hits':'Stands on')+' soft 17';
   $('seats').innerHTML=G.seats.length>1?G.seats.map(function(s){
     var on=G.active&&G.active.seat===s;
-    if(s.you)return'<div class="seat me'+(on?' on':'')+'"><div class="nm">You</div><div class="ty">£'+s.hands.reduce(function(a,h){return a+h.bet},0)+(s.hands.length>1?' · '+s.hands.length+' hands':'')+'</div></div>';
+    if(s.you)return'';if(0)return'<div class="seat me'+(on?' on':'')+'"><div class="nm">You</div><div class="ty">£'+s.hands.reduce(function(a,h){return a+h.bet},0)+(s.hands.length>1?' · '+s.hands.length+' hands':'')+'</div></div>';
     var bsd=bsTxt(s.name),bh=BEHIND[s.name]?'<div class="ty by" style="color:var(--gold);font-weight:800">Behind £'+BEHIND[s.name]+(s.bres?': '+s.bres:'')+'</div>':(G.phase==='bet'&&!bsd?'<div class="ty" style="display:inline-block;margin-top:6px;padding:3px 8px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-size:11px;font-weight:700">+ Play behind</div>':'');if(bsd)bh+=bsd.split(' · ').map(function(x){return'<div class="ty by" style="color:var(--gold)">'+x+'</div>'}).join('');
     var grp=[];if(BEHIND[s.name])grp.push(stackHTML(chipsOf('behind',s.name,BEHIND[s.name]),22));var bsx=BEHSIDE[s.name];if(bsx&&!G.bsDone)['pp','top','t3'].forEach(function(kk){if(bsx[kk]){var rr=G.bsRes&&G.bsRes[s.name]&&G.bsRes[s.name][kk];grp.push('<span class="bss'+(rr?' '+rr.c:'')+'">'+(rr?'<i>'+rr.t+'</i>':'')+stackHTML(greedyChips(bsx[kk]),16)+'</span>')}});
     var yi=G.seats.indexOf(you()),sideLR=G.seats.indexOf(s)<yi?'l':'r';
     var bstk=grp.length?'<span class="sbst '+sideLR+'">'+grp.join('')+'</span>':'';
     return'<div class="seat'+(on?' on':'')+'"'+((BEHIND[s.name]||bsd)?' style="border-color:var(--gold);cursor:pointer"':'')+' data-k="seatv" data-v="'+s.name+'" style="cursor:pointer"'+'>'+bstk+(s.lbl?'<span class="lbl">'+s.lbl+'</span>':'')+'<div class="nm">'+s.name+'</div><div class="ty">'+BOTT[s.type]+'</div>'+(s.hands.length>1?'<div class="hw hws">'+s.hands.map(function(h){var it=info(h.cards);return'<div class="mh"><div class="cards" style="--cw:15px">'+h.cards.map(cH).join('')+'</div><div class="mt">'+(h.cards.length?(it.t>21?'Bust':it.t):'')+(h.res?' <b class="'+(h.net>0?'g':h.net<0?'b':'')+'">'+(h.res==='Blackjack'?'BJ':h.res.charAt(0))+'</b>':'')+'</div></div>'}).join('')+'</div>':'<div class="hw">'+s.hands.map(function(h){return'<div><div class="cards">'+h.cards.map(cH).join('')+'</div><div class="ty">'+(h.cards.length?tl(h.cards):'')+(h.res?' · <b class="'+(h.net>0?'g':h.net<0?'b':'')+'">'+h.res+'</b>':'')+'</div></div>'}).join('')+'</div>')+(s.ins?'<div class="ty b">insured</div>':'')+'</div>';
   }).join(''):'';
-  var y=you(),cw=y.hands.length>3?30:y.hands.length>2?36:y.hands.length>1?46:58;
+  var y=you(),cw=y.hands.length>3?30:y.hands.length>2?36:y.hands.length>1?46:58,mt=y.hands.reduce(function(a,h){return a+h.bet},0);
+  $('mine').dataset.lab='You'+(G.phase!=='bet'&&!y.sit&&mt?' · £'+mt:'')+(y.hands.length>1?' · '+y.hands.length+' hands':'');$('mine').classList.toggle('on',!!(G.active&&G.active.seat===y));
   if(G.phase==='bet'){
     function spot(k,lab,amt,cls){return'<div class="spot '+cls+'" data-k="spot" data-v="'+k+'"><span class="sl">'+lab+'</span>'+(amt?stackHTML(chipsOf('spot',k,amt),cls==='sm'?30:38):'')+'</div>'}
     $('mine').innerHTML='<div class="spots"><div class="srow">'+spot('pp','Pairs',SIDE.pp,'sm')+spot('top','Top 3',SIDE.top,'sm')+spot('t3','21+3',SIDE.t3,'sm')+'</div>'+spot('main','Bet',G.bet,'mn')+'</div>';
