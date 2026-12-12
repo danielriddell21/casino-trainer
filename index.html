@@ -239,6 +239,10 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 .dtbl .lab{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;text-align:center}
 .fb{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--pan);min-height:58px;margin-top:10px;font-size:14px}
 .fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--red)}
+.fbw{display:none}
+.fbw.on{display:block;position:fixed;z-index:25;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 20px));bottom:calc(var(--navh,64px) + 8px);padding:10px;border-radius:16px;background:rgba(8,20,14,.96);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.6);max-height:70vh;overflow:auto;animation:fbin calc(.2s*var(--spd,1)) ease-out}
+.fbw.on .fb{margin-top:0;background:transparent}
+@keyframes fbin{from{opacity:0;transform:translate(-50%,16px)}}
 </style>
 <select id="mode" aria-label="Practice mode">
   <option value="smart">Smart mix (weak spots + tricky)</option>
@@ -266,8 +270,8 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
       <button class="btn" data-k="dr" data-v="H">Hit</button><button class="btn" data-k="dr" data-v="S">Stand</button>
       <button class="btn" data-k="dr" data-v="D">Double</button><button class="btn" data-k="dr" data-v="P">Split</button>
     </div>
-    <div class="fb" id="fb">Pick the best play.</div>
-    <button class="btn pri" id="drnx" data-k="drnx" style="width:100%;margin-top:8px" hidden>Next hand</button>
+    <div class="fbw" id="fbw"><div class="fb" id="fb">Pick the best play.</div>
+    <button class="btn pri" id="drnx" data-k="drnx" style="width:100%;margin-top:8px" hidden>Next hand</button></div>
   </div>
 </div>
 <p class="note">Values are the average result per £10 bet for each option, worked out for your table rules. Aim for 95%+ on Tricky.</p>
@@ -503,7 +507,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 </div>
 <div class="two">
   <div><div class="tbl dtbl qb" id="qcard"></div></div>
-  <div><div class="qo" id="qopts"></div><div class="fb" id="qfb">Pick an answer.</div><button class="btn pri" data-k="qnx" id="qnx" style="width:100%;margin-top:8px" hidden>Next question</button></div>
+  <div><div class="qo" id="qopts"></div><div class="fbw" id="qfbw"><div class="fb" id="qfb">Pick an answer.</div><button class="btn pri" data-k="qnx" id="qnx" style="width:100%;margin-top:8px" hidden>Next question</button></div></div>
 </div>
 <p class="note">Payout questions train you to check the croupier pays you right. Answers are your result for the spin: wins minus the bets you lost.</p>
 </section>
@@ -709,6 +713,7 @@ function Engine(u,R,cond,known){
   }
   return{options:options,stand:stand,hit:hit,dbl:dbl,canDbl:canDbl,split:split,D:D};
 }
+function fbOn(id,on){var w=$(id);if(on){var n=document.querySelector('.nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}w.classList.toggle('on',on)}
 function bestAct(o){var b=null;for(var k in o)if(b===null||o[k]>o[b]+1e-12)b=k;return b}
 // overall player return with perfect play (fraction of initial bet)
 function houseEdge(R){
@@ -1164,7 +1169,7 @@ function drShow(){
   $('dr_d').innerHTML=cH(DR.d);$('dr_p').innerHTML=DR.p.map(cH).join('');$('dr_t').textContent=tl(DR.p);
   document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=DR.o[b.dataset.v]===undefined});
   $('fb').className='fb';$('fb').textContent=DR.p.length>2?'Hand continues. Pick the best play.':'Dealer shows '+upName(rv(DR.d.r))+'. Pick the best play.';
-  $('drnx').hidden=true;DR.locked=false;
+  $('drnx').hidden=true;fbOn('fbw',false);DR.locked=false;
 }
 function drUpd(){$('d_sc').textContent=DS.c+'/'+DS.n;$('d_pc').textContent=DS.n?Math.round(DS.c/DS.n*100)+'%':'-';$('d_st').textContent=DS.st;$('d_ct').textContent='£'+DS.cost.toFixed(2);ls('ct_t',DS)}
 function drAnswer(a){
@@ -1182,7 +1187,7 @@ function drAnswer(a){
   DR.next=null;
   if(a==='H'&&DR.best==='H'){var np=DR.p.concat([draw()]),t=info(np);if(t.t<21){DR.next=np;$('drnx').textContent='Next card'}else{$('fb').innerHTML+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>';$('drnx').textContent='Next hand'}}
   else $('drnx').textContent='Next hand';
-  $('drnx').hidden=false;drUpd();
+  $('drnx').hidden=false;fbOn('fbw',true);drUpd();
 }
 
 // ---------- blackjack guide: chart, progress, rules
@@ -1434,13 +1439,13 @@ function newQ(){
   }
   $('qcard').innerHTML=Q.html;
   $('qopts').innerHTML=Q.opts.map(function(o){return'<button class="btn" data-k="qa" data-v="'+o+'">'+o+'</button>'}).join('');
-  $('qfb').className='fb';$('qfb').textContent='Pick an answer.';$('qnx').hidden=true;Q.done=false;
+  $('qfb').className='fb';$('qfb').textContent='Pick an answer.';$('qnx').hidden=true;fbOn('qfbw',false);Q.done=false;
 }
 function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
   document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
   $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?'<b class="g">✓ Correct.</b> ':'<b class="b">✗ It\'s '+Q.ans+'.</b> ')+'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>';
-  $('qnx').hidden=false;qUpd();
+  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();
 }
 
 // ---------- visit: date, checklist, tracker
