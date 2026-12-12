@@ -311,8 +311,45 @@ details.pan summary{font-weight:800;cursor:pointer}
 #s_rp .rstrip .rtog button{width:34px;height:30px;font-size:15px}
 #s_bp .lvlpop{top:12px;left:8px}
 #s_bp .lvlpop>button{font-size:12px;line-height:18px}
-@media (orientation:portrait) and (max-height:780px){#s_bp .zone{height:100px}#s_bp .mine{height:188px}}
+@media (max-width:699px) and (orientation:portrait){
+#s_bp .two,#s_rp .two{min-height:0}
+#s_bp .two>div:first-child,#s_rp .two>div{min-height:0}
+#s_bp #tbl{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#s_bp .zone{flex:0 1 110px;height:auto;min-height:78px}
+#s_bp .seats{flex:none}
+#s_bp .mine{flex:1 1 190px;height:auto;min-height:0}
+#s_rp .laywrap{flex:1 1 0;min-height:0;overflow:hidden}
+#s_rp .lay{grid-auto-rows:minmax(0,1fr);min-height:0}
+#s_rp .track{min-height:0!important}
+#s_bp #tbl{container-type:size}
+@container (max-height:470px){
+ #s_bp .zone{flex-basis:96px;min-height:0}
+ #s_bp .zone .cards{--cw:44px}
+ #s_bp .mine .cards{--cw:46px!important}
+ #s_bp .arc{margin:4px 0 2px}
+ #s_bp .seats{margin:8px 0 4px}
+ #s_bp .mine .chip{width:34px;height:34px;font-size:10px}
+}
+@container (max-height:380px){
+ #s_bp .zone{flex-basis:78px}
+ #s_bp .zone .cards{--cw:36px}
+ #s_bp .mine .cards{--cw:36px!important}
+ #s_bp .arc{display:none}
+ #s_bp .seat{min-height:76px}
+ #s_bp .seat .cards{--cw:22px}
+ #s_bp .tot{font-size:12px;margin-top:3px}
+ #s_bp .mine .chip{width:30px;height:30px;font-size:9px}
+}
+@container (max-height:320px){
+ #s_bp .zone{flex:0 0 74px}
+ #s_bp .zone .cards{--cw:30px}
+ #s_bp .seats{margin:6px 0 2px}
+ #s_bp .seat{min-height:66px;padding-top:3px}
+ #s_bp .mine .cards{--cw:32px!important}
+}
+}
 #ctl [data-k=deal],#ctl [data-k=chg]{font-size:16px}
+#ctl .acts .btn{padding:0;height:49px;font-size:16px}
 .bchips,#s_rp .rbar{height:46px;box-sizing:content-box}
 .bchips .note,#s_rp .rbar .t{font-size:11.5px;line-height:1.35;max-height:46px;overflow:hidden}
 @media (orientation:landscape) and (max-height:600px),(min-width:700px){#s_rp .two{display:block}#s_rp .two>div{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}#s_rp .laywrap{grid-column:1;grid-row:1/3}#s_rp .rbar{grid-column:2;grid-row:1;margin:0 0 14px}#s_rp .row3{grid-column:2;grid-row:2;margin:0;align-self:start}}
@@ -823,10 +860,10 @@ var CM='bet';
 function renderCtl(){
   var p=G.phase,bet=p==='bet',act=p==='act',o=G.opts||{},h='';
   if(p==='bet'||p==='done'||p==='broke')CM='bet';else if(p!=='busy')CM='act';
-  if(CM==='act'){h+='<div class="acts">'+['H','S','D','P'].map(function(a){return'<button class="btn" data-k="in" data-v="'+a+'"'+(act&&o[a]!==undefined?'':' disabled')+'>'+NAME[a]+'</button>'}).join('')+'</div>';
-  if(SET.level==='coach')h+='<button class="btn" data-k="hint" style="width:100%;margin-top:6px;font-weight:600"'+(act?'':' disabled')+'>💡 Hint</button>';
+  if(CM==='act'){h+=SET.level==='coach'?'<button class="btn" data-k="hint" style="width:100%;height:46px;padding:0;font-weight:600"'+(act?'':' disabled')+'>💡 Hint</button>':'<div style="height:46px"></div>';
+  h+='<div class="acts" style="margin-top:14px">'+['H','S','D','P'].map(function(a){return'<button class="btn" data-k="in" data-v="'+a+'"'+(act&&o[a]!==undefined?'':' disabled')+'>'+NAME[a]+'</button>'}).join('')+'</div>';
   }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">Tap a chip, then a spot on the table</span><div class="chips">'+[5,10,20,50].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet?'':' disabled')+'>£'+v+'</button>'}).join('')+'</div></div>';
-  var main=p==='broke'?'<button class="btn pri" data-k="resetw">Reset to £200</button>':p==='done'?'<button class="btn pri" data-k="chg">New bet</button>':'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal · £'+(G.bet+extras())+'</button>';
+  var main=p==='broke'?'<button class="btn pri" data-k="resetw">Reset to £200</button>':p==='done'?'<button class="btn pri" data-k="chg">New bet</button>':'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>';
   h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+(bet&&(G.bet+extras())>0?'':' disabled')+'>Clear</button>'+main+'</div>';
   }$('ctl').innerHTML=h;
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
