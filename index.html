@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casino Trainer: Blackjack + Roulette</title>
+<title>Casino Trainer</title>
 <meta name="claude:search" content="Casino coaching app on a green felt table with equal blackjack and roulette sections. Play blackjack with practice chips against a dealer and virtual players while a coach explains every move, drill exact UK no-hole-card basic strategy, spin a European roulette wheel with a live coach that checks your bets, practise roulette payouts, with hints shown short, explained or with the maths. Like a blackjack trainer and roulette simulator app.">
 <style>
 :root{--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:#e0bf63;--line:rgba(255,255,255,.14);--pan:rgba(0,0,0,.26);--red:#ff8b82;--ok:#86e0ac;--spd:1;color-scheme:dark}
@@ -38,6 +38,14 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 #s_rp .lay{flex:1;grid-auto-rows:1fr}
 #s_rp .track{flex:1}
 #s_rp .rbar{margin:20px 0 14px}
+#s_bd .two,#s_rq .two{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-height:0}
+#s_bd .two>div:first-child,#s_rq .two>div:first-child{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#s_bd .dtbl,#s_rq .dtbl{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;container-type:size}
+#s_bd .two>div:last-child,#s_rq .two>div:last-child{flex:none}
+#s_bd .acts{margin-top:0!important}#s_rq .qo{margin-top:0}
+@container (max-height:300px){#s_bd .two .dtbl .cards{--cw:46px}#s_bd .two .dtbl .lab{margin-bottom:3px}#s_bd .two .dtbl .tot{margin-top:6px}}
+@container (max-height:230px){#s_bd .two .dtbl .cards{--cw:38px}#s_bd .two .dtbl .lab[style]{margin-top:8px!important}}
+@container (max-height:240px){#s_rq .two .qbets span{font-size:13px;padding:5px 8px}#s_rq .two .ball{width:42px;height:42px;font-size:18px}#s_rq .two .qb{font-size:15px}}
 #s_rp .row3{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -283,7 +291,6 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
     <button class="btn pri" id="drnx" data-k="drnx" style="width:100%;margin-top:8px" hidden>Next hand</button></div>
   </div>
 </div>
-<p class="note">Values are the average result per £10 bet for each option, worked out for your table rules. Aim for 95%+ on Tricky.</p>
 </section>
 
 <section id="s_bg" class="panel" hidden>
@@ -518,7 +525,6 @@ details.pan summary{font-weight:800;cursor:pointer}
   <div><div class="tbl dtbl qb" id="qcard"></div></div>
   <div><div class="qo" id="qopts"></div><div class="fbw" id="qfbw"><div class="fb" id="qfb">Pick an answer.</div><button class="btn pri" data-k="qnx" id="qnx" style="width:100%;margin-top:8px" hidden>Next question</button></div></div>
 </div>
-<p class="note">Payout questions train you to check the croupier pays you right. Answers are your result for the spin: wins minus the bets you lost.</p>
 </section>
 
 <section id="s_rg" class="panel" hidden>
