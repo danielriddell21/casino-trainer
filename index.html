@@ -84,9 +84,12 @@ body[data-scoin=silver] .tipk i{filter:saturate(.55) brightness(1.1)}body[data-s
 body[data-sce=dotted] .chip{border-style:dotted}
 body[data-sce=double] .chip{border:4px double #fff}
 body[data-sce=goldrim] .chip{border:3px solid #e0bf63!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.4)}
+#rot{display:none}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rot{position:fixed;inset:0;z-index:99999;background:#0a2a1c;color:#f3e7c0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 18px system-ui,sans-serif}#rot i{font-size:44px;font-style:normal}}
 </style>
 </head>
 <body>
+<div id="rot"><i>📱</i>Turn your phone upright</div>
 <div class="wrap">
 
 <style>
@@ -2271,6 +2274,7 @@ var ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,
 var EVEN={red:1,black:1,odd:1,even:1,low:1,high:1},PAY={red:1,black:1,odd:1,even:1,low:1,high:1,d1:2,d2:2,d3:2,c1:2,c2:2,c3:2};
 var BNAME={red:'Red',black:'Black',odd:'Odd',even:'Even',low:'1-18',high:'19-36',d1:'1st 12',d2:'2nd 12',d3:'3rd 12',c1:'Column 1',c2:'Column 2',c3:'Column 3'};
 var RB={},RSTK=[],RLAST=null,RCHIP=2,RSPIN=false,WANG=0,RSP=null,RHIST=ls('ct_rh')||[],RS=Object.assign({spins:0,net:0},ls('ct_rs')||{}),RSS=0,RLR=null,RLOSS=0;
+try{screen.orientation.lock('portrait').catch(function(){})}catch(e){}
 var LS=window.matchMedia('(orientation:landscape) and (max-height:600px),(min-width:900px)');
 function isRed(n){return REDS.indexOf(n)>=0}
 function ncls(n){return n===0?'zr':isRed(n)?'rd':'bk'}
