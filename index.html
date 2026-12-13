@@ -2410,7 +2410,7 @@ document.addEventListener('click',function(e){
       if(CHSEC==='P'){LK.t='pair';LK.v=c[0]}else if(CHSEC==='S'){LK.t='soft';LK.v=c[1]}else{LK.t='hard';LK.v=Math.max(8,Math.min(17,c[0]+c[1]))}LK.u=u;renderLookup();$('lkpop').hidden=false})();break;
     case'lkclose':$('lkpop').hidden=true;break;
     case'resetw':WALLET=200;saveW();if(G.phase==='broke'||G.phase==='done'||G.phase==='bet'){G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
-    case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_intro:1,ct_pmig:1,ct_srmig:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k])localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);location.reload();break;
+    case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_pmig:1,ct_srmig:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k])localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);location.reload();break;
     case'coin':takeCoin(v,b);break;
     case'reveal':if(REVR){var rr=REVR;REVR=null;rr()}break;
     case'cmno':$('cmod').hidden=true;break;
@@ -2477,7 +2477,7 @@ document.addEventListener('click',function(e){
 
 // ---------- start
 if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR[k]=w[1]>0&&w[2]<3?{b:0,d:today(),n:w[0],m:w[1]}:{b:1,d:today()+1,n:w[0],m:w[1]}});ls('ct_sr',SR);ls('ct_srmig',1)}
-if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}DAY=Object.assign(DAY,ls('ct_day')||{});PATH=Object.assign(PATH,ls('ct_path')||{});SHOP=Object.assign(SHOP,ls('ct_shop')||{});SHOP.eq=Object.assign({felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed'},SHOP.eq);document.body.insertAdjacentHTML('afterbegin',FMDEF);shopApply();PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){if(!ls('ct_intro'))introShow(0);else{streakLost();if(ls('ct_noask'))ls('ct_noask',null);else warmAsk();xq(function(){setTimeout(riskBanner,600)})}setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);PCOINS=ls('ct_coins')||[];var op=+(ls('ct_pend')||0);if(op>0){var pp=coinPos();PCOINS.push({id:'o'+Date.now(),a:op,x:pp.x,y:pp.y});ls('ct_pend',0);ls('ct_coins',PCOINS)}renderCoins();syncUI();
+if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}DAY=Object.assign(DAY,ls('ct_day')||{});PATH=Object.assign(PATH,ls('ct_path')||{});SHOP=Object.assign(SHOP,ls('ct_shop')||{});SHOP.eq=Object.assign({felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed'},SHOP.eq);document.body.insertAdjacentHTML('afterbegin',FMDEF);shopApply();PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){if(ls('ct_noask'))ls('ct_noask',null);else if(!ls('ct_intro'))introShow(0);else{streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})}setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);PCOINS=ls('ct_coins')||[];var op=+(ls('ct_pend')||0);if(op>0){var pp=coinPos();PCOINS.push({id:'o'+Date.now(),a:op,x:pp.x,y:pp.y});ls('ct_pend',0);ls('ct_coins',PCOINS)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
