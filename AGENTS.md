@@ -1,0 +1,120 @@
+# Casino Trainer: notes for agents
+
+A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step), served by GitHub Pages from the `trunk` branch root. A copy also lives as a claude.ai artifact.
+
+## Ground rules
+
+- Work on `trunk`. No branches or PRs.
+- Commits are authored by Dan Riddell. No AI mentions or co-author lines in commits, releases or files.
+- Every release gets a semver tag and a GitHub release with short bullet notes. Features bump the minor version, polish and fixes bump the patch.
+- Don't reformat `index.html`. It is dense on purpose: make small, exact edits.
+- Never commit secrets. The VAPID private key lives only in Cloudflare.
+- Ask before anything outward-facing: pushing, releases, publishing the artifact, Cloudflare changes.
+
+## Two copies of the app
+
+| Change | GitHub Pages | claude.ai artifact |
+|---|---|---|
+| Game rules, coaching, hints, drills | Yes | Yes |
+| UI, layout, wording, sounds, haptics | Yes | Yes |
+| Bug fixes and SonarQube fixes | Yes | Yes, where the code exists |
+| Push notifications, `PUSHCFG`, `?n=` links, the "Stay in the game" popup | Yes | No |
+| Service worker (`sw.js`), manifest, icons, Home Screen tags | Yes | No |
+| Cloudflare Worker (`worker/`) | Yes | No |
+| `claude:search` meta tag | No | Yes, keep it |
+
+The artifact has drifted from the repo. Patch it by matching content, never by line number or by pasting the whole file. After publishing, check it loads and plays.
+
+## App map
+
+Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`.
+
+| Area | What it is | Rules to keep |
+|---|---|---|
+| Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 a number and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
+| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). |
+| Guide | Lookup, Strategy, Progress and Instructions. | The strategy chart and the coach must agree. |
+| Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
+| Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
+| Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. |
+| Settings | Tabs: Table, Coach (play mode, hint detail, reminders), Feel (sounds, haptics, swipes, hand signals), Lab (drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
+
+## Coaching
+
+- Play modes: Coach shows hints and mistake checks, Score counts right moves silently, Clean shows nothing.
+- Hint detail (Short, Why, Maths) applies to both games. Short gives the answer, Why adds the reason, Maths adds the numbers.
+- Stake advice is about 5% of the pot a spin or hand; the coach warns above 10% and, in Coach mode, asks with the big-bet panel.
+
+## Settings and what they change
+
+Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anything new must respect these:
+
+| Setting | Values (default first) | When it is... |
+|---|---|---|
+| Table rules (`RULES`) | 8 decks, no peek, stands soft 17, double any, double after split, continuous shuffle | Changed: the house edge, strategy chart, coach and drills all follow it. |
+| Zero on even-money bets (`partage`) | Half back, Lose all | Half back: zero returns half of red/black, odd/even and high/low; the coach and payouts include it. |
+| Other players (`nbots`, `seat`, `bots`) | 2, middle, Pro and Hunch player | 0: no bot seats. Seat sets the order you act in. |
+| Play mode (`level`) | Coach, Score, Clean | Coach: tips, mistake checks and the big-bet panel. Score: grade after each hand or spin, no hints. Clean: no hints or grades. |
+| Hint detail (`detail`) | Why, Short, Maths | Changes how much every hint says, in both games and the payout quiz. |
+| Explain other players (`explain`) | Every move, Mistakes, Off | Off: bots play without pausing. |
+| Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
+| Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
+| Sounds (`snd`) | If no haptics, Always, Off | Game sounds only: cards dealt, ball spin and landing, chips for a win in Play, coins in Practice. If no haptics: they play only when the phone can't vibrate or haptics are off. |
+| Swipe gestures (`swipe`) | On, Off | Off: no swiping between pages, tabs or panels. |
+| Casino hand signals (`sig`) | Off, On | On: tap your cards to hit, swipe across to stand, in Play and Practice. |
+| Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
+| Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
+| Practice coins (`xcol`) | Off, On | On: right answers drop coins to tap and collect; off, they go straight to the pot. |
+| Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
+| Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
+
+## State
+
+- Everything lives in `localStorage` under `ct_*` keys through `ls()`. Keep existing key names: players' progress depends on them, and Settings → Lab → Move my progress copies every `ct_*` key.
+- Change a stored shape with a one-off migration flag (as `ct_srmig` and `ct_pmig` do), not by renaming the key.
+
+## Layout
+
+- Pages are fixed size with no scrolling. Test at 393x737 (iPhone).
+- Keep blackjack and roulette aligned: same header, stats row, table frame, chip bar and button row, with the same wording where the meaning is the same. Blocks keep a fixed size so switching games or states doesn't shift anything (wallet pill 94px, chip bar 46px, button row 49px).
+- Keep on-screen text short: one line where possible, and don't wrap a line that would fit.
+- The header holds the game switch, wallet, play-mode icon (Coach, Score, Clean) and settings. Don't put controls on the tables that belong in the header.
+
+## In-game messages
+
+Pick the lightest one that does the job.
+
+| Type | Looks like | Use for | Goes away |
+|---|---|---|---|
+| Popup | Centred card over a dimmed page | Things that need an answer before play: intro, the notifications ask, daily wheel | Only when answered |
+| Tip | Card at the top inside the table, gold label (Result, Coach, Spin, Dealer, Table) | Information: results, hints, warnings | After 4 seconds, or on tap |
+| Panel | Card at the bottom of the table with two buttons | A choice mid-play: mistake check ("Keep stand / Use hit"), big bet, tipping the dealer | When a button is tapped or the next hand or spin starts |
+| Toast | Small gold pill under the header | Rewards and short status: coins, sale started | After about 3 seconds |
+
+- In panels the recommended action is the gold (primary) button, on the right.
+- Tips and panels are body-level elements positioned over the table, so the table's own stacking can't hide them.
+
+## Dark patterns
+
+The app copies casino tricks on purpose, so players learn to recognise them. Keep them within these limits:
+
+- Only practice chips are ever at stake. Nothing involves real money.
+- Never state something false about the odds. A trick may imply luck but must not claim it. Example: tipping the dealer starts a "Feeling lucky" glow for 3 hands or spins, and the odds don't change.
+- Always offer a way out. The notifications popup has Skip next to Continue, and the phone's own permission prompt is the real consent.
+- Coaching must stay honest. The coach tells players the truth (zero is the house edge, streaks don't matter, keep stakes at about 5% of the pot) even when a trick nearby suggests otherwise.
+- Add new tricks only when asked, and list them here.
+
+Current tricks: dealer tipping with "Feeling lucky", the "Continue" wording on the notifications popup, flash sales and coin expiry in the shop.
+
+## Push notifications
+
+- Settings has one on/off switch. The Cloudflare Worker chooses the times, with a daily cap and quiet hours.
+- The page needs `PUSHCFG` (Worker address and public VAPID key) and only offers notifications in the Home Screen app.
+- The "Stay in the game" popup asks once: new users see it after the intro, existing users on their next open if they never decided.
+- Worker setup and its env vars are in `worker/README.md`. To send a test notification, add `"test":true` to a phone's KV entry.
+
+## Testing
+
+- Worker: `node --test worker/test.mjs`.
+- Page: drive it with Playwright at 393x737 and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
+- After a push, check SonarCloud has no new issues and the live site serves the new commit.
