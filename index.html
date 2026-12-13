@@ -12,7 +12,6 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Casino Trainer</title>
-<meta name="claude:search" content="Casino coaching app on a green felt table with equal blackjack and roulette sections. Play blackjack with practice chips against a dealer and virtual players while a coach explains every move, drill exact UK no-hole-card basic strategy, spin a European roulette wheel with a live coach that checks your bets, practise roulette payouts, with hints shown short, explained or with the maths. Like a blackjack trainer and roulette simulator app.">
 <style>
 :root{--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:#e0bf63;--line:rgba(255,255,255,.14);--pan:rgba(0,0,0,.26);--red:#ff8b82;--ok:#86e0ac;--spd:1;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -435,7 +434,6 @@ details.pan summary{font-weight:800;cursor:pointer}
 .msv{width:100%;height:auto;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
 #shop{z-index:52}
 .sadm{font-size:46px;text-align:center}.crack{position:relative;text-align:center;font-size:64px;filter:grayscale(.6);margin:-4px 0 2px}.crack b{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 2px 4px #000}.crack::after{content:'';position:absolute;left:50%;top:8%;width:3px;height:80%;background:linear-gradient(#000,transparent);transform:rotate(18deg);opacity:.7}
-.rivc{margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--mut);font-size:13px}
 .salet{position:absolute;top:6px;right:6px;background:#c33;color:#fff;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:6px}.shi s{color:var(--mut);margin-right:4px}
 .shg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.shi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);text-align:left;position:relative}.shi.eq{border-color:var(--gold)}.shi small{color:var(--mut)}.shi.eq small{color:var(--gold)}.sws1{width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.sws1.tt{display:grid;place-items:center;background:rgba(0,0,0,.3);font-weight:900;color:var(--gold)}
 .cfx{position:fixed;z-index:90;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:cfx 1.4s cubic-bezier(.2,.7,.4,1) forwards}.cfx.sparks{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px #ffd76a}.cfx.fireworks{width:5px;height:5px;border-radius:50%;box-shadow:0 0 6px currentColor}
@@ -1025,6 +1023,7 @@ function renderSet(){
     var ld={coach:'Hints and warnings as you play',score:'Graded after each hand or spin',clean:'Just play, no help'}[val('s_lvl')];
     h+=grp('',[pills('s_lvl',[['coach','💡 Coach'],['score','✓ Score'],['clean','♠ Clean']],'Play mode',ld,1),pills('s_det',[['short','Short'],['why','Why'],['maths','Maths']],'Hint detail','How much each hint explains',1),pills('s_exp',[['all','Every move'],['mistakes','Mistakes'],['off','Off']],'Explain other players','Pause to show what they did',1)],'Applies to blackjack and roulette.');
     h+=grp('Daily',['<div class="srw stk"><div class="l"><b>Daily goal</b><small>Correct answers a day to keep your streak</small></div><div class="pls">'+[10,20,40].map(function(g){return'<button data-k="dgoal" data-v="'+g+'"'+(DAY.goal===g?' class="on"':'')+'>'+g+'</button>'}).join('')+'</div></div>'],'Your streak grows each day you hit the goal or finish the warm-up. 3 days: 1.5× coins. 7 days: 2× coins. Warm-up doubles coins for 15 min (max 3×).');
+    h+=pushRows();
   }else if(STAB==='feel'){
     h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics',CANVIB?'Vibrates on taps, wins and losses':'iPhone: taps only'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Chips, ball, wins. Needs ringer on',1),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels'),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
   }else{
@@ -1245,6 +1244,7 @@ var BGOT=null,BCT=0;
 function badgeCheck(){if(!BGOT)BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-BCT<800)return;BCT=now;
   BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&BGOT.indexOf(b[1])<0){BGOT.push(b[1]);ls('ct_bdg',BGOT);var t=document.createElement('div');t.className='dtoast';t.style.borderColor='var(--gold)';t.style.color='var(--gold)';t.innerHTML='🏅 Badge: '+b[0]+' '+b[1];document.body.appendChild(t);setTimeout(function(){t.remove()},2800);haptic('win')}})}
 var PMON=0;
+function boostLbl(s){if(Date.now()<DAY.dbl){return'boosted'}if(s>=7){return'7-day boost'}if(s>=3){return'3-day boost'}return'no boost'}
 function profRender(){if(!BGOT)BGOT=ls('ct_bdg')||[];var s=curStreak(),m=coinMult(),d=new Date(),y=d.getFullYear(),mo=d.getMonth()+PMON;var f=new Date(y,mo,1),yy=f.getFullYear(),mm=f.getMonth(),dim=new Date(yy,mm+1,0).getDate(),st=(f.getDay()+6)%7,td=today();
   function dn(dd){var x=new Date(yy,mm,dd);return Math.floor((x.getTime()-x.getTimezoneOffset()*60000)/86400000)}
   var cal='<div class="cal"><div class="calh"><button class="btn dq" data-k="pmon" data-v="-1">‹</button><b>'+f.toLocaleString('en-GB',{month:'long',year:'numeric'})+'</b><button class="btn dq" data-k="pmon" data-v="1"'+(PMON>=0?' disabled':'')+'>›</button></div><div class="calg">'+['M','T','W','T','F','S','S'].map(function(x){return'<i>'+x+'</i>'}).join('')+'<span></span>'.repeat(st);
@@ -1253,7 +1253,7 @@ function profRender(){if(!BGOT)BGOT=ls('ct_bdg')||[];var s=curStreak(),m=coinMul
   if(cur>=30)days=[3,7,14].concat(days);
   var ms=days.slice(-4).map(function(d){var got=DAY.ms[d],t=MI[msType(d)];return'<div class="msi'+(got?' got':'')+'"><b>'+(got?t[0]:'🎁')+'</b><span>Day '+d+'</span><small>'+(got?t[1]:'Surprise')+'</small></div>'}).join('');
   var bd=BADGES.map(function(b){var got=BGOT.indexOf(b[1])>=0;return'<div class="bdg'+(got?' got':'')+'"><b>'+b[0]+'</b><span>'+b[1]+'</span><small>'+b[2]+'</small></div>'}).join('');
-  var ttl=SHOPI.title.it.filter(function(x){return x[0]===SHOP.eq.title})[0][1];$('profbody').innerHTML='<div style="text-align:center;margin:0 0 8px"><span class="dmul" style="font-size:13px">'+ttl+'</span></div><button class="btn pri" data-k="shop" style="width:100%;margin:0 0 10px">🛍 Shop: felt, cards, chips & more'+(saleGet()?' · <b>SALE '+saleLeft()+'</b>':'')+'</button><div class="rivc">😏 <b>'+RIVAL.n+'</b> · 🔥 '+rivalStreak()+' streak · '+rivalToday()+' right today</div><div class="phead"><div><small>Practice pot</small><b>'+gbp(WALLET)+'</b></div><div><small>Streak</small><b>🔥 '+s+'</b><small>Best '+DAY.best+'</small></div><div><small>Coins</small><b>×'+m+'</b><small>'+(Date.now()<DAY.dbl?'boosted':s>=7?'7-day boost':s>=3?'3-day boost':'no boost')+'</small></div></div>'+
+  var ttl=SHOPI.title.it.find(function(x){return x[0]===SHOP.eq.title})[1];$('profbody').innerHTML='<div style="text-align:center;margin:0 0 8px"><span class="dmul" style="font-size:13px">'+ttl+'</span></div><button class="btn pri" data-k="shop" style="width:100%;margin:0 0 10px">🛍 Shop: felt, cards, chips & more'+(saleGet()?' · <b>SALE '+saleLeft()+'</b>':'')+'</button><div class="phead"><div><small>Practice pot</small><b>'+gbp(WALLET)+'</b></div><div><small>Streak</small><b>🔥 '+s+'</b><small>Best '+DAY.best+'</small></div><div><small>Coins</small><b>×'+m+'</b><small>'+boostLbl(s)+'</small></div></div>'+
    '<div class="gh">Practice days</div><div class="grp" style="padding:10px">'+cal+'</div>'+
    '<div class="gh">Streak rewards</div><div class="msl">'+ms+'</div><p class="note" style="margin:6px 4px 0">After day 30 a new surprise comes every 30 days. If your streak breaks, the rewards start again from day 3.</p>'+
    '<div class="gh">Badges · '+BGOT.length+'/'+BADGES.length+'</div><div class="bdgs">'+bd+'</div>'}
@@ -1387,7 +1387,7 @@ function evCheck(ok){if(!ok||!warmed()||STORM||UNIT||PLACE||WARM)return;EVN++;if
 function evToast(t){var e=document.createElement('div');e.className='dtoast';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2800);haptic('good')}
 function evMult(){var m=1;if(GOLD)m*=5;if(HOT>0)m*=2;return m}
 var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now()-T0>=5*60000}
-function evUse(ok){SESSN++;if(!SALECHK&&warmed()){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb)tb.classList.remove('golden')}if(ok&&HOT>0)HOT--;dayUI()}
+function evUse(ok){SESSN++;if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
 var TIPS=['Sit at third base (last seat) to see more cards before you act. It doesn\'t change the odds, but it gives you time to think.','Ask the dealer to explain anything. They\'d rather you ask than slow the game with a mistake.','Set a stop-win as well as a stop-loss. Leaving while up is the only way to keep a win.','If a table is fast, it\'s fine to say "one moment". Speed only costs you money.','Never put more chips on after the cards are dealt, except to double or split.','Colour up before you cash out: swap small chips for big ones at the table.','Free drinks slow your decisions. One drink max at the table.','Write your plan down before you play: budget, bet size, stop points.'];
 function pitTip(){var a=pr(3);xauto('<div class="fmhd">'+fm('happy',64)+'</div><div class="xh" style="text-align:center">The floor manager stops by</div><p>'+TIPS[rnd(TIPS.length)]+'</p><button class="btn pri" data-k="mscol" data-v="'+a+'" style="width:100%">Thanks (+£'+a+')</button>')}
 function coinRain(){var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(!tb)return;var L=document.createElement('div');L.className='rainl';tb.appendChild(L);var got=0;
@@ -1399,7 +1399,7 @@ function badgeNear(){var out=[];function w(pre){return wkStat(pre)}
   var s1=w(['H12','H13','H14','H15','H16']),s2=w(['S13','S14','S15','S16','S17','S18','S19','S20']),s3=w(['P1','P2','P3','P4','P5','P6','P7','P8','P9','P10']);
   out.push(['🌱 First steps',10-DS.c],['🪨 Stiff upper lip',s1[1]>=.9?100-s1[0]:99],['🂡 Soft touch',s2[1]>=.9?50-s2[0]:99],['✂️ Pair master',s3[1]>=.9?50-s3[0]:99],['🎯 Payout pro',RQ.st>=6?10-RQ.st:99]);
   return out.filter(function(x){return x[1]>0&&x[1]<=3})}
-var RIVN=0;function nudge(){if(warmed()&&RIVN<2&&Math.random()<.06){RIVN++;rivalPing();return}var td=today();DAY.nd=DAY.nd||{};if(DAY.ndd!==td){DAY.nd={};DAY.ndd=td}
+function nudge(){var td=today();DAY.nd=DAY.nd||{};if(DAY.ndd!==td){DAY.nd={};DAY.ndd=td}
   var left=DAY.goal-(DAY.cd===td?DAY.cnt:0);if((left===3||left===1)&&!DAY.nd['g'+left]){DAY.nd['g'+left]=1;evToast(left===1?'1 more for today\'s goal!':'3 more for today\'s goal');saveDay();return}
   var b=badgeNear()[0];if(b&&!DAY.nd[b[0]]){DAY.nd[b[0]]=1;saveDay();evToast(b[1]+' to go for '+b[0])}}
 function riskBanner(){var h=new Date().getHours(),td=today();if(h<18||DAY.last!==td-1||curStreak()<1)return;var left=DAY.goal-(DAY.cd===td?DAY.cnt:0);
@@ -1411,10 +1411,6 @@ function setTick(ok,coins){if(STORM||UNIT||PLACE||WARM||SUD)return;SETC.n++;if(o
   var due=srDue().length,nx=PATH.done.length<7?'<button class="btn" data-k="ustart" data-v="'+PATH.u+'" style="width:100%;margin-top:8px">📘 Next: Unit '+(PATH.u+1)+' · '+UNITS[PATH.u].n+'</button>':'';
   setTimeout(function(){xauto('<div class="xh">Set of 10 done</div><p><b>'+s.c+'/10</b> right · +£'+s.coins+'</p>'+(due?'<p class="note" style="margin:0 0 8px">'+due+' squares are due for review. Keep going to clear them.</p>':'')+'<button class="btn pri" data-k="xclose" style="width:100%">One more round</button>'+nx)},900)}
 /* ---------- dark patterns ---------- */
-var RIVAL={n:'Sam'};
-function rivalStreak(){return Math.max(2,curStreak()+1+(today()%2))}
-function rivalToday(){var c=DAY.cd===today()?DAY.cnt:0;return Math.min(DAY.goal+6,c+2+(today()%3))}
-function rivalPing(){if(Math.random()<.5)evToast(fm('smug',22)+' '+RIVAL.n+' just hit '+rivalToday()+' right today. You\'re on '+(DAY.cd===today()?DAY.cnt:0)+'.');else evToast(fm('smug',22)+' '+RIVAL.n+'\'s streak: 🔥 '+rivalStreak()+'. Yours: 🔥 '+curStreak()+'.')}
 function repairCost(){return 50*Math.pow(2,DAY.rep||0)}
 function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSeen===td)return;var lost=DAY.streak,canFix=DAY.last===td-2;DAY.lostSeen=td;saveDay();
   xauto('<div class="sadm">'+fm('sad',76)+'</div><div class="xh" style="text-align:center">The floor manager is disappointed</div><div class="crack">🔥<b>'+lost+'</b></div><p style="text-align:center">You threw away a <b>'+lost+'-day streak</b>. I thought we had something going.</p>'+
@@ -1447,6 +1443,42 @@ function pxIn(){xmod('<div class="xh">Paste progress code</div><p class="note" s
 function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(v.indexOf('CT1.')!==0)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object')throw 0}catch(e){$('pxe').hidden=false;return}
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0)localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(k.indexOf('ct_')===0&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+/* ---------- reminders (installed app only, needs the push service) ---------- */
+var PUSHCFG={url:'https://casino-trainer-push.cloudflare-vu79m.workers.dev',key:'BCAeZ1YndbjaqxZHt0taPuyGuP7CCcNH1bWw-N7nuN8q8LSRiX20SsEbjCgIE-3p-YBJpFdgMoyyjk9Pnb0lDNc'},PSUB=null,PLAST=null,PT=0,PUSHN=new Set(['warmup','streak','comeback','lost','milestone','shop','coins']),NH=pushHint();
+function pushOK(){return !!(PUSHCFG.url&&PUSHCFG.key&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)))}
+function pushShow(){return !!PUSHCFG.url&&!!PUSHCFG.key}
+function pkey(s){var p='='.repeat((4-s.length%4)%4),b=atob((s+p).replaceAll('-','+').replaceAll('_','/'));return Uint8Array.from(b,function(c){return c.codePointAt(0)})}
+function pint(v){return Math.trunc(+v)||0}
+function pushState(){if(!pushOK()){return Promise.resolve(null)}return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).catch(function(){return null})}
+function pushPost(path,body){return fetch(PUSHCFG.url+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})}
+function pushBody(sub){var now=Date.now(),wk=7*864e5,exp=PCOINS.map(function(c){return (c.ts||now)+wk}).filter(function(t){return t>now}).sort(function(a,b){return a-b});
+  return{sub:sub.toJSON(),tz:new Date().getTimezoneOffset(),last:pint(DAY.last),streak:pint(DAY.streak),rep:pint(DAY.rep),coinExp:exp.length?exp[0]:null,coinN:exp.filter(function(t){return t<exp[0]+864e5}).length,own:Object.keys(SHOP.own).filter(function(k){return SHOP.own[k]})}}
+function saleSet(s){if(!s||!SHOPI[s.c]||typeof s.id!=='string'||!Number.isInteger(s.pct)||s.pct<30||s.pct>50||!(s.until>Date.now()&&s.until<Date.now()+4*3600000)){return}
+  var it=SHOPI[s.c].it.find(function(x){return x[0]===s.id});if(!it||it[2]<=0||owned(s.c,s.id)||saleGet()){return}
+  ls('ct_sale',{c:s.c,id:s.id,pct:s.pct,until:s.until});if(!$('shop').hidden){shopRender()}}
+function pushSync(force){if(!pushOK()){return}
+  pushState().then(function(sub){PSUB=!!sub;if(!sub){return null}var b=pushBody(sub),sig=JSON.stringify(b);if(!force&&sig===PLAST){return null}PLAST=sig;return pushPost('/sync',b)})
+   .then(function(r){if(!r){return null}if(!r.ok){throw new Error('sync')}return r.json()})
+   .then(function(d){if(d){saleSet(d.sale)}}).catch(function(){PLAST=null})}
+function pushSoon(){if(!pushShow()){return}clearTimeout(PT);PT=setTimeout(pushSync,1500)}
+function pushOn(){if(!pushOK()){return}
+  Notification.requestPermission().then(function(p){if(p!=='granted'){throw new Error('denied')}return navigator.serviceWorker.ready})
+   .then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pkey(PUSHCFG.key)})})
+   .then(function(){PSUB=true;PLAST=null;pushSync(true);renderSet();haptic('good')})
+   .catch(function(e){evToast(e&&e.message==='denied'?'Reminders need notifications allowed in iPhone Settings':'Could not turn on reminders')})}
+function pushOff(){var s=null;return pushState().then(function(sub){s=sub;return sub?pushPost('/unsubscribe',{endpoint:sub.endpoint}):null}).catch(function(){return null})
+  .then(function(){return s?s.unsubscribe():null}).catch(function(){return null}).then(function(){PSUB=false;PLAST=null})}
+function pushRows(){if(!pushShow()){return''}
+  if(!pushOK()){return'<div class="grp"><div class="srw"><div class="l"><b>Reminders</b><small>Open the Home Screen app to turn these on</small></div></div></div>'}
+  if(PSUB===null){pushState().then(function(s){PSUB=!!s;renderSet()});return''}
+  return'<div class="gh">Reminders</div><div class="grp"><div class="srw"><div class="l"><b>Notifications</b><small>'+(PSUB?'On for this phone':'Warm-up, streak, coins and sales')+'</small></div><button class="btn" data-k="'+(PSUB?'pkoff':'pkon')+'">Turn '+(PSUB?'off':'on')+'</button></div></div>'}
+/* notification taps open ./?n=<type> */
+function pushHint(){var n=null;try{var u=new URL(location.href);n=u.searchParams.get('n');if(n!==null){u.searchParams.delete('n');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){n=null;console.warn('Notification link ignored',e)}return PUSHN.has(n)?n:null}
+function pushWarm(n){return n==='warmup'||n==='streak'||n==='comeback'}
+function pushGo(n){if(n==='shop'){shopRender();$('shop').hidden=false}else if(n==='coins'){NAV.v='prac';show()}else if(n==='milestone'){PMON=0;BCT=0;badgeCheck();profRender();$('prof').hidden=false}else if(pushWarm(n)){warmAsk(true)}}
+(function(){try{localStorage.removeItem('ct_push')}catch(e){}var sd=saveDay;saveDay=function(){sd();pushSoon()};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){pushSync(true)}});
+  if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){var n=e.data&&e.data.n;if(PUSHN.has(n)){pushSync(true);xq(function(){pushGo(n)})}})}})();
 var GEARHELD=false;
 function gearOpen(){GEARHELD=false;var g=document.querySelector('.gear');g.classList.remove('hold','armed');$('cmod').hidden=false}
 
@@ -2108,7 +2140,7 @@ function renderR(){
   document.querySelectorAll('.rch').forEach(function(b){b.classList.toggle('on',+b.dataset.v===RCHIP)});
   $('rhist').innerHTML=RHIST.length?RHIST.map(function(n){return'<span class="'+ncls(n)+'">'+n+'</span>'}).join(''):'<small class="note" style="margin:0;font-size:11px">No spins yet</small>';
   $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+(RS.net>0?'g':RS.net<0?'b':'')+'">'+(RS.net<0?'-':RS.net>0?'+':'')+'£'+Math.abs(RS.net).toFixed(2)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,ec=(RS.ex||0)+((RS.st||0)-(RS.exst||0))*.027;return'<div><b class="'+(sp===null?'':sp>=80?'g':sp<50?'b':'')+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div><div><b>£'+ec.toFixed(2)+'</b>edge cost</div>'})();
-  var nb=!rTotal();$('rspin').disabled=RSPIN||nb;
+  var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});$('rspin').disabled=RSPIN||nb||lowb||rTotal()>WALLET;
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=RSPIN||nb});
   document.querySelectorAll('.rch').forEach(function(x){x.disabled=RSPIN});
 }
@@ -2427,7 +2459,7 @@ document.addEventListener('click',function(e){
     case'lkclose':$('lkpop').hidden=true;break;
     case'resetw':WALLET=200;saveW();if(G.phase==='broke'||G.phase==='done'||G.phase==='bet'){G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
     case'pxout':pxOut();break;case'pxcopy':pxCopy();break;case'pxin':pxIn();break;case'pxload':pxLoad();break;
-    case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_pmig:1,ct_srmig:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k])localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);location.reload();break;
+    case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_pmig:1,ct_srmig:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k])localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
     case'coin':takeCoin(v,b);break;
     case'reveal':if(REVR){var rr=REVR;REVR=null;rr()}break;
     case'cmno':$('cmod').hidden=true;break;
@@ -2488,13 +2520,15 @@ document.addEventListener('click',function(e){
     case'mscol':reward(+v,'Streak bonus',b);xclose();break;
     case'mwspin':wheelSpin(b);break;
     case'envopen':if(!b.classList.contains('open')){b.classList.add('open');haptic('good');setTimeout(function(){$('envtip').hidden=true;$('msok').hidden=false},700)}break;
+    case'pkon':pushOn();break;case'pkoff':pushOff().then(renderSet);break;
     case'dgoal':DAY.goal=+v;saveDay();renderSet();dayUI();break;
   }
 });
 
 // ---------- start
+function bootPops(){if(ls('ct_noask')){ls('ct_noask',null);return}if(!ls('ct_intro')){introShow(0);return}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}
 if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR[k]=w[1]>0&&w[2]<3?{b:0,d:today(),n:w[0],m:w[1]}:{b:1,d:today()+1,n:w[0],m:w[1]}});ls('ct_sr',SR);ls('ct_srmig',1)}
-if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}DAY=Object.assign(DAY,ls('ct_day')||{});PATH=Object.assign(PATH,ls('ct_path')||{});SHOP=Object.assign(SHOP,ls('ct_shop')||{});SHOP.eq=Object.assign({felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed'},SHOP.eq);document.body.insertAdjacentHTML('afterbegin',FMDEF);shopApply();PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){if(ls('ct_noask'))ls('ct_noask',null);else if(!ls('ct_intro'))introShow(0);else{streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})}setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);PCOINS=ls('ct_coins')||[];var op=+(ls('ct_pend')||0);if(op>0){var pp=coinPos();PCOINS.push({id:'o'+Date.now(),a:op,x:pp.x,y:pp.y});ls('ct_pend',0);ls('ct_coins',PCOINS)}renderCoins();syncUI();
+if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',...SHOP.eq};document.body.insertAdjacentHTML('afterbegin',FMDEF);shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var op=Number(ls('ct_pend')||0);if(op>0){var pp=coinPos();PCOINS.push({id:'o'+Date.now(),a:op,x:pp.x,y:pp.y});ls('ct_pend',0);ls('ct_coins',PCOINS)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 newDrill();drShow();drUpd();qUpd();renderLvl();render();show();

@@ -11,6 +11,7 @@ Open the link in Safari on your iPhone, tap **Share → Add to Home Screen**, an
 - **Blackjack:** UK rules (8 decks, no hole card, dealer stands on soft 17). Play with practice chips, or drill every hand against an exact strategy chart.
 - **Roulette:** European wheel with the Grosvenor half-back-on-zero rule. Spin, place bets, and practise working out payouts.
 - **Daily:** a short warm-up, a streak, and coins to spend on table cosmetics.
+- **Reminders:** optional notifications for the daily warm-up and a streak warning. See [worker/README.md](worker/README.md) to set up the service that sends them.
 
 Progress is saved in your browser and never leaves your device. To move it between copies of the app, use **⚙ → Move my progress**.
 
