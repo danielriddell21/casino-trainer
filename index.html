@@ -2699,7 +2699,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'cmno':$('cmod').hidden=true;break;
     case'earn':NAV.v='prac';show();break;
     case'dr':drAnswer(v);break;
-    case'drnx':if(UNIT&&UNIT.n>=10){unitEnd();newDrill();drShow();break}if(PLACE&&PLACE.i>=PLACE.keys.length){plcEnd();newDrill();drShow();break}if(WARM&&WARM.i>=10&&!DR.next){NAV.g='rl';NAV.v='prac';show();newQ();break}if(DR.next){DR={p:DR.next,d:DR.d};drEval()}else newDrill();drShow();break;
+    case'drnx':if(UNIT&&UNIT.n>=10){unitEnd();newDrill();drShow();break}if(PLACE&&PLACE.i>=PLACE.keys.length){plcEnd();newDrill();drShow();break}if(WARM&&WARM.i>=10&&!DR.next){NAV.g='rl';NAV.v='prac';show();newQ();ptWaitSet(false);break}if(DR.next){DR={p:DR.next,d:DR.d};drEval()}else newDrill();drShow();break;
     case'drweak':$('mode').value='weak';newDrill();drShow();NAV.v='prac';show();break;
     case'rb':if(RBT!=='n'&&v[0]==='n'){insideTap(+v.slice(1));break}if(SPL!==null){splClear();document.querySelectorAll('#lay .sel,#lay .cand').forEach(function(x){x.classList.remove('sel','cand')})}placeR(v);break;
     case'qkey':if(Q.done)break;if(v==='⌫'){qkSet(QKEY.slice(0,-1))}else if(v==='OK'){if(QKEY)qAnswer(QKEY,null);break}else if(QKEY.length<5){qkSet(QKEY+v)}$('kpv').textContent='£'+QKEY;break;
