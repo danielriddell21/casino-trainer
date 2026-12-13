@@ -1130,9 +1130,9 @@ function coinMult(){var s=curStreak(),m=s>=7?2:s>=3?1.5:1;if(Date.now()<DAY.dbl)
 function pr(a){return Math.round(a*coinMult())}
 function creditDay(why){var td=today();if(DAY.last===td)return false;DAY.streak=DAY.last===td-1?DAY.streak+1:1;if(DAY.streak===1)DAY.ms={};DAY.last=td;DAY.best=Math.max(DAY.best,DAY.streak);if(DAY.hist.indexOf(td)<0)DAY.hist.push(td);DAY.hist=DAY.hist.slice(-400);saveDay();dayUI();
   var s=DAY.streak,mk=[3,7,14,30].indexOf(s)>=0||(s>30&&s%30===0);setTimeout(function(){if(mk&&!DAY.ms[s]){DAY.ms[s]=1;saveDay();xq(function(){milestone(s)})}else if(why!=='warm')toastDay(why)},why==='warm'?0:700);return true}
-function goalTick(){var td=today();if(DAY.cd!==td){DAY.cd=td;DAY.cnt=2}DAY.cnt++;saveDay();dayUI();if(DAY.cnt===DAY.goal)creditDay('goal')}
+function goalTick(){var td=today();if(DAY.cd!==td){DAY.cd=td;DAY.cnt=0}DAY.cnt++;saveDay();dayUI();if(DAY.cnt===DAY.goal)creditDay('goal')}
 function toastDay(why){var t=document.createElement('div');t.className='dtoast';t.innerHTML=(why==='goal'?'🎯 Daily goal hit!':'✅ Warm-up done!')+' 🔥 '+DAY.streak+(DAY.streak===1?' day':' days');document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
-function dayUI(){var td=today(),c=DAY.cd===td?DAY.cnt:2,yd=yday(),g=DAY.goal,pc=Math.min(1,c/g),s=curStreak(),m=coinMult(),h=
+function dayUI(){var td=today(),c=DAY.cd===td?DAY.cnt:0,yd=yday(),g=DAY.goal,pc=Math.min(1,c/g),s=curStreak(),m=coinMult(),h=
   '<span class="dst1'+(DAY.last===td?' on':'')+'">🔥 '+s+'</span>'+
   '<span class="dring" style="--p:'+pc+'"><i></i><b>'+Math.min(c,g)+'/'+g+'</b></span>'+(yd&&(yd.bc+yd.qc)?'<span class="dyd">yday '+(yd.bc+yd.qc)+'</span>':'')+(HOT>0?'<span class="dhot">🔥×2 · '+HOT+'</span>':'')+(GOLD?'<span class="dhot" style="color:#ffd76a">✨×5</span>':'')+
   (m>1?'<span class="dmul">×'+m+(Date.now()<DAY.dbl?' ⏱':'')+'</span>':'')+
@@ -1394,7 +1394,7 @@ function badgeNear(){var out=[];function w(pre){return wkStat(pre)}
 var RIVN=0;function nudge(){if(warmed()&&RIVN<2&&Math.random()<.06){RIVN++;rivalPing();return}var td=today();DAY.nd=DAY.nd||{};if(DAY.ndd!==td){DAY.nd={};DAY.ndd=td}
   var left=DAY.goal-(DAY.cd===td?DAY.cnt:0);if((left===3||left===1)&&!DAY.nd['g'+left]){DAY.nd['g'+left]=1;evToast(left===1?'1 more for today\'s goal!':'3 more for today\'s goal');saveDay();return}
   var b=badgeNear()[0];if(b&&!DAY.nd[b[0]]){DAY.nd[b[0]]=1;saveDay();evToast(b[1]+' to go for '+b[0])}}
-function riskBanner(){var h=new Date().getHours(),td=today();if(h<18||DAY.last!==td-1||curStreak()<1)return;var left=DAY.goal-(DAY.cd===td?DAY.cnt:2);
+function riskBanner(){var h=new Date().getHours(),td=today();if(h<18||DAY.last!==td-1||curStreak()<1)return;var left=DAY.goal-(DAY.cd===td?DAY.cnt:0);
   var e=document.createElement('button');e.className='rbn';e.dataset.k='riskgo';e.innerHTML='🔥 Your '+DAY.streak+'-day streak ends at midnight. <b>'+left+' right answers</b> or the warm-up saves it.';document.body.appendChild(e);setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},400)},7000)}
 function yday(){if(!DH)DH=ls('ct_dh')||{};var e=DH[today()-1];return e?e:null}
 /* ---------- one more round ---------- */
@@ -1405,8 +1405,8 @@ function setTick(ok,coins){if(STORM||UNIT||PLACE||WARM||SUD)return;SETC.n++;if(o
 /* ---------- dark patterns ---------- */
 var RIVAL={n:'Sam'};
 function rivalStreak(){return Math.max(2,curStreak()+1+(today()%2))}
-function rivalToday(){var c=DAY.cd===today()?DAY.cnt:2;return Math.min(DAY.goal+6,c+2+(today()%3))}
-function rivalPing(){if(Math.random()<.5)evToast(fm('smug',22)+' '+RIVAL.n+' just hit '+rivalToday()+' right today. You\'re on '+(DAY.cd===today()?DAY.cnt:2)+'.');else evToast(fm('smug',22)+' '+RIVAL.n+'\'s streak: 🔥 '+rivalStreak()+'. Yours: 🔥 '+curStreak()+'.')}
+function rivalToday(){var c=DAY.cd===today()?DAY.cnt:0;return Math.min(DAY.goal+6,c+2+(today()%3))}
+function rivalPing(){if(Math.random()<.5)evToast(fm('smug',22)+' '+RIVAL.n+' just hit '+rivalToday()+' right today. You\'re on '+(DAY.cd===today()?DAY.cnt:0)+'.');else evToast(fm('smug',22)+' '+RIVAL.n+'\'s streak: 🔥 '+rivalStreak()+'. Yours: 🔥 '+curStreak()+'.')}
 function repairCost(){return 50*Math.pow(2,DAY.rep||0)}
 function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSeen===td)return;var lost=DAY.streak,canFix=DAY.last===td-2;DAY.lostSeen=td;saveDay();
   xauto('<div class="sadm">'+fm('sad',76)+'</div><div class="xh" style="text-align:center">The floor manager is disappointed</div><div class="crack">🔥<b>'+lost+'</b></div><p style="text-align:center">You threw away a <b>'+lost+'-day streak</b>. I thought we had something going.</p>'+
@@ -1958,7 +1958,7 @@ function drAnswer(a){
   $('drnx').hidden=false;fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad')},30);unitAns(ok);plcAns(ok);warmStep();if(ok)goalTick();
   if(STORM){STORM.n++;if(ok){STORM.c++;STORM.combo++;STORM.coins+=pr(2);if(STORM.combo%5===0)STORM.end+=5000}else{STORM.combo=0;STORM.end-=10000}fbOn('fbw',!ok);var tb=document.querySelector('#s_bd .dtbl');tb.classList.remove('fg','fr');void tb.offsetWidth;tb.classList.add(ok?'fg':'fr');setTimeout(function(){if(STORM){newDrill();drShow()}},ok?220:1300);dayUI();return}
   if(SUD){if(ok)SUD.run++;else SUD.lives--;dayUI();if(SUD.lives<=0){setTimeout(sudEnd,900)}}
-  evUse(ok);var dwf=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=7&&!STORM&&!WARM&&!UNIT&&!PLACE;if(dwf)setTimeout(dailyWheel,1000);else{evCheck(ok);nudge();setTick(ok,ok?ramt:0)}if(ok&&DS.st%5===0)celebrate();
+  evUse(ok);var dwf=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!STORM&&!WARM&&!UNIT&&!PLACE;if(dwf)setTimeout(dailyWheel,1000);else{evCheck(ok);nudge();setTick(ok,ok?ramt:0)}if(ok&&DS.st%5===0)celebrate();
   if(ok){var ra=[ramt,DS.st%5===0?'🔥 '+DS.st+' in a row':''];if(SET.xcol==='on')addCoin(ra[0]);else reward(ra[0],ra[1],$('fb'))}
 }
 
@@ -2255,7 +2255,7 @@ function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok)tc[1]++;var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=dh();dq.qn++;if(ok)dq.qc++;dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
   document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
   $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?'<b class="g">✓ Correct.</b><span class="rwd">+£'+pr(RQ.st%5===0?12:2)*evMult()+(coinMult()*evMult()>1?' (×'+coinMult()*evMult()+')':'')+'</span> ':'<b class="b">✗ It\'s '+(Q.kp?'£':'')+Q.ans+'.</b> ')+'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>';
-  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(ok?(RQ.st%5===0?'win':'good'):'bad')},30);warmStep();if(ok)goalTick();var qam=pr(RQ.st%5===0?12:2)*evMult();evUse(ok);var dwq=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=7&&!WARM;if(dwq)setTimeout(dailyWheel,1000);else{evCheck(ok);nudge();setTick(ok,ok?qam:0)}if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
+  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(ok?(RQ.st%5===0?'win':'good'):'bad')},30);warmStep();if(ok)goalTick();var qam=pr(RQ.st%5===0?12:2)*evMult();evUse(ok);var dwq=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!WARM;if(dwq)setTimeout(dailyWheel,1000);else{evCheck(ok);nudge();setTick(ok,ok?qam:0)}if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
 }
 
 // ---------- visit: date, checklist, tracker
