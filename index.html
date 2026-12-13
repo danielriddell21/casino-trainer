@@ -1093,9 +1093,9 @@ function renderSet(){
     h+=grp('Daily',['<div class="srw stk"><div class="l"><b>Daily goal</b><small>Correct answers a day to keep your streak</small></div><div class="pls">'+[10,20,40].map(function(g){return'<button data-k="dgoal" data-v="'+g+'"'+(DAY.goal===g?' class="on"':'')+'>'+g+'</button>'}).join('')+'</div></div>'],'Your streak grows each day you hit the goal or finish the warm-up. 3 days: 1.5× coins. 7 days: 2× coins. Warm-up doubles coins for 15 min (max 3×).');
     h+=pushRows();
   }else if(STAB==='feel'){
-    h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics','Feel the fun'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Cards, ball and winnings',1),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels'),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
+    h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics','Feel the fun'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Cards, ball and winnings',1),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
   }else{
-    h+=grp('Experimental · tap moments',[sw('s_xdrop','Drop the ball','Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings')],'iPhone only buzzes when you tap, so these add a tap at big moments.');
+    h+=grp('Experimental',[sw('s_xdrop','Drop the ball','Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings'),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels')],'iPhone only buzzes when you tap, so the first three add a tap at big moments.');
     h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
   }
   body.innerHTML=h;
@@ -1701,7 +1701,7 @@ function upName(u){return u===1?'Ace':String(u)}
 var NAME={H:'Hit',S:'Stand',D:'Double',P:'Split'},VERB={H:'Hits',S:'Stands',D:'Doubles',P:'Splits'};
 
 // ---------- settings & state
-var DEF={level:'coach',detail:'why',nbots:2,bots:['pro','bad','avg','avg'],seat:'middle',coach:'warn',explain:'all',anim:'on',partage:true,xcol:'on'};
+var DEF={level:'coach',detail:'why',nbots:2,bots:['pro','bad','avg','avg'],seat:'middle',coach:'warn',explain:'all',anim:'on',partage:true,xcol:'on',swipe:'off'};
 var SET=Object.assign({},DEF,ls('ct_set')||{});
 var RULES=Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
 var WALLET=ls('ct_w');if(typeof WALLET!=='number')WALLET=200;
@@ -2189,8 +2189,9 @@ lkHold();
 var PTW=false,PTLAST='';
 function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var o=t.querySelector('.ptgo');if(!o){o=document.createElement('button');o.className='ptgo';o.dataset.k='ptgo';t.appendChild(o)}o.hidden=!on;if(on){o.innerHTML='<span class="tap">👆</span><span class="t">'+(SETC.n>0?'Resume':'Tap when you\'re ready')+'</span><span class="s">The clock starts when you tap.</span>'}})}
 function ptDone(){if(NAV.g==='bj'){return !!(DR&&DR.locked)}return !!(Q&&Q.done)}
-function ptGate(){if(STORM||SUD||ptDone()){return}if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
-function ptGo(){ptWaitSet(false);PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
+var PTG='';
+function ptGate(){if(STORM||SUD||ptDone()){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
+function ptGo(){PTG='';ptWaitSet(false);PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NAV.v==='prac'){ptGate()}});
 function ptReset(){PQ={t:Date.now(),lk:false,amt:null}}
 function ptFrac(){if(PTW){return 1}var e=(Date.now()-PQ.t)/1000;return Math.max(0,1-.25*Math.floor(e/5))}
@@ -2572,7 +2573,7 @@ var BTYPES=[['pro','Pro (perfect)'],['avg','Casual (some mistakes)'],['bad','Hun
 for(var bi=0;bi<4;bi++)$('s_b'+bi).innerHTML=BTYPES.map(function(t){return'<option value="'+t[0]+'">'+t[1]+'</option>'}).join('');
 function syncUI(){
   $('r_dk').value=RULES.decks;$('r_pk').value=RULES.peek?1:0;$('r_17').value=RULES.h17?1:0;$('r_db').value=RULES.dbl;$('r_das').value=RULES.das?1:0;$('r_cs').value=RULES.csm?1:0;
-  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'fallback';$('s_sig').value=SET.sig||'off';$('s_swp').value=SET.swipe||'on';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('zr').value=SET.partage?'1':'0';
+  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'fallback';$('s_sig').value=SET.sig||'off';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('zr').value=SET.partage?'1':'0';
   for(var i=0;i<4;i++){$('s_b'+i).value=SET.bots[i];$('bw'+i).hidden=i>=SET.nbots}
 }
 function rulesChanged(){if(typeof renderLookup==='function')renderLookup();

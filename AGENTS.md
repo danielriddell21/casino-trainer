@@ -42,7 +42,7 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
 | Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, floor managers. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. Floor managers unlock (units, streaks, badges) before they can be bought; the Pit boss is free, the default and the app icon. |
-| Settings | Tabs: Table, Coach (play mode, hint detail, reminders), Feel (sounds, haptics, swipes, hand signals), Lab (drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
+| Settings | Tabs: Table, Coach (play mode, hint detail, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
 
 ## Coaching
 
@@ -65,7 +65,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
 | Sounds (`snd`) | If no haptics, Always, Off | Game sounds only: cards dealt, ball spin and landing, chips for a win in Play, coins in Practice. If no haptics: they play only when the phone can't vibrate or haptics are off. |
-| Swipe gestures (`swipe`) | On, Off | Off: no swiping between pages, tabs or panels. |
+| Swipe gestures (`swipe`) | Off, On | On: swipe between pages, tabs and panels. Lives in Lab (experimental). |
 | Casino hand signals (`sig`) | Off, On | On: tap your cards to hit, swipe across to stand, in Play and Practice. |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
