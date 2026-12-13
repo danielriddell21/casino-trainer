@@ -1061,6 +1061,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g,true);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
+var APPV='1.3.2';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -1098,6 +1099,7 @@ function renderSet(){
     h+=grp('Experimental',[sw('s_xdrop','Drop the ball','Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings'),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels')],'iPhone only buzzes when you tap, so the first three add a tap at big moments.');
     h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
   }
+  h+='<div style="text-align:center;font-size:11px;opacity:.5;padding:14px 0 0">Casino Trainer v'+APPV+'</div>';
   body.innerHTML=h;
   body.querySelectorAll('.srw.mnu').forEach(function(r){var e=$(r.dataset.sel);r.appendChild(e);e.addEventListener('change',function(){setTimeout(renderSet,0)},{once:true})});
   var d=$('srules');if(d)d.addEventListener('toggle',function(){if(SROPEN!==d.open){SROPEN=d.open;var v=d.querySelector('summary .val');if(v)v.textContent=SROPEN?'Hide':'Show'}});

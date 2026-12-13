@@ -7,6 +7,7 @@ A blackjack and roulette trainer for iPhone. One static page (`index.html`, no b
 - Work on `trunk`. No branches or PRs.
 - Commits are authored by Dan Riddell. No AI mentions or co-author lines in commits, releases or files.
 - Every release gets a semver tag and a GitHub release with short bullet notes. Features bump the minor version, polish and fixes bump the patch.
+- The version shown at the bottom of Settings is `APPV` in `index.html`: bump it with each release.
 - Don't reformat `index.html`. It is dense on purpose: make small, exact edits.
 - Never commit secrets. The VAPID private key lives only in Cloudflare.
 - Ask before anything outward-facing: pushing, releases, publishing the artifact, Cloudflare changes.
