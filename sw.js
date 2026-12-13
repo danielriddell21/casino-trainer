@@ -1,5 +1,5 @@
 // Network first so updates arrive straight away; cache is the offline fallback.
-const CACHE = 'casino-trainer-v3';
+const CACHE = 'casino-trainer-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

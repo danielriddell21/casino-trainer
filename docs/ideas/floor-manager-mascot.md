@@ -2,18 +2,9 @@
 
 Make the floor manager a recurring character, the way Duolingo uses its owl.
 
-## Today
+## Done in v1.3.0
 
-He is a round yellow face with a top hat, drawn in `FMM` with four moods: happy, sad, smug and wow. He appears in the intro and notifications popup, the streak envelope, the "stops by" tip visit, the golden-hand and coin-rain toasts, the streak-lost popup and the tip thank-you.
-
-## Redesign
-
-Turn the emoji face into a person, keeping the top hat:
-
-- White skin, ears, hair at the sides of the hat, eyebrows, eyes, nose and mouth.
-- A collar and bow tie so he reads as casino staff.
-- Same four moods, plus any new ones below, drawn on the same face so he stays recognisable.
-- Still an inline SVG in `FMM`, sized by `fm(mood, px)`.
+The redesign shipped: eleven managers with nine moods, unlocked and bought in the shop (`docs/implemented/floor-manager.md`). The ideas below are about where he appears; the moods they need (wink, doubt, wince, watch, proud) already exist.
 
 ## Ideas
 
@@ -29,4 +20,3 @@ Turn the emoji face into a person, keeping the top hat:
 ## Open questions
 
 - Which ideas to build, and in what order.
-- How many expressions the redesign needs (one per idea above, at most).

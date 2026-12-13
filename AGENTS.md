@@ -23,6 +23,7 @@ Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipp
 | UI, layout, wording, sounds, haptics | Yes | Yes |
 | Bug fixes and SonarQube fixes | Yes | Yes, where the code exists |
 | Push notifications, `PUSHCFG`, `?n=` links, the "Stay in the game" popup | Yes | No |
+| Floor managers (`FMD`, the shop's Floor manager tab, unlock popups) | Yes | No, it keeps the original face |
 | Service worker (`sw.js`), manifest, icons, Home Screen tags | Yes | No |
 | Cloudflare Worker (`worker/`) | Yes | No |
 | `claude:search` meta tag | No | Yes, keep it |
@@ -40,7 +41,7 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 | Guide | Lookup, Strategy, Progress and Instructions. | The strategy chart and the coach must agree. |
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
-| Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. |
+| Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, floor managers. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. Floor managers unlock (units, streaks, badges) before they can be bought; the Pit boss is free, the default and the app icon. |
 | Settings | Tabs: Table, Coach (play mode, hint detail, reminders), Feel (sounds, haptics, swipes, hand signals), Lab (drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
 
 ## Coaching
@@ -108,7 +109,7 @@ The app copies casino tricks on purpose, so players learn to recognise them. Kee
 - Coaching must stay honest. The coach tells players the truth (zero is the house edge, streaks don't matter, keep stakes at about 5% of the pot) even when a trick nearby suggests otherwise.
 - Add new tricks only when asked, and list them here.
 
-Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, flash sales and coin expiry in the shop.
+Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, flash sales and coin expiry in the shop.
 
 ## Push notifications
 
