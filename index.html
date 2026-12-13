@@ -76,6 +76,11 @@ body[data-scoin=silver] .rcoin{background:radial-gradient(circle at 32% 28%,#fff
 body[data-scoin=rose] .rcoin{background:radial-gradient(circle at 32% 28%,#fff0ea 0,#f2bfae 22%,#d88f7c 52%,#a45f50 78%,#c47a68 100%)}
 body[data-scoin=ancient] .rcoin{background:radial-gradient(circle at 32% 28%,#e8d9a8 0,#b99a55 25%,#8a6a2e 55%,#4f3a14 85%,#6b5320 100%)}
 body[data-scoin=silver] .pcoin,body[data-scoin=silver] .flyk{filter:saturate(.55) brightness(1.1)}body[data-scoin=rose] .pcoin,body[data-scoin=rose] .flyk{filter:sepia(.3) saturate(1.4) hue-rotate(-18deg)}body[data-scoin=ancient] .pcoin,body[data-scoin=ancient] .flyk{filter:sepia(.6) brightness(.82) contrast(.92)}
+.chips.tipon,.rchips.tipon{gap:4px!important}.chips.tipon button:not(.tipk),.rchips.tipon .rch{width:34px;height:34px;min-width:34px;font-size:10px!important}
+.chips .tipk,.rchips .tipk{display:flex;align-items:center;width:auto;height:auto;min-width:0;padding:0;margin-right:2px;border:0;border-radius:0;background:none;box-shadow:none;opacity:1!important;aspect-ratio:auto;flex:none;cursor:pointer}
+.tipk i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 7px/1 system-ui;font-style:normal;color:#3b1d08;background:radial-gradient(circle at 35% 30%,#f2c49a,#c07a45 55%,#7c4320);box-shadow:inset 0 0 0 2px #0003,0 1px 3px #0009;margin-left:-6px}
+.tipk i:first-child{margin-left:0}.tipk i.m50{width:26px;height:26px;font-size:8px}
+body[data-scoin=silver] .tipk i{filter:saturate(.55) brightness(1.1)}body[data-scoin=rose] .tipk i{filter:sepia(.3) saturate(1.4) hue-rotate(-18deg)}body[data-scoin=ancient] .tipk i{filter:sepia(.6) brightness(.82) contrast(.92)}
 body[data-sce=dotted] .chip{border-style:dotted}
 body[data-sce=double] .chip{border:4px double #fff}
 body[data-sce=goldrim] .chip{border:3px solid #e0bf63!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.4)}
@@ -121,12 +126,14 @@ body[data-sce=goldrim] .chip{border:3px solid #e0bf63!important;box-shadow:inset
 .flyk.m25,.flyk.m50{width:16px;height:16px;background:radial-gradient(circle at 32% 28%,#fbd3ad 0,#e09a62 25%,#b86d36 60%,#7c4520 100%);box-shadow:inset 0 0 0 1.5px #8a5328,0 2px 4px rgba(0,0,0,.5)}
 .flyk.m1{background:radial-gradient(circle at 32% 28%,#fff 0,#e3e7ea 25%,#b4bcc2 60%,#7c858c 100%);box-shadow:inset 0 0 0 1.5px #7c858c,0 2px 4px rgba(0,0,0,.5)}
 .flyk.nt{width:30px;height:16px;border-radius:2px;background:linear-gradient(90deg,var(--nc) 0 22%,#efeee4 22% 78%,var(--nc) 78%);box-shadow:0 2px 4px rgba(0,0,0,.5)}
-.ptgo{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:inherit;background:rgba(4,16,10,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:0;width:100%;padding:0;color:inherit;font:inherit}
+.ptgo{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:inherit;background:rgba(4,16,10,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:0;width:100%;padding:0;color:#fff;font:inherit}
 .ptgo[hidden]{display:none}
 .ptgo .tap{width:86px;height:86px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(0,0,0,.35);animation:ptpl 1.4s ease-in-out infinite}
 @keyframes ptpl{50%{transform:scale(1.08)}}
 .ptgo .t{color:var(--gold);font-weight:800;font-size:19px;text-shadow:0 2px 6px #000}.ptgo .s{color:#e8efe9;font-size:14px;text-shadow:0 1px 4px #000}
 body.ptwait #s_bd [data-k=dr],body.ptwait #qopts button{opacity:.35;pointer-events:none}
+body.ptwait #s_bd .card,body.ptwait #qcard>:not(.ptgo):not(.ptbar):not(.coinl){visibility:hidden}
+body.ptwait #qcard{color:transparent}
 .pcoin.nw{animation:cdrop .35s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes cdrop{from{transform:translateY(-14px);opacity:0}}
 .flyk{position:fixed;z-index:60;width:20px;height:20px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 1.5px #b8922e,0 2px 4px rgba(0,0,0,.5)}
@@ -1847,11 +1854,16 @@ function favNext(){tipClose();var on=FAV>0;if(on){FAV--;ls('ct_fav',FAV)}documen
 function panShow(host,hd,txt,btns){var p=$('tpan');if(!p||!host){return}var r=host.getBoundingClientRect();
   p.innerHTML='<div class="hd">'+hd+'</div>'+txt+'<div class="row2">'+btns+'</div>';
   p.style.setProperty('--pl',Math.round(r.left+8)+'px');p.style.setProperty('--pr',Math.round(innerWidth-r.right+8)+'px');p.style.setProperty('--pb',Math.round(innerHeight-r.bottom+8)+'px');p.hidden=false}
-function tipAsk(net,host){var f=tipAmt();if(!(net>0&&f>0)){return}var a=f<1?Math.round(f*100)+'p':gbp(f);
+function tipAsk(net,host){if(net>0){tipPan(host)}}
+function tipPan(host){var f=tipAmt();if(f<=0){return}var a=f<1?Math.round(f*100)+'p':gbp(f);
   panShow(host,'Dealer','Tip the dealer '+a+'?','<button class="btn" data-k="tipno">Keep it</button><button class="btn pri" data-k="tip">Tip '+a+'</button>')}
 var RBOK=false;
 function rPlan(){return gbp(Math.max(2,Math.round(WALLET*.05)))}
 function tipClose(){var p=$('tpan');if(p)p.hidden=true}
+function tipBar(g){return g==='bj'?document.querySelector('#ctl .chips'):document.querySelector('#s_rp .rchips')}
+function tipIcons(f){return pieces(f).map(function(v){var p=Math.round(v*100);return'<i class="m'+p+'">'+p+'p</i>'}).join('')}
+function tipOne(g,ok,f){var bar=tipBar(g);if(!bar){return}var k=Math.round(f*100),on=k>0&&ok,b=bar.querySelector('.tipk');bar.classList.toggle('tipon',on);if(!on){if(b){b.remove()}return}if(b&&b.dataset.a===String(k)){return}if(!b){b=document.createElement('button');b.className='tipk';b.dataset.k='tipk';b.dataset.v=g;bar.insertBefore(b,bar.firstChild)}b.dataset.a=k;b.title='Tip the dealer '+k+'p';b.innerHTML=tipIcons(f)}
+function tipCoins(){var f=tipAmt();tipOne('bj',G.phase==='bet',f);tipOne('rl',!RSPIN,f)}
 function coachHd(){return G.phase==='bet'?'Table':'Coach'}
 function bjMain(p,bet){if(p==='broke'){return'<button class="btn pri" data-k="earn">Practice'+ARR+'</button>'}if(p==='done'){return'<button class="btn pri" data-k="chg">New bet</button>'}return'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>'}
 function dWord(d,dbj){if(d.t>21){return'busts'}return dbj?'has blackjack':'has '+d.t}
@@ -1869,7 +1881,7 @@ function renderCtl(){
   }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">'+gbp(tbT())+'</b><br><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
   var main=bjMain(p,bet);
   h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+(bet&&(G.bet+extras())>0?'':' disabled')+'>Clear</button>'+main+'</div>';
-  }$('ctl').innerHTML=h;
+  }$('ctl').innerHTML=h;tipCoins();
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
   $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+(GS.net>0?'g':GS.net<0?'b':'')+'">'+(GS.net<0?'-':GS.net>0?'+':'')+'£'+Math.abs(GS.net).toFixed(2)+'</b>net</div><div><b class="'+(gp===null||SET.level==='clean'?'':gp>=95?'g':gp<85?'b':'')+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div><div><b>'+'£'+(GS.cost||0).toFixed(2)+'</b>mistake cost</div>';
 }
@@ -2102,7 +2114,7 @@ function newDrill(){
   }while(++tries<400);
 }
 var PQ={t:Date.now(),lk:false,amt:null};
-setInterval(ptBar,250);
+setInterval(ptBar,250);setInterval(tipCoins,400);
 function lkHold(){var b=document.querySelector('.top .lvlpop.hlvl>button'),T=null,sx=0,sy=0;if(!b){return}
   function clr(){clearTimeout(T);T=null}
   b.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;clr();T=setTimeout(function(){T=null;var kill=function(ev){ev.stopImmediatePropagation();ev.preventDefault();document.removeEventListener('click',kill,true)};document.addEventListener('click',kill,true);setTimeout(function(){document.removeEventListener('click',kill,true)},600);document.querySelectorAll('.lvlpop.open').forEach(function(x){x.classList.remove('open')});lkOpen()},450)});
@@ -2111,8 +2123,9 @@ function lkHold(){var b=document.querySelector('.top .lvlpop.hlvl>button'),T=nul
 lkHold();
 var PTW=false,PTLAST='';
 function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var o=t.querySelector('.ptgo');if(!o){o=document.createElement('button');o.className='ptgo';o.dataset.k='ptgo';t.appendChild(o)}o.hidden=!on;if(on){o.innerHTML='<span class="tap">👆</span><span class="t">'+(SETC.n>0?'Resume':'Tap when you\'re ready')+'</span><span class="s">The clock starts when you tap.</span>'}})}
-function ptGate(){if(STORM||SUD||PQ.amt!==null){return}if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
-function ptGo(){ptWaitSet(false);PQ.t=Date.now();haptic('tap')}
+function ptDone(){if(NAV.g==='bj'){return !!(DR&&DR.locked)}return !!(Q&&Q.done)}
+function ptGate(){if(STORM||SUD||ptDone()){return}if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
+function ptGo(){ptWaitSet(false);PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NAV.v==='prac'){ptGate()}});
 function ptReset(){PQ={t:Date.now(),lk:false,amt:null}}
 function ptFrac(){if(PTW){return 1}var e=(Date.now()-PQ.t)/1000;return Math.max(0,1-.25*Math.floor(e/5))}
@@ -2610,6 +2623,7 @@ document.addEventListener('click',function(e){
     case'reveal':if(REVR){var rr=REVR;REVR=null;rr()}break;
     case'tip':tipDealer();break;
     case'tipno':tipClose();break;
+case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .laywrap'));break;
     case'rbigok':RBOK=true;spinR();break;
     case'cmno':$('cmod').hidden=true;break;
     case'earn':NAV.v='prac';show();break;
