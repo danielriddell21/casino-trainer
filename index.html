@@ -1027,7 +1027,7 @@ function chipFly(from,net){var w=document.getElementById('wal');if(SET.anim==='o
   for(var i=0;i<n;i++){chipOne(i,cx,cy,tx,ty,spd,w)}}
 function chipOne(i,cx,cy,tx,ty,spd,w){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*30,cls=i%2?'c5':'c2';c.className='flyc '+(i%3===0?'c10':cls);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);var dx=tx-(cx+jx),dy=ty-(cy+jy);
   c.animate([{opacity:1,transform:'translate(0,0) scale(.7)'},{opacity:1,transform:'translate('+(dx*.35)+'px,'+(dy*.35-40)+'px) scale(1.1)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:650*spd,delay:i*60*spd,easing:'ease-in'}).onfinish=function(){c.remove();sfx('chip');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120)}}
-var DSND=0;function dealSnd(){var n=Date.now();if(n-DSND<70){return}DSND=n;sfx('deal')}
+var DSND=0;function dealSnd(){if(PTW){return}var n=Date.now();if(n-DSND<70){return}DSND=n;sfx('deal')}
 function haptic(kind){
   if(GSND[kind])sfx(kind);
   if(SET.hap==='off')return;
@@ -2190,8 +2190,8 @@ var PTW=false,PTLAST='';
 function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var o=t.querySelector('.ptgo');if(!o){o=document.createElement('button');o.className='ptgo';o.dataset.k='ptgo';t.appendChild(o)}o.hidden=!on;if(on){o.innerHTML='<span class="tap">👆</span><span class="t">'+(SETC.n>0?'Resume':'Tap when you\'re ready')+'</span><span class="s">The clock starts when you tap.</span>'}})}
 function ptDone(){if(NAV.g==='bj'){return !!(DR&&DR.locked)}return !!(Q&&Q.done)}
 var PTG='';
-function ptGate(){if(STORM||SUD||ptDone()){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
-function ptGo(){PTG='';ptWaitSet(false);PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
+function ptGate(){if(STORM||SUD||ptDone()){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;PTW=true;if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
+function ptGo(){PTG='';ptWaitSet(false);if(NAV.g==='bj'&&NAV.v==='prac'){dealSnd()}PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NAV.v==='prac'){ptGate()}});
 function ptReset(){PQ={t:Date.now(),lk:false,amt:null}}
 function ptFrac(){if(PTW){return 1}var e=(Date.now()-PQ.t)/1000;return Math.max(0,1-.25*Math.floor(e/5))}
