@@ -1474,7 +1474,7 @@ function yday(){if(!DH)DH=ls('ct_dh')||{};var e=DH[today()-1];return e?e:null}
 var SETC={n:0,c:0,coins:0};
 function setTick(ok,coins){if(STORM||UNIT||PLACE||WARM||SUD)return;SETC.n++;if(ok){SETC.c++;SETC.coins+=coins}if(SETC.n<10)return;var s=SETC;SETC={n:0,c:0,coins:0};
   var due=srDue().length,nx=PATH.done.length<7?'<button class="btn" data-k="ustart" data-v="'+PATH.u+'" style="width:100%;margin-top:8px">📘 Next: Unit '+(PATH.u+1)+' · '+UNITS[PATH.u].n+'</button>':'';
-  setTimeout(function(){xauto('<div class="xh">Set of 10 done</div><p><b>'+s.c+'/10</b> right · +£'+s.coins+'</p>'+(due?'<p class="note" style="margin:0 0 8px">'+due+' squares are due for review. Keep going to clear them.</p>':'')+'<button class="btn pri" data-k="xclose" style="width:100%">One more round</button>'+nx)},900)}
+  setTimeout(function(){xauto('<div class="xh">Set of 10 done</div><p><b>'+s.c+'/10</b> right · +£'+s.coins+'</p>'+(due?'<p class="note" style="margin:0 0 8px">'+(due===1?'1 hand to practise again. It\'ll':due+' hands to practise again. They\'ll')+' come up first in your next round.</p>':'')+'<button class="btn pri" data-k="xclose" style="width:100%">One more round</button>'+nx)},900)}
 /* ---------- dark patterns ---------- */
 function repairCost(){return 50*Math.pow(2,DAY.rep||0)}
 function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSeen===td)return;var lost=DAY.streak,canFix=DAY.last===td-2;DAY.lostSeen=td;saveDay();
