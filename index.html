@@ -1415,7 +1415,7 @@ function renderPlan(){var el=$('rplan');if(!el)return;var r=simPlan();
    '<p class="note" style="margin:6px 0 0">'+m.lost+' of 12 ended below £200. With £200 you can only survive 4 losses in a row (£10+20+40+80 = £150). That happens about 7% of the time, and wipes out about 15 wins of £10.</p>'}
 
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&((t.tagName==='INPUT'&&!t.classList.contains('hpi'))||t.tagName==='SELECT'||t.tagName==='TEXTAREA')||e.metaKey||e.ctrlKey||e.altKey)return;
-  var k=e.key,K=k.toUpperCase();function cl(sel){var b=document.querySelector(sel);if(b&&!b.disabled&&b.offsetParent!==null){b.click();e.preventDefault();return true}return false}
+  var k=e.key,K=k.toUpperCase();function cl(sel){var b=document.querySelector(sel);if(b&&!b.disabled&&b.offsetParent!==null&&!(PTW&&NAV.v==='prac')){b.click();e.preventDefault();return true}return false}
   if(k==='Escape'){['xmod','cmod','lkpop','seatpop','shop','prof','sheet'].some(function(id){var m=$(id);if(m&&!m.hidden){if(id==='xmod'&&document.querySelector('#xmod [data-k=mscol]'))return true;m.hidden=true;return true}});return}
   if(!$('xmod').hidden){if(k==='Enter'||k===' ')cl('#xmod .btn.pri');return}
   var v=NAV.v,g=NAV.g;
@@ -2160,7 +2160,7 @@ function genFromKey(k){
 }
 function rndUp(){return rv(RK[rnd(13)])}
 var RECENT=[];
-function newDrill(){
+function newDrill(){PTPEND=false;
   if(UNIT){DR=genFromKey(unitPick());drEval();return}
   if(PLACE){DR=genFromKey(PLACE.keys[Math.min(PLACE.i,PLACE.keys.length-1)]);drEval();return}
   var m=$('mode').value,tries=0;if(m==='storm'||m==='sudden')m='smart';
@@ -2193,9 +2193,9 @@ lkHold();
 var PTW=false,PTLAST='';
 function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var o=t.querySelector('.ptgo');if(!o){o=document.createElement('button');o.className='ptgo';o.dataset.k='ptgo';t.appendChild(o)}o.hidden=!on;if(on){o.innerHTML='<span class="tap">👆</span><span class="t">'+(SETC.n>0?'Resume':'Tap when you\'re ready')+'</span><span class="s">The clock starts when you tap.</span>'}})}
 function ptDone(){if(NAV.g==='bj'){return !!(DR&&DR.locked)}return !!(Q&&Q.done)}
-var PTG='';
-function ptGate(){if(STORM||SUD||ptDone()){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;PTW=true;if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}ptWaitSet(true)}
-function ptGo(){PTG='';ptWaitSet(false);if(NAV.g==='bj'&&NAV.v==='prac'){dealSnd()}PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
+var PTG='',PTPEND=false;
+function ptGate(){if(STORM||SUD||ptDone()){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;PTW=true;PTPEND=true;if(NAV.g==='bj'){document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=false})}else{$('qopts').innerHTML='<button class="btn" data-k="qa" disabled></button>'.repeat(4)}ptWaitSet(true)}
+function ptGo(){var pend=PTPEND;PTPEND=false;PTG='';ptWaitSet(false);if(pend){if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}}if(NAV.g==='bj'&&NAV.v==='prac'){dealSnd()}PQ.t=Date.now();if(DR&&!DR.locked){DR.t0=performance.now()}haptic('tap')}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NAV.v==='prac'){ptGate()}});
 function ptReset(){PQ={t:Date.now(),lk:false,amt:null}}
 function ptFrac(){if(PTW){return 1}var e=(Date.now()-PQ.t)/1000;return Math.max(0,1-.25*Math.floor(e/5))}
@@ -2516,7 +2516,7 @@ function qSpin(){
   return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+(n===0?'<br>Zero: every outside bet loses (unless the table gives half back).':'')};}
 function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':qShort(Q.html.replace(/<[^>]+>/g,''));Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
 function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
-function newQ(){ptReset();
+function newQ(){PTPEND=false;ptReset();
   var m=$('rqmode').value;if(m==='mix'){m=qMix()}Q=null;
   if(m==='croup'){Q=croupQ()}if(m==='call'){Q=callQ()}
   if(!Q){Q=m==='odds'?qOdds():qSpin()}
@@ -2610,7 +2610,7 @@ function show(){
   tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_bp'){if(G.phase==='broke'&&WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render()}renderCoach()}else{$('bdrop').hidden=true}
   $('g_bj').setAttribute('aria-pressed',NAV.g==='bj');$('g_rl').setAttribute('aria-pressed',NAV.g==='rl');
   ['play','prac','guide'].forEach(function(v){$('v_'+v).setAttribute('aria-selected',NAV.v===v)});
-  if(id==='s_bg'||id==='s_rg')gtabs();if(id==='s_bg')drawChart();if(id==='s_rq'&&!Q)newQ();
+  if(id==='s_bg'||id==='s_rg')gtabs();if(id==='s_bg')drawChart();if(id==='s_rq'&&!Q&&PTLAST==='rlprac')newQ();
   var pk=NAV.g+NAV.v;if(NAV.v==='prac'&&PTLAST!==pk){ptGate()}PTLAST=pk;
   ls('ct_nav',NAV);window.scrollTo(0,0);
 }
