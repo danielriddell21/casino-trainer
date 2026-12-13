@@ -1029,7 +1029,7 @@ function renderSet(){
     h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics',CANVIB?'Vibrates on taps, wins and losses':'iPhone: taps only'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Chips, ball, wins. Needs ringer on',1),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels'),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
   }else{
     h+=grp('Experimental · tap moments',[sw('s_xdrop','Drop the ball','Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings')],'iPhone only buzzes when you tap, so these add a tap at big moments.');
-    h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>']);
+    h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
   }
   body.innerHTML=h;
   body.querySelectorAll('.srw.mnu').forEach(function(r){var e=$(r.dataset.sel);r.appendChild(e);e.addEventListener('change',function(){setTimeout(renderSet,0)},{once:true})});
@@ -1440,6 +1440,12 @@ var FMM={
  wow:'<use href="#fmface"/><g transform="translate(0,5)"><use href="#fmhat"/></g><path d="M-24 -6 Q-15 -13 -6 -6" stroke="#5a3210" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M6 -6 Q15 -13 24 -6" stroke="#5a3210" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="-15" cy="6" rx="6" ry="9" fill="url(#fmey)"/><ellipse cx="15" cy="6" rx="6" ry="9" fill="url(#fmey)"/><circle cx="-13" cy="3" r="2.2" fill="#fff"/><circle cx="17" cy="3" r="2.2" fill="#fff"/><ellipse cx="0" cy="32" rx="9" ry="11" fill="#6b2a12"/><ellipse cx="0" cy="37" rx="6" ry="4" fill="#ff6f6f"/>'};
 function fm(m,px){px=px||22;return'<svg class="fm" viewBox="-50 -92 100 150" style="width:'+(px*100/150).toFixed(1)+'px;height:'+px+'px" aria-hidden="true">'+FMM[m]+'</svg>'}
 
+function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0)o[k]=localStorage.getItem(k)})}catch(e){}return'CT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function pxOut(){var c=pxCode();xmod('<div class="xh">Your progress code</div><p class="note" style="margin:0 0 8px">Copy all of it, then paste it in the other copy of the app (⚙ → Move my progress → Paste).</p><textarea id="pxt" readonly style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)">'+c+'</textarea><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Close</button><button class="btn pri" data-k="pxcopy">Copy</button></div>');var t=$('pxt');t.focus();t.select()}
+function pxCopy(){var t=$('pxt'),b=document.querySelector('[data-k=pxcopy]');t.select();var ok=function(){b.textContent='Copied ✓'};try{navigator.clipboard.writeText(t.value).then(ok,function(){document.execCommand('copy')&&ok()})}catch(e){try{document.execCommand('copy')&&ok()}catch(_){}}}
+function pxIn(){xmod('<div class="xh">Paste progress code</div><p class="note" style="margin:0 0 8px">This replaces everything here with the progress from the code.</p><textarea id="pxt" placeholder="CT1.…" style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)"></textarea><p id="pxe" class="note" style="color:var(--red);margin:6px 0 0" hidden>That code doesn\'t look right. Copy it again.</p><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="pxload">Load</button></div>')}
+function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(v.indexOf('CT1.')!==0)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object')throw 0}catch(e){$('pxe').hidden=false;return}
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0)localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(k.indexOf('ct_')===0&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 var GEARHELD=false;
 function gearOpen(){GEARHELD=false;var g=document.querySelector('.gear');g.classList.remove('hold','armed');$('cmod').hidden=false}
@@ -2420,6 +2426,7 @@ document.addEventListener('click',function(e){
       if(CHSEC==='P'){LK.t='pair';LK.v=c[0]}else if(CHSEC==='S'){LK.t='soft';LK.v=c[1]}else{LK.t='hard';LK.v=Math.max(8,Math.min(17,c[0]+c[1]))}LK.u=u;renderLookup();$('lkpop').hidden=false})();break;
     case'lkclose':$('lkpop').hidden=true;break;
     case'resetw':WALLET=200;saveW();if(G.phase==='broke'||G.phase==='done'||G.phase==='bet'){G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
+    case'pxout':pxOut();break;case'pxcopy':pxCopy();break;case'pxin':pxIn();break;case'pxload':pxLoad();break;
     case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_pmig:1,ct_srmig:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k])localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);location.reload();break;
     case'coin':takeCoin(v,b);break;
     case'reveal':if(REVR){var rr=REVR;REVR=null;rr()}break;
