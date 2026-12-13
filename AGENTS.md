@@ -83,7 +83,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 - Pages are fixed size with no scrolling. Test at 393x737 (iPhone).
 - Keep blackjack and roulette aligned: same header, stats row, table frame, chip bar and button row, with the same wording where the meaning is the same. Blocks keep a fixed size so switching games or states doesn't shift anything (wallet pill 94px, chip bar 46px, button row 49px).
 - Keep on-screen text short: one line where possible, and don't wrap a line that would fit.
-- The header holds the game switch, wallet, play-mode icon (Coach, Score, Clean) and settings. Tap the 💡 for the play-mode menu; hold it for the quick lookup, on every page. Controls that belong in the header stay there, not on the tables.
+- The header holds the game switch, wallet, guide icon (fixed 📖, doesn't follow the play mode) and settings. Tap the 📖 for the play-mode menu; hold it for the quick lookup, on every page. Controls that belong in the header stay there, not on the tables.
 
 ## In-game messages
 
