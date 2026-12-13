@@ -32,7 +32,7 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 | Area | What it is | Rules to keep |
 |---|---|---|
 | Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 a number and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
-| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the lookup, never below 25p; the bar at the top of the table shows it. |
+| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the lookup, never below 25p, in 25p steps; the bar at the top of the table shows it. The clock waits behind "Tap when you're ready" ("Resume" mid-set) when you open Practice or come back to it, with the answer buttons greyed; starting the warm-up from its popup skips this. Prizes are paid as money: 25p and 50p bronze coins, £1 silver, £2 gold, £5, £10, £25 and £50 notes (paper with a coloured band). Shop coin skins change the finish, not the colour. |
 | Guide | Lookup, Strategy, Progress and Instructions. | The strategy chart and the coach must agree. |
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
@@ -64,7 +64,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Casino hand signals (`sig`) | Off, On | On: tap your cards to hit, swipe across to stand, in Play and Practice. |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
-| Practice coins (`xcol`) | Off, On | On: right answers drop coins to tap and collect; off, they go straight to the pot. |
+| Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
 
