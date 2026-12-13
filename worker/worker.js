@@ -23,7 +23,7 @@ const SCHEDULE = {
 const QUIET = { from: '21:30', to: '08:00' }; // never send in here
 const DAILY_CAP = 2;          // pushes per local day
 const IGNORED_LIMIT = 3;      // pushes in a row without the app being opened...
-const PAUSE_DAYS = 7;         // ...pauses everything for this long
+const PAUSE_DAYS = [7, 14];   // ...pauses everything for this long (the second pause in a row is longer)
 const COMEBACK_DAYS = [2, 5]; // days missed when a comeback is sent
 const SALE = { firstDays: 3, perWeek: 2, chance: 35, pct: [30, 40, 50], hours: [1, 2, 3] };
 const CRON_STEP = 15;         // minutes between cron runs, matches the trigger
@@ -158,32 +158,32 @@ function salePick(rec, day, now) {
 const TYPES = {
   streak(rec, day) {
     if (rec.last !== day - 1 || rec.streak < 1 || rec.sent.streak === day) return null;
-    return { key: day, msg: { title: 'Your streak ends at midnight', body: `Your ${streakText(rec.streak)} is on the line. One warm-up keeps it.` } };
+    return { key: day, msg: { title: 'Midnight\'s coming', body: `Your ${streakText(rec.streak)} is on the line. One warm-up and it's safe.` } };
   },
   lost(rec, day) {
     if (!rec.last || rec.last !== day - 2 || rec.streak < 1 || rec.sent.lost === rec.last) return null;
-    return { key: rec.last, msg: { title: 'Streak lost', body: `Your ${streakText(rec.streak)} is gone. Repair it today for ${50 * 2 ** rec.rep} coins.` } };
+    return { key: rec.last, msg: { title: 'Streak lost', body: `Your ${streakText(rec.streak)} slipped away. I can fix it today for ${50 * 2 ** rec.rep} coins.` } };
   },
   milestone(rec, day) {
     if (rec.last !== day || !isMilestone(rec.streak + 1) || rec.sent.milestone === day) return null;
-    return { key: day, msg: { title: 'Milestone tomorrow', body: `Day ${rec.streak + 1} tomorrow: ${prize(rec.streak + 1)} is waiting.` } };
+    return { key: day, msg: { title: 'Big day tomorrow', body: `Day ${rec.streak + 1} tomorrow, and I've put ${prize(rec.streak + 1)} aside for you.` } };
   },
   sale(rec, day, now) {
     const p = salePick(rec, day, now);
     if (!p) return null;
     const h = p.hours === 1 ? '1 hour' : `${p.hours} hours`;
-    return { key: day, sale: p, msg: { title: 'Flash sale', body: `${SALE_ITEMS[p.k]} ${p.pct}% off for ${h}.` } };
+    return { key: day, sale: p, msg: { title: 'Flash sale', body: `Between us: ${SALE_ITEMS[p.k]} is ${p.pct}% off for ${h}.` } };
   },
   coins(rec, day, now) {
     if (!rec.coinExp || !rec.coinN || rec.coinExp <= now || rec.coinExp - now > DAY_MS || rec.sent.coins === rec.coinExp) return null;
     const n = rec.coinN === 1 ? '1 uncollected coin expires' : `${rec.coinN} uncollected coins expire`;
-    return { key: rec.coinExp, msg: { title: 'Coins expiring', body: `${n} soon. Collect in Practice.` } };
+    return { key: rec.coinExp, msg: { title: 'Coins on the floor', body: `${n} soon. I can't hold them forever.` } };
   },
   warmup(rec, day) {
     const fresh = !rec.last && day - rec.first < 3;
     if (rec.last === day || (rec.last < day - 1 && !fresh) || rec.sent.warmup === day) return null;
-    const keep = rec.last === day - 1 && rec.streak > 0 ? ` Keep your ${streakText(rec.streak)} going.` : '';
-    return { key: day, msg: { title: 'Daily warm-up', body: `10 hands and 3 payouts, about 2 minutes.${keep}` } };
+    const keep = rec.last === day - 1 && rec.streak > 0 ? ` Your ${streakText(rec.streak)} is waiting.` : '';
+    return { key: day, msg: { title: 'Daily warm-up', body: `Table's open. Ten hands, three payouts, two minutes.${keep}` } };
   },
   comeback(rec, day) {
     const missed = day - rec.last - 1;
@@ -191,10 +191,24 @@ const TYPES = {
     if (missed === COMEBACK_DAYS[0] && rec.sent.lost === rec.last) return null; // the lost push was this absence's first
     const key = `${rec.last}:${missed}`;
     if (rec.sent.comeback === key) return null;
-    return { key, msg: { title: 'The floor manager misses you', body: 'A 2-minute warm-up and you are back on track.' } };
+    return { key, msg: { title: 'Your seat\'s still warm', body: 'A two-minute warm-up and you\'re back on track.' } };
   },
 };
 const LINK = { sale: 'shop' };
+
+// The floor manager signs every push. Ignored pushes in a row raise the guilt level:
+// the 2nd gets a line added, the 3rd is replaced and starts a pause (longer the second time).
+const SIGN = '🎩 ';
+const GUILT = [
+  { title: 'These reminders don\'t seem to be working', body: 'I\'ll stop sending them for a week. Your seat\'s still here.' },
+  { title: 'I\'ll stop for now', body: 'I\'ll keep your seat. The table\'s yours whenever you\'re ready.' },
+];
+function voice(rec, type, msg) {
+  const n = (rec.miss || 0) + 1;
+  if (n >= IGNORED_LIMIT) return { type: 'guilt', msg: { ...GUILT[Math.min(rec.paused || 0, GUILT.length - 1)], tag: 'guilt', n: 'warmup' } };
+  const body = n === 2 ? `${msg.body} Haven't seen you in a bit.` : msg.body;
+  return { type, msg: { ...msg, body, tag: type, n: LINK[type] || type } };
+}
 
 // Decide what, if anything, to send now. Returns { msg, rec } with the record
 // as it should be saved once the push is accepted, or null.
@@ -214,7 +228,9 @@ function plan(rec, now) {
     if (hit && min < at) laterHigher++;
     if (hit && min >= at && min < mins(SCHEDULE[type].to)) {
       if (sentToday + 1 + laterHigher > DAILY_CAP) return null;
-      return { type, msg: { ...hit.msg, tag: type, n: LINK[type] || type }, rec: after(rec, type, hit, day, now, sentToday) };
+      const v = voice(rec, type, hit.msg);
+      const sent = v.type === 'guilt' ? { ...hit, sale: null } : hit;
+      return { type: v.type, msg: { ...v.msg, title: SIGN + v.msg.title }, rec: after(rec, type, sent, day, now, sentToday) };
     }
   }
   return null;
@@ -227,7 +243,12 @@ function after(rec, type, hit, day, now, sentToday) {
     next.sale = { c, id, pct: hit.sale.pct, until: now + hit.sale.hours * 3600000 };
     next.sales = [...(rec.sales || []).filter(d => d > day - 7), day];
   }
-  if (next.miss >= IGNORED_LIMIT) { next.pause = now + PAUSE_DAYS * DAY_MS; next.miss = 0; }
+  if (next.miss >= IGNORED_LIMIT) {
+    const p = rec.paused || 0;
+    next.pause = now + PAUSE_DAYS[Math.min(p, PAUSE_DAYS.length - 1)] * DAY_MS;
+    next.miss = 0;
+    next.paused = p + 1;
+  }
   return next;
 }
 
@@ -281,8 +302,8 @@ async function sync(b, env, now) {
   if (!old && await countSubs(env) >= MAX_SUBS) return new Response('full', { status: 429 });
   const base = { first: old?.first ?? clock(state, now).day, sent: old?.sent || {}, sales: old?.sales || [], sale: old?.sale || null };
   // Opening the app counts as seeing the last pushes: clear the ignore count and any pause.
-  const rec = { ...base, ...state, miss: 0, pause: 0 };
-  if (!old || !same(old, rec) || old.miss || old.pause || 'test' in old) await env.SUBS.put(key, JSON.stringify(rec));
+  const rec = { ...base, ...state, miss: 0, pause: 0, paused: 0 };
+  if (!old || !same(old, rec) || old.miss || old.pause || old.paused || 'test' in old) await env.SUBS.put(key, JSON.stringify(rec));
   const sale = rec.sale && rec.sale.until > now ? rec.sale : null;
   return Response.json({ sale });
 }

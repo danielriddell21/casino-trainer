@@ -109,11 +109,12 @@ The app copies casino tricks on purpose, so players learn to recognise them. Kee
 - Coaching must stay honest. The coach tells players the truth (zero is the house edge, streaks don't matter, keep stakes at about 5% of the pot) even when a trick nearby suggests otherwise.
 - Add new tricks only when asked, and list them here.
 
-Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, flash sales and coin expiry in the shop.
+Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, guilt nudges in ignored notifications, flash sales and coin expiry in the shop.
 
 ## Push notifications
 
-- Settings has one on/off switch. The Cloudflare Worker chooses the times, with a daily cap and quiet hours.
+- Settings has one on/off switch. The Cloudflare Worker chooses the times, with a daily cap and quiet hours. Texts are in the floor manager's voice, signed 🎩, with guilt levels for ignored pushes (`voice()` in `worker/worker.js`).
+- Changes to `worker/worker.js` only go live when the Worker is redeployed in Cloudflare.
 - The page needs `PUSHCFG` (Worker address and public VAPID key) and only offers notifications in the Home Screen app.
 - The "Stay in the game" popup asks once: new users see it after the intro, existing users on their next open if they never decided.
 - Worker setup and its env vars are in `worker/README.md`. To send a test notification, add `"test":true` to a phone's KV entry.

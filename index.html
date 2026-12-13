@@ -112,10 +112,10 @@ body[data-sce=goldrim] .chip{border:3px solid #e0bf63!important;box-shadow:inset
 .pcoin::after{content:'';position:absolute;inset:8px;border-radius:50%;box-shadow:inset 0 1px 1px rgba(90,60,5,.55),0 1px 0 rgba(255,248,210,.6)}
 .pcoin b{position:relative;z-index:1;text-shadow:0 1px 0 rgba(255,245,200,.75),0 -1px 0 rgba(90,60,5,.35)}
 .pcoin.big{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:13px}
-.pcoin.m25,.pcoin.m50{background:repeating-conic-gradient(from 0deg,#8a5328 0 2.5deg,#d99764 2.5deg 5deg);box-shadow:0 2px 0 #5a3214,0 4px 6px rgba(0,0,0,.55);color:#3a1a05}
+.pcoin.m25,.pcoin.m50{background:repeating-conic-gradient(from 0deg,#8a5328 0 2.5deg,#d99764 2.5deg 5deg);box-shadow:0 2px 0 #5a3214,0 4px 6px rgba(0,0,0,.55);color:#fff;text-shadow:0 1px 1px #3a1a05}
 .pcoin.m25{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:10px}.pcoin.m50{width:38px;height:38px;margin:-19px 0 0 -19px}
 .pcoin.m25::before,.pcoin.m50::before{background:radial-gradient(circle at 32% 28%,#fbd3ad 0,#e09a62 25%,#b86d36 55%,#7c4520 85%,#a4612f 100%);box-shadow:inset 0 0 0 1.5px rgba(90,50,20,.7),inset 0 -2px 3px rgba(60,30,5,.45),inset 0 2px 3px rgba(255,230,210,.6)}
-.pcoin.m1{background:repeating-conic-gradient(from 0deg,#7c858c 0 2.5deg,#e3e7ea 2.5deg 5deg);box-shadow:0 2px 0 #4c5358,0 4px 6px rgba(0,0,0,.55);color:#1c2328}
+.pcoin.m1{background:repeating-conic-gradient(from 0deg,#7c858c 0 2.5deg,#e3e7ea 2.5deg 5deg);box-shadow:0 2px 0 #4c5358,0 4px 6px rgba(0,0,0,.55);color:#000}
 .pcoin.m1::before{background:radial-gradient(circle at 32% 28%,#fff 0,#e3e7ea 22%,#b4bcc2 52%,#7c858c 78%,#a9b1b7 100%);box-shadow:inset 0 0 0 1.5px rgba(70,78,84,.7),inset 0 -2px 3px rgba(40,45,50,.4),inset 0 2px 3px rgba(255,255,255,.7)}
 .pcoin.m2{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:12px}
 .pcoin.m25 b,.pcoin.m50 b,.pcoin.m1 b{text-shadow:0 1px 0 rgba(255,255,255,.5)}
@@ -1228,7 +1228,7 @@ setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2
 function xmod(html){var m=$('xmod');m.querySelector('.xb').innerHTML=html;m.hidden=false}
 function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 var XQ=[];function xq(f){if($('xmod').hidden)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
-function warmAsk(force){if(DAY.wu===today()||WARM||(!force&&DAY.ask===today()))return;DAY.ask=today();saveDay();xauto('<div class="xh">☀️ Daily warm-up</div><p>10 quick hands and 3 roulette payouts. About 2 minutes.</p><p class="note" style="margin:0 0 14px">Finish it to '+(curStreak()>0?'keep your streak going (🔥 '+curStreak()+'), ':'')+'earn £10 and get <b>2× coins for 15 minutes</b>.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="warmgo">Start</button></div>')}
+function warmAsk(force){if(DAY.wu===today()||WARM||(!force&&DAY.ask===today())){return}DAY.ask=today();saveDay();xauto('<div class="xh">☀️ Daily warm-up</div><p>10 quick hands and 3 roulette payouts. About 2 minutes.</p><p class="note" style="margin:0 0 14px">Finish it to '+(curStreak()>0?'keep your streak going (🔥 '+curStreak()+'), ':'')+'earn £10 and get <b>2× coins for 15 minutes</b>.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="warmgo">Start</button></div>')}
 function warmStart(){xclose();WARM={i:0};NAV.g='bj';NAV.v='prac';show();$('mode').value='smart';newDrill();drShow();ptWaitSet(false);dayUI()}
 function warmStep(){if(!WARM)return;WARM.i++;dayUI()}
 function warmDone(){WARM=null;DAY.wu=today();saveDay();var cr=creditDay('warm');DAY.dbl=Date.now()+15*60000;saveDay();
@@ -1369,6 +1369,8 @@ function ringSetup(){var lay=document.getElementById('lay'),T=null,st=null,ring=
 ringSetup();
 /* croupier payout drill */
 var QKEY='';
+function qkSet(v){QKEY=v}
+function qShort(t){var a='What does ',b=' pay?',c='Chance that ',d=' wins on one spin?';if(t.startsWith(a)&&t.endsWith(b)&&t.length>=a.length+b.length){return t.slice(a.length,-b.length)+' payout'}if(t.startsWith(c)&&t.endsWith(d)&&t.length>=c.length+d.length){return t.slice(c.length,-d.length)+' chance'}return t}
 function croupQ(){var n=1+rnd(36),p=rcR(n),bets=[],used={};
   var opts=[['n'+n,35]];var nb=[];for(var q=1;q<=36;q++)if(adj(n,q))nb.push(q);
   if(nb.length){var o=nb[rnd(nb.length)];opts.push(['m'+Math.min(n,o)+'-'+Math.max(n,o),17])}
@@ -1519,7 +1521,7 @@ function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSee
 function streakRepair(){var c=repairCost();if(WALLET<c){evToast('Not enough coins to repair');return}WALLET-=c;saveW();DAY.last=today()-1;DAY.rep=(DAY.rep||0)+1;saveDay();xclose();dayUI();celebrate(true);evToast('🔥 '+DAY.streak+'-day streak repaired. Next repair costs £'+repairCost())}
 /* flash sales */
 function saleGet(){var s=ls('ct_sale');if(s&&s.until>Date.now())return s;return null}
-function saleMaybe(force){if(saleGet())return;if(!force&&Math.random()>.35)return;var cats=Object.keys(SHOPI),pool=[];cats.forEach(function(c){SHOPI[c].it.forEach(function(x){if(x[2]>0&&!SHOP.own[c+'.'+x[0]]&&(c!=='fm'||fmOpen(x[0])))pool.push([c,x[0],x[1],x[2]])})});if(!pool.length)return;
+function saleMaybe(force){if(saleGet()){return}if(!force&&Math.random()>.35){return}var cats=Object.keys(SHOPI),pool=[];cats.forEach(function(c){SHOPI[c].it.forEach(function(x){if(x[2]>0&&!SHOP.own[c+'.'+x[0]]&&(c!=='fm'||fmOpen(x[0])))pool.push([c,x[0],x[1],x[2]])})});if(!pool.length)return;
   var p=pool[rnd(pool.length)],pct=[30,40,50][rnd(3)];ls('ct_sale',{c:p[0],id:p[1],pct:pct,until:Date.now()+(1+rnd(3))*3600000});setTimeout(function(){evToast('🛍 Flash sale: '+p[2]+' '+pct+'% off. Ends soon!')},2500)}
 function salePrice(c,id,base){var s=saleGet();return s&&s.c===c&&s.id===id?Math.round(base*(100-s.pct)/100):base}
 function saleLeft(){var s=saleGet();if(!s)return'';var m=Math.max(0,Math.round((s.until-Date.now())/60000));return Math.floor(m/60)+'h '+('0'+m%60).slice(-2)+'m'}
@@ -1580,16 +1582,16 @@ function fmMouth(m,low){var y=low?4:0,st=' stroke="#7a2a1c" stroke-width="3.5" f
   return'<path d="M-14 '+(23+y)+' Q0 '+(33+y)+' 14 '+(23+y)+'"'+st+ck}
 function fmWatch(j){return'<path d="M-46 58 L-38 34 Q-36 28 -30 30 L-22 34 L-30 58 Z" fill="'+j+'"/><circle cx="-31" cy="26" r="7" fill="'+FMSK+'"/><circle cx="-30" cy="33" r="6" fill="#fff" stroke="#d4ad2c" stroke-width="2"/><path d="M-30 33 V29.5 M-30 33 H-27.5" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>'}
 function fmSpark(){return'<path d="M30 -44 L32 -38 L38 -36 L32 -34 L30 -28 L28 -34 L22 -36 L28 -38 Z" fill="#ffd76a"/>'}
-function fmHead(d,f){if(f.indexOf('chip')>=0){return fmChip()}if(f.indexOf('emoji')>=0){return'<defs><radialGradient id="fmyel" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#FFEB7A"/><stop offset=".6" stop-color="#FFCB2E"/><stop offset="1" stop-color="#F29A0C"/></radialGradient></defs><rect x="-7" y="30" width="14" height="13" fill="#e8a417"/><circle cx="0" cy="10" r="34" fill="url(#fmyel)"/>'}var r=f.indexOf('round')>=0?32:30,ry=f.indexOf('round')>=0?32:33;
+function fmHead(d,f){if(f.includes('chip')){return fmChip()}if(f.includes('emoji')){return'<defs><radialGradient id="fmyel" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#FFEB7A"/><stop offset=".6" stop-color="#FFCB2E"/><stop offset="1" stop-color="#F29A0C"/></radialGradient></defs><rect x="-7" y="30" width="14" height="13" fill="#e8a417"/><circle cx="0" cy="10" r="34" fill="url(#fmyel)"/>'}var r=f.includes('round')?32:30,ry=f.includes('round')?32:33;
   return'<ellipse cx="-'+r+'" cy="12" rx="6" ry="9" fill="'+FMSK+'"/><ellipse cx="'+r+'" cy="12" rx="6" ry="9" fill="'+FMSK+'"/><ellipse cx="-'+r+'" cy="12" rx="2.5" ry="5" fill="'+FMSS+'"/><ellipse cx="'+r+'" cy="12" rx="2.5" ry="5" fill="'+FMSS+'"/><rect x="-7" y="30" width="14" height="13" fill="'+FMSS+'"/><ellipse cx="0" cy="10" rx="'+r+'" ry="'+ry+'" fill="'+FMSK+'"/>'+d[12]}
 function fmBody(d){return'<path d="M-42 58 Q-40 44 -17 41 L17 41 Q40 44 42 58 Z" fill="'+d[8]+'"/><path d="M-12 41 L0 54 L12 41 Z" fill="#fff"/><path d="M0 47 L-10 41 L-10 53 Z M0 47 L10 41 L10 53 Z" fill="'+d[7]+'"/><circle cx="0" cy="47" r="2.6" fill="'+d[7]+'" stroke="rgba(0,0,0,.25)"/>'}
-function fmSvg(m,who){var d=FMD[who]||FMD.a,f=d[11],dots=f.indexOf('dots')>=0,mm=FMHT[m]===undefined?'happy':m;
-  return fmBody(d)+fmHead(d,f)+d[13]+fmBrows(mm,d[9],d[10])+fmEyes(mm,dots)+(f.indexOf('nonose')>=0?'':'<path d="M1 9 Q5 16 0 18" stroke="'+FMSS+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>')+fmMouth(mm,f.indexOf('low')>=0)+d[14]+(mm==='smug'&&f.indexOf('shades')>=0?FMSHADES:'')+(mm==='watch'?fmWatch(d[8]):'')+(mm==='proud'?fmSpark():'')+'<g transform="'+FMHT[mm]+'">'+FMHAT[d[5]](d[6])+'</g>'}
+function fmSvg(m,who){var d=FMD[who]||FMD.a,f=d[11],dots=f.includes('dots'),mm=FMHT[m]===undefined?'happy':m;
+  return fmBody(d)+fmHead(d,f)+d[13]+fmBrows(mm,d[9],d[10])+fmEyes(mm,dots)+(f.includes('nonose')?'':'<path d="M1 9 Q5 16 0 18" stroke="'+FMSS+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>')+fmMouth(mm,f.includes('low'))+d[14]+(mm==='smug'&&f.includes('shades')?FMSHADES:'')+(mm==='watch'?fmWatch(d[8]):'')+(mm==='proud'?fmSpark():'')+'<g transform="'+FMHT[mm]+'">'+FMHAT[d[5]](d[6])+'</g>'}
 function fm(m,px,who){px=px||22;return'<svg class="fm" viewBox="-50 -92 100 150" style="width:'+(px*100/150).toFixed(1)+'px;height:'+px+'px" aria-hidden="true">'+fmSvg(m,who||fmEq())+'</svg>'}
 function fmEq(){var e=SHOP.eq.fm||'a';return fmOpen(e)?e:'a'}
-function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='push'){return PSUB===true}if(d[2]==='unit'){return PATH.done.indexOf(d[3])>=0}if(d[2]==='streak'){return(DAY.best||0)>=d[3]}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.indexOf(d[3])>=0}
+function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='push'){return PSUB===true}if(d[2]==='unit'){return PATH.done.includes(d[3])}if(d[2]==='streak'){return(DAY.best||0)>=d[3]}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.includes(d[3])}
 var FMPOP=false;
-function fmCheck(){if(FMPOP||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).filter(function(k){return k!=='a'&&fmOpen(k)&&seen.indexOf(k)<0})[0];if(!id){return}
+function fmCheck(){if(FMPOP||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){return}
   seen.push(id);ls('ct_fmu',seen);FMPOP=true;var d=FMD[id];haptic('win');
   xmod('<div style="text-align:center">'+fm('happy',110,id)+'</div><div class="xh" style="text-align:center">New face: '+d[0]+'</div><p style="text-align:center">“'+d[15]+'”</p><p class="note" style="text-align:center;margin:0 0 12px">Now in the shop under Floor manager.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="fmshop">See shop</button></div>')}
 SHOPI.fm={n:'Floor manager',it:Object.keys(FMD).map(function(k){return[k,FMD[k][0],FMD[k][1],'#1f5e3b']})};
@@ -2503,7 +2505,7 @@ function qSpin(){
   [wonOnly,withStake,p36,net+10,net-10,-net,net+2].forEach(function(v){if(opts.indexOf(v)<0&&opts.length<4)opts.push(v)});
   var exp=ks.map(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n),p=b[0]==='n'?35:PAY[b];return bName(b)+': '+(win?'£'+a+' × '+p+' = +£'+a*p:'loses -£'+a)}).join('<br>');
   return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+(n===0?'<br>Zero: every outside bet loses (unless the table gives half back).':'')};}
-function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':Q.html.replace(/<[^>]+>/g,'').replace(/^What does (.*) pay\?$/,'$1 payout').replace(/^Chance that (.*) wins on one spin\?$/,'$1 chance');Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
+function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':qShort(Q.html.replace(/<[^>]+>/g,''));Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
 function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
 function newQ(){ptReset();
   var m=$('rqmode').value;if(m==='mix'){m=qMix()}Q=null;
@@ -2511,7 +2513,7 @@ function newQ(){ptReset();
   if(!Q){Q=m==='odds'?qOdds():qSpin()}
   if(!Q.key){qKeySet(m)}
   $('qcard').innerHTML=Q.html;renderCoins();$('qcard').classList.toggle('golden',GOLD);
-  QKEY='';if(Q.kp){$('qopts').innerHTML=kpHTML()}else{$('qopts').innerHTML=Q.opts.map(function(o){return'<button class="btn" data-k="qa" data-v="'+o+'">'+o+'</button>'}).join('')}
+  qkSet('');if(Q.kp){$('qopts').innerHTML=kpHTML()}else{$('qopts').innerHTML=Q.opts.map(function(o){return'<button class="btn" data-k="qa" data-v="'+o+'">'+o+'</button>'}).join('')}
   $('qfb').className='fb';$('qfb').textContent='Pick an answer.';$('qnx').hidden=true;fbOn('qfbw',false);Q.done=false;
 }
 function qOk(){var m=coinMult()*evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+'+pTxt(ptAmt(pr(RQ.st%5===0?12:2)*evMult()))+(m>1?' (×'+m+')':'')+'</span> '}
@@ -2691,7 +2693,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'drnx':if(UNIT&&UNIT.n>=10){unitEnd();newDrill();drShow();break}if(PLACE&&PLACE.i>=PLACE.keys.length){plcEnd();newDrill();drShow();break}if(WARM&&WARM.i>=10&&!DR.next){NAV.g='rl';NAV.v='prac';show();newQ();break}if(DR.next){DR={p:DR.next,d:DR.d};drEval()}else newDrill();drShow();break;
     case'drweak':$('mode').value='weak';newDrill();drShow();NAV.v='prac';show();break;
     case'rb':if(RBT!=='n'&&v[0]==='n'){insideTap(+v.slice(1));break}if(SPL!==null){splClear();document.querySelectorAll('#lay .sel,#lay .cand').forEach(function(x){x.classList.remove('sel','cand')})}placeR(v);break;
-    case'qkey':if(Q.done)break;if(v==='⌫')QKEY=QKEY.slice(0,-1);else if(v==='OK'){if(QKEY)qAnswer(QKEY,null);break}else if(QKEY.length<5)QKEY+=v;$('kpv').textContent='£'+QKEY;break;
+    case'qkey':if(Q.done)break;if(v==='⌫'){qkSet(QKEY.slice(0,-1))}else if(v==='OK'){if(QKEY)qAnswer(QKEY,null);break}else if(QKEY.length<5){qkSet(QKEY+v)}$('kpv').textContent='£'+QKEY;break;
     case'pln':var pp=v.split('|');PLN[pp[0]]=isNaN(+pp[1])?pp[1]:+pp[1];renderPlan();break;
     case'rchip':RCHIP=+v;renderR();break;
     case'rundo':if(!RSPIN){var l=RSTK.pop();if(l){(l.g||[l]).forEach(function(x){RB[x[0]]-=x[1];if(RB[x[0]]<=0)delete RB[x[0]]});if(l.cb){RCALL[l.cb]-=l.tot;if(RCALL[l.cb]<=0)delete RCALL[l.cb]}renderR();rCoach()}}break;

@@ -4,7 +4,7 @@ Make the floor manager a recurring character, the way Duolingo uses its owl.
 
 ## Done in v1.3.0
 
-The redesign shipped: eleven managers with nine moods, unlocked and bought in the shop (`docs/implemented/floor-manager.md`). The ideas below are about where he appears; the moods they need (wink, doubt, wince, watch, proud) already exist.
+The redesign shipped: eleven managers with nine moods, unlocked and bought in the shop (`docs/implemented/floor-manager.md`). Ideas 3 (his voice in notifications) and 8 (guilt nudges, as three levels) shipped in v1.3.1. The rest are about where he appears; the moods they need (wink, doubt, wince, watch, proud) already exist.
 
 ## Ideas
 

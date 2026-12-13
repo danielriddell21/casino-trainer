@@ -126,14 +126,15 @@ test('never nudges after practising', () => {
 test('practised today with a milestone tomorrow sends the milestone', () => {
   const { sends } = day(rec({ last: DAY0, streak: 6 }), 0);
   assert.deepEqual(sends.map(s => s.type), ['milestone']);
-  assert.match(sends[0].msg.body, /Day 7 tomorrow: a gold chip/);
+  assert.match(sends[0].msg.body, /Day 7 tomorrow, and I've put a gold chip aside for you/);
 });
 
 test('lost streak is sent once, and replaces the first comeback', () => {
   let r = rec({ last: DAY0 - 2, streak: 5, rep: 1 });
   let d = day(r, 0);
   assert.deepEqual(d.sends.map(s => s.type), ['lost']);
-  assert.match(d.sends[0].msg.body, /5-day streak is gone. Repair it today for 100 coins/);
+  assert.match(d.sends[0].msg.body, /5-day streak slipped away. I can fix it today for 100 coins/);
+  assert.equal(d.sends[0].msg.title, '🎩 Streak lost');
   d = day(d.rec, 1); // missed 2 days: the comeback for day 2 was the lost push
   assert.deepEqual(d.sends, []);
   for (let i = 2; i <= 3; i++) d = day(d.rec, i);
@@ -146,7 +147,7 @@ test('comeback on missed days 2 and 5 when no streak was lost', () => {
   let r = rec({ last: DAY0 - 1, streak: 0 });
   const got = [];
   for (let i = 0; i < 10; i++) { const d = day(r, i); r = d.rec; if (d.sends.length) got.push([i, d.sends.map(s => s.type)]); }
-  assert.deepEqual(got, [[0, ['warmup']], [2, ['comeback']], [5, ['comeback']]]);
+  assert.deepEqual(got, [[0, ['warmup']], [2, ['comeback']], [5, ['guilt']]], 'the 3rd ignored push is the guilt one');
 });
 
 test('daily cap keeps the more important push', () => {
@@ -160,7 +161,7 @@ test('daily cap keeps the more important push', () => {
 test('coins expiring within a day', () => {
   const { sends } = day(rec({ last: DAY0, streak: 1, coinExp: at(1, '06:00'), coinN: 3 }), 0);
   assert.deepEqual(sends.map(s => s.type), ['coins']);
-  assert.equal(sends[0].msg.body, '3 uncollected coins expire soon. Collect in Practice.');
+  assert.equal(sends[0].msg.body, '3 uncollected coins expire soon. I can\'t hold them forever.');
   assert.deepEqual(day(rec({ last: DAY0, streak: 1, coinExp: at(3, '06:00'), coinN: 3 }), 0).sends, []);
 });
 
@@ -172,13 +173,14 @@ test('flash sale: server starts it, never an owned item, at most 2 a week, not i
     const d = day({ ...r, last: DAY0 + i }, i);
     r = d.rec;
     for (const s of d.sends) if (s.type === 'sale') sales.push([i, s, r.sale]);
+    r = { ...r, miss: 0, paused: 0 }; // the app is opened every day
   }
   assert.ok(sales.length > 0, 'some sales');
   for (const [, s, sale] of sales) {
     assert.equal(`${sale.c}.${sale.id}`, 'chips.neon');
     assert.ok([30, 40, 50].includes(sale.pct));
     assert.ok(sale.until - s.t >= 3600000 && sale.until - s.t <= 3 * 3600000, `${sale.until - s.t} ${JSON.stringify(sale)}`);
-    assert.match(s.msg.body, /^Neon chips \d0% off for [123] hours?\.$/);
+    assert.match(s.msg.body, /^Between us: Neon chips is \d0% off for [123] hours?\.$/);
     assert.equal(s.msg.n, 'shop');
   }
   for (let w = 0; w < 28; w++) assert.ok(sales.filter(([i]) => i > w - 7 && i <= w).length <= 2, 'max 2 a week');
@@ -199,6 +201,26 @@ test('back off after 3 ignored pushes, for 7 days', () => {
   assert.deepEqual(count.slice(0, 2), [2, 1]);
   assert.deepEqual(count.slice(2, 8), [0, 0, 0, 0, 0, 0]);
   assert.ok(count.slice(8).some(n => n > 0), 'resumes after the pause');
+});
+
+test('guilt rises with ignored pushes and the second pause is longer', () => {
+  let r = rec({ last: DAY0 - 1, streak: 9 });
+  const sends = [], days = [];
+  for (let i = 0; i < 30; i++) {
+    const d = day({ ...r, last: DAY0 + i - 1 }, i);
+    r = d.rec; sends.push(...d.sends); if (d.sends.length) days.push(i);
+  }
+  assert.ok(sends.every(s => s.msg.title.startsWith('🎩 ')), 'all signed');
+  assert.doesNotMatch(sends[0].msg.body, /seen you/);
+  assert.match(sends[1].msg.body, / Haven't seen you in a bit\.$/);
+  assert.equal(sends[2].type, 'guilt');
+  assert.equal(sends[2].msg.title, "🎩 These reminders don't seem to be working");
+  const g = sends.filter(s => s.type === 'guilt');
+  assert.equal(g[1].msg.title, "🎩 I'll stop for now");
+  const g1 = sends.indexOf(g[0]), next = sends[g1 + 1], g2 = sends.indexOf(g[1]), after2 = sends[g2 + 1];
+  assert.ok(next.t - g[0].t >= 7 * DAY && next.t - g[0].t < 9 * DAY, 'first pause 7 days');
+  if (after2) assert.ok(after2.t - g[1].t >= 14 * DAY, 'second pause 14 days');
+  assert.ok(r.paused >= 2);
 });
 
 test('manual test flag sends once, any time, without touching the schedule', () => {
@@ -274,6 +296,9 @@ test('sync returns an active sale and clears the ignore count', async () => {
   const r = await post(env, '/sync', body());
   assert.deepEqual(await r.json(), { sale: { c: 'chips', id: 'neon', pct: 40, until: T0 + 3600000 } });
   assert.equal(JSON.parse(env.SUBS.m.get(k)).miss, 0);
+  env.SUBS.m.set(k, JSON.stringify({ ...JSON.parse(env.SUBS.m.get(k)), paused: 2 }));
+  await post(env, '/sync', body());
+  assert.equal(JSON.parse(env.SUBS.m.get(k)).paused, 0, 'opening the app resets the guilt level');
   assert.deepEqual(await (await post(env, '/sync', body(), T0 + 2 * 3600000)).json(), { sale: null });
 });
 
