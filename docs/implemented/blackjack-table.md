@@ -1,0 +1,9 @@
+# Blackjack table
+
+Shipped: v0.1.0, refined through v1.2.3.
+
+- 8 decks, 3:2, no peek, dealer stands on soft 17, double any two, double after split, continuous shuffle. All editable in Settings → Table.
+- Side bets: Pairs, Top 3, 21+3 (v0.2.0 results), and bet-behind. Chips stay where you bet them; cards sit between side bets and the main bet (v0.3.0).
+- Bot seats (`BTYPES`): Pro plays perfectly, Casual slips about 1 in 5 moves, Hunch player never hits 12 or more, splits 10s and takes insurance. 0 to 4 seats, and you choose first, middle or last to act. "Explain other players" can pause on each move.
+- Minimums £10 a hand, £5 side bets. Chip text reads "On table £X / £10 a hand · £5 side bets" to match roulette (v1.1.1).
+- Dealer's last card can be tapped to turn (Lab setting), with a haptic (v1.1.2).

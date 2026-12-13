@@ -11,6 +11,10 @@ A blackjack and roulette trainer for iPhone. One static page (`index.html`, no b
 - Never commit secrets. The VAPID private key lives only in Cloudflare.
 - Ask before anything outward-facing: pushing, releases, publishing the artifact, Cloudflare changes.
 
+## Feature docs
+
+Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipping one, add or move its file in `docs/implemented/` with the version. Reasons behind the standing rules are in `docs/decisions/`.
+
 ## Two copies of the app
 
 | Change | GitHub Pages | claude.ai artifact |
