@@ -9,7 +9,7 @@ A blackjack and roulette trainer for your phone. Play hands with a coach that ex
 Open the link in Safari on your iPhone, tap **Share → Add to Home Screen**, and it runs full screen like an app. It works offline after the first load.
 
 - **Blackjack:** UK rules (8 decks, no hole card, dealer stands on soft 17). Play with practice chips, or drill every hand against an exact strategy chart.
-- **Roulette:** European wheel with the Grosvenor half-back-on-zero rule. Spin, place bets, and practise working out payouts.
+- **Roulette:** European wheel with the half-back-on-zero rule. Spin, place bets, and practise working out payouts.
 - **Daily:** a short warm-up, a streak, and coins to spend on table cosmetics.
 - **Reminders:** optional notifications for the daily warm-up and a streak warning. See [worker/README.md](worker/README.md) to set up the service that sends them.
 

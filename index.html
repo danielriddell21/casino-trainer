@@ -253,7 +253,7 @@ body.fav .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling luck
 .spot .chip{margin-top:6px}
 .spot:active{background:rgba(224,191,99,.15)}
 .bchips{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.bchips .note{font-size:11.5px;max-width:110px}
+.bchips .note{font-size:11.5px;color:var(--mut)}
 .bchips .chips button{width:40px;height:40px;min-width:40px;opacity:.55;font-size:11px;border-width:3px}
 .bchips .chips{gap:7px}
 .bchips .chips button.on{opacity:1;box-shadow:0 0 0 3px var(--gold)}
@@ -826,10 +826,10 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
     <div><label for="r_cs">Shuffling</label><select id="r_cs"><option value="1">Continuous shuffler</option><option value="0">Shoe with cut card</option></select></div>
   </div>
   <p class="note" id="edge"></p>
-  <p class="note">Set up for Grosvenor Southampton: 8 decks, no peek, stands on soft 17, double any 2 cards, double after split (not aces), split aces get one card and can't be re-split, 3:2. If the table is Free Bet Blackjack, this strategy doesn't apply.</p>
+  <p class="note">Set up for a casino table: 8 decks, no peek, stands on soft 17, double any 2 cards, double after split (not aces), split aces get one card and can't be re-split, 3:2. If the table is Free Bet Blackjack, this strategy doesn't apply.</p>
   <h3>Roulette</h3>
   <label class="note" for="zr" style="display:block;margin:0 0 4px">If zero lands on red/black, odd/even or high/low</label>
-  <select id="zr"><option value="1">Half back (Grosvenor)</option><option value="0">Lose all</option></select>
+  <select id="zr"><option value="1">Half back</option><option value="0">Lose all</option></select>
   <label class="note" for="s_c2" style="display:block;margin:8px 0 4px">Your £2 colour chip (it varies by table)</label><select id="s_c2"><option value="#7b4bb3">Purple</option><option value="#e0a019">Yellow</option><option value="#e2701e">Orange</option><option value="#1f9aa0">Teal</option><option value="#2f8a3c">Green</option><option value="#6b6b6b">Grey</option></select>
   <h3>Other blackjack players</h3>
   <div class="sg">
@@ -1025,7 +1025,7 @@ function renderSet(){
   var h='';
   if(STAB==='table'){
     var sum=[RULES.decks+' decks',RULES.peek?'peek':'no peek',RULES.h17?'hits soft 17':'stands soft 17'].join(' · ');
-    h+=grp('Blackjack',['<div class="srw"><div class="l"><b>Grosvenor Southampton</b><small>'+sum+'</small></div><div style="text-align:right"><div class="edgeb">'+(EDGE*100).toFixed(2)+'%</div><small style="color:var(--mut);font-size:11px">house edge</small></div></div>',
+    h+=grp('Blackjack',['<div class="srw"><div class="l"><b>Casino table</b><small>'+sum+'</small></div><div style="text-align:right"><div class="edgeb">'+(EDGE*100).toFixed(2)+'%</div><small style="color:var(--mut);font-size:11px">house edge</small></div></div>',
       '<details'+(SROPEN?' open':'')+' id="srules"><summary class="srw"><div class="l"><b>Table rules</b><small>Only change if your table differs</small></div><span class="val" style="color:var(--mut)">'+(SROPEN?'Hide':'Show')+'</span></summary>'+
       pills('r_dk',[['8','8'],['6','6']],'Decks')+pills('r_pk',[['0','After players'],['1','Peeks']],'Dealer 2nd card','No peek: dealer blackjack also takes doubles and splits',1)+pills('r_17',[['0','Stands'],['1','Hits']],'Soft 17')+menu('r_db','Double on')+sw('r_das','Double after split','Not on split aces','1','0')+pills('r_cs',[['1','Continuous'],['0','Shoe']],'Shuffling')+'</details>'],
       'Split aces get one card each. Not for Free Bet Blackjack.');
@@ -1040,7 +1040,7 @@ function renderSet(){
     h+=grp('Daily',['<div class="srw stk"><div class="l"><b>Daily goal</b><small>Correct answers a day to keep your streak</small></div><div class="pls">'+[10,20,40].map(function(g){return'<button data-k="dgoal" data-v="'+g+'"'+(DAY.goal===g?' class="on"':'')+'>'+g+'</button>'}).join('')+'</div></div>'],'Your streak grows each day you hit the goal or finish the warm-up. 3 days: 1.5× coins. 7 days: 2× coins. Warm-up doubles coins for 15 min (max 3×).');
     h+=pushRows();
   }else if(STAB==='feel'){
-    h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics',CANVIB?'Vibrates on taps, wins and losses':'iPhone: taps only'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Chips, ball, wins. Needs ringer on',1),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels'),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
+    h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics','Feel the fun'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Chips, ball, wins. Needs ringer on',1),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels'),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
   }else{
     h+=grp('Experimental · tap moments',[sw('s_xdrop','Drop the ball','Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings')],'iPhone only buzzes when you tap, so these add a tap at big moments.');
     h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
@@ -1174,7 +1174,7 @@ function warmDone(){WARM=null;DAY.wu=today();saveDay();var cr=creditDay('warm');
   if(!(cr&&mk))xmod('<div class="xh">✅ Warm-up done</div><p>🔥 '+s+'-day streak'+(cr?'':'')+'</p><p class="note" style="margin:0 0 14px">+£10 now, and <b>2× coins</b> on practice for the next 15 minutes.</p><button class="btn pri" data-k="xclose" style="width:100%">Nice</button>');
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
 /* first-ever intro */
-var INTRO=[['📖','Learn','The Guide has the rules, a quick lookup for any hand, and the full strategy chart.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a Grosvenor-style table. The coach steps in before mistakes.']];
+var INTRO=[['📖','Learn','The Guide has the rules, a quick lookup for any hand, and the full strategy chart.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a casino table. The coach steps in before mistakes.']];
 var INOTE=['fm','Stay in the game','The floor manager will give you a nudge when your streak is on the line.'];
 function pnAsk(){return pushOK()&&!ls('ct_pnask')&&Notification.permission==='default'}
 function introShow(i,solo){var L=solo?[INOTE]:INTRO,it=L[i],pn=it===INOTE,lbl='Next';if(pn){lbl='Continue'}else if(i===L.length-1){lbl='Start warm-up'}
@@ -1715,6 +1715,7 @@ function bsT(){var t=0;for(var n in BEHSIDE)for(var k in BEHSIDE[n])t+=BEHSIDE[n
 function bsTxt(n){var b=BEHSIDE[n];if(!b)return'';var p=[];if(b.pp)p.push('Pairs £'+b.pp);if(b.t3)p.push('21+3 £'+b.t3);if(b.top)p.push('Top3 £'+b.top);return p.join(' · ')}
 function sideRes(kind,c1,c2,dc){if(kind==='pp'){var r=ppResult(c1,c2);return r?[r[0],r[1]]:null}var t=t3Result(c1,c2,dc);if(kind==='t3')return t?[t[0],t[1]]:null;var pay={'Suited trips':270,'Straight flush':180,'Three of a kind':90};return t&&pay[t[0]]?[t[0],pay[t[0]]]:null}
 var G={phase:'bet',bet:10,lastBet:10,seats:[],dealer:[],hole:null,coach:null,active:null,mythShown:false};
+function tbT(){var t=G.bet+SIDE.pp+SIDE.top+SIDE.t3+SIDE.ga+bsT();for(var k in BEHIND){t+=BEHIND[k]}return t}
 function canDeal(){var side=SIDE.pp+SIDE.top+SIDE.t3+SIDE.ga,bt=0,ok=true;for(var k in BEHIND){bt+=BEHIND[k];if(BEHIND[k]<10)ok=false}var bs=bsT(),tot=G.bet+side+bt+bs;if(!ok||tot<=0||tot>WALLET)return false;if(G.bet>0)return G.bet+side>=10;return side===0&&(bt>=10||bs>0)}
 function extras(){var t=SIDE.pp+SIDE.top+SIDE.t3+SIDE.ga+bsT();for(var k in BEHIND)t+=BEHIND[k];return t}
 function ppResult(a,b){if(a.r!==b.r)return null;if(a.s===b.s)return['Perfect pair',25];var red=function(x){return x.s==='♥'||x.s==='♦'};return red(a)===red(b)?['Coloured pair',12]:['Mixed pair',6]}
@@ -1809,8 +1810,8 @@ function renderCtl(){
   $('hintb').hidden=!(CM==='act');$('hintb').disabled=!act;
   if(CM==='act'){var gl=act&&SET.level==='coach'&&!G.coach;
   h+='<div class="acts2">'+['H','S','D','P'].map(function(a){return'<button class="btn'+(gl&&a===G.best?' best':'')+'" data-k="in" data-v="'+a+'"'+(act&&o[a]!==undefined?'':' disabled')+'>'+NAME[a]+'</button>'}).join('')+'</div>';
-  }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">Tap a chip, then a spot on the table</span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
-  var main=p==='broke'?'<button class="btn pri" data-k="earn">Earn chips in Practice</button>':p==='done'?'<button class="btn pri" data-k="chg">New bet</button>':'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>';
+  }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">'+gbp(tbT())+'</b><br><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
+  var main=bjMain(p,bet);
   h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+(bet&&(G.bet+extras())>0?'':' disabled')+'>Clear</button>'+main+'</div>';
   }$('ctl').innerHTML=h;
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
@@ -1840,7 +1841,7 @@ async function round(){
   if(SIDE.pp){var pr=ppResult(yc[0],yc[1]);if(pr){WALLET+=SIDE.pp*(pr[1]+1);G.sideNet+=SIDE.pp*pr[1];sm.push('Perfect Pairs: <b class="g">'+pr[0]+' +£'+SIDE.pp*pr[1]+'</b>')}else{G.sideNet-=SIDE.pp;sm.push('Perfect Pairs: <span class="b">lost £'+SIDE.pp+'</span>')}G.log.push({side:'Perfect Pairs',amt:SIDE.pp,edge:.041})}
   if(SIDE.t3){var tr=t3Result(yc[0],yc[1],G.dealer[0]);if(tr){WALLET+=SIDE.t3*(tr[1]+1);G.sideNet+=SIDE.t3*tr[1];sm.push('21+3: <b class="g">'+tr[0]+' +£'+SIDE.t3*tr[1]+'</b>')}else{G.sideNet-=SIDE.t3;sm.push('21+3: <span class="b">lost £'+SIDE.t3+'</span>')}G.log.push({side:'21+3',amt:SIDE.t3,edge:.037})}
   if(SIDE.top){var tp=t3Result(yc[0],yc[1],G.dealer[0]),tpay={'Suited trips':270,'Straight flush':180,'Three of a kind':90};if(tp&&tpay[tp[0]]){WALLET+=SIDE.top*(tpay[tp[0]]+1);G.sideNet+=SIDE.top*tpay[tp[0]];sm.push('Top 3: <b class="g">'+tp[0]+' +£'+SIDE.top*tpay[tp[0]]+'</b>')}else{G.sideNet-=SIDE.top;sm.push('Top 3: <span class="b">lost £'+SIDE.top+'</span>')}G.log.push({side:'Top 3',amt:SIDE.top,edge:.09})}
-  if(SIDE.ga)G.log.push({side:'Grosvenor Aces',amt:5,edge:null});
+  if(SIDE.ga)G.log.push({side:'Aces',amt:5,edge:null});
   var SN={pp:['Perfect Pairs',.041],t3:['21+3',.037],top:['Top 3',.09]};
   for(var bsn in BEHSIDE){var bsx=G.seats.filter(function(s){return s.name===bsn})[0];if(!bsx)continue;var bcs=bsx.hands[0].cards;
     ['pp','t3','top'].forEach(function(kd){var am=BEHSIDE[bsn][kd];if(!am)return;var rs=sideRes(kd,bcs[0],bcs[1],G.dealer[0]);
@@ -1928,6 +1929,7 @@ async function narrate(seat,h,a,o,bst,up){
   }else await wait(600);
   seat.lbl=null;
 }
+var ARR='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-left:4px"><path d="M4 12h15M13 5l7 7-7 7" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var REVR=null;
 function revealHole(){G.hole.back=false;G.hole.flipNow=true;G.dealer.push(G.hole);G.hole=null}
 function dStop(c){var d=info(c);return d.t>17||(d.t===17&&!(d.soft&&RULES.h17))}
@@ -2196,9 +2198,9 @@ function renderR(){
   document.querySelectorAll('.rch').forEach(function(b){b.classList.toggle('on',+b.dataset.v===RCHIP)});
   $('rhist').innerHTML=RHIST.length?RHIST.map(function(n){return'<span class="'+ncls(n)+'">'+n+'</span>'}).join(''):'<small class="note" style="margin:0;font-size:11px">No spins yet</small>';
   $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+(RS.net>0?'g':RS.net<0?'b':'')+'">'+(RS.net<0?'-':RS.net>0?'+':'')+'£'+Math.abs(RS.net).toFixed(2)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,ec=(RS.ex||0)+((RS.st||0)-(RS.exst||0))*.027;return'<div><b class="'+(sp===null?'':sp>=80?'g':sp<50?'b':'')+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div><div><b>£'+ec.toFixed(2)+'</b>edge cost</div>'})();
-  var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});$('rspin').disabled=RSPIN||nb||lowb||rTotal()>WALLET;
+  var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=rbk?'Practice'+ARR:'Spin';sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||nb||lowb||rTotal()>WALLET);
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=RSPIN||nb});
-  document.querySelectorAll('.rch').forEach(function(x){x.disabled=RSPIN});
+  document.querySelectorAll('.rch').forEach(function(x){x.disabled=RSPIN||rbk});
 }
 var CALLS={voisins:['Voisins du zéro',[['m0-2-3',2],['m4-7',1],['m12-15',1],['m18-21',1],['m19-22',1],['m32-35',1],['m25-26-28-29',2]]],
  tiers:['Tiers du cylindre',[['m5-8',1],['m10-11',1],['m13-16',1],['m23-24',1],['m27-30',1],['m33-36',1]]],
