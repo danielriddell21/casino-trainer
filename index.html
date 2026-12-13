@@ -186,8 +186,8 @@ body[data-sce=goldrim] .chip{border:3px solid #e0bf63!important;box-shadow:inset
 .tdrop .note{margin-top:4px}
 #tpan{position:fixed;z-index:30;left:var(--pl,8px);right:var(--pr,8px);bottom:var(--pb,8px);margin:0;background:#0c0f09;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 .tipd{display:inline-flex;align-items:center;gap:4px;margin-left:6px;color:var(--gold);vertical-align:bottom}
-body.fav .tbl,body.fav #s_rp .laywrap{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(224,191,99,.55)}
-body.fav .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling lucky";position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:8;padding:0 9px;border-radius:999px 999px 0 0;background:var(--gold);color:#2a1f05;font-size:10px;line-height:14px;font-weight:800;white-space:nowrap;pointer-events:none}
+body.fav #s_bp .tbl,body.fav #s_rp .laywrap{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(224,191,99,.55)}
+body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling lucky";position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:8;padding:0 9px;border-radius:999px 999px 0 0;background:var(--gold);color:#2a1f05;font-size:10px;line-height:14px;font-weight:800;white-space:nowrap;pointer-events:none}
 .coach .hd{color:var(--gold);font-weight:800;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
 .evs{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums}
 .ctl{margin-top:10px}
@@ -195,8 +195,6 @@ body.fav .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling luck
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.acts2 .btn{height:47.5px;padding:0;font-size:16px;font-weight:700}
 .btn.best{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,191,99,.55),0 0 18px rgba(224,191,99,.5);animation:bglow 1.3s ease-in-out infinite alternate}
 @keyframes bglow{from{box-shadow:0 0 0 1px rgba(224,191,99,.35),0 0 6px rgba(224,191,99,.2)}}
-.hintb{position:absolute;top:10px;right:10px;z-index:6;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);background:rgba(10,8,0,.55);font-size:18px;line-height:1;padding:0}
-.hintb:disabled{opacity:.35}
 #lkexact{margin:0 0 10px;font-size:14px;line-height:1.45}
 
 .acts .btn{padding:15px 2px;font-size:15.5px}
@@ -216,6 +214,9 @@ body.fav .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling luck
 .top .lvlpop.hlvl{position:relative;top:auto;left:auto;bottom:auto;z-index:25;flex:none;display:block}
 .top .lvlpop.hlvl>button{width:38px;height:38px;border-radius:50%;padding:0;border:1px solid var(--gold);background:var(--pan);font-size:17px;line-height:1;text-align:center;overflow:visible}
 .top .lvlpop.hlvl .menu{position:absolute;right:0;left:auto;top:100%;bottom:auto}
+.top .lvlpop.hlvl>button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ptbar{position:absolute;left:12px;right:12px;top:6px;height:4px;border-radius:2px;background:rgba(0,0,0,.35);z-index:6;pointer-events:none}
+.ptbar>i{display:block;height:100%;width:100%;border-radius:2px;background:var(--gold);transition:width .3s}
 .lvlpop>button{padding:5px 10px;border-radius:999px;border:1px solid var(--gold);background:rgba(0,0,0,.5);color:var(--gold);font-weight:800;font-size:12.5px;white-space:nowrap}
 .lvlpop .menu{display:none;margin-top:6px;background:#0e3322;border:1px solid var(--gold);border-radius:12px;padding:4px;box-shadow:0 8px 20px rgba(0,0,0,.5);width:210px;animation:pop2 .15s both}
 .lvlpop.open .menu{display:block}
@@ -300,7 +301,6 @@ body.fav .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling luck
 <div class="sbar" id="gst"></div>
 <div class="two">
   <div><div class="tbl" id="tbl">
-    <button class="hintb" id="hintb" data-k="hint" aria-label="Hint" hidden>💡</button>
     <div class="tnote" id="tnote" hidden></div><div class="zone"><div class="cards" id="dcards"></div><span class="tot" id="dtot" style="visibility:hidden">-</span></div>
     <div class="arc" id="arc"></div>
     <div class="seats" id="seats"></div>
@@ -376,7 +376,9 @@ body.fav .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling luck
 .ch th.rl{text-align:left;color:var(--ink);width:42px}
 .ch td{padding:5px 0;border:1px solid var(--f2);font-weight:800;position:relative}
 .aH{background:#7e3a35}.aS{background:#8a7428}.aD,.aDs{background:#2f5f8a}.aP{background:#2c7a4d}
-.ch td.miss{outline:2px solid var(--red);outline-offset:-2px}
+.ch td.gm::before,.ch td.gs::before{content:"";position:absolute;inset:0;pointer-events:none;border:0 solid #ff6b6b;z-index:1}
+.ch td.gs::before{border-color:#f3d77a}
+.ch td.et::before{border-top-width:2px}.ch td.eb::before{border-bottom-width:2px}.ch td.el::before{border-left-width:2px}.ch td.er::before{border-right-width:2px}
 .ch td.miss::after{content:attr(data-m);position:absolute;top:0;right:1px;font-size:8px;color:#fff}
 .sec td{background:transparent!important;text-align:left;padding-top:10px;border:0;color:var(--gold)}
 .lg{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;margin-top:8px}
@@ -399,7 +401,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 .lk .lkl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
 .lk .kb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .rkv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}.rkv div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:7px 2px;font-size:11px;color:var(--mut)}.rkv b{display:block;font-size:15px;color:var(--ink)}
-.ch td.um{filter:saturate(.5) brightness(.72)}.ch td.ms{filter:brightness(1.12);box-shadow:inset 0 0 0 2px rgba(243,215,122,.9)}.ch td.dim{opacity:.22}.ch th.hc{color:var(--gold)!important;font-size:14px}.ch td.hc{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}.ch th[data-k]{cursor:pointer}.ch td{cursor:pointer;padding:8px 0!important;font-size:13px}
+.ch td.um{filter:saturate(.5) brightness(.72)}.ch td.ms{filter:brightness(1.12)}.ch td.dim{opacity:.22}.ch th.hc{color:var(--gold)!important;transform:scale(1.15)}.ch td.hc{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}.ch th[data-k]{cursor:pointer}.ch td{cursor:pointer;padding:8px 0!important;font-size:13px}
 .key2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.key2 div{display:flex;align-items:center;gap:8px;font-size:13px}.key2 i{flex:none;width:28px;height:24px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff}.key2 i.kw{background:transparent;outline:2px solid var(--red);outline-offset:-2px}
 .swl{position:fixed;left:50%;top:45%;z-index:45;transform:translate(-50%,-50%);padding:10px 18px;border-radius:999px;background:rgba(8,20,14,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:16px;pointer-events:none;opacity:0;transition:opacity .15s}
 .swblur{transition:filter .2s,opacity .2s}
@@ -456,8 +458,8 @@ details.pan summary{font-weight:800;cursor:pointer}
 .shg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.shi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);text-align:left;position:relative}.shi.eq{border-color:var(--gold)}.shi small{color:var(--mut)}.shi.eq small{color:var(--gold)}.sws1{width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.sws1.tt{display:grid;place-items:center;background:rgba(0,0,0,.3);font-weight:900;color:var(--gold)}
 .cfx{position:fixed;z-index:90;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:cfx 1.4s cubic-bezier(.2,.7,.4,1) forwards}.cfx.sparks{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px #ffd76a}.cfx.fireworks{width:5px;height:5px;border-radius:50%;box-shadow:0 0 6px currentColor}
 @keyframes cfx{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-.rainl{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}.rcoin{position:absolute;top:-40px;width:36px;height:36px;border-radius:50%;border:0;pointer-events:auto;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 2px #b8922e,0 3px 6px rgba(0,0,0,.5);animation:rfall 2s linear forwards}
-@keyframes rfall{to{transform:translateY(520px) rotate(360deg)}}
+.rainl{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}.rcoin{position:absolute;top:-40px;width:36px;height:36px;border-radius:50%;border:0;pointer-events:auto;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 2px #b8922e,0 3px 6px rgba(0,0,0,.5);animation:rfall 2s linear forwards}
+@keyframes rfall{to{transform:translateY(calc(100vh + 80px)) rotate(360deg)}}
 .dtbl.golden{box-shadow:inset 0 0 0 4px #ffd76a,0 0 22px rgba(255,215,106,.6)!important}
 .rbn{position:fixed;left:10px;right:10px;top:12px;z-index:75;padding:12px 14px;border-radius:14px;border:1px solid #ffb547;background:rgba(40,20,0,.95);color:#ffd38a;font-size:14px;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.6);animation:dtin .3s ease-out;transition:opacity .4s}.rbn.out{opacity:0}
 .dyd{font-size:11px;color:var(--mut);font-weight:700}.dhot{font-weight:900;font-size:12px;color:#ff9b4a}
@@ -494,7 +496,7 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
     <table class="ch" id="chart"></table>
     
   </div>
-<div class="pan" data-gt="strat" style="padding:10px 12px"><div class="key2"><div><i class="aH">H</i>Hit</div><div><i class="aS">S</i>Stand</div><div><i class="aD">D</i>Double, else hit</div><div><i class="aDs">Ds</i>Double, else stand</div><div><i class="aP">P</i>Split</div><div><i class="kw"></i>Your weak spot</div><div><i class="aS" style="box-shadow:inset 0 0 0 2px #f3d77a;filter:brightness(1.12)">S</i>Mastered (bright)</div><div><i class="aS" style="filter:saturate(.5) brightness(.72)">S</i>Still learning (dim)</div></div><p class="note" style="margin:10px 0 0">Tap a dealer card to highlight its column. Tap a square for why.</p></div></div>
+<div class="pan" data-gt="strat" style="padding:10px 12px"><div class="key2"><div><i class="aH">H</i>Hit</div><div><i class="aS">S</i>Stand</div><div><i class="aD">D</i>Double, else hit</div><div><i class="aDs">Ds</i>Double, else stand</div><div><i class="aP">P</i>Split</div><div><i class="kw"></i>Your weak spot</div><div><i class="aS" style="box-shadow:inset 0 0 0 2px #f3d77a;filter:brightness(1.12)">S</i>Mastered (bright)</div><div><i class="aS" style="filter:saturate(.5) brightness(.72)">S</i>Still learning (dim)</div></div></div><div class="pan" data-gt="strat" style="padding:8px 12px;margin-top:8px"><ul class="note" style="margin:0;padding-left:18px"><li>Tap a dealer card to highlight its column.</li><li>Tap a square for why.</li></ul></div></div>
   <div>
     <div class="pan" id="prog" data-gt="prog"></div>
     <details class="pan" data-gt="instr"><summary>How blackjack works</summary><ul class="gl">
@@ -979,6 +981,10 @@ function sfx(kind,force){if(!force&&!sndOn(kind))return;var a=ac();if(!a)return;
   case'big':[523,659,784,1047,1319].forEach(function(f,i){tone(f,t+i*.08,.25,.12)});noise(t+.4,.3,.05,'highpass',6000,1);break;
   case'lose':tone(196,t,.3,.14,'triangle',147);break;
   case'deal':noise(t,.07,.12,'bandpass',1800,.7);break;
+  case'rain':[0,.12,.25,.4,.55,.7].forEach(function(d,i){tone(1500+(i%3)*400,t+d,.08,.08)});break;
+  case'confetti':noise(t,.08,.3,'highpass',3000,1);[880,1175,1568].forEach(function(f,i){tone(f,t+.05+i*.06,.12,.1)});break;
+  case'sparks':[0,.05,.1,.16,.22].forEach(function(d,i){noise(t+d,.02,.22,'bandpass',5000+i*400,6)});break;
+  case'fireworks':[0,.5,1].forEach(function(d){noise(t+d,.25,.4,'lowpass',900,1);noise(t+d+.12,.35,.12,'highpass',4000,1)});break;
   case'chips':[0,.06,.13,.19,.24].forEach(function(d,i){noise(t+d,.03,.3-i*.03,'bandpass',2400+i*300,3)});break;
 }}catch(e){}}
 var ROLL=null;
@@ -987,7 +993,11 @@ function rollStop(){if(!ROLL||!AC)return;try{var t=AC.currentTime;ROLL.v.gain.ca
 function walFit(){var v=document.getElementById('walv');if(!v){return}var n=v.textContent.length,fs='';if(n>8){fs='12px'}else if(n>7){fs='14px'}v.style.fontSize=fs}
 (function(){var v=document.getElementById('walv');if(v&&window.MutationObserver){new MutationObserver(walFit).observe(v,{childList:true,characterData:true,subtree:true});walFit()}})();
 var GSND={bounce:1,tick:1,land:1,coin:1};
-function winSnd(net){if(net>0){sfx('chips')}}
+function winSnd(net,from){if(net>0){sfx('chips');chipFly(from,net)}}
+function chipFly(from,net){var w=document.getElementById('wal');if(SET.anim==='off'||!from||!w||!w.animate){return}var fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=net>=30?8:4,tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,cx=fr.left+fr.width/2,cy=fr.top+fr.height/2,spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
+  for(var i=0;i<n;i++){chipOne(i,cx,cy,tx,ty,spd,w)}}
+function chipOne(i,cx,cy,tx,ty,spd,w){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*30,cls=i%2?'c5':'c2';c.className='flyc '+(i%3===0?'c10':cls);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);var dx=tx-(cx+jx),dy=ty-(cy+jy);
+  c.animate([{opacity:1,transform:'translate(0,0) scale(.7)'},{opacity:1,transform:'translate('+(dx*.35)+'px,'+(dy*.35-40)+'px) scale(1.1)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:650*spd,delay:i*60*spd,easing:'ease-in'}).onfinish=function(){c.remove();sfx('chip');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120)}}
 var DSND=0;function dealSnd(){var n=Date.now();if(n-DSND<70){return}DSND=n;sfx('deal')}
 function haptic(kind){
   if(GSND[kind])sfx(kind);
@@ -1081,6 +1091,17 @@ function renderLookup(){
 
 var RLK={b:'straight',st:10};
 var RBETS=[['straight','Straight',1,35,'1 number'],['split','Split',2,17,'2 next to each other'],['street','Street',3,11,'Row of 3'],['corner','Corner',4,8,'Block of 4'],['line','Six line',6,5,'2 rows'],['dozen','Dozen',12,2,'1-12, 13-24, 25-36'],['column','Column',12,2,'A column of 12'],['red','Red/Black',18,1,'Even money'],['odd','Odd/Even',18,1,'Even money'],['high','High/Low',18,1,'1-18 or 19-36'],['nb','Neighbours',5,35,'5 chips: a number + 2 each side'],['voisins','Voisins',17,0,'9 chips around zero'],['tiers','Tiers',12,0,'6 chips opposite zero'],['orph','Orphelins',8,0,'5 chips, the rest'],['jeu','Jeu zéro',7,0,'4 chips: 0/3, 12/15, 32/35, 26']];
+function lkFrom(hc){var hi=info(hc);if(hc.length===2&&rv(hc[0].r)===rv(hc[1].r)){LK.t='pair';LK.v=rv(hc[0].r)}else if(hi.soft&&hi.t<21){LK.t='soft';LK.v=Math.max(2,Math.min(9,hi.t-11))}else{LK.t='hard';LK.v=Math.max(8,Math.min(17,hi.t))}}
+function hintOpen(hc,up,best,opts,bet){lkFrom(hc);LK.u=up;LKR=false;
+  $('lkexact').innerHTML='Best for your exact cards'+(hc.length>2?' ('+hc.map(function(c){return c.r}).join(', ')+')':'')+': <b class="t a'+best+'" style="padding:2px 8px;border-radius:6px;color:#fff">'+NAME[best]+'</b><div style="margin-top:6px">'+why(hc,up,best)+'</div>'+evMaybe(opts,best,bet)+'<div class="note" style="margin:8px 0 0">Try other hands below.</div>';
+  $('lkt').textContent='💡 Your hand';renderLookup();$('lkpop').hidden=false}
+var LKR=false;
+function lkOpen(){haptic('tap');if(NAV.g==='bj'){lkOpenBJ();return}
+  if(NAV.v==='prac'&&Q&&PQ.amt===null){PQ.lk=true}
+  LKR=true;$('lkexact').innerHTML='';$('lkt').textContent='💡 Quick lookup';renderRLookup();$('lkpop').hidden=false}
+function lkOpenBJ(){if(NAV.v==='play'&&G.phase==='act'){hintOpen(G.cur.h.cards,G.cur.up,G.best,G.opts,G.cur.h.bet);return}
+  if(NAV.v==='prac'&&DR&&PQ.amt===null){PQ.lk=true;hintOpen(DR.p,rv(DR.d.r),DR.best,DR.o,10);return}
+  LKR=false;$('lkexact').innerHTML='';$('lkt').textContent='💡 Quick lookup';renderLookup();$('lkpop').hidden=false}
 function renderRLookup(){var el=$('rlookup');if(!el)return;var b=RBETS.filter(function(x){return x[0]===RLK.b})[0],st=RLK.st,ch=b[2]/37,em=b[3]===1,edge=em&&SET.partage?.0135:.027,chips={nb:5,voisins:9,tiers:6,orph:5,jeu:4}[b[0]]||1,tot=st*chips;
   var win=b[0]==='nb'?st*35-st*4:b[3]?st*b[3]:null;
   var h='<div class="lkh"><b>Quick lookup</b><span class="note" style="margin:0">Any bet, any stake</span></div><div class="lkl">Bet</div><div class="kb" style="grid-template-columns:repeat(3,1fr)">'+RBETS.map(function(x){return'<button data-k="rlk" data-v="b|'+x[0]+'"'+(x[0]===b[0]?' class="on"':'')+' style="font-size:12.5px;padding:9px 2px">'+x[1]+'</button>'}).join('')+'</div>'+
@@ -1088,7 +1109,7 @@ function renderRLookup(){var el=$('rlookup');if(!el)return;var b=RBETS.filter(fu
   '<div class="res" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">'+b[1]+'</b><span class="note" style="margin:0">'+b[4]+'</span></div>'+
   '<div class="rkv"><div><b>'+(b[3]?b[3]+':1':'varies')+'</b>pays</div><div><b>'+(ch*100).toFixed(1)+'%</b>win chance</div><div><b>'+(win!==null?'+£'+win:'varies')+'</b>if it wins</div><div><b>£'+(tot*edge).toFixed(2)+'</b>avg cost</div></div>'+
   '<div class="note" style="margin:8px 0 0">'+(chips>1?'Total stake £'+tot+' ('+chips+' chips). ':'')+(b[2]<5&&b[3]?'Covers '+b[2]+' of 37 numbers. ':'')+(em&&SET.partage?'Half back on zero at your table.':em?'Zero loses it.':'Zero only wins if your bet covers it.')+(b[2]>=12&&b[3]&&st<10?'<br><b style="color:var(--red)">Below the £10 outside-bet minimum: use £10 or more.</b>':'')+'</div></div>';
-  el.innerHTML=h}
+  el.innerHTML=h;if(LKR){var lb=$('lkbody');if(lb){lb.innerHTML=h}}}
 function renderRProg(){var el=$('rprog');if(!el)return;var st=RS.st||0,q=RQ||{c:0,n:0,bs:0};
   var exc=(RS.ex||0)+(st-(RS.exst||0))*.027,sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null;var tiles=[[RS.spins,'spins'],[money(RS.net),'net',RS.net>0?'g':RS.net<0?'b':''],[sp===null?'-':sp+'%','value bets',sp===null?'':sp>=80?'g':sp<50?'b':''],['£'+exc.toFixed(2),'edge cost']];
   var bars=[['Payouts',pcx((RQT.pay||[0,0])[1],(RQT.pay||[0,0])[0])],['Odds',pcx((RQT.odds||[0,0])[1],(RQT.odds||[0,0])[0])],['Call bets',pcx((RQT.call||[0,0])[1],(RQT.call||[0,0])[0])]];
@@ -1409,7 +1430,7 @@ function shopBuy(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0
   xmod('<div class="xh">Buy '+x[1]+'?</div><p>£'+pz.toLocaleString()+(pz<x[2]?' (sale, ends in '+saleLeft()+')':'')+' from your pot ('+gbp(WALLET)+').</p><div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="sconf" data-v="'+c+'|'+id+'">Buy</button></div>')}
 function shopConf(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0],pz=salePrice(c,id,x[2]);if(WALLET<pz)return;WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);xclose();shopApply();shopRender();haptic('big');celebrate(true)}
 /* ---------- celebrations ---------- */
-function celebrate(force){var t=SHOP.eq.cel;if(t==='none'||SET.anim==='off')return;var n=t==='fireworks'?3:1,host=document.body;
+function celebrate(force){var t=SHOP.eq.cel;if(t==='none'||SET.anim==='off'){return}var n=t==='fireworks'?3:1,host=document.body;sfx(t);
   for(var b=0;b<n;b++)(function(b){setTimeout(function(){var cx=t==='fireworks'?(20+Math.random()*60):50,cy=t==='fireworks'?(20+Math.random()*30):35;
     for(var i=0;i<(t==='confetti'?40:28);i++){var p=document.createElement('i');p.className='cfx '+t;var a=Math.random()*Math.PI*2,d=80+Math.random()*140;p.style.left=cx+'vw';p.style.top=cy+'vh';
       p.style.setProperty('--dx',(Math.cos(a)*d)+'px');p.style.setProperty('--dy',(Math.sin(a)*d+(t==='confetti'?160:40))+'px');p.style.setProperty('--r',(Math.random()*720)+'deg');
@@ -1434,7 +1455,7 @@ var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now
 function evUse(ok){SESSN++;if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
 var TIPS=['Sit at third base (last seat) to see more cards before you act. It doesn\'t change the odds, but it gives you time to think.','Ask the dealer to explain anything. They\'d rather you ask than slow the game with a mistake.','Set a stop-win as well as a stop-loss. Leaving while up is the only way to keep a win.','If a table is fast, it\'s fine to say "one moment". Speed only costs you money.','Never put more chips on after the cards are dealt, except to double or split.','Colour up before you cash out: swap small chips for big ones at the table.','Free drinks slow your decisions. One drink max at the table.','Write your plan down before you play: budget, bet size, stop points.'];
 function pitTip(){var a=pr(3);xauto('<div class="fmhd">'+fm('happy',64)+'</div><div class="xh" style="text-align:center">The floor manager stops by</div><p>'+TIPS[rnd(TIPS.length)]+'</p><button class="btn pri" data-k="mscol" data-v="'+a+'" style="width:100%">Thanks (+£'+a+')</button>')}
-function coinRain(){var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(!tb)return;var L=document.createElement('div');L.className='rainl';tb.appendChild(L);var got=0;
+function coinRain(){var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
   evToast(fm('wow',22)+' Coin rain! Tap the coins');for(var i=0;i<14;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';c.style.animationDelay=(Math.random()*2.2)+'s';c.style.animationDuration=(1.6+Math.random()*.8)+'s';L.appendChild(c)}
   RAIN={add:function(el){got++;el.remove();WALLET+=pr(1);saveW();haptic('coin')}};setTimeout(function(){L.remove();RAIN=null;if(got)evToast('🪙 You grabbed £'+got*pr(1))},4200)}
 var RAIN=null;
@@ -1535,7 +1556,7 @@ function gearOpen(){GEARHELD=false;var g=document.querySelector('.gear');g.class
 function reward(amt,lab,from,coins){coins=true;
   var w=$('wal'),start=WALLET;WALLET+=amt;ls('ct_w',WALLET);
   var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
-  function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+£'+amt;document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
+  function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+gbp(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
     if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
   function count(){var t0=performance.now(),d=450*spd;w.classList.add('win');(function step(n){var k=Math.min(1,(n-t0)/d);$('walv').textContent=gbp(Math.round(start+amt*k));if(k<1)requestAnimationFrame(step);else{$('walv').textContent=gbp(WALLET);setTimeout(function(){w.classList.remove('win')},350)}})(t0);txt()}
   if(SET.anim==='off'||!from||!w.animate){sfx('coin');$('walv').textContent=gbp(WALLET);txt();return}
@@ -1809,14 +1830,14 @@ function coachHd(){return G.phase==='bet'?'Table':'Coach'}
 function bjMain(p,bet){if(p==='broke'){return'<button class="btn pri" data-k="earn">Practice'+ARR+'</button>'}if(p==='done'){return'<button class="btn pri" data-k="chg">New bet</button>'}return'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>'}
 function dWord(d,dbj){if(d.t>21){return'busts'}return dbj?'has blackjack':'has '+d.t}
 function netCls(net){if(net>0){return'g'}return net<0?'b':''}
-function tipDealer(){if(tipAmt()<=0){return}tipClose();WALLET=Math.floor(WALLET);saveW();FAV=3;ls('ct_fav',FAV);document.body.classList.add('fav');haptic('good');
+function tipDealer(){if(tipAmt()<=0){return}tipClose();WALLET=Math.floor(WALLET);saveW();FAV=1;ls('ct_fav',FAV);document.body.classList.add('fav');haptic('good');
   var r='<span class="tipd">'+fm('happy',20)+' <b>Thanks! Good luck.</b></span>';
   if(NAV.g==='bj'){G.coach={hd:'Dealer',html:r};renderCoach()}else rShow(r,'','Dealer')}
 var CM='bet';
 function renderCtl(){
   var p=G.phase,bet=p==='bet',act=p==='act',o=G.opts||{},h='';
   if(p==='bet'||p==='done'||p==='broke')CM='bet';else if(p!=='busy')CM='act';
-  $('hintb').hidden=!(CM==='act');$('hintb').disabled=!act;
+
   if(CM==='act'){var gl=act&&SET.level==='coach'&&!G.coach;
   h+='<div class="acts2">'+['H','S','D','P'].map(function(a){return'<button class="btn'+(gl&&a===G.best?' best':'')+'" data-k="in" data-v="'+a+'"'+(act&&o[a]!==undefined?'':' disabled')+'>'+NAME[a]+'</button>'}).join('')+'</div>';
   }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">'+gbp(tbT())+'</b><br><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
@@ -1985,7 +2006,7 @@ function finish(){
     if(win){WALLET+=5+win;net+=win;G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Aces: <b class="g">'+lab+' +£'+win+'</b>'}else{net-=5;G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Aces: <span class="b">lost £5</span>'}}
   net+=G.sideNet||0;
   saveW();GS.hands++;GS.net+=net;saveGS();
-  winSnd(net);
+  winSnd(net,document.getElementById('mine'));
   PSN+=net;winBack();haptic(net>=30?'big':net>0?'win':net<0?'lose':'tap');  G.phase=WALLET<10?'broke':'done';G.active=null;G.toastClosed=false;
   G.coach={hd:'Result',html:'Dealer '+dWord(d,dbj)+'. This hand: <b class="'+netCls(net)+'">'+(net===0?'push':sgn(net))+'</b>.'+(lostExtra?' The no-peek rule took your double/split as well.':'')+(G.sideMsg?'<div class="note" style="color:var(--ink)">'+G.sideMsg+'</div>':'')+review()};tipAsk(net,$('tbl'));
   render();
@@ -2054,7 +2075,19 @@ function newDrill(){
     if(margin(DR.o)<.25||DR.best==='D'||DR.best==='P')break;
   }while(++tries<400);
 }
-function drShow(){
+var PQ={t:Date.now(),lk:false,amt:null};
+setInterval(ptBar,250);
+function lkHold(){var b=document.querySelector('.top .lvlpop.hlvl>button'),T=null,sx=0,sy=0;if(!b){return}
+  function clr(){clearTimeout(T);T=null}
+  b.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;clr();T=setTimeout(function(){T=null;var kill=function(ev){ev.stopImmediatePropagation();ev.preventDefault();document.removeEventListener('click',kill,true)};document.addEventListener('click',kill,true);setTimeout(function(){document.removeEventListener('click',kill,true)},600);document.querySelectorAll('.lvlpop.open').forEach(function(x){x.classList.remove('open')});lkOpen()},450)});
+  b.addEventListener('pointermove',function(e){var dx=e.clientX-sx,dy=e.clientY-sy;if(dx*dx+dy*dy>100){clr()}});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,clr)});b.addEventListener('contextmenu',function(e){e.preventDefault()})}
+lkHold();
+function ptReset(){PQ={t:Date.now(),lk:false,amt:null}}
+function ptFrac(){var e=(Date.now()-PQ.t)/1000;return Math.max(0,1-.25*Math.floor(e/5))}
+function ptAmt(base){if(PQ.amt===null){var a=base*ptFrac();if(PQ.lk){a/=2}PQ.amt=Math.max(.25,Math.round(a*100)/100)}return PQ.amt}
+function ptBar(){document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){if(!t.querySelector('.ptbar')){var b=document.createElement('div');b.className='ptbar';b.innerHTML='<i></i>';t.appendChild(b)}});document.querySelectorAll('.ptbar>i').forEach(function(i){var f=PQ.amt===null?ptFrac():0;if(PQ.lk){f/=2}i.style.width=Math.max(f>0?6:0,f*100)+'%'})}
+function drShow(){ptReset();
   $('dr_d').innerHTML=cH(DR.d);$('dr_p').innerHTML=DR.p.map(cH).join('');$('dr_t').textContent=tl(DR.p);
   document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=DR.o[b.dataset.v]===undefined});
   $('fb').className='fb';$('fb').textContent=DR.p.length>2?'Hand continues. Pick the best play.':'Dealer shows '+upName(rv(DR.d.r))+'. Pick the best play.';
@@ -2072,7 +2105,7 @@ function drAnswer(a){
   if(ok&&$('mode').value==='review'&&DR.mk){MIS=MIS.filter(function(m){return cellKey(m.p.map(function(r){return rv(r)}),rv(m.d))!==DR.mk||SR[DR.mk]&&SR[DR.mk].b<1})}else if(ok&&idx>=0&&$('mode').value==='review')MIS.splice(idx,1);ls('ct_m',MIS);
   var head=a===DR.best?'<b class="g">✓ '+NAME[DR.best]+'</b>':close?'<b class="g">Close call.</b> '+NAME[DR.best]+' is a hair better, '+NAME[a]+' is fine.':'<b class="b">✗ Best play: '+NAME[DR.best]+'</b> <span class="b">(your pick costs ~£'+(loss*10).toFixed(2)+' per £10)</span>';
   var dt=DR.t0?(performance.now()-DR.t0)/1000:0;head+='<span class="dtm'+(dt<=3?' f':'')+'">'+dt.toFixed(1)+'s</span>';
-  var em=evMult(),ramt=pr(DS.st%5===0?12:2)*em;if(ok)head+='<span class="rwd">+£'+ramt+(coinMult()*em>1?' (×'+coinMult()*em+')':'')+'</span>';$('fb').className='fb '+(ok?'good':'bad');$('fb').innerHTML=head+'<div class="note" style="color:var(--ink)">'+why(DR.p,up,DR.best)+'</div>'+evMaybe(o,DR.best,10,a);
+  var em=evMult(),ramt=ptAmt(pr(DS.st%5===0?12:2)*em);if(ok)head+='<span class="rwd">+'+gbp(ramt)+(coinMult()*em>1?' (×'+coinMult()*em+')':'')+'</span>';$('fb').className='fb '+(ok?'good':'bad');$('fb').innerHTML=head+'<div class="note" style="color:var(--ink)">'+why(DR.p,up,DR.best)+'</div>'+evMaybe(o,DR.best,10,a);
   document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=true});
   DR.next=null;
   if(a==='H'&&DR.best==='H'&&!UNIT&&!PLACE&&!WARM){var np=DR.p.concat([draw()]),t=info(np);if(t.t<21){DR.next=np;$('drnx').textContent='Next card'}else{$('fb').innerHTML+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>';$('drnx').textContent='Next hand'}}
@@ -2085,6 +2118,9 @@ function drAnswer(a){
 }
 
 // ---------- blackjack guide: chart, progress, rules
+function chartEdges(){var R=[...document.querySelectorAll('#chart tr')].map(function(tr){return[...tr.querySelectorAll('td')]});
+  function st(r,c){var td=R[r]&&R[r][c];if(!td){return''}if(td.classList.contains('miss')){return'm'}return td.classList.contains('ms')?'s':''}
+  R.forEach(function(row,r){row.forEach(function(td,c){var s=st(r,c);if(!s){return}td.classList.add(s==='m'?'gm':'gs');if(st(r-1,c)!==s){td.classList.add('et')}if(st(r+1,c)!==s){td.classList.add('eb')}if(st(r,c-1)!==s){td.classList.add('el')}if(st(r,c+1)!==s){td.classList.add('er')}})})}
 function drawChart(){
   renderProg();renderBJRules();if(!chartDirty)return;chartDirty=false;
   var ups=[2,3,4,5,6,7,8,9,10,1],h='<tr><th class="rl"></th>'+ups.map(function(u){return'<th data-k="chcol" data-v="'+u+'"'+(CHCOL===u?' class="hc"':'')+'>'+(u===1?'A':u)+'</th>'}).join('')+'</tr>';
@@ -2101,7 +2137,7 @@ function drawChart(){
   if(CHSEC==='H'){row('5-8',[2,6],'H8');[[2,7],[3,7],[2,9],[10,2],[10,3],[10,4],[10,5],[10,6]].forEach(function(c){row(String(c[0]+c[1]),c,'H'+(c[0]+c[1]))});row('17+',[10,7],'H17')}
   else if(CHSEC==='S'){for(var x=2;x<=9;x++)row('A,'+x,[1,x],'S'+(11+x))}
   else{for(x=2;x<=10;x++)row(x+','+x,[x,x],'P'+x);row('A,A',[1,1],'P1')}
-  $('chart').innerHTML=h;
+  $('chart').innerHTML=h;chartEdges();
 }
 function progHTML(title,tiles,bars,extra,weakTxt,weak,btn){
   return'<b>'+title+'</b><div class="rkv" style="margin-top:10px">'+tiles.map(function(t){return'<div><b'+(t[2]?' class="'+t[2]+'"':'')+'>'+t[0]+'</b>'+t[1]+'</div>'}).join('')+'</div>'+
@@ -2269,7 +2305,7 @@ async function spinR(){
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
   var ret=retFor(RB,n,SET.partage),net=ret-tot,ws=rWarn(RB,tot);
   WALLET+=ret;saveW();PSN+=net;winBack();RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?['red','black','odd','even','low','high'].reduce(function(a,k){return a+(RB[k]||0)},0):tot);var exn=(function(){var m=0;for(var q=0;q<=36;q++)m+=retFor(RB,q,SET.partage);return tot-m/37})();RS.ex=(RS.ex||0)+exn;var dsx=dh();dsx.sp++;dsx.sx+=exn;dhSave();RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};haptic(net>=tot*5?'big':net>0?'win':net<0?'lose':'tap');RLOSS=net<0?RLOSS+1:0;
-  winSnd(net);
+  winSnd(net,document.querySelector('#s_rp .laywrap'));
   RHIST.unshift(n);RHIST=RHIST.slice(0,20);ls('ct_rh',RHIST);
   $('rres').textContent=n;$('rres').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
   var cell=document.querySelector('#lay [data-v="n'+n+'"]');if(cell)cell.classList.add('hit');
@@ -2345,7 +2381,7 @@ function skipSpin(){BALLEND=true;if(RSP){var w=$('wheel');w.style.transition='no
 var RQ=Object.assign({c:0,n:0,st:0,bs:0},ls('ct_rq')||{}),Q=null,RQT=ls('ct_rqt')||{},RQW=ls('ct_rqw')||{};
 function qUpd(){$('q_sc').textContent=RQ.c+'/'+RQ.n;$('q_pc').textContent=RQ.n?Math.round(RQ.c/RQ.n*100)+'%':'-';$('q_st').textContent=RQ.st;$('q_bs').textContent=RQ.bs;ls('ct_rq',RQ)}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
-function newQ(){
+function newQ(){ptReset();
   var m=$('rqmode').value;if(m==='mix'){var mr=rnd(10);m=mr<4?'pay':mr<6?'odds':mr<8?'croup':'call'}Q=null;
   if(m==='croup')Q=croupQ();if(m==='call')Q=callQ();
   if(Q){}else
@@ -2370,14 +2406,14 @@ function newQ(){
   QKEY='';if(Q.kp)$('qopts').innerHTML=kpHTML();else $('qopts').innerHTML=Q.opts.map(function(o){return'<button class="btn" data-k="qa" data-v="'+o+'">'+o+'</button>'}).join('');
   $('qfb').className='fb';$('qfb').textContent='Pick an answer.';$('qnx').hidden=true;fbOn('qfbw',false);Q.done=false;
 }
-function qOk(){var m=coinMult()*evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+£'+pr(RQ.st%5===0?12:2)*evMult()+(m>1?' (×'+m+')':'')+'</span> '}
+function qOk(){var m=coinMult()*evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+'+gbp(ptAmt(pr(RQ.st%5===0?12:2)*evMult()))+(m>1?' (×'+m+')':'')+'</span> '}
 function qBad(){return'<b class="b">✗ It\'s '+(Q.kp?'£':'')+Q.ans+'.</b> '}
 function qExp(){return SET.detail==='short'?'':'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>'}
 function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok)tc[1]++;var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=dh();dq.qn++;if(ok)dq.qc++;dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
   document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
   $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?qOk():qBad())+qExp();
-  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(ok?(RQ.st%5===0?'win':'good'):'bad')},30);warmStep();if(ok)goalTick();var qam=pr(RQ.st%5===0?12:2)*evMult();evUse(ok);var dwq=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!WARM;if(dwq)setTimeout(dailyWheel,1000);else{evCheck(ok);nudge();setTick(ok,ok?qam:0)}if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
+  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(ok?(RQ.st%5===0?'win':'good'):'bad')},30);warmStep();if(ok)goalTick();var qam=ptAmt(pr(RQ.st%5===0?12:2)*evMult());evUse(ok);var dwq=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!WARM;if(dwq)setTimeout(dailyWheel,1000);else{evCheck(ok);nudge();setTick(ok,ok?qam:0)}if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
 }
 
 // ---------- visit: date, checklist, tracker
@@ -2520,10 +2556,7 @@ document.addEventListener('click',function(e){
     case'chg':if(G.phase==='done'){SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
     case'in':give(v);break;
     case'less':SET.explain=SET.explain==='all'?'mistakes':'off';saveSet();give('c');break;
-    case'hint':if(G.phase==='act'){var hc=G.cur.h.cards,hi=info(hc);
-      if(hc.length===2&&rv(hc[0].r)===rv(hc[1].r)){LK.t='pair';LK.v=rv(hc[0].r)}else if(hi.soft&&hi.t<21){LK.t='soft';LK.v=Math.max(2,Math.min(9,hi.t-11))}else{LK.t='hard';LK.v=Math.max(8,Math.min(17,hi.t))}
-      LK.u=G.cur.up;$('lkexact').innerHTML='Best for your exact cards'+(hc.length>2?' ('+hc.map(function(c){return c.r}).join(', ')+')':'')+': <b class="t a'+G.best+'" style="padding:2px 8px;border-radius:6px;color:#fff">'+NAME[G.best]+'</b><div style="margin-top:6px">'+why(hc,G.cur.up,G.best)+'</div>'+evMaybe(G.opts,G.best,G.cur.h.bet)+'<div class="note" style="margin:8px 0 0">Try other hands below.</div>';
-      $('lkt').textContent='💡 Your hand';renderLookup();$('lkpop').hidden=false}break;
+    case'hint':if(G.phase==='act'){hintOpen(G.cur.h.cards,G.cur.up,G.best,G.opts,G.cur.h.bet)}break;
     case'rqprac':NAV.v='prac';show();break;
     case'chsec':CHSEC=v;CHCOL=0;chartDirty=true;drawChart();break;
     case'chcol':CHCOL=CHCOL===+v?0:+v;chartDirty=true;drawChart();break;

@@ -32,7 +32,7 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 | Area | What it is | Rules to keep |
 |---|---|---|
 | Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 a number and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
-| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). |
+| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the lookup, never below 25p; the bar at the top of the table shows it. |
 | Guide | Lookup, Strategy, Progress and Instructions. | The strategy chart and the coach must agree. |
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
@@ -78,7 +78,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 - Pages are fixed size with no scrolling. Test at 393x737 (iPhone).
 - Keep blackjack and roulette aligned: same header, stats row, table frame, chip bar and button row, with the same wording where the meaning is the same. Blocks keep a fixed size so switching games or states doesn't shift anything (wallet pill 94px, chip bar 46px, button row 49px).
 - Keep on-screen text short: one line where possible, and don't wrap a line that would fit.
-- The header holds the game switch, wallet, play-mode icon (Coach, Score, Clean) and settings. Don't put controls on the tables that belong in the header.
+- The header holds the game switch, wallet, play-mode icon (Coach, Score, Clean) and settings. Tap the 💡 for the play-mode menu; hold it for the quick lookup, on every page. Controls that belong in the header stay there, not on the tables.
 
 ## In-game messages
 
@@ -99,7 +99,7 @@ Pick the lightest one that does the job.
 The app copies casino tricks on purpose, so players learn to recognise them. Keep them within these limits:
 
 - Only practice chips are ever at stake. Nothing involves real money.
-- Never state something false about the odds. A trick may imply luck but must not claim it. Example: tipping the dealer starts a "Feeling lucky" glow for 3 hands or spins, and the odds don't change.
+- Never state something false about the odds. A trick may imply luck but must not claim it. Example: tipping the dealer starts a "Feeling lucky" glow on the Play table for the next hand or spin, and the odds don't change.
 - Always offer a way out. The notifications popup has Skip next to Continue, and the phone's own permission prompt is the real consent.
 - Coaching must stay honest. The coach tells players the truth (zero is the house edge, streaks don't matter, keep stakes at about 5% of the pot) even when a trick nearby suggests otherwise.
 - Add new tricks only when asked, and list them here.
