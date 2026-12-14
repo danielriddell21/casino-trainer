@@ -8,3 +8,28 @@ Shipped: v0.6.0, new items in v0.7.0.
 - Floor manager tab (v1.3.0): managers unlock through lesson units, streaks and badges before they can be bought; see `floor-manager.md`. Locked managers never go on sale.
 - Flash sales: sometimes on opening, one unowned item 30%, 40% or 50% off for 1 to 3 hours (`saleMaybe`). Uncollected coins expire after 7 days (`coinExpire`).
 - Coin rain falls over the whole screen; rain and celebrations have sounds (v1.2.0).
+
+## Unlocks (v1.4.0)
+
+Every item except the first in its category (the free default) must be unlocked before it can be bought, as floor managers already were. Rules are in `SHOPU` in `index.html`; floor managers keep theirs in `FMD`.
+
+- Locked items show their name with a dimmed swatch, a 🔒 and the rule ("🔒 Pass Soft hands"). Tapping one says what unlocks it and the price. Floor managers still show as `???`.
+- Items already owned stay owned. Items already unlockable when v1.4.0 first opens are marked as seen (`ct_shmig`, `ct_shu`), so existing players aren't hit with a wall of popups.
+- A new unlock gets an "Unlocked" popup with a See shop button: at most one a session, after the day's warm-up, shared with the floor manager popup (`fmCheck`, `shCheck`).
+- Locked items never go on sale. Prices are unchanged.
+- GitHub Pages only: the claude.ai copy keeps buy-anything shopping.
+
+| Category | Item (price) and unlock |
+|---|---|
+| Table felt | Ocean blue (60) First steps badge; Burgundy (90) 3-day streak; Midnight (150) Pass Stiff hands; Royal purple (250) Pass Soft hands; Gilded (1500) Chart 50% badge |
+| Card backs | Classic blue (50) First steps badge; Racing green (80) Pass Twelves; Gold leaf (300) 7-day streak; Art Deco (600) Keep the 20 badge; Diamond (2500) Chart master badge |
+| Chip sets | Pastel (120) 3-day streak; Neon (300) Pass Low totals & doubles; Black & gold (900) Soft touch badge |
+| Wheel | Black & gold (400) Payout pro badge; Neon (1200) 14-day streak |
+| Ball | Gold (250) 3-day streak; Crystal (800) Storm 20 badge |
+| Celebrations | Confetti (150) First steps badge; Gold sparks (400) Pass Low totals & doubles; Fireworks (1000) Storm 40 badge |
+| Profile frames | Silver (200) 3-day streak; Gold (1000) 7-day streak; Diamond (3000) Month streak badge |
+| Titles | Card Shark (500) Pair master badge; High Roller (2000) Survivor badge; Whale (5000) Path complete badge |
+| Card faces | Four-colour (150) First steps badge; Jumbo (250) Pass Stiff hands; Vintage (400) Pass Low totals & doubles; Minimal (700) Chart 25% badge |
+| Felt designs | Printed logo (200) 3-day streak; Gold leaf 3:2 (500) Pass Pairs; Velvet (800) Week streak badge |
+| Coins | Silver (150) 3-day streak; Rose gold (300) Pass Soft hands; Ancient (600) Stiff upper lip badge |
+| Chip edges | Dots (150) Pass Stiff hands; Double ring (300) Pass Twelves; Gold rim (700) Pair master badge |

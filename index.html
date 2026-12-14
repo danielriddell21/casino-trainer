@@ -486,7 +486,8 @@ details.pan summary{font-weight:800;cursor:pointer}
 #shop{z-index:52}
 .sadm{font-size:46px;text-align:center}.crack{position:relative;text-align:center;font-size:64px;filter:grayscale(.6);margin:-4px 0 2px}.crack b{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 2px 4px #000}.crack::after{content:'';position:absolute;left:50%;top:8%;width:3px;height:80%;background:linear-gradient(#000,transparent);transform:rotate(18deg);opacity:.7}
 .salet{position:absolute;top:6px;right:6px;background:#c33;color:#fff;font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:6px}.shi s{color:var(--mut);margin-right:4px}
-.shg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.shi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);text-align:left;position:relative}.shi.eq{border-color:var(--gold)}.shi small{color:var(--mut)}.shi.eq small{color:var(--gold)}.sws1{width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.sws1.fmsw{height:68px;background:radial-gradient(circle at 50% 40%,#2a7a52,#123d27)}.fmlk svg{filter:brightness(0);opacity:.55}.fmsw i{position:absolute;font-style:normal;font-size:18px}.sws1.tt{display:grid;place-items:center;background:rgba(0,0,0,.3);font-weight:900;color:var(--gold)}
+.shg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.shi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);text-align:left;position:relative}.shi.eq{border-color:var(--gold)}.shi small{color:var(--mut)}.shi.eq small{color:var(--gold)}.sws1{width:100%;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.sws1.fmsw{height:68px;background:radial-gradient(circle at 50% 40%,#2a7a52,#123d27)}.fmlk svg{filter:brightness(0);opacity:.55}.sws1.lkx{filter:grayscale(.8) brightness(.55)}.sws1 i.lkc{position:absolute;font-style:normal;font-size:18px}
+.fmsw i{position:absolute;font-style:normal;font-size:18px}.sws1.tt{display:grid;place-items:center;background:rgba(0,0,0,.3);font-weight:900;color:var(--gold)}
 .cfx{position:fixed;z-index:90;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:cfx 1.4s cubic-bezier(.2,.7,.4,1) forwards}.cfx.sparks{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px #ffd76a}.cfx.fireworks{width:5px;height:5px;border-radius:50%;box-shadow:0 0 6px currentColor}
 @keyframes cfx{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .rainl{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}.rcoin{position:absolute;top:-40px;width:36px;height:36px;border-radius:50%;border:0;pointer-events:auto;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 2px #b8922e,0 3px 6px rgba(0,0,0,.5);animation:rfall 2s linear forwards}
@@ -1063,7 +1064,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g,true);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.3.2';
+var APPV='1.4.0';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -1463,16 +1464,17 @@ function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k
   var bc={ivory:['#fff','#ececec','#8f8f8f'],gold:['#fff6cf','#e7c45a','#8a6a14'],crystal:['#ffffff','#cdeeff','#6fa9c9']}[SHOP.eq.ball];var st=document.querySelectorAll('#bgr stop');if(st.length===3)st.forEach(function(s,i){s.setAttribute('stop-color',bc[i])});if(typeof buildWheel==='function'&&$('wheel'))buildWheel()}
 function owned(c,id){return SHOPI[c].it[0][0]===id||SHOP.own[c+'.'+id]||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
 function shopRender(){var c=SHOPI[SCAT];$('shopbody').innerHTML='<div class="phead" style="grid-template-columns:1fr"><div><small>Your pot</small><b>'+gbp(WALLET)+'</b></div></div><div class="pls" style="flex-wrap:wrap;margin:6px 0 10px">'+Object.keys(SHOPI).map(function(k){return'<button data-k="scat" data-v="'+k+'"'+(k===SCAT?' class="on"':'')+'>'+SHOPI[k].n+'</button>'}).join('')+'</div><div class="shg">'+
-  c.it.map(function(x){var ow=owned(SCAT,x[0]),eq=(SCAT==='fm'?fmEq():SHOP.eq[SCAT])===x[0],lk=SCAT==='fm'&&!fmOpen(x[0]);
-    var sp=salePrice(SCAT,x[0],x[2]),on=sp<x[2]&&!ow&&!lk;return'<button class="shi'+(eq?' eq':'')+'" data-k="sbuy" data-v="'+SCAT+'|'+x[0]+'">'+(on?'<span class="salet">-'+saleGet().pct+'% · '+saleLeft()+'</span>':'')+shopSw(x,lk)+'<b>'+(lk?'???':x[1])+'</b><small>'+shopTag(x,ow,eq,on,sp,lk)+'</small></button>'}).join('')+'</div>'}
-function shopSw(x,lk){if(SCAT==='title'){return'<div class="sws1 tt">'+x[1]+'</div>'}if(SCAT==='fm'){return'<div class="sws1 fmsw'+(lk?' fmlk':'')+'">'+fm('happy',62,x[0])+(lk?'<i>🔒</i>':'')+'</div>'}return'<div class="sws1" style="background:'+x[3]+'">'+(x[4]||'')+'</div>'}
-function shopTag(x,ow,eq,on,sp,lk){if(lk){return'🔒 '+FMD[x[0]][4]}if(eq){return'✓ Using'}if(ow){return'Tap to use'}if(on){return'<s>£'+x[2].toLocaleString()+'</s>£'+sp.toLocaleString()}return'£'+x[2].toLocaleString()}
+  c.it.map(function(x){var ow=owned(SCAT,x[0]),eq=(SCAT==='fm'?fmEq():SHOP.eq[SCAT])===x[0],lk=!uOpen(SCAT,x[0]);
+    var sp=salePrice(SCAT,x[0],x[2]),on=sp<x[2]&&!ow&&!lk;return'<button class="shi'+(eq?' eq':'')+'" data-k="sbuy" data-v="'+SCAT+'|'+x[0]+'">'+(on?'<span class="salet">-'+saleGet().pct+'% · '+saleLeft()+'</span>':'')+shopSw(x,lk)+'<b>'+(lk&&SCAT==='fm'?'???':x[1])+'</b><small>'+shopTag(x,ow,eq,on,sp,lk)+'</small></button>'}).join('')+'</div>'}
+function shopSw(x,lk){if(SCAT==='title'){return'<div class="sws1 tt'+(lk?' lkx':'')+'">'+x[1]+(lk?'<i class="lkc">🔒</i>':'')+'</div>'}if(SCAT==='fm'){return'<div class="sws1 fmsw'+(lk?' fmlk':'')+'">'+fm('happy',62,x[0])+(lk?'<i>🔒</i>':'')+'</div>'}return'<div class="sws1'+(lk?' lkx':'')+'" style="background:'+x[3]+'">'+(x[4]||'')+(lk?'<i class="lkc">🔒</i>':'')+'</div>'}
+function shopTag(x,ow,eq,on,sp,lk){if(lk){return'🔒 '+uTxt(SCAT,x[0])}if(eq){return'✓ Using'}if(ow){return'Tap to use'}if(on){return'<s>£'+x[2].toLocaleString()+'</s>£'+sp.toLocaleString()}return'£'+x[2].toLocaleString()}
 function shopBuy(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0];if(!x)return;
+  if(c!=='fm'&&!uOpen(c,id)){xmod('<div class="xh" style="text-align:center">Still locked</div><p style="text-align:center">Unlock: '+uTxt(c,id)+'. Then you can buy '+x[1]+' for £'+x[2].toLocaleString()+'.</p><button class="btn pri" data-k="xclose" style="width:100%">OK</button>');return}
   if(c==='fm'&&!fmOpen(id)){xmod('<div style="text-align:center" class="fmlk">'+fm('happy',90,id)+'</div><div class="xh" style="text-align:center">Still locked</div><p style="text-align:center">Unlock: '+FMD[id][4]+'. '+(x[2]?'Then you can buy him for £'+x[2].toLocaleString()+'.':'Then he\'s yours.')+'</p><button class="btn pri" data-k="xclose" style="width:100%">OK</button>');return}
   if(owned(c,id)){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();shopRender();haptic('tap');if(c==='cel')celebrate(true);return}
   var pz=salePrice(c,id,x[2]);if(WALLET<pz){xmod('<div class="xh">Not enough yet</div><p>'+x[1]+' costs £'+pz.toLocaleString()+'. You have '+gbp(WALLET)+'.</p><p class="note" style="margin:0 0 12px">Practice earns coins. Keep your streak for boosts.</p><button class="btn pri" data-k="xclose" style="width:100%">OK</button>');return}
   xmod('<div class="xh">Buy '+x[1]+'?</div><p>£'+pz.toLocaleString()+(pz<x[2]?' (sale, ends in '+saleLeft()+')':'')+' from your pot ('+gbp(WALLET)+').</p><div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="sconf" data-v="'+c+'|'+id+'">Buy</button></div>')}
-function shopConf(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0],pz=salePrice(c,id,x[2]);if(WALLET<pz)return;WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);xclose();shopApply();shopRender();haptic('big');celebrate(true)}
+function shopConf(c,id){if(!uOpen(c,id))return;var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0],pz=salePrice(c,id,x[2]);if(WALLET<pz)return;WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);xclose();shopApply();shopRender();haptic('big');celebrate(true)}
 /* ---------- celebrations ---------- */
 function celebrate(force){var t=SHOP.eq.cel;if(t==='none'||SET.anim==='off'){return}var n=t==='fireworks'?3:1,host=document.body;sfx(t);
   for(var b=0;b<n;b++)(function(b){setTimeout(function(){var cx=t==='fireworks'?(20+Math.random()*60):50,cy=t==='fireworks'?(20+Math.random()*30):35;
@@ -1528,7 +1530,7 @@ function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSee
 function streakRepair(){var c=repairCost();if(WALLET<c){evToast('Not enough coins to repair');return}WALLET-=c;saveW();DAY.last=today()-1;DAY.rep=(DAY.rep||0)+1;saveDay();xclose();dayUI();celebrate(true);evToast('🔥 '+DAY.streak+'-day streak repaired. Next repair costs £'+repairCost())}
 /* flash sales */
 function saleGet(){var s=ls('ct_sale');if(s&&s.until>Date.now())return s;return null}
-function saleMaybe(force){if(saleGet()){return}if(!force&&Math.random()>.35){return}var cats=Object.keys(SHOPI),pool=[];cats.forEach(function(c){SHOPI[c].it.forEach(function(x){if(x[2]>0&&!SHOP.own[c+'.'+x[0]]&&(c!=='fm'||fmOpen(x[0])))pool.push([c,x[0],x[1],x[2]])})});if(!pool.length)return;
+function saleMaybe(force){if(saleGet()){return}if(!force&&Math.random()>.35){return}var cats=Object.keys(SHOPI),pool=[];cats.forEach(function(c){SHOPI[c].it.forEach(function(x){if(x[2]>0&&!SHOP.own[c+'.'+x[0]]&&uOpen(c,x[0]))pool.push([c,x[0],x[1],x[2]])})});if(!pool.length)return;
   var p=pool[rnd(pool.length)],pct=[30,40,50][rnd(3)];ls('ct_sale',{c:p[0],id:p[1],pct:pct,until:Date.now()+(1+rnd(3))*3600000});setTimeout(function(){evToast('🛍 Flash sale: '+p[2]+' '+pct+'% off. Ends soon!')},2500)}
 function salePrice(c,id,base){var s=saleGet();return s&&s.c===c&&s.id===id?Math.round(base*(100-s.pct)/100):base}
 function saleLeft(){var s=saleGet();if(!s)return'';var m=Math.max(0,Math.round((s.until-Date.now())/60000));return Math.floor(m/60)+'h '+('0'+m%60).slice(-2)+'m'}
@@ -1598,10 +1600,28 @@ function fm(m,px,who){px=px||22;return'<svg class="fm" viewBox="-50 -92 100 150"
 function fmEq(){var e=SHOP.eq.fm||'a';return fmOpen(e)?e:'a'}
 function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='push'){return PSUB===true}if(d[2]==='unit'){return PATH.done.includes(d[3])}if(d[2]==='streak'){return(DAY.best||0)>=d[3]}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.includes(d[3])}
 var FMPOP=false;
-function fmCheck(){if(FMPOP||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){return}
+function fmCheck(){if(FMPOP||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){shCheck();return}
   seen.push(id);ls('ct_fmu',seen);FMPOP=true;var d=FMD[id];haptic('win');
   xmod('<div style="text-align:center">'+fm('happy',110,id)+'</div><div class="xh" style="text-align:center">New face: '+d[0]+'</div><p style="text-align:center">“'+d[15]+'”</p><p class="note" style="text-align:center;margin:0 0 12px">Now in the shop under Floor manager.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="fmshop">See shop</button></div>')}
 SHOPI.fm={n:'Floor manager',it:Object.keys(FMD).map(function(k){return[k,FMD[k][0],FMD[k][1],'#1f5e3b']})};
+var SHOPU={'felt.blue':['badge','First steps'],'felt.red':['streak',3],'felt.black':['unit',0],'felt.purple':['unit',3],'felt.gold':['badge','Chart 50%'],
+ 'cb.blue':['badge','First steps'],'cb.green':['unit',1],'cb.gold':['streak',7],'cb.deco':['badge','Keep the 20'],'cb.diamond':['badge','Chart master'],
+ 'chips.pastel':['streak',3],'chips.neon':['unit',2],'chips.noir':['badge','Soft touch'],
+ 'wheel.noir':['badge','Payout pro'],'wheel.neon':['streak',14],'ball.gold':['streak',3],'ball.crystal':['badge','Storm 20'],
+ 'cel.confetti':['badge','First steps'],'cel.sparks':['unit',2],'cel.fireworks':['badge','Storm 40'],
+ 'frame.silver':['streak',3],'frame.gold':['streak',7],'frame.diamond':['badge','Month streak'],
+ 'title.shark':['badge','Pair master'],'title.roller':['badge','Survivor'],'title.whale':['badge','Path complete'],
+ 'cf.four':['badge','First steps'],'cf.jumbo':['unit',0],'cf.vintage':['unit',2],'cf.minimal':['badge','Chart 25%'],
+ 'fd.logo':['streak',3],'fd.goldleaf':['unit',4],'fd.velvet':['badge','Week streak'],
+ 'coin.silver':['streak',3],'coin.rose':['unit',3],'coin.ancient':['badge','Stiff upper lip'],
+ 'ce.dotted':['unit',0],'ce.double':['unit',1],'ce.goldrim':['badge','Pair master']};
+function uRule(t,a){if(t==='unit'){return PATH.done.includes(a)}if(t==='streak'){return(DAY.best||0)>=a}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.includes(a)}
+function uOpen(c,id){if(c==='fm'){return fmOpen(id)}if(SHOPI[c].it[0][0]===id||SHOP.own[c+'.'+id]){return true}var q=SHOPU[c+'.'+id];return!q||uRule(q[0],q[1])}
+function uTxt(c,id){if(c==='fm'){return FMD[id][4]}var q=SHOPU[c+'.'+id];return q[0]==='unit'?'Pass '+UNITS[q[1]].n:q[0]==='streak'?q[1]+'-day streak':q[1]+' badge'}
+function shSeed(){if(ls('ct_shmig')){return}var seen=ls('ct_shu')||[];Object.keys(SHOPU).forEach(function(k){var a=k.split('.');if(uOpen(a[0],a[1])&&!seen.includes(k)){seen.push(k)}});ls('ct_shu',seen);ls('ct_shmig',1)}
+function shCheck(){var seen=ls('ct_shu')||[],k=Object.keys(SHOPU).find(function(k){var a=k.split('.');return!seen.includes(k)&&uOpen(a[0],a[1])});if(!k){return}
+  var a=k.split('.'),x=SHOPI[a[0]].it.find(function(i){return i[0]===a[1]});seen.push(k);ls('ct_shu',seen);if(SHOP.own[k]){return}FMPOP=true;haptic('win');
+  xmod('<div style="text-align:center"><div class="sws1'+(a[0]==='title'?' tt':'')+'" style="display:inline-flex;width:88px;height:56px;border-radius:10px;'+(a[0]==='title'?'':'background:'+x[3])+'">'+(a[0]==='title'?x[1]:(x[4]||''))+'</div></div><div class="xh" style="text-align:center">Unlocked: '+x[1]+'</div><p style="text-align:center">'+SHOPI[a[0]].n+'. You can buy it for £'+x[2].toLocaleString()+'.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="shsee" data-v="'+a[0]+'">See shop</button></div>')}
 
 function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0)o[k]=localStorage.getItem(k)})}catch(e){}return'CT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function pxOut(){var c=pxCode();xmod('<div class="xh">Your progress code</div><p class="note" style="margin:0 0 8px">Copy all of it, then paste it in the other copy of the app (⚙ → Move my progress → Paste).</p><textarea id="pxt" readonly style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)">'+c+'</textarea><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Close</button><button class="btn pri" data-k="pxcopy">Copy</button></div>');var t=$('pxt');t.focus();t.select()}
@@ -1622,7 +1642,7 @@ function pushPost(path,body){return fetch(PUSHCFG.url+path,{method:'POST',header
 function pushBody(sub){var now=Date.now(),wk=7*864e5,exp=PCOINS.map(function(c){return (c.ts||now)+wk}).filter(function(t){return t>now}).sort(function(a,b){return a-b});
   return{sub:sub.toJSON(),tz:new Date().getTimezoneOffset(),last:pint(DAY.last),streak:pint(DAY.streak),rep:pint(DAY.rep),coinExp:exp.length?exp[0]:null,coinN:exp.filter(function(t){return t<exp[0]+864e5}).length,own:Object.keys(SHOP.own).filter(function(k){return SHOP.own[k]})}}
 function saleSet(s){if(!s||!SHOPI[s.c]||typeof s.id!=='string'||!Number.isInteger(s.pct)||s.pct<30||s.pct>50||!(s.until>Date.now()&&s.until<Date.now()+4*3600000)){return}
-  var it=SHOPI[s.c].it.find(function(x){return x[0]===s.id});if(!it||it[2]<=0||owned(s.c,s.id)||saleGet()){return}
+  var it=SHOPI[s.c].it.find(function(x){return x[0]===s.id});if(!it||it[2]<=0||owned(s.c,s.id)||!uOpen(s.c,s.id)||saleGet()){return}
   ls('ct_sale',{c:s.c,id:s.id,pct:s.pct,until:s.until});if(!$('shop').hidden){shopRender()}}
 function pushSync(force){if(!pushOK()){return}
   pushState().then(function(sub){PSUB=!!sub;if(!sub){return null}var b=pushBody(sub),sig=JSON.stringify(b);if(!force&&sig===PLAST){return null}PLAST=sig;return pushPost('/sync',b)})
@@ -2722,6 +2742,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'shop':shopRender();$('shop').hidden=false;break;
     case'shopx':$('shop').hidden=true;if(!$('prof').hidden)profRender();break;
     case'scat':SCAT=v;shopRender();break;
+    case'shsee':xclose();SCAT=v;shopRender();$('shop').hidden=false;break;
     case'fmshop':xclose();SCAT='fm';shopRender();$('shop').hidden=false;break;
     case'sbuy':var sb=v.split('|');shopBuy(sb[0],sb[1]);break;
     case'sconf':var sc=v.split('|');shopConf(sc[0],sc[1]);break;
@@ -2766,7 +2787,7 @@ if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR
 if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var op=Number(ls('ct_pend')||0);if(op>0){var pp=coinPos();PCOINS.push({id:'o'+Date.now(),a:op,x:pp.x,y:pp.y});ls('ct_pend',0);ls('ct_coins',PCOINS)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
-newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
+shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
 
 
 (function(){var c=ls('ct_c2')||'#7b4bb3';function ap(v){document.documentElement.style.setProperty('--chip2',v)}ap(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);ap(el.value)}}})();
