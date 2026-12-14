@@ -2,8 +2,10 @@
 
 Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
-- Any landscape screen (phone on its side, iPad, desktop) gets a two-column layout: the table on the left; stats, chip bar and buttons on the right. The bottom tabs become a side rail.
-- Practice follows the same split: drill table left; streak, mode, stats and answers right. Feedback pops up over the table.
+- Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The Play, Practice and Guide tabs move into the header as a pill.
+- Play: the table fills the left side top to bottom, with bots seated either side of you. "On table" and the chips sit on a rail inside the felt along its bottom edge, only while betting. Stats are top right, buttons stacked bottom right with Deal and Spin last, matching between games.
+- Practice: streak, daily goal, unit and drill picker in a bar above the drill table; stats and answers on the right. Feedback pops up over the table.
+- Big screens scale the whole layout up (`lzoom()`: zoom up to 2x, from 1.15x), overlays included, so desktop looks like a larger phone layout rather than a small one in an empty room. Text never shrinks below portrait sizes.
 - Guide pages scroll inside the panel.
 - The "Turn your phone upright" overlay and the portrait orientation lock are gone; the manifest allows any orientation.
 - Every landscape rule lives in one `@media (orientation:landscape)` block at the end of the nav styles in `index.html`, so it cannot reach portrait.
@@ -12,8 +14,8 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
 Portrait must not change by accident. `tests/portrait.mjs` screenshots 23 states (both games, Practice, Guide tabs, Settings tabs, profile, shop, intro) at 375x667, 393x737 and 430x932 with a fixed clock and seeded randomness, and fails on any pixel change against `tests/portrait/*.png`. Rebaseline only for an intended, approved portrait change: `UPDATE=1 node --test tests/portrait.mjs`.
 
-`tests/landscape.mjs` checks that Play and Practice fit with no page scroll at 667x375, 852x393, 1180x820 and 1280x800.
+`tests/landscape.mjs` checks that Play and Practice fit with no page scroll at seven sizes from 667x375 to 1920x1080, that the tabs sit in the header and that the stats never overlap the buttons.
 
 ## Options considered
 
-Phone frame on desktop, scale to fit, rotate-your-phone overlay and desktop keyboard shortcuts were the alternatives. Keyboard shortcuts and the strategy chart open beside the table are still open ideas.
+Mocked up: a side rail with two columns (first build, rejected), a strip under the table (A), controls down both sides (B), stats and buttons right with chips under the table (C) and the chosen chip rail inside the table (D). The chip rail in portrait was mocked but not built: the rail text doesn't fit. Earlier: phone frame on desktop, scale to fit, rotate-your-phone overlay and desktop keyboard shortcuts were the alternatives. Keyboard shortcuts and the strategy chart open beside the table are still open ideas.

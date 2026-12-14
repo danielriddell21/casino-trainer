@@ -27,7 +27,7 @@ Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipp
 | Floor managers (`FMD`, the shop's Floor manager tab, unlock popups) | Yes | No, it keeps the original face |
 | Shop unlocks (`SHOPU`, locked items, unlock popups) | Yes | No, it keeps buy-anything shopping |
 | Service worker (`sw.js`), manifest, icons, Home Screen tags | Yes | No |
-| Landscape layout (the `@media (orientation:landscape)` block, side rail) | Yes | No, it stays portrait |
+| Landscape layout (the `@media (orientation:landscape)` block, `lzoom()`) | Yes | No, it stays portrait |
 | Cloudflare Worker (`worker/`) | Yes | No |
 | `claude:search` meta tag | No | Yes, keep it |
 
@@ -85,7 +85,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 
 - Pages are fixed size with no scrolling. Test at 393x737 (iPhone).
 - Portrait is locked: `tests/portrait.mjs` must pass with zero pixel changes. Rebaseline (`UPDATE=1`) only for a portrait change the user asked for.
-- Landscape (any landscape screen): table left, stats, chip bar and buttons right, tabs as a side rail. All landscape CSS goes in the one `@media (orientation:landscape)` block after the nav styles, never in shared rules.
+- Landscape (any landscape screen): Play, Practice and Guide tabs as a pill in the header; table on the left, full height, with the chip rail ("On table" and chips) inside the felt along its bottom edge; stats top right and buttons bottom right, Deal/Spin last. Practice puts streak, goal, unit and drill picker in a bar above the table. Big screens zoom `.wrap`, `.nav` and body-level overlays together (`lzoom()`, `--z`); tip and panel positions divide by `--z`. All landscape CSS goes in the one `@media (orientation:landscape)` block after the nav styles, never in shared rules.
 - Keep blackjack and roulette aligned: same header, stats row, table frame, chip bar and button row, with the same wording where the meaning is the same. Blocks keep a fixed size so switching games or states doesn't shift anything (wallet pill 94px, chip bar 46px, button row 49px).
 - Keep on-screen text short: one line where possible, and don't wrap a line that would fit.
 - The header holds the game switch, wallet, guide icon (fixed 📖, doesn't follow the play mode) and settings. Tap the 📖 for the play-mode menu; hold it for the quick lookup, on every page. Controls that belong in the header stay there, not on the tables.
@@ -127,6 +127,6 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 ## Testing
 
 - Worker: `node --test worker/test.mjs`.
-- Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit: `node --test tests/landscape.mjs`.
+- Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
 - Page: drive it with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
 - After a push, check SonarCloud has no new issues and the live site serves the new commit.
