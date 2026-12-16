@@ -1113,7 +1113,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g,true);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.5.0';
+var APPV='1.5.1';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -2003,7 +2003,9 @@ function tipIcons(f){return pieces(f).map(function(v){var p=Math.round(v*100);re
 function tipOne(g,ok,f){var bar=tipBar(g);if(!bar){return}var k=Math.round(f*100),on=k>0&&ok,b=bar.querySelector('.tipk');bar.classList.toggle('tipon',on);if(!on){if(b){b.remove()}return}if(b&&b.dataset.a===String(k)){return}if(!b){b=document.createElement('button');b.className='tipk';b.dataset.k='tipk';b.dataset.v=g;bar.insertBefore(b,bar.firstChild)}b.dataset.a=k;b.title='Tip the dealer '+k+'p';b.innerHTML=tipIcons(f)}
 function tipCoins(){var f=tipAmt();tipOne('bj',G.phase==='bet',f);tipOne('rl',!RSPIN,f)}
 function coachHd(){return G.phase==='bet'?'Table':'Coach'}
-function bjMain(p,bet){if(p==='broke'){return'<button class="btn pri" data-k="earn">Practice'+ARR+'</button>'}if(p==='done'){return'<button class="btn pri" data-k="chg">New bet</button>'}return'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>'}
+function bjKeep(){G.bet=Math.min(G.lastBet,WALLET);if(G.bet+extras()>WALLET){SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={}}BSTK=[];G.phase='bet';previewSeats();G.coach=null}
+function bjDeal(){G.stk=BSTK.slice();BSTK=[];var tbr=$('tbl').getBoundingClientRect();G.sp={};['pp','top','t3'].forEach(function(kk){var se=document.querySelector('#mine [data-v="'+kk+'"] .stk');if(se&&SIDE[kk]){var rr=se.getBoundingClientRect();G.sp[kk]=[rr.left+rr.width/2-tbr.left,rr.top+rr.height/2-tbr.top]}});round()}
+function bjMain(p,bet){if(p==='broke'){return'<button class="btn pri" data-k="earn">Practice'+ARR+'</button>'}if(p==='done'){return'<button class="btn pri" data-k="again">Deal</button>'}return'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>'}
 function dWord(d,dbj){if(d.t>21){return'busts'}return dbj?'has blackjack':'has '+d.t}
 function netCls(net){if(net>0){return'g'}return net<0?'b':''}
 function tipDealer(){if(tipAmt()<=0){return}tipClose();WALLET=Math.floor(WALLET);saveW();FAV=1;ls('ct_fav',FAV);document.body.classList.add('fav');haptic('good');
@@ -2016,9 +2018,9 @@ function renderCtl(){
 
   if(CM==='act'){var gl=act&&SET.level==='coach'&&!G.coach;
   h+='<div class="acts2">'+['H','S','D','P'].map(function(a){return'<button class="btn'+(gl&&a===G.best?' best':'')+'" data-k="in" data-v="'+a+'"'+(act&&o[a]!==undefined?'':' disabled')+'>'+NAME[a]+'</button>'}).join('')+'</div>';
-  }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">'+gbp(tbT())+'</b><br><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+(bet&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
+  }else{h+='<div class="bchips" style="margin-top:0"><span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">'+gbp(tbT())+'</b><br><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span><div class="chips">'+[2,5,10,25,100].map(function(v){return'<button data-k="bchip" data-v="'+v+'" class="c'+v+(CHIPB===v?' on':'')+'"'+((bet||p==='done')&&v!==2?'':' disabled')+(v===2?' title="Not used at this table (£10 minimum)"':'')+'>£'+v+'</button>'}).join('')+'</div></div>';
   var main=bjMain(p,bet);
-  h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+(bet&&(G.bet+extras())>0?'':' disabled')+'>Clear</button>'+main+'</div>';
+  h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+((bet||p==='done')&&tbT()>0?'':' disabled')+'>Clear</button>'+main+'</div>';
   }$('ctl').innerHTML=h;tipCoins();
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
   $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+(GS.net>0?'g':GS.net<0?'b':'')+'">'+(GS.net<0?'-':GS.net>0?'+':'')+'£'+Math.abs(GS.net).toFixed(2)+'</b>net</div><div><b class="'+(gp===null||SET.level==='clean'?'':gp>=95?'g':gp<85?'b':'')+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div><div><b>'+'£'+(GS.cost||0).toFixed(2)+'</b>mistake cost</div>';
@@ -2502,7 +2504,7 @@ async function spinR(){
     else if(net>=50)pre+='<div class="note">Nice win. Wins don\'t make the next spin any luckier, so don\'t raise your stake.</div>';
     if(n===0&&!SET.partage&&Object.keys(RB).some(function(b){return EVEN[b]}))pre+='<div class="note">Zero is how the house wins. Some UK tables give half back on even-money bets. Ask.</div>';
   }
-  RB={};RSTK=[];RCALL={};RSPIN=false;renderR();rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
+  if(rTotal(RB)>WALLET){RB={};RCALL={}}RSTK=Object.keys(RB).map(function(q){return[q,RB[q]]});RSPIN=false;renderR();rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
 }
 function showSideBoxes(){
   var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return SIDE[k]});
@@ -2714,7 +2716,7 @@ document.addEventListener('click',function(e){
     case'lk':var lp=v.split('|');if(lp[0]==='t'){LK.t=lp[1];LK.v=LK.t==='hard'?16:LK.t==='soft'?7:8}else LK[lp[0]]=+lp[1];renderLookup();break;
     case'stab':STAB=v;renderSet();$('spbody').scrollTop=0;break;
     case'sv':var sp=v.indexOf('|');setSel(v.slice(0,sp),v.slice(sp+1));break;
-    case'bchip':CHIPB=+v;render();break;
+    case'bchip':CHIPB=+v;if(G.phase==='done')bjKeep();render();break;
     case'tclose':G.toastClosed=true;renderCoach();break;
     case'seatv':showSeat(v);break;
     case'bhadd':if(G.phase==='bet'){var pr=v.split('|'),nm=pr[0],am=+pr[1];
@@ -2739,10 +2741,9 @@ document.addEventListener('click',function(e){
       }
       render()}break;
     case'bundo':if(G.phase==='bet'){var u=BSTK.pop();if(u){if(u[0]==='behind'){BEHIND[u[1]]-=u[2];if(BEHIND[u[1]]<=0)delete BEHIND[u[1]]}else if(u[1]==='main'){G.bet-=u[2];you().hands[0].bet=G.bet}else SIDE[u[1]]-=u[2]}G.coach=null;render()}break;
-    case'clr':if(G.phase==='bet'){G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];you().hands[0].bet=0;G.coach=null;render()}break;
-    case'deal':if(G.phase==='bet'){G.stk=BSTK.slice();BSTK=[];var tbr=$('tbl').getBoundingClientRect();G.sp={};['pp','top','t3'].forEach(function(kk){var se=document.querySelector('#mine [data-v="'+kk+'"] .stk');if(se&&SIDE[kk]){var rr=se.getBoundingClientRect();G.sp[kk]=[rr.left+rr.width/2-tbr.left,rr.top+rr.height/2-tbr.top]}});round()}break;
-    case'again':if(G.phase==='done'){G.bet=Math.min(G.lastBet,WALLET);if(G.bet+extras()>WALLET){SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={}}if(canDeal())round();else{G.phase='bet';previewSeats();render()}}break;
-    case'chg':if(G.phase==='done'){SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
+    case'clr':if(G.phase==='done'){G.phase='bet';previewSeats()}if(G.phase==='bet'){G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];you().hands[0].bet=0;G.coach=null;render()}break;
+    case'deal':if(G.phase==='bet')bjDeal();break;
+    case'again':if(G.phase==='done'){bjKeep();render();if(canDeal())bjDeal()}break;
     case'in':give(v);break;
     case'less':SET.explain=SET.explain==='all'?'mistakes':'off';saveSet();give('c');break;
     case'hint':if(G.phase==='act'){hintOpen(G.cur.h.cards,G.cur.up,G.best,G.opts,G.cur.h.bet)}break;
