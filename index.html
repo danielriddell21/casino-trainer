@@ -1309,16 +1309,19 @@ function msType(s){return s===3?'scratch':s===7?'chip':s===14?'wheel':s===30?'en
 function milestone(s){MSLAB='Streak bonus';msShow(msType(s),MSP[s]!==undefined?MSP[s]:100,'<div class="xh">🔥 '+s+'-day streak!</div>',s)}
 var MSLAB='Streak bonus',EVP={n:0,cd:0,h:[]};
 function evRun(h,v){var n=0;for(var i=h.length-1;i>=0&&h[i]===v;i--){n++}return n}
+var EVAMT=[[.25,30],[.5,25],[1,20],[2,12],[5,8],[10,4],[25,1]];
+function evAmt(){var x=Math.random()*100;for(var i=0;i<EVAMT.length;i++){x-=EVAMT[i][1];if(x<0){return EVAMT[i][0]}}return .25}
+function bonusNote(){if(SET.level!=='coach'){return}var t='<b>Comps keep you at the table.</b> A real casino gives back far less than its edge takes, so a bonus never makes playing on worth it.';if(NAV.g==='bj'){G.coach={hd:'Coach',html:t};renderCoach()}else{rShow(t,'','Coach')}}
 function evPlay(net,st){var P=EVP,v=net>0?1:net<0?-1:0;P.n++;P.h=P.h.concat(v).slice(-6);if(P.cd>0){P.cd--;return}if(P.n<3||WARM||!$('xmod').hidden){return}
   var h=P.h,ls3=evRun(h,-1),ws3=evRun(h,1),chop=h.length>=4&&h.slice(-4).every(function(x,i,a){return x!==0&&(!i||x!==a[i-1])}),big=net>=Math.max(25,st*3);
   var ch=.03+(ls3>=3?.06*(ls3-2):0)+(ws3>=3?.06:0)+(chop?.1:0)+(big?.12:0);if(Math.random()>=Math.min(.35,ch)){return}P.cd=6;
   var hd='Rough run? This one\'s on the house';if(big){hd='Nice win! One for the road'}else if(chop){hd='Up and down? Have this on the house'}else if(ws3>=3){hd='On a roll! A little extra'}
-  var amt=[2,3,5,10][rnd(4)],r=rnd(3);setTimeout(function(){if(r===2){coinRain();return}MSLAB='Bonus';msShow(r?'chip':'scratch',amt,'<div class="xh">'+hd+'</div>')},1500)}
+  var amt=evAmt(),r=rnd(3);setTimeout(function(){if(r===2){coinRain(.25);return}MSLAB='Bonus';msShow(r?'chip':'scratch',amt,'<div class="xh">'+hd+'</div>')},1500)}
 function msShow(t,amt,head,s){haptic('big');celebrate();
-  if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>£'+amt+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:12px" disabled>Collect £'+amt+'</button>');setTimeout(scratchInit,50)}
-  else if(t==='chip'){xmod(head+'<p>A gold chip from the house.</p><div class="gfelt"><button class="gchip" data-k="mscol" data-v="'+amt+'"><b>£'+amt+'</b></button></div><p class="note" style="text-align:center;margin:8px 0 0">Tap the chip to cash in</p>')}
+  if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>'+dwLbl(amt)+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:12px" disabled>Collect '+dwLbl(amt)+'</button>');setTimeout(scratchInit,50)}
+  else if(t==='chip'){xmod(head+'<p>A gold chip from the house.</p><div class="gfelt"><button class="gchip" data-k="mscol" data-v="'+amt+'"><b>'+dwLbl(amt)+'</b></button></div><p class="note" style="text-align:center;margin:8px 0 0">Tap the chip to cash in</p>')}
   else if(t==='wheel'){var seg=[50,75,100,60,150,80,120,90];xmod(head+'<p>Spin the bonus wheel. Every slice wins.</p><div class="mwh"><div class="mptr">▼</div><svg viewBox="-100 -100 200 200" id="mwsv">'+seg.map(function(v,i){var a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,mid=(i*45-90)*Math.PI/180;return'<path d="M0 0 L'+(95*Math.cos(a0)).toFixed(1)+' '+(95*Math.sin(a0)).toFixed(1)+' A95 95 0 0 1 '+(95*Math.cos(a1)).toFixed(1)+' '+(95*Math.sin(a1)).toFixed(1)+'Z" fill="'+(i%2?'#b3262c':'#1b1b1b')+'" stroke="#e0bf63" stroke-width="1.5"/><text x="'+(66*Math.cos(mid)).toFixed(1)+'" y="'+(66*Math.sin(mid)).toFixed(1)+'" fill="#fff" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(i*45)+' '+(66*Math.cos(mid)).toFixed(1)+' '+(66*Math.sin(mid)).toFixed(1)+')">£'+v+'</text>'}).join('')+'<circle r="14" fill="#e0bf63"/></svg></div><button class="btn pri" data-k="mwspin" style="width:100%;margin-top:12px">Spin</button>')}
-  else{xmod(head+'<div class="env" data-k="envopen"><div class="eflap"></div><div class="ebody"></div><div class="enote"><small>'+fm('happy',30)+' From the floor manager</small><b>'+s+' days in a row.</b><span>Here\'s £'+amt+' on the house.</span></div><div class="eseal">G</div></div><p class="note" style="text-align:center;margin:10px 0 0" id="envtip">Tap the envelope</p><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:10px" hidden>Collect £'+amt+'</button>')}
+  else{xmod(head+'<div class="env" data-k="envopen"><div class="eflap"></div><div class="ebody"></div><div class="enote"><small>'+fm('happy',30)+' From the floor manager</small><b>'+s+' days in a row.</b><span>Here\'s '+dwLbl(amt)+' on the house.</span></div><div class="eseal">G</div></div><p class="note" style="text-align:center;margin:10px 0 0" id="envtip">Tap the envelope</p><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:10px" hidden>Collect '+dwLbl(amt)+'</button>')}
 }
 function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);
   var g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#bfc5cc');g.addColorStop(.5,'#eef1f4');g.addColorStop(1,'#9aa2ab');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
@@ -1562,9 +1565,9 @@ var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now
 function evUse(ok){SESSN++;if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
 var TIPS=['Sit at third base (last seat) to see more cards before you act. It doesn\'t change the odds, but it gives you time to think.','Ask the dealer to explain anything. They\'d rather you ask than slow the game with a mistake.','Set a stop-win as well as a stop-loss. Leaving while up is the only way to keep a win.','If a table is fast, it\'s fine to say "one moment". Speed only costs you money.','Never put more chips on after the cards are dealt, except to double or split.','Colour up before you cash out: swap small chips for big ones at the table.','Free drinks slow your decisions. One drink max at the table.','Write your plan down before you play: budget, bet size, stop points.'];
 function pitTip(){var a=pr(3);xauto('<div class="fmhd">'+fm('happy',64)+'</div><div class="xh" style="text-align:center">The floor manager stops by</div><p>'+TIPS[rnd(TIPS.length)]+'</p><button class="btn pri" data-k="mscol" data-v="'+a+'" style="width:100%">Thanks (+£'+a+')</button>')}
-function coinRain(){var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
+function coinRain(cv){var play=!!cv;cv=cv||pr(1);var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
   evToast(fm('wow',22)+' Coin rain! Tap the coins');for(var i=0;i<14;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';c.style.animationDelay=(Math.random()*2.2)+'s';c.style.animationDuration=(1.6+Math.random()*.8)+'s';L.appendChild(c)}
-  RAIN={add:function(el){got++;el.remove();WALLET+=pr(1);saveW();haptic('coin')}};setTimeout(function(){L.remove();RAIN=null;if(got)evToast('🪙 You grabbed £'+got*pr(1))},4200)}
+  RAIN={add:function(el){got++;el.remove();WALLET+=cv;saveW();haptic('coin')}};setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}if(play){bonusNote()}},4200)}
 var RAIN=null;
 /* ---------- nudges ---------- */
 function badgeNear(){var out=[];function w(pre){return wkStat(pre)}
@@ -2834,7 +2837,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'introskip':if(v){ls('ct_pnask',1)}if(v==='new'){warmStart();break}xclose();if(v==='solo'){setTimeout(bootRest,250);break}ls('ct_intro',1);setTimeout(warmAsk,250);break;
     case'intronx':if(+v>=INTRO.length){ls('ct_intro',1);if(pnAsk())introShow(0,'new');else warmStart()}else introShow(+v);break;
     case'introon':ls('ct_pnask',1);pushOn();if(v==='new'){warmStart()}else{xclose();setTimeout(bootRest,250)}break;
-    case'mscol':reward(+v,MSLAB,b);xclose();break;
+    case'mscol':reward(+v,MSLAB,b);xclose();if(MSLAB==='Bonus'){setTimeout(bonusNote,900)}break;
     case'mwspin':wheelSpin(b);break;
     case'envopen':if(!b.classList.contains('open')){b.classList.add('open');haptic('good');setTimeout(function(){$('envtip').hidden=true;$('msok').hidden=false},700)}break;
     case'pkon':pushOn();break;case'pkoff':pushOff().then(renderSet);break;
