@@ -9,3 +9,4 @@ Shipped: v0.1.0, refined through v1.5.1.
 - Spin button greys out until the bets are valid (v1.0.1). Longer spin history once the coach switch moved to the header (v1.1.0).
 - Minimums £2 a number, £10 outside.
 - Your bets stay on the layout after a spin: Spin plays them again, Undo and Clear take them back (v1.5.1).
+- Follows the After a hand or spin setting: Let it ride keeps only winning bets, Clear takes all off, Auto rebet keeps the whole layout (v1.5.5).

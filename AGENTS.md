@@ -39,13 +39,13 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 
 | Area | What it is | Rules to keep |
 |---|---|---|
-| Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). Bets stay on the table after each hand or spin until you Clear them. Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 a number and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
+| Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). After each hand or spin, bets follow the After a hand or spin setting (`ride`); tapping the Bet spot after a hand adds the selected chip. Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 a number and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
 | Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the lookup, never below 25p, in 25p steps; the bar at the top of the table shows it. The clock waits behind "Tap when you're ready" ("Resume" mid-set) when you open Practice or come back to it, with the answer buttons greyed; starting the warm-up from its popup skips this. Prizes are paid as money: 25p and 50p bronze coins, £1 silver, £2 gold, £5, £10, £25 and £50 notes (paper with a coloured band). Shop coin skins change the finish, not the colour. |
 | Guide | Lookup, Strategy, Progress and Instructions. | The strategy chart and the coach must agree. |
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
 | Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, floor managers. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. Every item except its category's free default unlocks (units, streaks, badges: `SHOPU`, floor managers `FMD`) before it can be bought; the Pit boss is free, the default and the app icon. |
-| Settings | Tabs: Table, Coach (play mode, hint detail, tips hide after, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
+| Settings | Tabs: Table (after a hand or spin, table rules, roulette, other players), Coach (play mode, hint detail, tips hide after, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
 
 ## Coaching
 
@@ -65,6 +65,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Play mode (`level`) | Coach, Score, Clean | Coach: tips, mistake checks and the big-bet panel. Score: grade after each hand or spin, no hints. Clean: no hints or grades. |
 | Hint detail (`detail`) | Why, Short, Maths | Changes how much every hint says, in both games and the payout quiz. |
 | Explain other players (`explain`) | Every move, Mistakes, Off | Off: bots play without pausing. |
+| After a hand or spin (`ride`) | Let it ride, Clear, Auto rebet | Let it ride: winning and pushed bets stay, lost ones are swept (`bjSweep`, `rSweep`; half back on zero counts as lost). Clear: every bet comes off. Auto rebet: the whole bet goes back on. Lives in the Table tab. |
 | Tips hide after (`tiph`) | 10s, 5s, 2s, Never | How long a tip stays. Never: it stays until tapped or the next hand or spin. |
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
