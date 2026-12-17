@@ -1309,7 +1309,7 @@ function msType(s){return s===3?'scratch':s===7?'chip':s===14?'wheel':s===30?'en
 function milestone(s){MSLAB='Streak bonus';msShow(msType(s),MSP[s]!==undefined?MSP[s]:100,'<div class="xh">🔥 '+s+'-day streak!</div>',s)}
 var MSLAB='Streak bonus',EVP={n:0,cd:0,h:[]};
 function evRun(h,v){var n=0;for(var i=h.length-1;i>=0&&h[i]===v;i--){n++}return n}
-var EVAMT=[[.25,30],[.5,25],[1,20],[2,12],[5,8],[10,4],[25,1]];
+var EVAMT=[[.25,30],[.5,25],[1,20],[2,12],[5,8],[10,4],[500,1]];
 function evAmt(){var x=Math.random()*100;for(var i=0;i<EVAMT.length;i++){x-=EVAMT[i][1];if(x<0){return EVAMT[i][0]}}return .25}
 function evPlay(net,st){var P=EVP,v=net>0?1:net<0?-1:0;P.n++;P.h=P.h.concat(v).slice(-6);if(P.cd>0){P.cd--;return}if(P.n<3||WARM||!$('xmod').hidden){return}
   var h=P.h,ls3=evRun(h,-1),ws3=evRun(h,1),chop=h.length>=4&&h.slice(-4).every(function(x,i,a){return x!==0&&(!i||x!==a[i-1])}),big=net>=Math.max(25,st*3);
