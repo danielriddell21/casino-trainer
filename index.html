@@ -1985,7 +1985,7 @@ function renderPlay(){
     $('skiph').hidden=true;return;
   }
   if(y.hands.length===1&&!y.sit){var h0=y.hands[0];
-    $('mine').innerHTML='<div class="spots"><div class="srow pc"><div class="cards">'+h0.cards.map(cH).join('')+'</div><span class="tot"'+(h0.cards.length?'':' style="visibility:hidden"')+'>'+(tl(h0.cards)||'-')+'</span></div><div class="spot mn pl"'+(G.phase==='done'?' data-k="spot" data-v="main"':'')+'><span class="sl">Bet</span>'+(h0.res?'<span class="res '+(h0.net>0?'g':h0.net<0?'b':'')+'">'+h0.res+(h0.net?' '+sgn(h0.net):'')+'</span>':'')+(G.phase==='done'&&!G.bet?'':stackHTML(fitChips(((G.stk||[]).filter(function(u){return u[0]==='spot'&&u[1]==='main'}).map(function(u){return u[2]})),h0.bet),38))+'</div></div>';
+    $('mine').innerHTML='<div class="spots"><div class="srow pc"><div class="cards">'+h0.cards.map(cH).join('')+'</div><span class="tot"'+(h0.cards.length?'':' style="visibility:hidden"')+'>'+(tl(h0.cards)||'-')+'</span></div><div class="spot mn pl"'+(G.phase==='done'?' data-k="spot" data-v="main"':'')+'><span class="sl">Bet</span>'+resTag(h0)+(G.phase==='done'&&!G.bet?'':stackHTML(fitChips(((G.stk||[]).filter(function(u){return u[0]==='spot'&&u[1]==='main'}).map(function(u){return u[2]})),h0.bet),38))+'</div></div>';
     $('skiph').hidden=true;return}
   $('mine').innerHTML=y.hands.map(function(h,i){
     var on=G.active&&G.active.seat===y&&G.active.hi===i;
@@ -2025,6 +2025,8 @@ function bjSweep(){var m=SET.ride||'ride',k=G.wk||{m:0};if(m==='auto'){return}va
   ['pp','top','t3','ga'].forEach(function(x){if(all||!k[x]){SIDE[x]=0}});
   Object.keys(BEHIND).forEach(function(n){if(all||!k['b:'+n]){delete BEHIND[n]}});
   Object.keys(BEHSIDE).forEach(function(n){Object.keys(BEHSIDE[n]).forEach(function(kd){if(all||!k['s:'+n+':'+kd]){delete BEHSIDE[n][kd]}});if(!Object.keys(BEHSIDE[n]).length){delete BEHSIDE[n]}})}
+function resTag(h){if(!h.res){return''}return'<span class="res '+netCls(h.net)+'">'+h.res+(h.net?' '+sgn(h.net):'')+'</span>'}
+function bresTxt(bw,ba){if(bw>0){return'<b class="g">+£'+(ba*bw)+'</b>'}return bw<0?'<b class="b">-£'+ba+'</b>':'push'}
 function bjKeep(){G.bet=Math.min(G.bet,WALLET);if(G.bet+extras()>WALLET){SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={}}BSTK=[];G.phase='bet';previewSeats();G.coach=null}
 function bjDeal(){G.stk=BSTK.slice();BSTK=[];var tbr=$('tbl').getBoundingClientRect();G.sp={};['pp','top','t3'].forEach(function(kk){var se=document.querySelector('#mine [data-v="'+kk+'"] .stk');if(se&&SIDE[kk]){var rr=se.getBoundingClientRect();G.sp[kk]=[rr.left+rr.width/2-tbr.left,rr.top+rr.height/2-tbr.top]}});round()}
 function bjMain(p,bet){if(p==='broke'){return'<button class="btn pri" data-k="earn">Practice'+ARR+'</button>'}if(p==='done'){return'<button class="btn pri" data-k="again">Deal</button>'}return'<button class="btn pri" data-k="deal"'+(bet&&canDeal()?'':' disabled')+'>Deal</button>'}
@@ -2198,7 +2200,7 @@ function finish(){
       if(s.you){WALLET+=h.bet+h.net;net+=h.net;G.wk.m+=h.net;if(dbj&&(h.dbl||h.split))lostExtra=true}
     });
     if(s.ins&&s.you){if(dbj){WALLET+=3*s.ins;net+=2*s.ins}else net-=s.ins}
-    if(!s.you&&BEHIND[s.name]){var h0=s.hands[0],bw=h0.net/h0.bet,ba=BEHIND[s.name];if(bw>=0){G.wk['b:'+s.name]=1}WALLET+=ba+ba*bw;net+=ba*bw;s.bres=bw>0?'<b class="g">+£'+(ba*bw)+'</b>':bw<0?'<b class="b">-£'+ba+'</b>':'push';G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Behind '+s.name+': '+s.bres}
+    if(!s.you&&BEHIND[s.name]){var h0=s.hands[0],bw=h0.net/h0.bet,ba=BEHIND[s.name];if(bw>=0){G.wk['b:'+s.name]=1}WALLET+=ba+ba*bw;net+=ba*bw;s.bres=bresTxt(bw,ba);G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Behind '+s.name+': '+s.bres}
   });
   if(SIDE.ga){var yc2=[];y.hands.forEach(function(h){yc2=yc2.concat(h.cards)});var ac=yc2.filter(function(x){return x.r==='A'}),win=0,lab='';
     if(ac.length>=3){var a3=ac.slice(0,3),ss=a3[0].s===a3[1].s&&a3[1].s===a3[2].s,red=function(x){return x.s==='♥'||x.s==='♦'},sc=red(a3[0])===red(a3[1])&&red(a3[1])===red(a3[2]);win=ss?10000:sc?5000:1000;lab=ss?'Three suited aces (jackpot*)':sc?'Three aces, same colour':'Three aces'}
@@ -2753,7 +2755,8 @@ document.addEventListener('click',function(e){
       BEHSIDE[nm2]=BEHSIDE[nm2]||{};BEHSIDE[nm2][kd]=(BEHSIDE[nm2][kd]||0)+am2;G.coach=null;render();showSeat(nm2)}break;
     case'bsclr':if(G.phase==='bet'){var q2=v.split('|');if(BEHSIDE[q2[0]]){delete BEHSIDE[q2[0]][q2[1]];if(!Object.keys(BEHSIDE[q2[0]]).length)delete BEHSIDE[q2[0]]}render();showSeat(q2[0])}break;
     case'spclose':$('seatpop').hidden=true;break;
-    case'spot':case'behind':if(G.phase==='done'){bjKeep();render()}if(G.phase==='bet'){
+    case'spot':case'behind':if(G.phase==='done'){bjKeep();render()}
+      if(G.phase==='bet'){
       var cur=k==='behind'?(BEHIND[v]||0):v==='main'?G.bet:SIDE[v];
       if(G.bet+extras()+CHIPB>WALLET){G.coach={hd:'Table',html:'<span class="b">Not enough practice chips for that.</span>'};render();break}
       if(k==='behind')BEHIND[v]=cur+CHIPB;else if(v==='main'){G.bet=cur+CHIPB;you().hands[0].bet=G.bet}else SIDE[v]=cur+CHIPB;
