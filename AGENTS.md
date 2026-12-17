@@ -103,7 +103,7 @@ Pick the lightest one that does the job.
 | Toast | Small gold pill under the header | Rewards and short status: coins, sale started | After about 3 seconds |
 
 - In panels the recommended action is the gold (primary) button, on the right.
-- Popups and toasts are voiced by the equipped floor manager: `xmod()` puts the title and first line in a speech bubble beside the floor manager, dropping the leading emoji (`fmPop`), toasts lead with it (`fmToast`). The intro cards keep their own icons.
+- The equipped floor manager voices every message type. Popups, panels (`fmPan`) and the reset confirm put the text in a speech bubble beside their figure (`fmPop` drops the leading emoji); tips lead with their face (`fmTip`: wow for a win, sad for a loss or warning, happy otherwise); toasts (`fmToast`) and the streak-risk banner start with it. The intro cards keep their own icons.
 - Tips and panels are body-level elements positioned over the table, so the table's own stacking can't hide them.
 
 ## Dark patterns
