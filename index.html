@@ -1288,7 +1288,7 @@ var FMLEAD=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u;
 function fmMood(t){t=t.slice(0,240);if(/💀|😬|Almost|Not enough|Rough|lost|Reset/.test(t)){return'sad'}return/🎉|🎡|🎟|✨|🏅|passed|Jackpot|Coin rain|Golden/.test(t)?'wow':'happy'}
 function fmPop(h){if(h.includes('class="fm"')||h.includes('class="intro"')||h.includes('data-fm')){return h}var md=fmMood(h),i=h.indexOf('<div class="xh"');if(i<0){return'<div class="fmhd">'+fm(md,44)+'</div>'+h}var j=h.indexOf('>',i)+1,e=h.indexOf('</div>',j)+6,k=e;if(h.slice(e,e+2)==='<p'){k=h.indexOf('</p>',e)+4}return h.slice(0,i)+'<div class="fmsay">'+fm(md,76)+'<div class="fmb">'+h.slice(i,j)+h.slice(j,k).replace(FMLEAD,'')+'</div></div>'+h.slice(k)}
 function fmToast(t,md){return fm(md||fmMood(t),36)+t.replace(/<svg class="fm"[\s\S]*?<\/svg>\s*/,'').replace(FMLEAD,'')}
-function fmTip(l,h){var md='happy';if(h.includes('class="g"')){md='wow'}else if(h.includes('class="b"')){md='sad'}return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+'</div></div>'}
+function fmTip(l,h){var md=h.includes('class="b"')?'sad':'happy';if(h.includes('class="g"')){md='wow'}return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+'</div></div>'}
 function fmPan(l,h,md){return'<div class="fmsay">'+fm(md||'happy',48)+'<div class="fmb"><b class="thd">'+l+'</b>'+h+'</div></div>'}
 function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 var XQ=[];function xq(f){if($('xmod').hidden)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
@@ -2235,7 +2235,7 @@ function chipCls(a){return'c'+(a>=100?'100':a>=25?'25':a>=10?'10':a>=5?'5':'2')}
 
 
 // ---------- blackjack practice (drill)
-(function(){var sc=ls('ct_setc')||{};for(var k in sc){SETC[k]=sc[k]}})();var DS=Object.assign({c:0,n:0,st:0,cost:0},ls('ct_t')||{}),MIS=ls('ct_m')||[],DR=null,chartDirty=true;
+(function(){var sc=ls('ct_setc')||{};for(var k in sc){SETC[k]=sc[k]}})();var DS={c:0,n:0,st:0,cost:0,...ls('ct_t')},MIS=ls('ct_m')||[],DR=null,chartDirty=true;
 function drEval(){var v=DR.p.map(function(c){return rv(c.r)});DR.o=Engine(rv(DR.d.r),RULES,RULES.peek,v).options(v);DR.best=bestAct(DR.o)}
 function margin(o){var a=[];for(var k in o)a.push(o[k]);a.sort(function(x,y){return y-x});return a.length>1?a[0]-a[1]:1}
 function genFromKey(k){
