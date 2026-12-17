@@ -103,6 +103,7 @@ Pick the lightest one that does the job.
 | Toast | Small gold pill under the header | Rewards and short status: coins, sale started | After about 3 seconds |
 
 - In panels the recommended action is the gold (primary) button, on the right.
+- Popups and toasts are voiced by the equipped floor manager: `xmod()` puts their face in the header in place of the leading emoji (`fmPop`), toasts lead with it (`fmToast`). The intro cards keep their own icons.
 - Tips and panels are body-level elements positioned over the table, so the table's own stacking can't hide them.
 
 ## Dark patterns
@@ -115,7 +116,7 @@ The app copies casino tricks on purpose, so players learn to recognise them. Kee
 - Coaching must stay honest. The coach tells players the truth (zero is the house edge, streaks don't matter, keep stakes at about 5% of the pot) even when a trick nearby suggests otherwise.
 - Add new tricks only when asked, and list them here.
 
-Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, guilt nudges in ignored notifications, flash sales and coin expiry in the shop.
+Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, guilt nudges in ignored notifications, flash sales and coin expiry in the shop, and Play bonuses (scratch card, gold chip or coin rain, £2–£10) that come more often after a losing run, a win streak, an up-and-down run or a big win (`evPlay`, at most one every 7 hands or spins). Practice random events also come more often after wrong answers.
 
 ## Push notifications
 
