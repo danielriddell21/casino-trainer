@@ -1286,8 +1286,8 @@ setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2
 function xmod(html){var m=$('xmod');m.querySelector('.xb').innerHTML=fmPop(html);m.hidden=false}
 var FMLEAD=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u;
 function fmMood(t){t=t.slice(0,240);if(/💀|😬|Almost|Not enough|Rough|lost|Reset/.test(t)){return'sad'}return/🎉|🎡|🎟|✨|🏅|passed|Jackpot|Coin rain|Golden/.test(t)?'wow':'happy'}
-function fmPop(h){if(h.indexOf('class="fm"')>=0||h.indexOf('class="intro"')>=0||h.indexOf('data-fm')>=0){return h}var md=fmMood(h),i=h.indexOf('<div class="xh"');if(i<0){return'<div class="fmhd">'+fm(md,44)+'</div>'+h}var j=h.indexOf('>',i)+1,e=h.indexOf('</div>',j)+6,k=e;if(h.slice(e,e+2)==='<p'){k=h.indexOf('</p>',e)+4}return h.slice(0,i)+'<div class="fmsay">'+fm(md,76)+'<div class="fmb">'+h.slice(i,j)+h.slice(j,k).replace(FMLEAD,'')+'</div></div>'+h.slice(k)}
-function fmToast(t,md){return t.indexOf('class="fm"')>=0?t:fm(md||fmMood(t),22)+' '+t.replace(FMLEAD,'')}
+function fmPop(h){if(h.includes('class="fm"')||h.includes('class="intro"')||h.includes('data-fm')){return h}var md=fmMood(h),i=h.indexOf('<div class="xh"');if(i<0){return'<div class="fmhd">'+fm(md,44)+'</div>'+h}var j=h.indexOf('>',i)+1,e=h.indexOf('</div>',j)+6,k=e;if(h.slice(e,e+2)==='<p'){k=h.indexOf('</p>',e)+4}return h.slice(0,i)+'<div class="fmsay">'+fm(md,76)+'<div class="fmb">'+h.slice(i,j)+h.slice(j,k).replace(FMLEAD,'')+'</div></div>'+h.slice(k)}
+function fmToast(t,md){return t.includes('class="fm"')?t:fm(md||fmMood(t),22)+' '+t.replace(FMLEAD,'')}
 function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 var XQ=[];function xq(f){if($('xmod').hidden)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
 function warmAsk(force){if(DAY.wu===today()||WARM||(!force&&DAY.ask===today())){return}DAY.ask=today();saveDay();xauto('<div class="xh">☀️ Daily warm-up</div><p>10 quick hands and 3 roulette payouts. About 2 minutes.</p><p class="note" style="margin:0 0 14px">Finish it to '+(curStreak()>0?'keep your streak going (🔥 '+curStreak()+'), ':'')+'earn £10 and get <b>2× coins for 15 minutes</b>.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="warmgo">Start</button></div>')}
@@ -1310,8 +1310,8 @@ function milestone(s){MSLAB='Streak bonus';msShow(msType(s),MSP[s]!==undefined?M
 var MSLAB='Streak bonus',EVP={n:0,cd:0,h:[]};
 function evRun(h,v){var n=0;for(var i=h.length-1;i>=0&&h[i]===v;i--){n++}return n}
 var EVAMT=[[.25,28.5],[.5,22],[1,16],[2,11],[5,7.5],[10,5],[25,3.5],[50,2.5],[100,1.8],[250,1.2],[500,1]];
-function evAmt(){var x=Math.random()*100;for(var i=0;i<EVAMT.length;i++){x-=EVAMT[i][1];if(x<0){return EVAMT[i][0]}}return .25}
-function evPlay(net,st){var P=EVP,v=net>0?1:net<0?-1:0;P.n++;P.h=P.h.concat(v).slice(-6);if(P.cd>0){P.cd--;return}if(P.n<3||WARM||!$('xmod').hidden){return}
+function evAmt(){var x=Math.random()*100;for(var a of EVAMT){x-=a[1];if(x<0){return a[0]}}return .25}
+function evPlay(net,st){var P=EVP,v=Math.sign(net);P.n++;P.h=P.h.concat(v).slice(-6);if(P.cd>0){P.cd--;return}if(P.n<3||WARM||!$('xmod').hidden){return}
   var h=P.h,ls3=evRun(h,-1),ws3=evRun(h,1),chop=h.length>=4&&h.slice(-4).every(function(x,i,a){return x!==0&&(!i||x!==a[i-1])}),big=net>=Math.max(25,st*3);
   var ch=.03+(ls3>=3?.06*(ls3-2):0)+(ws3>=3?.06:0)+(chop?.1:0)+(big?.12:0);if(Math.random()>=Math.min(.35,ch)){return}P.cd=6;
   var hd='Rough run? This one\'s on the house';if(big){hd='Nice win! One for the road'}else if(chop){hd='Up and down? Have this on the house'}else if(ws3>=3){hd='On a roll! A little extra'}
@@ -1395,7 +1395,7 @@ var BADGES=[
  ['🌕','Month streak','30 days in a row',function(){return DAY.best>=30}]];
 var BGOT=null,BCT=0;
 function badgeCheck(){if(!BGOT)BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-BCT<800)return;BCT=now;
-  BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&BGOT.indexOf(b[1])<0){BGOT.push(b[1]);ls('ct_bdg',BGOT);var t=document.createElement('div');t.className='dtoast';t.style.borderColor='var(--gold)';t.style.color='var(--gold)';t.innerHTML=fmToast('Badge: '+b[0]+' '+b[1],'wow');document.body.appendChild(t);setTimeout(function(){t.remove()},2800);haptic('win')}});fmCheck()}
+  BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!BGOT.includes(b[1])){BGOT.push(b[1]);ls('ct_bdg',BGOT);var t=document.createElement('div');t.className='dtoast';t.style.borderColor='var(--gold)';t.style.color='var(--gold)';t.innerHTML=fmToast('Badge: '+b[0]+' '+b[1],'wow');document.body.appendChild(t);setTimeout(function(){t.remove()},2800);haptic('win')}});fmCheck()}
 var PMON=0;
 function boostLbl(s){if(Date.now()<DAY.dbl){return'boosted'}if(s>=7){return'7-day boost'}if(s>=3){return'3-day boost'}return'no boost'}
 function profRender(){if(!BGOT)BGOT=ls('ct_bdg')||[];var s=curStreak(),m=coinMult(),d=new Date(),y=d.getFullYear(),mo=d.getMonth()+PMON;var f=new Date(y,mo,1),yy=f.getFullYear(),mm=f.getMonth(),dim=new Date(yy,mm+1,0).getDate(),st=(f.getDay()+6)%7,td=today();
@@ -1556,7 +1556,7 @@ var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i
   setTimeout(function(){haptic(v>=10?'big':'good');if(v>=10)celebrate(true);btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+(v>=25?' 🎉':off?' <small class="note">so close…</small>':'')+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'},3100)}
 /* ---------- random events ---------- */
 var GOLD=false,HOT=0,EVCD=8,EVN=0;
-var EVW=0;function evCheck(ok){if(!ok){EVW++;return}var ch=.08+Math.min(4,EVW)*.05;EVW=0;if(!warmed()||STORM||UNIT||PLACE||WARM)return;EVN++;if(EVN<EVCD||Math.random()>ch)return;EVN=0;var r=rnd(4);
+var EVW=0;function evCheck(ok){if(!ok){EVW++;return}var ch=.08+Math.min(4,EVW)*.05;EVW=0;if(!warmed()||STORM||UNIT||PLACE||WARM){return}EVN++;if(EVN<EVCD||Math.random()>ch){return}EVN=0;var r=rnd(4);
   setTimeout(function(){if(r===0)coinRain();else if(r===1){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(r===2){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else pitTip()},700)}
 function evToast(t){var e=document.createElement('div');e.className='dtoast';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=fmToast(t);document.body.appendChild(e);setTimeout(function(){e.remove()},2800);haptic('good')}
 function evMult(){var m=1;if(GOLD)m*=5;if(HOT>0)m*=2;return m}
@@ -1582,7 +1582,7 @@ function yday(){if(!DH)DH=ls('ct_dh')||{};var e=DH[today()-1];return e?e:null}
 /* ---------- one more round ---------- */
 var SETC={n:0,c:0,coins:0};
 function dueTxt(due){if(due===1){return'1 hand to practise again. It\'ll'}return due+' hands to practise again. They\'ll'}
-function setTick(ok,coins){if(STORM||UNIT||PLACE||WARM||SUD)return;SETC.n++;if(ok){SETC.c++;SETC.coins+=coins}if(SETC.n<10){ls('ct_setc',SETC);return}var s=SETC;SETC={n:0,c:0,coins:0};ls('ct_setc',SETC);
+function setTick(ok,coins){if(STORM||UNIT||PLACE||WARM||SUD){return}SETC.n++;if(ok){SETC.c++;SETC.coins+=coins}if(SETC.n<10){ls('ct_setc',SETC);return}var s=SETC;SETC={n:0,c:0,coins:0};ls('ct_setc',SETC);
   var due=srDue().length,nx=PATH.done.length<7?'<button class="btn" data-k="ustart" data-v="'+PATH.u+'" style="width:100%;margin-top:8px">📘 Next: Unit '+(PATH.u+1)+' · '+UNITS[PATH.u].n+'</button>':'';
   setTimeout(function(){xauto('<div class="xh">Set of 10 done</div><p><b>'+s.c+'/10</b> right · +£'+s.coins+'</p>'+(due?'<p class="note" style="margin:0 0 8px">'+dueTxt(due)+' come up first in your next round.</p>':'')+'<button class="btn pri" data-k="xclose" style="width:100%">One more round</button>'+nx)},900)}
 /* ---------- dark patterns ---------- */
@@ -1738,7 +1738,7 @@ function gearOpen(){GEARHELD=false;var g=document.querySelector('.gear');g.class
   g.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(function(ev){g.addEventListener(ev,up)});g.addEventListener('contextmenu',function(e){e.preventDefault()});
   var cm=document.getElementById('cmod');cm.addEventListener('click',function(e){if(e.target===cm)cm.hidden=true});
 })();
-function reward(amt,lab,from,coins){coins=true;if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
+function reward(amt,lab,from){var coins=true;if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
   var w=$('wal'),start=WALLET;WALLET+=amt;ls('ct_w',WALLET);
   var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
@@ -2199,7 +2199,8 @@ function finish(){
   net+=G.sideNet||0;
   saveW();GS.hands++;GS.net+=net;saveGS();
   winSnd(net,document.getElementById('mine'));
-  PSN+=net;winBack();haptic(net>=30?'big':net>0?'win':net<0?'lose':'tap');  G.phase=WALLET<10?'broke':'done';G.active=null;G.toastClosed=false;evPlay(net,G.lastBet+extras());
+  PSN+=net;winBack();haptic(net>=30?'big':net>0?'win':net<0?'lose':'tap');  G.phase=WALLET<10?'broke':'done';G.active=null;G.toastClosed=false;
+  evPlay(net,G.lastBet+extras());
   G.coach={hd:'Result',html:'Dealer '+dWord(d,dbj)+'. This hand: <b class="'+netCls(net)+'">'+(net===0?'push':sgn(net))+'</b>.'+(lostExtra?' The no-peek rule took your double/split as well.':'')+(G.sideMsg?'<div class="note" style="color:var(--ink)">'+G.sideMsg+'</div>':'')+review()};tipAsk(net,$('tbl'));
   render();
 }
@@ -2232,7 +2233,7 @@ function chipCls(a){return'c'+(a>=100?'100':a>=25?'25':a>=10?'10':a>=5?'5':'2')}
 
 
 // ---------- blackjack practice (drill)
-SETC=Object.assign(SETC,ls('ct_setc')||{});var DS=Object.assign({c:0,n:0,st:0,cost:0},ls('ct_t')||{}),MIS=ls('ct_m')||[],DR=null,chartDirty=true;
+Object.assign(SETC,ls('ct_setc')||{});var DS=Object.assign({c:0,n:0,st:0,cost:0},ls('ct_t')||{}),MIS=ls('ct_m')||[],DR=null,chartDirty=true;
 function drEval(){var v=DR.p.map(function(c){return rv(c.r)});DR.o=Engine(rv(DR.d.r),RULES,RULES.peek,v).options(v);DR.best=bestAct(DR.o)}
 function margin(o){var a=[];for(var k in o)a.push(o[k]);a.sort(function(x,y){return y-x});return a.length>1?a[0]-a[1]:1}
 function genFromKey(k){
@@ -2504,7 +2505,8 @@ async function spinR(){
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
   var ret=retFor(RB,n,SET.partage),net=ret-tot,ws=rWarn(RB,tot);
-  WALLET+=ret;saveW();PSN+=net;winBack();RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?['red','black','odd','even','low','high'].reduce(function(a,k){return a+(RB[k]||0)},0):tot);var exn=(function(){var m=0;for(var q=0;q<=36;q++)m+=retFor(RB,q,SET.partage);return tot-m/37})();RS.ex=(RS.ex||0)+exn;var dsx=dh();dsx.sp++;dsx.sx+=exn;dhSave();RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};evPlay(net,tot);haptic(net>=tot*5?'big':net>0?'win':net<0?'lose':'tap');RLOSS=net<0?RLOSS+1:0;
+  WALLET+=ret;saveW();PSN+=net;winBack();RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?['red','black','odd','even','low','high'].reduce(function(a,k){return a+(RB[k]||0)},0):tot);var exn=(function(){var m=0;for(var q=0;q<=36;q++)m+=retFor(RB,q,SET.partage);return tot-m/37})();RS.ex=(RS.ex||0)+exn;var dsx=dh();dsx.sp++;dsx.sx+=exn;dhSave();RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};haptic(net>=tot*5?'big':net>0?'win':net<0?'lose':'tap');RLOSS=net<0?RLOSS+1:0;
+  evPlay(net,tot);
   winSnd(net,document.querySelector('#s_rp .laywrap'));
   RHIST.unshift(n);RHIST=RHIST.slice(0,20);ls('ct_rh',RHIST);
   $('rres').textContent=n;$('rres').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
