@@ -45,7 +45,7 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
 | Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, floor managers. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. Every item except its category's free default unlocks (units, streaks, badges: `SHOPU`, floor managers `FMD`) before it can be bought; the Pit boss is free, the default and the app icon. |
-| Settings | Tabs: Table, Coach (play mode, hint detail, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
+| Settings | Tabs: Table, Coach (play mode, hint detail, tips hide after, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
 
 ## Coaching
 
@@ -65,6 +65,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Play mode (`level`) | Coach, Score, Clean | Coach: tips, mistake checks and the big-bet panel. Score: grade after each hand or spin, no hints. Clean: no hints or grades. |
 | Hint detail (`detail`) | Why, Short, Maths | Changes how much every hint says, in both games and the payout quiz. |
 | Explain other players (`explain`) | Every move, Mistakes, Off | Off: bots play without pausing. |
+| Tips hide after (`tiph`) | 10s, 5s, 2s, Never | How long a tip stays. Never: it stays until tapped or the next hand or spin. |
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
 | Sounds (`snd`) | If no haptics, Always, Off | Game sounds only: cards dealt, ball spin and landing, chips for a win in Play, coins in Practice. If no haptics: they play only when the phone can't vibrate or haptics are off. |
@@ -97,7 +98,7 @@ Pick the lightest one that does the job.
 | Type | Looks like | Use for | Goes away |
 |---|---|---|---|
 | Popup | Centred card over a dimmed page | Things that need an answer before play: intro, the notifications ask, daily wheel | Only when answered |
-| Tip | Card at the top inside the table, gold label (Result, Coach, Spin, Dealer, Table) | Information: results, hints, warnings | After 4 seconds, or on tap |
+| Tip | Card at the top inside the table, gold label (Result, Coach, Spin, Dealer, Table) | Information: results, hints, warnings | After the Tips hide after time (10s default), on tap, or when the next hand or spin starts |
 | Panel | Card at the bottom of the table with two buttons | A choice mid-play: mistake check ("Keep stand / Use hit"), big bet, tipping the dealer | When a button is tapped or the next hand or spin starts |
 | Toast | Small gold pill under the header | Rewards and short status: coins, sale started | After about 3 seconds |
 
