@@ -116,7 +116,7 @@ The app copies casino tricks on purpose, so players learn to recognise them. Kee
 - Coaching must stay honest. The coach tells players the truth (zero is the house edge, streaks don't matter, keep stakes at about 5% of the pot) even when a trick nearby suggests otherwise.
 - Add new tricks only when asked, and list them here.
 
-Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, guilt nudges in ignored notifications, flash sales and coin expiry in the shop, and Play bonuses (scratch card or gold chip from 25p to a rare £25 on a curve, or 25p coin rain; the coach then says comps never cover the edge) that come more often after a losing run, a win streak, an up-and-down run or a big win (`evPlay`, at most one every 7 hands or spins). Practice random events also come more often after wrong answers.
+Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by tapping the spare-pence coins that sit before the chips; the chips shrink to 34px while they show), the "Continue" wording on the notifications popup, the Emoji boss manager that unlocks only while notifications are on, guilt nudges in ignored notifications, flash sales and coin expiry in the shop, and Play bonuses (scratch card or gold chip from 25p to a rare £25 on a curve, or 25p coin rain) that come more often after a losing run, a win streak, an up-and-down run or a big win (`evPlay`, at most one every 7 hands or spins). Practice random events also come more often after wrong answers.
 
 ## Push notifications
 
