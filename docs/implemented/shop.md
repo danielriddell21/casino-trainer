@@ -21,15 +21,15 @@ Every item except the first in its category (the free default) must be unlocked 
 
 | Category | Item (price) and unlock |
 |---|---|
-| Table felt | Ocean blue (60) First steps badge; Burgundy (90) 3-day streak; Midnight (150) Pass Stiff hands; Royal purple (250) Pass Soft hands; Gilded (1500) Chart 50% badge |
-| Card backs | Classic blue (50) First steps badge; Racing green (80) Pass Twelves; Gold leaf (300) 7-day streak; Art Deco (600) Keep the 20 badge; Diamond (2500) Chart master badge |
-| Chip sets | Pastel (120) 3-day streak; Neon (300) Pass Low totals & doubles; Black & gold (900) Soft touch badge |
-| Wheel | Black & gold (400) Payout pro badge; Neon (1200) 14-day streak |
-| Ball | Gold (250) 3-day streak; Crystal (800) Storm 20 badge |
-| Celebrations | Confetti (150) First steps badge; Gold sparks (400) Pass Low totals & doubles; Fireworks (1000) Storm 40 badge |
-| Profile frames | Silver (200) 3-day streak; Gold (1000) 7-day streak; Diamond (3000) Month streak badge |
-| Titles | Card Shark (500) Pair master badge; High Roller (2000) Survivor badge; Whale (5000) Path complete badge |
-| Card faces | Four-colour (150) First steps badge; Jumbo (250) Pass Stiff hands; Vintage (400) Pass Low totals & doubles; Minimal (700) Chart 25% badge |
+| Table felt | Ocean blue (60) First steps badge; Burgundy (90) 3-day streak; Midnight (150) Pass Stiff hands; Royal purple (250) Pass Soft hands; Gilded (1500) Chart 50% badge; Midnight blue (2000) High mileage badge (v1.5.7) |
+| Card backs | Classic blue (50) First steps badge; Racing green (80) Pass Twelves; Gold leaf (300) 7-day streak; Art Deco (600) Keep the 20 badge; Diamond (2500) Chart master badge; Royale stripes (400) Regular badge (v1.5.7) |
+| Chip sets | Pastel (120) 3-day streak; Neon (300) Pass Low totals & doubles; Black & gold (900) Soft touch badge; Platinum (1500) Bankroll badge (v1.5.7) |
+| Wheel | Black & gold (400) Payout pro badge; Neon (1200) 14-day streak; Mahogany (800) Wheel watcher badge (v1.5.7) |
+| Ball | Gold (250) 3-day streak; Crystal (800) Storm 20 badge; Ruby (1200) Bullseye badge (v1.5.7) |
+| Celebrations | Confetti (150) First steps badge; Gold sparks (400) Pass Low totals & doubles; Fireworks (1000) Storm 40 badge; Flames (900) Hot hand badge; Golden rain (2000) Lucky dip badge (v1.5.7) |
+| Profile frames | Silver (200) 3-day streak; Gold (1000) 7-day streak; Diamond (3000) Month streak badge; Platinum (4000) High roller badge (v1.5.7) |
+| Titles | Card Shark (500) Pair master badge; High Roller (2000) Survivor badge; Whale (5000) Path complete badge; The Professor (1500) Sharp badge; Ice cold (1500) Cool head badge (v1.5.7) |
+| Card faces | Four-colour (150) First steps badge; Jumbo (250) Pass Stiff hands; Vintage (400) Pass Low totals & doubles; Minimal (700) Chart 25% badge; Ivory classic (600) Scholar badge (v1.5.7) |
 | Felt designs | Printed logo (200) 3-day streak; Gold leaf 3:2 (500) Pass Pairs; Velvet (800) Week streak badge |
-| Coins | Silver (150) 3-day streak; Rose gold (300) Pass Soft hands; Ancient (600) Stiff upper lip badge |
-| Chip edges | Dots (150) Pass Stiff hands; Double ring (300) Pass Twelves; Gold rim (700) Pair master badge |
+| Coins | Silver (150) 3-day streak; Rose gold (300) Pass Soft hands; Ancient (600) Stiff upper lip badge; Black & gold (800) Natural badge (v1.5.7) |
+| Chip edges | Dots (150) Pass Stiff hands; Double ring (300) Pass Twelves; Gold rim (700) Pair master badge; Brass rim (900) Good tipper badge (v1.5.7) |

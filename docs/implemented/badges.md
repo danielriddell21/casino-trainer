@@ -3,3 +3,10 @@
 Shipped: v0.6.0.
 
 Earned, never bought. Sixteen in `BADGES`, covering first steps, hand types at 90%+ accuracy, chart mastery (25%, 50%, all), the lesson path, Storm and Sudden death runs, roulette payouts in a row, and 7- and 30-day streaks. Shown on the profile; a toast appears when one is earned.
+
+## v1.5.7: 14 more (30 in all)
+
+Badges are re-checked against saved stats, so ones built on existing stats count your history. Each unlocks a shop item (`SHOPU`).
+
+- From existing stats: Regular (500 Play hands), High mileage (2,000), Wheel watcher (500 spins), Sharp (95% right moves over 200+ hands), Scholar (1,000 right in Practice), Hot hand (50 in a row), Bankroll (pot £1,000), High roller (£5,000), Season streak (100 days).
+- Counted from v1.5.7: Natural (25 blackjacks, `GS.bj`), Bullseye (win a straight-up number, `RS.bull`), Cool head (50 hands or spins in a row at 7.5% of the pot or less, `GS.coolb`), Good tipper (10 tips, `GS.tips`), Lucky dip (£100+ Play bonus, `GS.lucky`).

@@ -26,6 +26,7 @@ Each manager must be unlocked before he can be bought in the shop's Floor manage
 | Security chief | 7-day streak | 1000 |
 | Showman | Chart 50% badge | 2000 |
 | Old-school gent | 30-day streak | 3000 |
+| The Legend | Season streak badge (100 days) | 5000 (v1.5.7) |
 
 When one unlocks, he introduces himself in a popup (`fmCheck`, seen list in `ct_fmu`): at most one a session, only after the day's warm-up and when no other popup is open.
 
