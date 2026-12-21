@@ -489,7 +489,7 @@ body[data-scb=deco] .card.back{background:repeating-conic-gradient(from 45deg,#1
 body[data-scb=diamond] .card.back{background:linear-gradient(135deg,#bfe8ff,#5fb3e8 40%,#e9f7ff 60%,#7cc4f0)}
 body[data-scb=royale] .card.back{background:repeating-linear-gradient(90deg,#7a1020 0 5px,#f4efe4 5px 7px,#111 7px 12px,#f4efe4 12px 14px)}
 body[data-schips=pastel] .c2{background:#c9b6f2}body[data-schips=pastel] .c5{background:#f3a6b8}body[data-schips=pastel] .c10{background:#9ec9f5}body[data-schips=pastel] .c25{background:#7d8a8f}body[data-schips=pastel] .c100{background:#f7e3c4;border-color:#e0a96d!important;color:#6b4513!important}body[data-schips=pastel] :is(.c2,.c5,.c10){color:#26203a!important}
-body[data-schips=neon] .c2{background:#b44dff}body[data-schips=neon] .c5{background:#ff2d6f}body[data-schips=neon] .c10{background:#2bd9ff}body[data-schips=neon] .c25{background:#39ff88;color:#062}body[data-schips=neon] .c10{color:#032a33!important}body[data-schips=neon] .c100{background:#ffe14d;border-color:#ff2d6f!important;color:#3a2a00!important}
+body[data-schips=neon] .c2{background:#b44dff}body[data-schips=neon] .c5{background:#ff2d6f}body[data-schips=neon] .c10{background:#2bd9ff;color:#032a33!important}body[data-schips=neon] .c25{background:#39ff88;color:#062}body[data-schips=neon] .c100{background:#ffe14d;border-color:#ff2d6f!important;color:#3a2a00!important}
 body[data-schips=noir] .c2,body[data-schips=noir] .c5,body[data-schips=noir] .c10,body[data-schips=noir] .c25,body[data-schips=noir] .c100{background:#111;color:#d4af37!important;border-color:#d4af37!important}
 body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=platinum] .c10,body[data-schips=platinum] .c25,body[data-schips=platinum] .c100{background:linear-gradient(160deg,#f4f6f8,#b9c0c7);color:#2a2f35!important;border-color:#fff!important}
 body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold] .wal{box-shadow:0 0 0 3px #e0bf63,0 0 12px rgba(224,191,99,.6)}body[data-sframe=diamond] .wal{box-shadow:0 0 0 3px #9fe7ff,0 0 16px rgba(159,231,255,.8)}body[data-sframe=platinum] .wal{box-shadow:0 0 0 3px #e5e4e2,0 0 0 5px #8f979f,0 0 14px rgba(229,228,226,.7)}
@@ -1127,7 +1127,7 @@ function renderSet(){
       pills('r_dk',[['8','8'],['6','6']],'Decks')+pills('r_pk',[['0','After players'],['1','Peeks']],'Dealer 2nd card','No peek: dealer blackjack also takes doubles and splits',1)+pills('r_17',[['0','Stands'],['1','Hits']],'Soft 17')+menu('r_db','Double on')+sw('r_das','Double after split','Not on split aces','1','0')+pills('r_cs',[['1','Continuous'],['0','Shoe']],'Shuffling')+'</details>'],
       'Split aces get one card each. Not for Free Bet Blackjack.');
     h+=grp('Roulette',[pills('zr',[['1','Half back'],['0','Lose all']],'Zero on even-money bets','Red/black, odd/even, high/low',1),
-      '<div class="srw"><div class="l"><b>£2 chip colour</b><small>'+(SHOP.eq.chips&&SHOP.eq.chips!=='classic'?'Your chip set colours it':(C2S.filter(function(c){return c[0]===val('s_c2')})[0]||['',''])[1])+'</small></div><div class="sws">'+C2S.map(function(c){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+c[1]+'" style="background:'+c[0]+'"'+(val('s_c2')===c[0]?' class="on"':'')+'></button>'}).join('')+'</div></div>'].map(function(x,i){return i===1?x.replace('<div class="srw">','<div class="srw stk">'):x}));
+      '<div class="srw"><div class="l"><b>£2 chip colour</b><small>'+(SHOP.eq.chips&&SHOP.eq.chips!=='classic'?'Your chip set colours it':(C2S.find(function(c){return c[0]===val('s_c2')})||['',''])[1])+'</small></div><div class="sws">'+C2S.map(function(c){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+c[1]+'" style="background:'+c[0]+'"'+(val('s_c2')===c[0]?' class="on"':'')+'></button>'}).join('')+'</div></div>'].map(function(x,i){return i===1?x.replace('<div class="srw">','<div class="srw stk">'):x}));
     var nb=+val('s_nb'),bots=[pills('s_nb',[['0','0'],['1','1'],['2','2'],['3','3'],['4','4']],'How many'),pills('s_seat',[['first','First'],['middle','Middle'],['last','Last']],'Your seat','Order you play in')];
     for(var i=0;i<nb;i++)bots.push(menu('s_b'+i,'Player '+(i+1)));
     h+=grp('Other players',bots,'Pro plays perfectly. Casual slips about 1 in 5. Hunch player never hits 12+.');
@@ -1280,7 +1280,8 @@ var FMLEAD=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u;
 function fmMood(t){t=t.slice(0,240);if(/💀|😬|Almost|Not enough|Rough|lost|Reset/.test(t)){return'sad'}return/🎉|🎡|🎟|✨|🏅|passed|Jackpot|Coin rain|Golden/.test(t)?'wow':'happy'}
 function fmPop(h){if(h.includes('class="fm"')||h.includes('class="intro"')||h.includes('data-fm')){return h}var md=fmMood(h),i=h.indexOf('<div class="xh"');if(i<0){return'<div class="fmhd">'+fm(md,44)+'</div>'+h}var j=h.indexOf('>',i)+1,e=h.indexOf('</div>',j)+6,k=e;if(h.slice(e,e+2)==='<p'){k=h.indexOf('</p>',e)+4}return h.slice(0,i)+'<div class="fmsay">'+fm(md,76)+'<div class="fmb">'+h.slice(i,j)+h.slice(j,k).replace(FMLEAD,'')+'</div></div>'+h.slice(k)}
 function fmToast(t,md){t=t.replace(/<svg class="fm"[\s\S]*?<\/svg>\s*/,'');return fm(md||fmMood(t),36)+t.replace(FMLEAD,'')}
-function fmTip(l,h){var md=/class="b"|⚠|✗|var\(--red\)/.test(h)?'sad':/^(Result|Spin|Blackjack)/.test(l)&&h.includes('class="g"')?'wow':'happy';return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+'</div></div>'}
+function tipMood(l,h){if(/class="b"|⚠|✗|var\(--red\)/.test(h)){return'sad'}return/^(Result|Spin|Blackjack)/.test(l)&&h.includes('class="g"')?'wow':'happy'}
+function fmTip(l,h){var md=tipMood(l,h);return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+'</div></div>'}
 function fmPan(l,h,md){return'<div class="fmsay">'+fm(md||'happy',48)+'<div class="fmb"><b class="thd">'+l+'</b>'+h+'</div></div>'}
 function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 var XQ=[];function xq(f){if($('xmod').hidden)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
@@ -1564,7 +1565,7 @@ function shopBuy(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0
   if(owned(c,id)){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();shopRender();haptic('tap');if(c==='cel')celebrate(true);return}
   var pz=salePrice(c,id,x[2]);if(WALLET<pz){xmod('<div class="xh">Not enough yet</div><p>'+x[1]+' costs £'+pz.toLocaleString()+'. You have '+gbp(WALLET)+'.</p><p class="note" style="margin:0 0 12px">Practice earns coins. Keep your streak for boosts.</p><button class="btn pri" data-k="xclose" style="width:100%">OK</button>');return}
   xmod('<div class="xh">Buy '+x[1]+'?</div><p>£'+pz.toLocaleString()+(pz<x[2]?' (sale, ends in '+saleLeft()+')':'')+' from your pot ('+gbp(WALLET)+').</p><div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="sconf" data-v="'+c+'|'+id+'|'+pz+'">Buy</button></div>')}
-function shopConf(c,id,shown){if(!uOpen(c,id))return;var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0],pz=Math.min(salePrice(c,id,x[2]),shown>0?shown:x[2]);if(WALLET<pz)return;WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);pushSoon();xclose();shopApply();shopRender();haptic('big');celebrate(true)}
+function shopConf(c,id,shown){if(!uOpen(c,id)){return;}var x=SHOPI[c].it.find(function(i){return i[0]===id}),pz=Math.min(salePrice(c,id,x[2]),shown>0?shown:x[2]);if(WALLET<pz){return;}WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);pushSoon();xclose();shopApply();shopRender();haptic('big');celebrate(true)}
 /* ---------- celebrations ---------- */
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
   else if(t==='goldrain'){sp.left=(Math.random()*100)+'vw';sp.top='-2vh';sp.setProperty('--dx',((Math.random()-.5)*30)+'px');sp.setProperty('--dy',(320+Math.random()*380)+'px');sp.background=['#ffd76a','#e0bf63','#fff1b8'][i%3]}}
@@ -1819,7 +1820,7 @@ var RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','�
 function rv(r){return r==='A'?1:(r==='J'||r==='Q'||r==='K')?10:+r}
 function rankOf(v){return v===1?'A':v===10?['10','J','Q','K'][rnd(4)]:String(v)}
 function mk(r){return{r:r,s:SU[rnd(4)]}}
-function gbp(x){var s=x<0?'-':'';x=Math.abs(x);return s+'£'+(x%1?x.toFixed(2):x.toFixed(0)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function gbp(x){var s=x<0?'-':'',p=(Math.abs(x)%1?Math.abs(x).toFixed(2):Math.abs(x).toFixed(0)).split('.');p[0]=Number(p[0]).toLocaleString('en-GB');return s+'£'+p.join('.')}
 function sgn(x){return(x>0?'+':x<0?'-':'')+'£'+Math.abs(x).toFixed(2)}
 function upName(u){return u===1?'Ace':String(u)}
 var NAME={H:'Hit',S:'Stand',D:'Double',P:'Split'},VERB={H:'Hits',S:'Stands',D:'Doubles',P:'Splits'};
@@ -2201,18 +2202,18 @@ var REVR=null;
 function revealHole(){G.hole.back=false;G.hole.flipNow=true;G.dealer.push(G.hole);G.hole=null}
 function dStop(c){var d=info(c);return d.t>17||(d.t===17&&!(d.soft&&RULES.h17))}
 async function tapWait(){G.revWait=true;render();await new Promise(function(r){REVR=r});G.revWait=false}
+function liveIn(s){return!s.sit&&s.hands.some(function(h){return info(h.cards).t<=21&&!isNat(s,h)})}
+async function dealerDraw(yl){while(!dStop(G.dealer)){var c=draw();if(yl&&dStop(G.dealer.concat([c]))){await tapWait()}G.dealer.push(c);render();await wait(520)}}
 async function dealerPlay(){
   G.active=null;G.phase='busy';
-  var live=G.seats.some(function(s){return!s.sit&&s.hands.some(function(h){return info(h.cards).t<=21&&!isNat(s,h)})});
-  var y=you(),yl=SET.xrev==='on'&&SET.anim!=='off'&&!y.sit&&y.hands.some(function(h){return info(h.cards).t<=21&&!isNat(y,h)});
+  var live=G.seats.some(liveIn);
+  var yl=SET.xrev==='on'&&SET.anim!=='off'&&liveIn(you());
   var c2=G.hole||draw(),n2=G.dealer.concat([c2]),wt=yl&&(!live||dStop(n2)||info(n2).t===21);
   if(wt&&!G.hole){c2.back=true;G.hole=c2}if(wt)await tapWait();
   if(G.hole)revealHole();else G.dealer.push(c2);
   render();await wait(520);
   var d=info(G.dealer);
-  if(live&&!(G.dealer.length===2&&d.t===21)){
-    while(!dStop(G.dealer)){var c=draw();if(yl&&dStop(G.dealer.concat([c])))await tapWait();G.dealer.push(c);render();await wait(520)}
-  }
+  if(live&&!(G.dealer.length===2&&d.t===21)){await dealerDraw(yl)}
 }
 function review(){
   if(SET.level==='clean')return'';
