@@ -750,9 +750,9 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
       <li>Same 2.7% house edge. They're just a quick way to cover a slice of the wheel.</li>
     </ul></details>
     <details class="pan" data-gt="instr"><summary>Your table's limits</summary><ul class="gl">
-      <li>Inside bets (numbers, splits, corners, streets): £2 minimum per number.</li>
+      <li>Inside bets (numbers, splits, corners, streets, six lines): £2 minimum per bet.</li>
       <li>Outside bets (red/black, odd/even, high/low, dozens, columns): £10 minimum each.</li>
-      <li>Zero: half back on red/black, odd/even and high/low.</li>
+      <li id="zrlim">Zero: half back on red/black, odd/even and high/low.</li>
       <li>There's also a maximum per bet. Check the sign at the table.</li>
     </ul></details>
     <details class="pan" data-gt="instr"><summary>Buying in and colour chips</summary><ul class="gl">
@@ -1482,16 +1482,16 @@ function secOf(n){var V=[22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25],T=[27,13
 function kpHTML(){return'<div class="kpd"><div class="kpv" id="kpv">£'+(QKEY||'')+'</div>'+[1,2,3,'⌫',4,5,6,0,7,8,9,'OK'].map(function(k){return'<button class="btn'+(k==='OK'?' pri':'')+'" data-k="qkey" data-v="'+k+'">'+k+'</button>'}).join('')+'</div>'}
 /* plan tab */
 var PLN={b:60,s:10,st:'red',sp:6};
-var STY={red:['Steady','£S on red',function(S){return{red:S}}],doz:['Balanced','£S on two dozens',function(S){return{d1:S,d2:S}}],num:['Long shot','5 single numbers',function(S){var a=Math.max(2,Math.round(S/5)),o={};[7,17,23,29,32].forEach(function(n){o['n'+n]=a});return o}],voi:['Voisins','Voisins at £2 a chip',function(){return{'m0-2-3':4,'m4-7':2,'m12-15':2,'m18-21':2,'m19-22':2,'m32-35':2,'m25-26-28-29':4}}]};
+var STY={red:['Steady','£S on red',function(S){return{red:S}}],doz:['Balanced','£S on a dozen',function(S){return{d1:S}}],num:['Long shot','5 single numbers',function(S){var a=Math.max(2,Math.round(S/5)),o={};[7,17,23,29,32].forEach(function(n){o['n'+n]=a});return o}],voi:['Voisins','Voisins at £C a chip',function(S){var a=Math.max(2,Math.round(S/9)),o={};CALLS.voisins[1].forEach(function(x){o[x[0]]=x[1]*a});return o}]};
 function simPlan(){var B=STY[PLN.st][2](PLN.s),tot=rTotal(B),N=3000,res=[],up=0,broke=0;
   for(var i=0;i<N;i++){var bank=PLN.b,j;for(j=0;j<PLN.sp;j++){if(bank<tot){broke++;break}var n=rnd(37);bank+=retFor(B,n,SET.partage)-tot}res.push(bank-PLN.b);if(bank>PLN.b)up++}
   res.sort(function(a,b){return a-b});var er=0;for(var q=0;q<=36;q++)er+=retFor(B,q,SET.partage);var mean=-(tot-er/37)*PLN.sp;return{tot:tot,mean:mean,p10:res[Math.floor(N*.1)],p90:res[Math.floor(N*.9)],up:up/N,broke:broke/N}}
-function martSim(){var runs=[],lost=0;for(var r=0;r<12;r++){var bank=200,bet=10,pts=[bank];for(var s=0;s<40;s++){if(bet>bank){break}var n=rnd(37),win=n>0&&isRed(n);bank+=win?bet:-bet;bet=win?10:bet*2;pts.push(bank)}if(bank<200)lost++;runs.push(pts)}return{runs:runs,lost:lost}}
+function martSim(){var runs=[],lost=0;for(var r=0;r<12;r++){var bank=200,bet=10,pts=[bank];for(var s=0;s<40;s++){if(bet>bank){break}var n=rnd(37),win=n>0&&isRed(n);bank+=win?bet:n===0&&SET.partage?-bet/2:-bet;bet=win?10:bet*2;pts.push(bank)}if(bank<200)lost++;runs.push(pts)}return{runs:runs,lost:lost}}
 function renderPlan(){var el=$('rplan');if(!el)return;var r=simPlan();
   function pl(k,opts){return'<div class="pls" style="margin-bottom:8px">'+opts.map(function(o){return'<button data-k="pln" data-v="'+k+'|'+o[0]+'"'+(String(PLN[k])===String(o[0])?' class="on"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'}
   var m=martSim(),W=300,H=90,mx=40,svg='<svg viewBox="0 0 '+W+' '+H+'" class="msv"><line x1="0" x2="'+W+'" y1="'+(H-200/400*H)+'" y2="'+(H-200/400*H)+'" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>'+m.runs.map(function(p,i){return'<polyline fill="none" stroke="'+(p[p.length-1]<200?'#ff8b82':'#86e0ac')+'" stroke-width="1.4" opacity=".8" points="'+p.map(function(v,j){return(j/mx*W).toFixed(1)+','+(H-Math.max(0,Math.min(400,v))/400*H).toFixed(1)}).join(' ')+'"/>'}).join('')+'</svg>';
   el.innerHTML='<b>Plan a session</b><div class="lkl">Budget</div>'+pl('b',[[30,'£30'],[60,'£60'],[100,'£100'],[200,'£200']])+'<div class="lkl">Per spin</div>'+pl('s',[[10,'£10'],[20,'£20'],[50,'£50']])+'<div class="lkl">Spins</div>'+pl('sp',[[6,'6'],[10,'10'],[20,'20']])+'<div class="lkl">Style</div>'+pl('st',[['red','Steady'],['doz','Balanced'],['num','Long shot'],['voi','Voisins']])+
-   '<div class="res" style="display:block;margin-top:6px;font-weight:400;color:var(--ink)"><b>'+STY[PLN.st][0]+'</b>: '+STY[PLN.st][1].replace('£S','£'+PLN.s).replace('£S/5','£'+Math.max(2,Math.round(PLN.s/5)))+' (£'+r.tot+' a spin)<div class="rkv"><div><b>£'+(-r.mean).toFixed(2)+'</b>avg cost</div><div><b>'+Math.round(r.up*100)+'%</b>finish up</div><div><b>'+Math.round(r.broke*100)+'%</b>run out</div><div><b>'+sgn(r.p10).replace('.00','')+' to '+sgn(r.p90).replace('.00','')+'</b>usual range</div></div><p class="note" style="margin:8px 0 0">Average cost is exact; the rest comes from 3,000 simulated sessions. Every style costs about the same on average; only the swings differ.</p></div>'+
+   '<div class="res" style="display:block;margin-top:6px;font-weight:400;color:var(--ink)"><b>'+STY[PLN.st][0]+'</b>: '+STY[PLN.st][1].replace('£S','£'+PLN.s).replace('£C','£'+Math.max(2,Math.round(PLN.s/9)))+' (£'+r.tot+' a spin)'+(r.tot>PLN.b?' <b class="b">More than your whole budget.</b>':'')+'<div class="rkv"><div><b>£'+(-r.mean).toFixed(2)+'</b>avg cost</div><div><b>'+Math.round(r.up*100)+'%</b>finish up</div><div><b>'+Math.round(r.broke*100)+'%</b>run out</div><div><b>'+sgn(r.p10).replace('.00','')+' to '+sgn(r.p90).replace('.00','')+'</b>usual range</div></div><p class="note" style="margin:8px 0 0">Average cost is exact: 2.7% of everything you stake'+(SET.partage&&PLN.st==='red'?', halved on red because zero gives half back':'')+'. The rest comes from 3,000 simulated sessions; the styles differ mostly in the swings.</p></div>'+
    '<b style="display:block;margin-top:16px">Why doubling up (Martingale) fails</b><p class="note" style="margin:4px 0 8px">Start £10 on red, double after every loss, back to £10 after a win, £200 budget. 12 simulated nights of 40 spins:</p>'+svg+
    '<p class="note" style="margin:6px 0 0">'+m.lost+' of 12 ended below £200. With £200 you can only survive 4 losses in a row (£10+20+40+80 = £150). That happens about 7% of the time, and wipes out about 15 wins of £10.</p>'}
 
@@ -1524,7 +1524,7 @@ function trendBlock(kind){var acc,cost;
   else{acc=last7(function(e){return e.qn?Math.round(e.qc/e.qn*100):null});cost=last7(function(e){return e.sp?e.sx/e.sp:null})}
   return'<div class="lkl" style="margin-top:16px">Last 7 days: '+(kind==='bj'?'right moves':'quiz accuracy')+'</div>'+trendSVG(acc,{max:100,min:0,col:'#86e0ac',fmt:function(v){return Math.round(v)+'%'}})+
    '<div class="lkl" style="margin-top:14px">'+(kind==='bj'?'Mistake cost per hand (£10 bet)':'Edge cost per spin')+'</div>'+trendSVG(cost,{bar:true,col:'#e0bf63',fmt:function(v){return'£'+v.toFixed(2)}})+
-   '<p class="note" style="margin:6px 0 0">'+(kind==='bj'?'Lower is better: what your mistakes cost on average each hand.':'Lower is better: value bets (red/black etc. with half back) cost half as much.')+'</p>'}
+   '<p class="note" style="margin:6px 0 0">'+(kind==='bj'?'Lower is better: what your mistakes cost on average each hand.':(SET.partage?'Lower is better: value bets (red/black etc. with half back) cost half as much.':'Lower is better. This table takes all on zero, so every bet costs the same 2.7%.'))+'</p>'}
 /* ---------- shop ---------- */
 var SHOPI={
  felt:{n:'Table felt',it:[['green','Casino green',0,'#1e6d48'],['blue','Ocean blue',60,'#1e4e8c'],['red','Burgundy',90,'#7a1f2b'],['black','Midnight',150,'#25272b'],['purple','Royal purple',250,'#4b2a7a'],['gold','Gilded',1500,'#7a6020'],['navy','Midnight blue',2000,'#13234a']]},
@@ -2401,7 +2401,7 @@ var LZ=window.matchMedia('(orientation:landscape)');function lzoom(){var z=LZ.ma
 function isRed(n){return REDS.indexOf(n)>=0}
 function ncls(n){return n===0?'zr':isRed(n)?'rd':'bk'}
 function colName(n){return n===0?'green':isRed(n)?'red':'black'}
-function bName(k){if(k[0]==='m'){var ns=k.slice(1).split('-');return({2:'Split ',3:'Trio ',4:'Corner '}[ns.length]||'')+ns.join('/')}return k[0]==='n'?k.slice(1):BNAME[k]}
+function bName(k){if(k[0]==='m'){var ns=k.slice(1).split('-');return({2:'Split ',3:ns.indexOf('0')>=0?'Trio ':'Street ',4:'Corner ',6:'Six line '}[ns.length]||'')+(ns.length===6?ns[0]+'–'+ns[5]:ns.join('/'))}return k[0]==='n'?k.slice(1):BNAME[k]}
 function buildWheel(){
   var WP={wood:['#3b2414','#5a3a1e','#0f4129','#d9b75f'],noir:['#000','#141414','#0a0a0a','#d4af37'],neon:['#03161d','#0b2633','#05121a','#2affd5'],mahogany:['#2a0e08','#6b1f12','#0f3a26','#e0bf63']}[(typeof SHOP!=='undefined'&&SHOP.eq.wheel)||'wood'];
   var st=360/37,h='<circle r="149" fill="'+WP[0]+'"/><circle r="140" fill="'+WP[1]+'"/>';
@@ -2441,7 +2441,7 @@ function pct(x){return(x/37*100).toFixed(1)+'%'}
 function streak(){if(!RHIST.length||RHIST[0]===0)return null;var c=isRed(RHIST[0]),n=0;for(var i=0;i<RHIST.length&&RHIST[i]!==0&&isRed(RHIST[i])===c;i++)n++;return{col:c?'red':'black',opp:c?'black':'red',len:n}}
 function rWarn(B,tot){
   var w=[];
-  [['red','black'],['odd','even'],['low','high']].forEach(function(p){if(B[p[0]]&&B[p[1]])w.push(BNAME[p[0]]+' and '+BNAME[p[1]]+' together can\'t make money. One always loses, and zero loses both.')});
+  [['red','black'],['odd','even'],['low','high']].forEach(function(p){if(B[p[0]]&&B[p[1]])w.push(BNAME[p[0]]+' and '+BNAME[p[1]]+' together can\'t make money. One always loses, and zero '+(SET.partage?'gives back only half of each.':'loses both.'))});
   if(tot>WALLET*.1)w.push('That\'s over 10% of your pot on one spin. The plan is about '+rPlan()+' a spin.');
   if(RLR&&RLR.net<0&&tot>=RLR.tot*2)w.push('Raising after a loss is chasing. Doubling up (Martingale) can wipe out your pot in one bad run.');
   var s=streak();if(s&&s.len>=3){if(B[s.opp])w.push(BNAME[s.col]+' came up '+s.len+' times in a row. '+BNAME[s.opp]+' isn\'t "due". It\'s still 48.6%.');else if(B[s.col])w.push(BNAME[s.col]+' isn\'t "hot" either. Every spin is 48.6%.')}
@@ -2456,20 +2456,25 @@ function rCoach(pre){
     var win=0,lose=0,best=0,mean=0;
     for(var n=0;n<=36;n++){var r=retFor(RB,n,SET.partage);mean+=r/37;if(r>tot)win++;if(r===0)lose++;if(r>best)best=r}
     if(SET.level!=='coach'){if(!pre){$('rmsg').hidden=true;return}rShow(h,pre);return}
-    var dt=SET.detail||'why',cost=Math.round((tot-mean)*100)/100;
+    var dt=SET.detail||'why',rc=tot-mean,cost=Math.round(rc*100)/100;
     h+=dt==='short'?'Win chance <b>'+pct(win)+'</b>':'Win chance <b>'+pct(win)+'</b> · best <b class="g">'+sgn(best-tot).replace('.00','')+'</b> · avg cost <b>'+gbp(cost)+'</b>';
-    if(dt==='maths')h+='<div class="note">'+win+' of 37 pockets win. You lose '+(cost/tot*100).toFixed(1)+'% of £'+tot+' on average, because zero pays nobody.</div>';
+    if(dt==='maths')h+='<div class="note">'+win+' of 37 pockets win. You lose '+(rc/tot*100).toFixed(2).replace(/0$/,'')+'% of £'+tot+' on average, because the wheel has 37 pockets but pays as if it had 36.</div>';
     w=rWarn(RB,tot);if(dt==='short')w=w.slice(0,1);
     h+=w.map(function(x){return'<div class="note" style="color:var(--red)">⚠ '+x+'</div>'}).join('');
   }
   rShow(h,pre);
 }
+var RSPT=0,RLASTSTK=[];
+function stkKeep(stk){var out=[],keep=RCALL;stk.forEach(function(e){var g=e.g||[e],on=g.filter(function(x){return RB[x[0]]!==undefined});if(!on.length)return;if(e.g&&on.length===g.length&&(!e.cb||keep[e.cb])){out.push({g:e.g.slice(),cb:e.cb,tot:e.tot})}else{on.forEach(function(x){out.push(x.slice())})}});
+  var used={};out.forEach(function(e){(e.g||[e]).forEach(function(x){used[x[0]]=(used[x[0]]||0)+x[1]})});Object.keys(RB).forEach(function(k){if((used[k]||0)<RB[k])out.push([k,RB[k]-(used[k]||0)])});
+  RCALL={};out.forEach(function(e){if(e.cb)RCALL[e.cb]=(RCALL[e.cb]||0)+e.tot});return out}
 function rChips(k){var l=[];RSTK.forEach(function(e){(e.g||[e]).forEach(function(x){if(x[0]===k)l.push(x[1])})});return fitChips(l,RB[k])}
 function renderR(){
   for(var tn=0;tn<=36;tn++){var ce=$('tn'+tn);if(!ce)break;var cov=Object.keys(RB).some(function(b){return b==='n'+tn||(b[0]==='m'&&b.slice(1).split('-').map(Number).indexOf(tn)>=0)});ce.setAttribute('stroke',cov?'#e0bf63':'rgba(255,255,255,.5)');ce.setAttribute('stroke-width',cov?'3':'1')}
-  var tc=$('tchips');if(tc){var th='';function tchip(x,y,a,big){th+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(big?11:8)+'" fill="#e0bf63" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.5 2"/><text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" fill="#2a1f05" font-size="'+(big?8.5:7)+'" font-weight="800" text-anchor="middle" dominant-baseline="central">'+a+'</text>'}
-    Object.keys(RB).forEach(function(k){if(k[0]==='n'){var q=TPOS[+k.slice(1)];if(q){var cx=180,cy=88,dx=cx-q[0],dy=cy-q[1],d=Math.sqrt(dx*dx+dy*dy)||1;tchip(q[0]+dx/d*12,q[1]+dy/d*12,RB[k])}}});
-    Object.keys(RCALL).forEach(function(k){var q=TSEC[k];if(q)tchip(q[0],q[1]+4,'£'+RCALL[k],true)});tc.innerHTML=th}
+  var tc=$('tchips');if(tc){var th='';var LK={};function look(v){var c=chipCls(v);if(!LK[c]){var pb=document.createElement('span');pb.className='chip '+c;pb.style.cssText='position:absolute;left:-99px;top:0;width:20px;height:20px';document.body.appendChild(pb);var cs=getComputedStyle(pb);LK[c]={f:cs.backgroundColor,b:cs.borderTopColor,st:cs.borderTopStyle,t:cs.color};pb.remove()}return LK[c]}
+    function tchip(x,y,list,a,big){var v=list.reduce(function(m,q){return Math.max(m,q)},0)||a,L=look(v),rr=big?11:8,lb='£'+a,fs=Math.min(big?8.5:7,(rr*2-3)/(lb.length*.58));th+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rr+'" fill="'+L.f+'" stroke="'+L.b+'" stroke-width="1.6"'+(L.st==='dashed'?' stroke-dasharray="2.5 2"':L.st==='dotted'?' stroke-dasharray="0.1 2.4" stroke-linecap="round"':'')+'/><text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" fill="'+L.t+'" font-size="'+fs.toFixed(1)+'" font-weight="800" text-anchor="middle" dominant-baseline="central">'+lb+'</text>'}
+    Object.keys(RB).forEach(function(k){if(k[0]==='n'){var q=TPOS[+k.slice(1)];if(q){var cx=180,cy=88,dx=cx-q[0],dy=cy-q[1],d=Math.sqrt(dx*dx+dy*dy)||1;tchip(q[0]+dx/d*12,q[1]+dy/d*12,rChips(k),RB[k])}}});
+    Object.keys(RCALL).forEach(function(k){var q=TSEC[k];if(q)tchip(q[0],q[1]+4,[],RCALL[k],true)});tc.innerHTML=th}
   var lay=$('lay');lay.querySelectorAll('.ch3s').forEach(function(x){x.remove()});
   if(!lay.hidden){var lr=lay.getBoundingClientRect();Object.keys(RB).forEach(function(k){if(k[0]!=='m')return;var xs=0,ys=0,n=0;k.slice(1).split('-').forEach(function(v){var el=lay.querySelector('[data-v="n'+v+'"]');if(!el)return;var b=el.getBoundingClientRect();xs+=b.left+b.width/2-lr.left-lay.clientLeft;ys+=b.top+b.height/2-lr.top-lay.clientTop;n++});if(!n)return;var cx=xs/n,cy=ys/n,ns=k.slice(1).split('-').map(Number),st=(ns.length===3||ns.length===6)&&ns[0]%3===1&&ns.every(function(v,i){return v===ns[0]+i});if(st){var e0=lay.querySelector('[data-v="n'+ns[0]+'"]').getBoundingClientRect();if(lay.classList.contains('hz'))cy=e0.bottom-lr.top-lay.clientTop;else cx=e0.left-lr.left-lay.clientLeft}var ch=document.createElement('span');ch.className='ch3s';ch.innerHTML=stackHTML(rChips(k),20);ch.style.left=cx+'px';ch.style.top=cy+'px';lay.appendChild(ch)})}
   document.querySelectorAll('#lay .cell').forEach(function(el){var k=el.dataset.v,c=el.querySelector('.chw');if(RB[k]){if(!c){c=document.createElement('span');c.className='chw';el.appendChild(c)}c.innerHTML=stackHTML(rChips(k),22)}else if(c)c.remove()});
@@ -2504,7 +2509,7 @@ function buildTrack(){
   h+='<rect x="2" y="2" width="'+(W-4)+'" height="'+(H-4)+'" rx="'+(R+2)+'" fill="#0b3322" stroke="#d9b75f" stroke-width="1.5"/>';
   var off=-L/2-P/74;
   ORD.forEach(function(n,i){var q=pos(off+(i+.5)*P/37);TPOS[n]=q;h+='<g data-k="rt" data-v="nb:'+n+'"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="10.6" fill="'+(n===0?'#1f8a4c':isRed(n)?'#b3262c':'#1b1b1b')+'" stroke="rgba(255,255,255,.5)" stroke-width="1" id="tn'+n+'"/><text x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'" fill="#fff" font-size="9.5" font-weight="800" text-anchor="middle" dominant-baseline="central" pointer-events="none">'+n+'</text></g>'});
-  var secs=[['tiers','Tiers','6 chips'],['orph','Orphelins','5 chips'],['voisins','Voisins','9 chips'],['zero','Zéro','4 chips']],bw=(L+64)/4;
+  var secs=[['zero','Zéro','4 chips'],['voisins','Voisins','9 chips'],['orph','Orphelins','5 chips'],['tiers','Tiers','6 chips']],bw=(L+64)/4;
   secs.forEach(function(s,i){var x=cx1-32+i*bw;TSEC[s[0]]=[x+bw/2,cy+24];h+='<g data-k="rt" data-v="cb:'+s[0]+'"><rect x="'+(x+3).toFixed(1)+'" y="'+(cy-34)+'" width="'+(bw-6).toFixed(1)+'" height="68" rx="10" fill="rgba(0,0,0,.3)" stroke="rgba(255,255,255,.35)" id="tc'+s[0]+'"/><text x="'+(x+bw/2).toFixed(1)+'" y="'+(cy-5)+'" fill="#f4efe1" font-size="12.5" font-weight="800" text-anchor="middle" pointer-events="none">'+s[1]+'</text><text x="'+(x+bw/2).toFixed(1)+'" y="'+(cy+13)+'" fill="#b5c2b3" font-size="10" text-anchor="middle" pointer-events="none">'+s[2]+'</text></g>'});
   $('tsvg').innerHTML=h+'<g id="tchips" pointer-events="none"></g>';
 }
@@ -2522,10 +2527,11 @@ async function spinR(){
   var under=Object.keys(RB).filter(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});
   if(under.length){rCoach('<span class="b">Outside bets (red/black, odd/even, high/low, dozens, columns) are £10 minimum each. Top up '+under.map(bName).join(', ')+'.</span>');return}
   if(tot>WALLET){rCoach('<span class="b">Not enough practice chips.</span>');return}
-  if(SET.level==='coach'&&tot>WALLET*.1&&!RBOK){panShow(document.querySelector('#s_rp .laywrap'),'Coach',gbp(tot)+' is over 10% of your pot on one spin. The plan is about '+rPlan()+'.','<button class="btn" data-k="rbigok">Keep bet</button><button class="btn pri" data-k="tipno">Lower it</button>');return}
+  if(SET.level==='coach'&&tot>WALLET*.1&&!RBOK){panShow(document.querySelector('#s_rp .laywrap'),'Coach',gbp(tot)+' is over 10% of your pot on one spin. The plan is about '+rPlan()+'.','<button class="btn" data-k="rbigok">Keep bet</button><button class="btn pri" data-k="rlow">Lower it</button>');return}
   RBOK=false;tipClose();rmsgHide();
-  coolTick(tot);
-  RSPIN=true;favNext();WALLET-=tot;saveW();RLAST={...RB};RLASTCALL={...RCALL};renderR();
+  if(Date.now()-RSPT<400)return;
+  coolTick(tot);var ws=rWarn(RB,tot),stk0=RSTK.map(function(e){return e.g?{g:e.g.slice(),cb:e.cb,tot:e.tot}:e.slice()});
+  RSPIN=true;favNext();WALLET-=tot;saveW();ls('ct_stake',{g:'rl',a:tot});RLAST={...RB};RLASTCALL={...RCALL};renderR();
   document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
   $('rhub').textContent='';$('rhub').style.background='';
   var n=rnd(37),k=ORD.indexOf(n),st=360/37,jit=(Math.random()-.5)*st*.6;
@@ -2537,8 +2543,8 @@ async function spinR(){
     $('rhub').textContent=n;$('rhub').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
-  var ret=retFor(RB,n,SET.partage),net=ret-tot,ws=rWarn(RB,tot);
-  WALLET+=ret;saveW();psnAdd(net);winBack();RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?['red','black','odd','even','low','high'].reduce(function(a,k){return a+(RB[k]||0)},0):tot);var exn=(function(){var m=0;for(var q=0;q<=36;q++){m+=retFor(RB,q,SET.partage)}return tot-m/37})();RS.ex=(RS.ex||0)+exn;var dsx=dh();dsx.sp++;dsx.sx+=exn;dhSave();RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};haptic(hapNet(net,tot*5));RLOSS=net<0?RLOSS+1:0;
+  var ret=retFor(RB,n,SET.partage),net=ret-tot;
+  WALLET+=ret;saveW();ls('ct_stake',0);psnAdd(net);winBack();RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?['red','black','odd','even','low','high'].reduce(function(a,k){return a+(RB[k]||0)},0):0);var exn=(function(){var m=0;for(var q=0;q<=36;q++){m+=retFor(RB,q,SET.partage)}return tot-m/37})();RS.ex=(RS.ex||0)+exn;var dsx=dh();dsx.sp++;dsx.sx+=exn;dhSave();RSS++;ls('ct_rs',RS);RLR={tot:tot,net:net};haptic(hapNet(net,tot*5));RLOSS=net<0?RLOSS+1:0;
   evPlay(net,tot);if(RB['n'+n]){RS.bull=(RS.bull||0)+1;ls('ct_rs',RS)}
   winSnd(net,document.querySelector('#s_rp .laywrap'));
   RHIST.unshift(n);RHIST=RHIST.slice(0,20);ls('ct_rh',RHIST);
@@ -2553,7 +2559,7 @@ async function spinR(){
     else if(net>=50)pre+='<div class="note">Nice win. Wins don\'t make the next spin any luckier, so don\'t raise your stake.</div>';
     if(n===0&&!SET.partage&&Object.keys(RB).some(function(b){return EVEN[b]}))pre+='<div class="note">Zero is how the house wins. Some tables give half back on even-money bets. Ask.</div>';
   }
-  rSweep(n);if(rTotal(RB)>WALLET){RB={};RCALL={}}RSTK=Object.keys(RB).map(function(q){return[q,RB[q]]});RSPIN=false;renderR();rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
+  rSweep(n);if(rTotal(RB)>WALLET){RB={};RCALL={}}RLASTSTK=stk0;RSTK=stkKeep(stk0);RSPIN=false;RSPT=Date.now();renderR();rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
 }
 function showSideBoxes(){
   var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return SIDE[k]});
@@ -2586,7 +2592,7 @@ function ballAnim(dur,k,st,W0,W1){
     if(BALLEND){put(pocket(1),104);land();res();return}
     if(xd){
       if(!held&&tw>=.55){held={t:now,a:th0-360*spins*E(.55),w:360*spins*2.2*Math.pow(.45,1.2)/(dur*1000)};$('wskip').textContent='Tap to drop the ball';$('wskip').classList.add('drop');
-        DROPARM=false;DROPGO=function(){drop=now;};autoT=setTimeout(function(){if(DROPGO){DROPGO=null;drop=performance.now()}},7000);if(DROPEARLY){DROPGO=null;drop=now}}
+        DROPARM=false;DROPGO=function(){drop=now;};if(DROPEARLY){DROPGO=null;drop=now}}
       if(held){
         if(drop&&!dT){clearTimeout(autoT);$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');rollStop();a0=held.a-held.w*Math.max(0,performance.now()-held.t);pk0=pocket(tw);dT=((a0-pk0)%360+360)%360;if(dT<120){dT+=360}drop=performance.now()}
         if(!dT){var el=now-held.t;put(held.a-held.w*el,141);requestAnimationFrame(frame);return}
@@ -2726,7 +2732,7 @@ LS.addEventListener&&LS.addEventListener('change',function(){buildLay();renderR(
 function renderLvl(){setTimeout(function(){document.querySelectorAll('.dsel button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===(SET.detail||'why'))})},0);document.querySelectorAll('.lvlpop>button').forEach(function(b){b.textContent='📖';b.setAttribute('aria-label','Play mode: '+{coach:'Coach',score:'Score',clean:'Clean'}[SET.level])});document.querySelectorAll('.lvlpop .menu>button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===SET.level)});document.querySelectorAll('.lvlh').forEach(function(e){e.textContent={coach:'Hints, warnings and explanations as you play',score:'No help while you play. Graded after each hand or spin',clean:'Just play. No hints, no grades'}[SET.level]})}
 // ---------- navigation & clicks
 var NAV=Object.assign({g:'bj',v:'play'},ls('ct_nav')||{});
-function show(){
+function show(){if(typeof RSPIN!=='undefined'&&RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}var zl=document.getElementById('zrlim');if(zl&&typeof SET!=='undefined'){zl.textContent=SET.partage?'Zero: half back on red/black, odd/even and high/low.':'Zero: even-money bets lose everything at this table.'}
   if(NAV.v==='visit')NAV.v='play';var id={bj:{play:'s_bp',prac:'s_bd',guide:'s_bg'},rl:{play:'s_rp',prac:'s_rq',guide:'s_rg'}}[NAV.g][NAV.v];
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
   tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_bp'){if(G.phase==='broke'&&WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render()}renderCoach()}else{$('bdrop').hidden=true}
@@ -2818,6 +2824,7 @@ document.addEventListener('click',function(e){
     case'tipno':tipClose();break;
 case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .laywrap'));break;
     case'rbigok':RBOK=true;spinR();break;
+    case'rlow':tipClose();while(RSTK.length>1&&rTotal()>WALLET*.1){var lw=RSTK.pop();(lw.g||[lw]).forEach(function(x){RB[x[0]]-=x[1];if(RB[x[0]]<=0)delete RB[x[0]]})}RSTK=stkKeep(RSTK);renderR();rCoach(rTotal()>WALLET*.1?'One chip is already over 10% of your pot. Pick a smaller chip.':'Lowered to '+gbp(rTotal())+'.');break;
     case'cmno':$('cmod').hidden=true;break;
     case'earn':NAV.v='prac';show();break;
     case'dr':drAnswer(v);break;
@@ -2827,11 +2834,11 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'qkey':if(Q.done)break;if(v==='⌫'){qkSet(QKEY.slice(0,-1))}else if(v==='OK'){if(QKEY)qAnswer(QKEY,null);break}else if(QKEY.length<5){qkSet(QKEY+v)}$('kpv').textContent='£'+QKEY;break;
     case'pln':var pp=v.split('|');PLN[pp[0]]=isNaN(+pp[1])?pp[1]:+pp[1];renderPlan();break;
     case'rchip':RCHIP=+v;renderR();break;
-    case'rundo':if(!RSPIN){var l=RSTK.pop();if(l){(l.g||[l]).forEach(function(x){RB[x[0]]-=x[1];if(RB[x[0]]<=0)delete RB[x[0]]});if(l.cb){RCALL[l.cb]-=l.tot;if(RCALL[l.cb]<=0)delete RCALL[l.cb]}renderR();rCoach()}}break;
+    case'rundo':if(!RSPIN){var l=RSTK.pop();if(l){(l.g||[l]).forEach(function(x){RB[x[0]]-=x[1];if(RB[x[0]]<=0)delete RB[x[0]]});RSTK=stkKeep(RSTK);renderR();rCoach()}}break;
     case'rt':rtTap(v);break;
     case'rview':setRView(v);break;
     case'rclr':if(!RSPIN){RB={};RSTK=[];RCALL={};renderR();rCoach()}break;
-    case'rre':if(!RSPIN&&RLAST){if(rTotal(RLAST)>WALLET){rCoach('<span class="b">Not enough practice chips to rebet.</span>');break}RB=Object.assign({},RLAST);RCALL=Object.assign({},RLASTCALL);RSTK=Object.keys(RB).map(function(q){return[q,RB[q]]});renderR();rCoach()}break;
+    case'rre':if(!RSPIN&&RLAST){if(rTotal(RLAST)>WALLET){rCoach('<span class="b">Not enough practice chips to rebet.</span>');break}RB=Object.assign({},RLAST);RCALL=Object.assign({},RLASTCALL);RSTK=stkKeep(RLASTSTK.length?RLASTSTK:Object.keys(RB).map(function(q){return[q,RB[q]]}));renderR();rCoach()}break;
     case'rspin':spinR();break;
     case'rclose':$('rmsg').hidden=true;break;
     case'qa':qAnswer(v,b);break;
@@ -2888,7 +2895,7 @@ function msPending(){var s=DAY.streak,mk=[3,7,14,30].indexOf(s)>=0||(s>30&&s%30=
 var BDAY=today();document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||today()===BDAY){return}BDAY=today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
 function bootRest(){if(DAY.wu>=today()){msPending()}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}
 if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR[k]=w[1]>0&&w[2]<3?{b:0,d:today(),n:w[0],m:w[1]}:{b:1,d:today()+1,n:w[0],m:w[1]}});ls('ct_sr',SR);ls('ct_srmig',1)}
-if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!(c.a>0)||PIECES.indexOf(c.a)<0});if(odd.length){PCOINS=PCOINS.filter(function(c){return odd.indexOf(c)<0})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
+if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var stk=ls('ct_stake');if(stk&&stk.a>0){WALLET+=stk.a;saveW();ls('ct_stake',0);setTimeout(function(){evToast('↩️ '+gbp(stk.a)+' back: the last '+(stk.g==='rl'?'spin':'hand')+' never finished')},1500)}var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!(c.a>0)||PIECES.indexOf(c.a)<0});if(odd.length){PCOINS=PCOINS.filter(function(c){return odd.indexOf(c)<0})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
