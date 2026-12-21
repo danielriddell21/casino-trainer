@@ -2,7 +2,7 @@
 
 Shipped: v0.1.0, reworked in v1.2.0 to v1.2.4.
 
-- Blackjack drills: Smart mix, Tricky hands, All hands, Hard totals, Soft totals, Pairs, No-peek hands, My weak spots, Review my mistakes, Storm (3 minutes), Sudden death (3 lives), Lock the dealer card. Spaced repetition brings weak hands back.
+- Blackjack drills: Smart mix, Tricky hands, All hands, Hard totals, Soft totals, Pairs, No-peek hands (hidden while the table peeks), My weak spots, Review my mistakes, Storm (3 minutes), Sudden death (3 lives), Lock the dealer card. Spaced repetition brings weak hands back.
 - Roulette quiz: Mixed, Check the payout, Know the odds, Check the croupier, Call bets & sectors.
 - Right answers pay into the Play pot (v0.4.0). Practice is the main way to refill it.
 - Timed prizes: the prize drops 25% of its full value every 5 seconds and halves if you open the lookup, never below 25p, in 25p steps. A bar at the top of the table shows it (v1.2.0).
