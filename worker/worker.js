@@ -50,7 +50,7 @@ const SALE_ITEMS = {
 const MAX_SUBS = 200;
 const MAX_BODY = 4000;
 const DAY_MS = 86400000;
-const PUSH_HOSTS = ['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com'];
+const PUSH_HOSTS = new Set(['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com']);
 const PUSH_SUFFIX = '.notify.windows.com';
 const FAIL_LIMIT = 8;          // failed sends in a row before a record is dropped
 const STALE_DAYS = 60;         // records not synced for this long are dropped
@@ -263,7 +263,7 @@ const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 function validSub(sub) {
   try {
     const u = new URL(sub.endpoint);
-    return u.protocol === 'https:' && u.href.length < 600 && (PUSH_HOSTS.includes(u.hostname) || u.hostname.endsWith(PUSH_SUFFIX)) &&
+    return u.protocol === 'https:' && u.href.length < 600 && (PUSH_HOSTS.has(u.hostname) || u.hostname.endsWith(PUSH_SUFFIX)) &&
       unb64u(sub.keys.p256dh).length === 65 && unb64u(sub.keys.auth).length === 16;
   } catch { return false; }
 }
