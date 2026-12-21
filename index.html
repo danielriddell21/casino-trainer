@@ -1080,7 +1080,7 @@ function haptic(kind){
   function add(el){if(el.__hp||el instanceof SVGElement||el.tagName==='SELECT'||el.tagName==='INPUT')return;el.__hp=1;
     if(getComputedStyle(el).position==='static')el.style.position='relative';
     var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l)}
-  function off(){if(window.SET){return window.SET.hap==='off';}try{var s=JSON.parse(localStorage.getItem('ct_set'));return!!s&&s.hap==='off'}catch(e){/* no saved settings yet: haptics stay on */return false}}
+  function off(){if(window.SET){return window.SET.hap==='off';}try{var s=JSON.parse(localStorage.getItem('ct_set'));return!!s&&s.hap==='off'}catch{/* no saved settings yet: haptics stay on */return false}}
   function scan(root){if(off()){return;}if(root.matches&&root.matches('[data-k]')){add(root);}if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n)})})}).observe(document.body,{childList:true,subtree:true});
   window.hapSync=function(){if(off()){document.querySelectorAll('.hpl').forEach(function(l){if(l.parentNode){l.parentNode.__hp=0;}l.remove()});return}scan(document.body);add(document.getElementById('wov'))};hapSync();
