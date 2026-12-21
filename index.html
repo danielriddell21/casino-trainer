@@ -2529,6 +2529,7 @@ var LAYH=0;
 function setRView(v){if($('lay').offsetHeight)LAYH=$('lay').offsetHeight;RVIEW=v;$('track').style.minHeight=LAYH?LAYH+'px':'';$('lay').hidden=v!=='grid';$('track').hidden=v!=='track';$('rv_grid').setAttribute('aria-pressed',v==='grid');$('rv_track').setAttribute('aria-pressed',v==='track');renderR()}
 function placeR(k){
   if(RSPIN)return;document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
+  var rroom=WALLET-rTotal();if(RCHIP>rroom){var rf=[100,25,10,5,2].find(function(c){return c<=rroom});if(rf){RCHIP=rf}}
   var amt=RCHIP,note='';if(k[0]!=='n'&&k[0]!=='m'&&(RB[k]||0)+amt<10)note='Outside bets are £10 minimum. Add another £'+(10-(RB[k]||0)-amt)+' before you spin.';
   if(rTotal()+amt>WALLET){rCoach('<span class="b">Not enough practice chips for that.</span>');return}
   RB[k]=(RB[k]||0)+amt;RSTK.push([k,amt]);renderR();rCoach(note);
@@ -2800,7 +2801,7 @@ document.addEventListener('click',function(e){
     case'spot':case'behind':if(G.phase==='done'){bjKeep();render()}
       if(G.phase==='bet'){
       var cur=k==='behind'?(BEHIND[v]||0):v==='main'?G.bet:SIDE[v];
-      if(G.bet+extras()+CHIPB>WALLET){G.coach={hd:'Table',html:'<span class="b">Not enough practice chips for that.</span>'};render();break}
+      var room=WALLET-G.bet-extras();if(CHIPB>room){var fc=[100,25,10,5].find(function(c){return c<=room});if(!fc){G.coach={hd:'Table',html:'<span class="b">Not enough practice chips for that.</span>'};render();break}CHIPB=fc}
       if(k==='behind')BEHIND[v]=cur+CHIPB;else if(v==='main'){G.bet=cur+CHIPB;you().hands[0].bet=G.bet}else SIDE[v]=cur+CHIPB;
       BSTK.push([k,v,CHIPB]);G.coach=null;
       if(SET.level==='coach'&&!cur){
