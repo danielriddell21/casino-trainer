@@ -1112,7 +1112,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.7.0';
+var APPV='1.7.1';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -2106,7 +2106,7 @@ function renderCtl(){
   h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+((bet||p==='done')&&tbT()>0?'':' disabled')+'>Clear</button>'+main+'</div>';
   }$('ctl').innerHTML=h;tipCoins();fitBars();
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
-  $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+(GS.net>0?'g':GS.net<0?'b':'')+'">'+(GS.net<0?'-':GS.net>0?'+':'')+'£'+Math.abs(GS.net).toFixed(2)+'</b>net</div><div><b class="'+(gp===null||SET.level==='clean'?'':gp>=95?'g':gp<85?'b':'')+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div><div><b>'+'£'+(GS.cost||0).toFixed(2)+'</b>mistake cost</div>';
+  $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+(GS.net>0?'g':GS.net<0?'b':'')+'">'+(GS.net<0?'-':GS.net>0?'+':'')+stm(GS.net)+'</b>net</div><div><b class="'+(gp===null||SET.level==='clean'?'':gp>=95?'g':gp<85?'b':'')+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div><div><b>'+stm(GS.cost||0)+'</b>mistake cost</div>';
 }
 function render(){renderPlay();fitMine();renderCoach();renderCtl()}
 
@@ -2404,6 +2404,7 @@ function progHTML(title,tiles,bars,extra,weakTxt,weak,btn){
   '<div class="lkl" style="margin-top:16px">Practice</div>'+(bars.every(function(b){return b[1]===null})?'<p class="note" style="margin:0">Nothing yet. Answer a few in Practice and these bars fill in.</p>':'')+bars.filter(function(){return!bars.every(function(b){return b[1]===null})}).map(function(b){return'<div class="pb"><span>'+b[0]+'</span><div class="bar"><i style="width:'+(b[1]||0)+'%"></i></div><b>'+(b[1]===null?'-':b[1]+'%')+'</b></div>'}).join('')+(extra||'')+
   '<div class="lkl" style="margin-top:16px">Weak spots</div>'+(weak.length?'<div class="note" style="margin:0 0 6px">'+weakTxt+'</div><div class="wl">'+weak.join('')+'</div>'+btn:'<p class="note" style="margin:0">'+weakTxt+'</p>')}
 function pcx(a,b){return b?Math.round(a/b*100):null}
+function stm(a){a=Math.abs(a);return'£'+(a<1000?a.toFixed(2):a<9999.5?Math.round(a).toLocaleString('en-GB'):a<999500?(a/1000).toFixed(a<99950?1:0)+'k':(a/1e6).toFixed(1)+'m')}
 function money(v){return(v>0?'+':v<0?'-':'')+'£'+Math.abs(v).toFixed(2)}
 function renderProg(){
   var cat={H:[0,0],S:[0,0],P:[0,0]};Object.keys(WK).forEach(function(k){var c=cat[k[0]];c[0]+=WK[k][0];c[1]+=WK[k][1]});
@@ -2510,7 +2511,7 @@ function renderR(){
   $('rtot').textContent=gbp(rTotal());fitBars();
   document.querySelectorAll('.rch').forEach(function(b){b.classList.toggle('on',+b.dataset.v===RCHIP)});
   $('rhist').innerHTML=RHIST.length?RHIST.map(function(n){return'<span class="'+ncls(n)+'">'+n+'</span>'}).join(''):'<small class="note" style="margin:0;font-size:11px">No spins yet</small>';
-  $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+(RS.net>0?'g':RS.net<0?'b':'')+'">'+(RS.net<0?'-':RS.net>0?'+':'')+'£'+Math.abs(RS.net).toFixed(2)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,ec=(RS.ex||0)+((RS.st||0)-(RS.exst||0))*.027;return'<div><b class="'+(sp===null?'':sp>=80?'g':sp<50?'b':'')+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div><div><b>£'+ec.toFixed(2)+'</b>edge cost</div>'})();
+  $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+(RS.net>0?'g':RS.net<0?'b':'')+'">'+(RS.net<0?'-':RS.net>0?'+':'')+stm(RS.net)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,ec=(RS.ex||0)+((RS.st||0)-(RS.exst||0))*.027;return'<div><b class="'+(sp===null?'':sp>=80?'g':sp<50?'b':'')+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div><div><b>'+stm(ec)+'</b>edge cost</div>'})();
   var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=rbk?'Practice'+ARR:'Spin';sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||nb||lowb||rTotal()>WALLET);
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=RSPIN||nb});
   document.querySelectorAll('.rch').forEach(function(x){x.disabled=RSPIN||rbk});
