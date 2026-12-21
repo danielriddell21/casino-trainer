@@ -167,7 +167,7 @@ test('coins expiring within a day', () => {
 
 test('flash sale: server starts it, never an owned item, at most 2 a week, not in the first 3 days', () => {
   const owned = Object.keys(W.SALE_ITEMS).filter(k => k !== 'chips.neon');
-  let r = rec({ last: DAY0, streak: 1, own: owned });
+  let r = rec({ last: DAY0, streak: 1, own: owned, open: Object.keys(W.SALE_ITEMS) });
   const sales = [];
   for (let i = 0; i < 28; i++) {
     const d = day({ ...r, last: DAY0 + i }, i);
@@ -185,10 +185,25 @@ test('flash sale: server starts it, never an owned item, at most 2 a week, not i
   }
   for (let w = 0; w < 28; w++) assert.ok(sales.filter(([i]) => i > w - 7 && i <= w).length <= 2, 'max 2 a week');
   // new user
-  const fresh = rec({ last: DAY0, streak: 1, own: [], first: DAY0 - 1 });
+  const fresh = rec({ last: DAY0, streak: 1, own: [], open: Object.keys(W.SALE_ITEMS), first: DAY0 - 1 });
   for (let i = 0; i < 2; i++) assert.ok(!day({ ...fresh, last: DAY0 + i }, i).sends.some(s => s.type === 'sale'));
   // everything owned
   for (let i = 0; i < 28; i++) assert.ok(!day(rec({ last: DAY0 + i, streak: 1 }), i).sends.some(s => s.type === 'sale'));
+  // nothing unlocked: never a sale on a locked item
+  for (let i = 0; i < 28; i++) assert.ok(!day(rec({ last: DAY0 + i, streak: 1, own: [], open: [] }), i).sends.some(s => s.type === 'sale'));
+});
+
+test('every paid shop item can be on sale, named as the shop names it', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const shop = html.slice(html.indexOf('var SHOPI={'), html.indexOf('var SHOP={'));
+  const paid = [];
+  for (const m of shop.matchAll(/^ (\w+):\{n:'[^']*',it:(.*)$/gm)) for (const x of m[2].matchAll(/\['(\w+)','([^']*)',(\d+),/g)) if (+x[3] > 0) paid.push([`${m[1]}.${x[1]}`, x[2]]);
+  assert.ok(paid.length > 40);
+  for (const [k, name] of paid) {
+    assert.ok(Object.hasOwn(W.SALE_ITEMS, k), k);
+    assert.ok(W.SALE_ITEMS[k].startsWith(name.replace(' 3:2', '')), `${k}: ${W.SALE_ITEMS[k]} vs ${name}`);
+  }
 });
 
 test('back off after 3 ignored pushes, for 7 days', () => {
@@ -227,7 +242,7 @@ test('manual test flag sends once, any time, without touching the schedule', () 
   const r = rec({ last: DAY0, streak: 2, test: true, pause: at(5, '00:00'), sent: { day: DAY0, n: 2 } });
   const p = W.plan(r, at(0, '03:07'));
   assert.equal(p.type, 'test');
-  assert.equal(p.msg.title, 'Test Notification');
+  assert.equal(p.msg.title, '🎩 Testing, testing');
   assert.ok(!('test' in p.rec), 'flag cleared');
   assert.deepEqual(p.rec.sent, r.sent, 'cap untouched');
   assert.equal(p.rec.miss, 0, 'not counted as ignored');
@@ -307,6 +322,9 @@ test('rejects bad input', async () => {
   const bad = [
     body({ sub: { endpoint: 'https://evil.example/push', keys: { p256dh: key65, auth: key16 } } }),
     body({ sub: { endpoint: 'https://evil.example/.push.apple.com', keys: { p256dh: key65, auth: key16 } } }),
+    body({ sub: { endpoint: 'https://junk1.googleapis.com/x', keys: { p256dh: key65, auth: key16 } } }),
+    body({ sub: { endpoint: 'https://storage.googleapis.com/bucket', keys: { p256dh: key65, auth: key16 } } }),
+    body({ open: 'felt.blue' }),
     body({ sub: { endpoint: 'https://web.push.apple.com/abc'.replace('https:', 'http:'), // plain http must be refused
  keys: { p256dh: key65, auth: key16 } } }),
     body({ sub: { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: key16, auth: key16 } } }),
@@ -345,4 +363,20 @@ test('cron sends, saves what was sent, and drops gone subscriptions', async () =
   assert.equal(calls[0].init.headers['Content-Encoding'], 'aes128gcm');
   assert.ok(!env.SUBS.m.has('s:b'), 'gone subscription removed');
   assert.equal(JSON.parse(env.SUBS.m.get('s:a')).sent.streak, DAY0);
+});
+
+test('cron drops records that keep failing or stopped syncing', async () => {
+  const k = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const ua = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const env = { SUBS: new KV(), VAPID_PUBLIC: b64u(new Uint8Array(await subtle.exportKey('raw', k.publicKey))), VAPID_PRIVATE: (await subtle.exportKey('jwk', k.privateKey)).d };
+  const keys = { p256dh: b64u(new Uint8Array(await subtle.exportKey('raw', ua.publicKey))), auth: key16 };
+  env.SUBS.m.set('s:dead', JSON.stringify(rec({ sub: { endpoint: 'https://fcm.googleapis.com/dead', keys } })));
+  env.SUBS.m.set('s:old', JSON.stringify(rec({ sub: { endpoint: 'https://fcm.googleapis.com/old', keys }, seen: DAY0 - 61 })));
+  env.SUBS.m.set('s:junk', JSON.stringify(rec({ sub: { endpoint: 'https://junk.googleapis.com/x', keys } })));
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+  try {
+    for (let i = 0; i < 8; i++) await W.run(env, at(0, '20:59'));
+  } finally { globalThis.fetch = realFetch; }
+  assert.equal(env.SUBS.m.size, 0, [...env.SUBS.m.keys()].join());
 });

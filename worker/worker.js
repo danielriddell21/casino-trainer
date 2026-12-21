@@ -29,28 +29,31 @@ const SALE = { firstDays: 3, perWeek: 2, chance: 35, pct: [30, 40, 50], hours: [
 const CRON_STEP = 15;         // minutes between cron runs, matches the trigger
 // Manual test: set "test": true on a phone's KV entry and the next run sends this,
 // ignoring the schedule, quiet hours, cap and pause. The flag is then cleared.
-const TEST_MSG = { title: 'Test Notification', body: 'Notifications are working.', tag: 'test', n: 'test' };
+const TEST_MSG = { title: 'Testing, testing', body: 'Notifications are working. See you at the table.', tag: 'test', n: 'test' };
 
 // Shop items a flash sale can pick (free items are never on sale).
 const SALE_ITEMS = {
-  'felt.blue': 'Ocean blue felt', 'felt.red': 'Burgundy felt', 'felt.black': 'Midnight felt', 'felt.purple': 'Royal purple felt', 'felt.gold': 'Gilded felt',
-  'cb.blue': 'Classic blue card backs', 'cb.green': 'Racing green card backs', 'cb.gold': 'Gold leaf card backs', 'cb.deco': 'Art Deco card backs', 'cb.diamond': 'Diamond card backs',
-  'chips.pastel': 'Pastel chips', 'chips.neon': 'Neon chips', 'chips.noir': 'Black & gold chips',
-  'wheel.noir': 'Black & gold wheel', 'wheel.neon': 'Neon wheel',
-  'ball.gold': 'Gold ball', 'ball.crystal': 'Crystal ball',
-  'cel.confetti': 'Confetti', 'cel.sparks': 'Gold sparks', 'cel.fireworks': 'Fireworks',
-  'frame.silver': 'Silver frame', 'frame.gold': 'Gold frame', 'frame.diamond': 'Diamond frame',
-  'title.shark': 'Card Shark title', 'title.roller': 'High Roller title', 'title.whale': 'Whale title',
-  'cf.four': 'Four-colour cards', 'cf.jumbo': 'Jumbo cards', 'cf.vintage': 'Vintage cards', 'cf.minimal': 'Minimal cards',
-  'fd.logo': 'Printed logo felt', 'fd.goldleaf': 'Gold leaf felt',
-  'coin.silver': 'Silver coins', 'coin.rose': 'Rose gold coins', 'coin.ancient': 'Ancient coins',
-  'ce.dotted': 'Dotted chip edges', 'ce.double': 'Double ring chip edges', 'ce.goldrim': 'Gold rim chip edges',
+  'felt.blue': 'Ocean blue felt', 'felt.red': 'Burgundy felt', 'felt.black': 'Midnight felt', 'felt.purple': 'Royal purple felt', 'felt.gold': 'Gilded felt', 'felt.navy': 'Midnight blue felt',
+  'cb.blue': 'Classic blue card backs', 'cb.green': 'Racing green card backs', 'cb.gold': 'Gold leaf card backs', 'cb.deco': 'Art Deco card backs', 'cb.diamond': 'Diamond card backs', 'cb.royale': 'Royale stripes card backs',
+  'chips.pastel': 'Pastel chips', 'chips.neon': 'Neon chips', 'chips.noir': 'Black & gold chips', 'chips.platinum': 'Platinum chips',
+  'wheel.noir': 'Black & gold wheel', 'wheel.neon': 'Neon wheel', 'wheel.mahogany': 'Mahogany wheel',
+  'ball.gold': 'Gold ball', 'ball.crystal': 'Crystal ball', 'ball.ruby': 'Ruby ball',
+  'cel.confetti': 'Confetti', 'cel.sparks': 'Gold sparks', 'cel.fireworks': 'Fireworks', 'cel.flames': 'Flames', 'cel.goldrain': 'Golden rain',
+  'frame.silver': 'Silver frame', 'frame.gold': 'Gold frame', 'frame.diamond': 'Diamond frame', 'frame.platinum': 'Platinum frame',
+  'title.shark': 'Card Shark title', 'title.roller': 'High Roller title', 'title.whale': 'Whale title', 'title.prof': 'The Professor title', 'title.ice': 'Ice cold title',
+  'cf.four': 'Four-colour cards', 'cf.jumbo': 'Jumbo cards', 'cf.vintage': 'Vintage cards', 'cf.minimal': 'Minimal cards', 'cf.ivory': 'Ivory classic cards',
+  'fd.logo': 'Printed logo felt', 'fd.goldleaf': 'Gold leaf felt', 'fd.velvet': 'Velvet felt',
+  'coin.silver': 'Silver coins', 'coin.rose': 'Rose gold coins', 'coin.ancient': 'Ancient coins', 'coin.blackgold': 'Black & gold coins',
+  'ce.dotted': 'Dots chip edges', 'ce.double': 'Double ring chip edges', 'ce.goldrim': 'Gold rim chip edges', 'ce.brass': 'Brass rim chip edges',
 };
 
 const MAX_SUBS = 200;
 const MAX_BODY = 4000;
 const DAY_MS = 86400000;
-const PUSH_HOSTS = ['.push.apple.com', '.googleapis.com', '.push.services.mozilla.com', '.notify.windows.com'];
+const PUSH_HOSTS = ['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com'];
+const PUSH_SUFFIX = '.notify.windows.com';
+const FAIL_LIMIT = 8;          // failed sends in a row before a record is dropped
+const STALE_DAYS = 60;         // records not synced for this long are dropped
 
 const enc = new TextEncoder();
 const b64u = bytes => btoa(String.fromCodePoint(...bytes)).replaceAll('+', '-').replaceAll('/', '_').split('=')[0];
@@ -147,7 +150,7 @@ function salePick(rec, day, now) {
   if (day - rec.first < SALE.firstDays) return null;
   if ((rec.sales || []).filter(d => d > day - 7).length >= SALE.perWeek) return null;
   if (fnv(`${rec.sub.endpoint}|${day}|salechance`) % 100 >= SALE.chance) return null;
-  const pool = Object.keys(SALE_ITEMS).filter(k => !rec.own.includes(k));
+  const pool = Object.keys(SALE_ITEMS).filter(k => !rec.own.includes(k) && (rec.open || []).includes(k));
   if (!pool.length) return null;
   const h = fnv(`${rec.sub.endpoint}|${day}|sale`);
   const k = pool[h % pool.length];
@@ -215,7 +218,7 @@ function voice(rec, type, msg) {
 function plan(rec, now) {
   if (rec.test === true) {
     const { test, ...rest } = rec;
-    return { type: 'test', msg: TEST_MSG, rec: rest };
+    return { type: 'test', msg: { ...TEST_MSG, title: SIGN + TEST_MSG.title }, rec: rest };
   }
   if (rec.pause > now) return null;
   const { day, min } = clock(rec, now);
@@ -260,7 +263,7 @@ const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 function validSub(sub) {
   try {
     const u = new URL(sub.endpoint);
-    return u.protocol === 'https:' && u.href.length < 600 && PUSH_HOSTS.some(h => u.hostname.endsWith(h)) &&
+    return u.protocol === 'https:' && u.href.length < 600 && (PUSH_HOSTS.includes(u.hostname) || u.hostname.endsWith(PUSH_SUFFIX)) &&
       unb64u(sub.keys.p256dh).length === 65 && unb64u(sub.keys.auth).length === 16;
   } catch { return false; }
 }
@@ -270,12 +273,14 @@ function readState(b, now) {
   if (!b?.sub || !validSub(b.sub)) return null;
   const nums = int(b.tz, -840, 840) && int(b.last, 0, 1e6) && int(b.streak, 0, 1e5) && int(b.rep, 0, 30) && int(b.coinN, 0, 1000);
   const exp = b.coinExp === null || int(b.coinExp, now - DAY_MS, now + 8 * DAY_MS);
-  const own = Array.isArray(b.own) && b.own.length <= 100 && b.own.every(k => typeof k === 'string' && k.length <= 24);
-  if (!nums || !exp || !own) return null;
+  const list = a => Array.isArray(a) && a.length <= 100 && a.every(k => typeof k === 'string' && k.length <= 24);
+  const own = list(b.own), open = b.open === undefined || list(b.open);
+  if (!nums || !exp || !own || !open) return null;
+  const items = a => a.filter(k => Object.hasOwn(SALE_ITEMS, k)).sort((x, y) => x.localeCompare(y));
   return {
     sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } },
     tz: b.tz, last: b.last, streak: b.streak, rep: b.rep, coinExp: b.coinExp, coinN: b.coinN,
-    own: b.own.filter(k => Object.hasOwn(SALE_ITEMS, k)).sort((x, y) => x.localeCompare(y)),
+    own: items(b.own), open: items(b.open || []),
   };
 }
 
@@ -291,7 +296,7 @@ function cors(req, env) {
   return h;
 }
 
-const STATE_KEYS = ['sub', 'tz', 'last', 'streak', 'rep', 'coinExp', 'coinN', 'own'];
+const STATE_KEYS = ['sub', 'tz', 'last', 'streak', 'rep', 'coinExp', 'coinN', 'own', 'open'];
 const same = (a, b) => STATE_KEYS.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 
 async function sync(b, env, now) {
@@ -302,8 +307,9 @@ async function sync(b, env, now) {
   if (!old && await countSubs(env) >= MAX_SUBS) return new Response('full', { status: 429 });
   const base = { first: old?.first ?? clock(state, now).day, sent: old?.sent || {}, sales: old?.sales || [], sale: old?.sale || null };
   // Opening the app counts as seeing the last pushes: clear the ignore count and any pause.
-  const rec = { ...base, ...state, miss: 0, pause: 0, paused: 0 };
-  if (!old || !same(old, rec) || old.miss || old.pause || old.paused || 'test' in old) await env.SUBS.put(key, JSON.stringify(rec));
+  const day = clock(state, now).day;
+  const rec = { ...base, ...state, miss: 0, pause: 0, paused: 0, fail: 0, seen: day };
+  if (!old || !same(old, rec) || old.miss || old.pause || old.paused || old.fail || old.seen !== day || 'test' in old) await env.SUBS.put(key, JSON.stringify(rec));
   const sale = rec.sale && rec.sale.until > now ? rec.sale : null;
   return Response.json({ sale });
 }
@@ -325,13 +331,15 @@ async function handle(req, env, now = Date.now()) {
 async function runOne(env, name, now) {
   const rec = await env.SUBS.get(name, 'json');
   if (!rec || !Array.isArray(rec.own)) return; // old record: wait for the app to sync
+  if (!validSub(rec.sub) || (rec.seen !== undefined && clock(rec, now).day - rec.seen > STALE_DAYS)) { await env.SUBS.delete(name); return; }
   const p = plan(rec, now);
   if (!p) return;
-  try {
-    const res = await sendPush(rec.sub, p.msg, env);
-    if (res.status === 404 || res.status === 410) await env.SUBS.delete(name);
-    else if (res.ok) await env.SUBS.put(name, JSON.stringify(p.rec));
-  } catch { /* try again next run */ }
+  let res = null;
+  try { res = await sendPush(rec.sub, p.msg, env); } catch { res = null; }
+  if (res && (res.status === 404 || res.status === 410)) await env.SUBS.delete(name);
+  else if (res?.ok) await env.SUBS.put(name, JSON.stringify({ ...p.rec, fail: 0 }));
+  else if ((rec.fail || 0) + 1 >= FAIL_LIMIT) await env.SUBS.delete(name);
+  else await env.SUBS.put(name, JSON.stringify({ ...rec, fail: (rec.fail || 0) + 1 }));
 }
 
 async function run(env, now = Date.now(), cursor = undefined) {

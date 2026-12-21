@@ -1,5 +1,5 @@
 // Network first so updates arrive straight away; cache is the offline fallback.
-const CACHE = 'casino-trainer-v5';
+const CACHE = 'casino-trainer-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,9 +14,13 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request)
-    .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
-    .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+  // Pages skip the HTTP cache (GitHub Pages sends max-age=600), so a Home Screen launch gets a release at once.
+  // ?n= links are one page: cache it once, without the query.
+  const nav = e.request.mode === 'navigate';
+  const key = nav ? new URL('./', location.href).href : e.request;
+  e.respondWith(fetch(e.request, nav ? { cache: 'no-cache' } : undefined)
+    .then(r => { if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return r; })
+    .catch(() => caches.match(key, { ignoreSearch: nav }).then(r => r || caches.match('index.html'))));
 });
 
 // Notifications sent from the push service. n says which screen a tap opens.
