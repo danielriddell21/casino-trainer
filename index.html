@@ -1785,7 +1785,7 @@ function gearOpen(){GEARHELD=false;var g=document.querySelector('.gear');g.class
   var cm=document.getElementById('cmod');cm.addEventListener('click',function(e){if(e.target===cm)cm.hidden=true});
 })();
 function reward(amt,lab,from){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
-  var w=$('wal'),start=WALLET;WALLET+=amt;ls('ct_w',WALLET);
+  var w=$('wal'),start=WALLET;WALLET+=amt;ls('ct_w',WALLET);rPot();
   var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
     if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
@@ -1842,7 +1842,7 @@ var SET=Object.assign({},DEF,ls('ct_set')||{});
 var RULES=Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
 var WALLET=ls('ct_w');if(typeof WALLET!=='number')WALLET=200;
 var EDGE=0,BC={};
-function saveW(){ls('ct_w',WALLET);var w=$('wal');$('walv').textContent=walFmt(WALLET);w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200)}
+function saveW(){ls('ct_w',WALLET);var w=$('wal');$('walv').textContent=walFmt(WALLET);w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200);rPot()}
 function spd(){return SET.anim==='fast'?.5:1}
 function applyAnim(){document.body.classList.toggle('noanim',SET.anim==='off');document.documentElement.style.setProperty('--spd',spd())}
 function saveSet(){ls('ct_set',SET);applyAnim()}
@@ -2107,7 +2107,7 @@ function renderCtl(){
   h+='<div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px"><button class="btn" data-k="bundo"'+(bet&&BSTK.length?'':' disabled')+'>Undo</button><button class="btn" data-k="clr"'+((bet||p==='done')&&tbT()>0?'':' disabled')+'>Clear</button>'+main+'</div>';
   }$('ctl').innerHTML=h;tipCoins();fitBars();
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
-  $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+(GS.net>0?'g':GS.net<0?'b':'')+'">'+(GS.net<0?'-':GS.net>0?'+':'')+stm(GS.net)+'</b>net</div><div><b class="'+(gp===null||SET.level==='clean'?'':gp>=95?'g':gp<85?'b':'')+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div><div><b>'+stm(GS.cost||0)+'</b>mistake cost</div>';
+  $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+netCls(GS.net)+'">'+pmSign(GS.net)+stm(GS.net)+'</b>net</div><div><b class="'+rmCls(gp)+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div><div><b>'+stm(GS.cost||0)+'</b>mistake cost</div>';
 }
 function render(){renderPlay();fitMine();renderCoach();renderCtl()}
 
@@ -2407,6 +2407,7 @@ function progHTML(title,tiles,bars,extra,weakTxt,weak,btn){
 function pcx(a,b){return b?Math.round(a/b*100):null}
 function stm(a){a=Math.abs(a);if(a<1000){return'£'+a.toFixed(2)}if(a<9999.5){return'£'+Math.round(a).toLocaleString('en-GB')}if(a>=999500){return'£'+(a/1e6).toFixed(1)+'m'}return'£'+(a/1000).toFixed(a<99950?1:0)+'k'}
 function pmSign(v){if(v>0){return'+'}return v<0?'-':''}
+function rmCls(gp){if(gp===null||SET.level==='clean'){return''}if(gp>=95){return'g'}return gp<85?'b':''}
 function vbCls(sp){if(sp===null){return''}if(sp>=80){return'g'}return sp<50?'b':''}
 function money(v){return(v>0?'+':v<0?'-':'')+'£'+Math.abs(v).toFixed(2)}
 function renderProg(){
@@ -2770,12 +2771,13 @@ LS.addEventListener&&LS.addEventListener('change',function(){buildLay();renderR(
 function renderLvl(){setTimeout(function(){document.querySelectorAll('.dsel button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===(SET.detail||'why'))})},0);document.querySelectorAll('.lvlpop>button').forEach(function(b){b.textContent='📖';b.setAttribute('aria-label','Play mode: '+{coach:'Coach',score:'Score',clean:'Clean'}[SET.level])});document.querySelectorAll('.lvlpop .menu>button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===SET.level)});document.querySelectorAll('.lvlh').forEach(function(e){e.textContent={coach:'Hints, warnings and explanations as you play',score:'No help while you play. Graded after each hand or spin',clean:'Just play. No hints, no grades'}[SET.level]})}
 // ---------- navigation & clicks
 var NAV=Object.assign({g:'bj',v:'play'},ls('ct_nav')||{});
+function rPot(){var sp=$('rspin');if(!sp||!window.RB){return}var low=!RSPIN&&!rTotal()&&WALLET<2;if((sp.dataset.k==='earn')!==low){renderR()}}
 function bjPot(){if(G.phase==='broke'&&WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render();return}if((G.phase==='bet'||G.phase==='done')&&WALLET<10){G.phase='broke';G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];previewSeats();render()}}
 function showPre(){if(window.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}var zl=document.getElementById('zrlim');if(zl&&window.SET){zl.textContent=SET.partage?'Zero: half back on red/black, odd/even and high/low.':'Zero: even-money bets lose everything at this table.'}}
 function show(){setTimeout(function(){fitBars();fitMine()},0);showPre();
   if(NAV.v==='visit')NAV.v='play';var id={bj:{play:'s_bp',prac:'s_bd',guide:'s_bg'},rl:{play:'s_rp',prac:'s_rq',guide:'s_rg'}}[NAV.g][NAV.v];
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
-  tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_bp'){bjPot();renderCoach()}else{$('bdrop').hidden=true}
+  tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_rp'){rPot()}if(id==='s_bp'){bjPot();renderCoach()}else{$('bdrop').hidden=true}
   $('g_bj').setAttribute('aria-pressed',NAV.g==='bj');$('g_rl').setAttribute('aria-pressed',NAV.g==='rl');
   ['play','prac','guide'].forEach(function(v){$('v_'+v).setAttribute('aria-selected',NAV.v===v)});
   if(id==='s_bg'||id==='s_rg')gtabs();if(id==='s_bg')drawChart();if(id==='s_rq'&&!Q&&PTLAST==='rlprac')newQ();
