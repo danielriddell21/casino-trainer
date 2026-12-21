@@ -2046,7 +2046,7 @@ function renderPlay(){
 }
 function renderCoach(){var c=G.coach,d=$('bdrop'),top=c&&!c.btns;$('rtoast').hidden=true;$('tnote').hidden=true;$('coach').className='';
   var vis=top&&NAV.g==='bj'&&NAV.v==='play';d.hidden= !vis;var nh=top?fmTip(c.hd||coachHd(),c.html):'';if(d._h!==nh){d._h=nh;d.innerHTML=nh;if(top){dropPlace(d,$('tbl'));dropArm('bdrop',bdropHide)}}
-  var tp=$('tpan');if(tp&&c&&!top&&NAV.g==='bj'&&NAV.v==='play'){var ph=c.hd+c.html+c.btns;if(tp._h!==ph||tp.hidden){panShow($('tbl'),c.hd||'Coach',c.html,c.btns,'wow');tp._h=ph;tp.classList.add('bjp')}}else {if(tp&&tp.classList.contains('bjp')){tp.hidden=true;tp.classList.remove('bjp');tp._h=''}}$('coach').innerHTML=''}
+  var tp=$('tpan');if(tp&&c&&!top&&NAV.g==='bj'&&NAV.v==='play'){var ph=c.hd+c.html+c.btns;if(tp._h!==ph||tp.hidden){panShow($('tbl'),c.hd||'Coach',c.html,c.btns,'wow');tp._h=ph;tp.classList.add('bjp')}}else if(tp&&tp.classList.contains('bjp')){tp.hidden=true;tp.classList.remove('bjp');tp._h=''}$('coach').innerHTML=''}
 var DROPT={};function dropArm(id,fn){clearTimeout(DROPT[id]);var t=SET.tiph||'10';if(t!=='off')DROPT[id]=setTimeout(fn,t*1000)}
 function bdropHide(){if(G.coach&&(G.phase==='bet'||!G.coach.btns)){G.coach=null;renderCoach()}}
 function rmsgHide(){var m=document.getElementById('rmsg');if(m)m.hidden=true}
@@ -2183,7 +2183,7 @@ async function playSeat(seat){
   G.active=null;
 }
 function mkWhy(cb,bst,na){if(na){return'(You can’t '+NAME[cb].toLowerCase()+' now'+(cb==='P'&&you().hands.length>=4?': 4 hands is the limit':': not enough in the pot')+'.) '}return cb&&cb!==bst?'(The chart says '+NAME[cb]+'; this is a rare exception.) ':''}
-function mkHead(cb,bst,na){var t='For these exact cards, best is '+NAME[bst];if(cb===bst){t='Basic strategy says '+NAME[bst]}else {if(na){t='Best here is '+NAME[bst]}}return'<b>'+t+'.</b> '+mkWhy(cb,bst,na)}
+function mkHead(cb,bst,na){var t='For these exact cards, best is '+NAME[bst];if(cb===bst){t='Basic strategy says '+NAME[bst]}else if(na){t='Best here is '+NAME[bst]}return'<b>'+t+'.</b> '+mkWhy(cb,bst,na)}
 async function userDecide(h,o,bst,up){
   G.phase='act';G.opts=o;G.best=bst;G.cur={h:h,up:up};render();
   var a=await input(),loss=o[bst]-o[a],close=loss<.005;
