@@ -1789,8 +1789,8 @@ function reward(amt,lab,from){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
   var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
     if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
-  function count(){var t0=performance.now(),d=450*spd;w.classList.add('win');(function step(n){var k=Math.min(1,(n-t0)/d);$('walv').textContent=gbp(Math.round((start+amt*k)*4)/4);if(k<1)requestAnimationFrame(step);else{$('walv').textContent=gbp(WALLET);setTimeout(function(){w.classList.remove('win')},350)}})(t0);txt()}
-  if(SET.anim==='off'||!from||!w.animate){sfx('coin');$('walv').textContent=gbp(WALLET);if(SET.anim!=='off'){txt()}return}
+  function count(){var t0=performance.now(),d=450*spd;w.classList.add('win');(function step(n){var k=Math.min(1,(n-t0)/d);$('walv').textContent=walFmt(Math.round((start+amt*k)*4)/4);if(k<1)requestAnimationFrame(step);else{$('walv').textContent=walFmt(WALLET);setTimeout(function(){w.classList.remove('win')},350)}})(t0);txt()}
+  if(SET.anim==='off'||!from||!w.animate){sfx('coin');$('walv').textContent=walFmt(WALLET);if(SET.anim!=='off'){txt()}return}
   var PS=pieces(amt).slice(0,8),fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=PS.length||1,cx=fr.left+fr.width/2,cy=fr.top+Math.min(40,fr.height/2),tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,left=n;
   for(var i=0;i<n;i++)(function(i){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*20;c.className='flyk '+pcls(PS[i]||amt);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);
     var dx=tx-(cx+jx),dy=ty-(cy+jy);
@@ -1830,6 +1830,7 @@ var RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','�
 function rv(r){return r==='A'?1:(r==='J'||r==='Q'||r==='K')?10:+r}
 function rankOf(v){return v===1?'A':v===10?['10','J','Q','K'][rnd(4)]:String(v)}
 function mk(r){return{r:r,s:SU[rnd(4)]}}
+function walFmt(a){if(a<1000){return gbp(a)}if(a<1e6){return'£'+Math.floor(a).toLocaleString('en-GB')}return'£'+(Math.floor(a/1e4)/100).toFixed(2)+'m'}
 function gbp(x){var s=x<0?'-':'',p=(Math.abs(x)%1?Math.abs(x).toFixed(2):Math.abs(x).toFixed(0)).split('.');p[0]=Number(p[0]).toLocaleString('en-GB');return s+'£'+p.join('.')}
 function sgn(x){return(x>0?'+':x<0?'-':'')+'£'+Math.abs(x).toFixed(2)}
 function upName(u){return u===1?'Ace':String(u)}
@@ -1841,7 +1842,7 @@ var SET=Object.assign({},DEF,ls('ct_set')||{});
 var RULES=Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
 var WALLET=ls('ct_w');if(typeof WALLET!=='number')WALLET=200;
 var EDGE=0,BC={};
-function saveW(){ls('ct_w',WALLET);var w=$('wal');$('walv').textContent=gbp(WALLET);w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200)}
+function saveW(){ls('ct_w',WALLET);var w=$('wal');$('walv').textContent=walFmt(WALLET);w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200)}
 function spd(){return SET.anim==='fast'?.5:1}
 function applyAnim(){document.body.classList.toggle('noanim',SET.anim==='off');document.documentElement.style.setProperty('--spd',spd())}
 function saveSet(){ls('ct_set',SET);applyAnim()}
@@ -2404,7 +2405,9 @@ function progHTML(title,tiles,bars,extra,weakTxt,weak,btn){
   '<div class="lkl" style="margin-top:16px">Practice</div>'+(bars.every(function(b){return b[1]===null})?'<p class="note" style="margin:0">Nothing yet. Answer a few in Practice and these bars fill in.</p>':'')+bars.filter(function(){return!bars.every(function(b){return b[1]===null})}).map(function(b){return'<div class="pb"><span>'+b[0]+'</span><div class="bar"><i style="width:'+(b[1]||0)+'%"></i></div><b>'+(b[1]===null?'-':b[1]+'%')+'</b></div>'}).join('')+(extra||'')+
   '<div class="lkl" style="margin-top:16px">Weak spots</div>'+(weak.length?'<div class="note" style="margin:0 0 6px">'+weakTxt+'</div><div class="wl">'+weak.join('')+'</div>'+btn:'<p class="note" style="margin:0">'+weakTxt+'</p>')}
 function pcx(a,b){return b?Math.round(a/b*100):null}
-function stm(a){a=Math.abs(a);return'£'+(a<1000?a.toFixed(2):a<9999.5?Math.round(a).toLocaleString('en-GB'):a<999500?(a/1000).toFixed(a<99950?1:0)+'k':(a/1e6).toFixed(1)+'m')}
+function stm(a){a=Math.abs(a);if(a<1000){return'£'+a.toFixed(2)}if(a<9999.5){return'£'+Math.round(a).toLocaleString('en-GB')}if(a>=999500){return'£'+(a/1e6).toFixed(1)+'m'}return'£'+(a/1000).toFixed(a<99950?1:0)+'k'}
+function pmSign(v){if(v>0){return'+'}return v<0?'-':''}
+function vbCls(sp){if(sp===null){return''}if(sp>=80){return'g'}return sp<50?'b':''}
 function money(v){return(v>0?'+':v<0?'-':'')+'£'+Math.abs(v).toFixed(2)}
 function renderProg(){
   var cat={H:[0,0],S:[0,0],P:[0,0]};Object.keys(WK).forEach(function(k){var c=cat[k[0]];c[0]+=WK[k][0];c[1]+=WK[k][1]});
@@ -2511,7 +2514,7 @@ function renderR(){
   $('rtot').textContent=gbp(rTotal());fitBars();
   document.querySelectorAll('.rch').forEach(function(b){b.classList.toggle('on',+b.dataset.v===RCHIP)});
   $('rhist').innerHTML=RHIST.length?RHIST.map(function(n){return'<span class="'+ncls(n)+'">'+n+'</span>'}).join(''):'<small class="note" style="margin:0;font-size:11px">No spins yet</small>';
-  $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+(RS.net>0?'g':RS.net<0?'b':'')+'">'+(RS.net<0?'-':RS.net>0?'+':'')+stm(RS.net)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,ec=(RS.ex||0)+((RS.st||0)-(RS.exst||0))*.027;return'<div><b class="'+(sp===null?'':sp>=80?'g':sp<50?'b':'')+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div><div><b>'+stm(ec)+'</b>edge cost</div>'})();
+  $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+netCls(RS.net)+'">'+pmSign(RS.net)+stm(RS.net)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,ec=(RS.ex||0)+((RS.st||0)-(RS.exst||0))*.027;return'<div><b class="'+vbCls(sp)+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div><div><b>'+stm(ec)+'</b>edge cost</div>'})();
   var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=rbk?'Practice'+ARR:'Spin';sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||nb||lowb||rTotal()>WALLET);
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=RSPIN||nb});
   document.querySelectorAll('.rch').forEach(function(x){x.disabled=RSPIN||rbk});
@@ -2935,7 +2938,7 @@ function msPending(){var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===
 var BDAY=today();document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||today()===BDAY){return}BDAY=today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
 function bootRest(){if(DAY.wu>=today()){msPending()}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}
 if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR[k]=w[1]>0&&w[2]<3?{b:0,d:today(),n:w[0],m:w[1]}:{b:1,d:today()+1,n:w[0],m:w[1]}});ls('ct_sr',SR);ls('ct_srmig',1)}
-if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var stk=ls('ct_stake');if(stk&&stk.a>0){WALLET+=stk.a;saveW();ls('ct_stake',0);setTimeout(function(){evToast('↩️ '+gbp(stk.a)+' back: the last '+(stk.g==='rl'?'spin':'hand')+' never finished')},1500)}var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!PIECES.includes(c.a)});if(odd.length){PCOINS=PCOINS.filter(function(c){return !odd.includes(c)})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
+if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=walFmt(WALLET);window.PCOINS=ls('ct_coins')||[];var stk=ls('ct_stake');if(stk&&stk.a>0){WALLET+=stk.a;saveW();ls('ct_stake',0);setTimeout(function(){evToast('↩️ '+gbp(stk.a)+' back: the last '+(stk.g==='rl'?'spin':'hand')+' never finished')},1500)}var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!PIECES.includes(c.a)});if(odd.length){PCOINS=PCOINS.filter(function(c){return !odd.includes(c)})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
