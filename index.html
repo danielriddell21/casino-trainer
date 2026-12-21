@@ -171,6 +171,7 @@ body.ptwait #qopts .kpd{grid-template-columns:1fr 1fr;gap:10px}body.ptwait #qopt
 .card.in{animation:deal calc(.3s*var(--spd)) cubic-bezier(.2,.8,.3,1) both}
 .card.flip{animation:flip calc(.35s*var(--spd)) ease-out both}
 .noanim .card,.skipping .card{animation:none!important}
+.noanim *,.noanim *::before,.noanim *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}.noanim .dtoast,.noanim .rbn,.noanim .lvlpop .menu,.noanim #xmod>div,.noanim .tdrop,.noanim .coach{animation:none!important}
 .noanim .setpg,.noanim .sh,.noanim #cmod>div,.noanim .fbw,.noanim .panel,.noanim .two,.noanim #chart,.noanim #spbody,.noanim #lay,.noanim #track,.noanim #seats{transition:none!important;animation:none!important}
 @keyframes deal{from{transform:translate(90px,-150px) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
@@ -876,7 +877,7 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
   <button id="v_guide" role="tab" aria-selected="false" data-k="view" data-v="guide"><i>▤</i>Guide</button>
 </div></nav>
 
-<div class="cmod" id="cmod" hidden><dialog open aria-modal="true" aria-labelledby="cmh"><div class="fmsay"><i id="cmfm"></i><div class="fmb"><h3 id="cmh">Reset all stats?</h3><p>You sure? This clears your stats, weak spots, mistakes, streak, lesson path, badges, best scores, uncollected coins and roulette history. Your chips go back to £200, and there's no undo.</p></div></div><div class="row2"><button class="btn" data-k="cmno">Cancel</button><button class="btn" data-k="resets" style="background:#c33;border-color:#e05555;color:#fff;font-weight:800">Reset</button></div></dialog></div>
+<div class="cmod" id="cmod" hidden><dialog open aria-modal="true" aria-labelledby="cmh"><div class="fmsay"><i id="cmfm"></i><div class="fmb"><h3 id="cmh">Reset all stats?</h3><p>You sure? This clears your stats, weak spots, mistakes, streak, lesson path, badges, best scores, coins, roulette history and everything from the shop, floor managers too. Your chips go back to £200, notifications turn off, and there's no undo.</p></div></div><div class="row2"><button class="btn" data-k="cmno">Cancel</button><button class="btn" data-k="resets" style="background:#c33;border-color:#e05555;color:#fff;font-weight:800">Reset</button></div></dialog></div>
 <div class="cmod" id="xmod" hidden><div><div class="xb"></div></div></div>
 <div class="sheet" id="lkpop" hidden><div class="sh"><div class="sgrab"></div><div class="shh"><b style="font-size:17px" id="lkt">📖 Your hand</b><button class="gear" data-k="lkclose" aria-label="Close">✕</button></div><div id="lkexact"></div><div class="pan lk" id="lkbody" style="margin:0"></div></div></div>
 <div class="setpg" id="shop" hidden><div class="sph"><button class="spb" data-k="shopx" aria-label="Back">‹ Back</button><b>Shop</b><span></span></div><div class="spbody" id="shopbody"></div></div>
@@ -900,7 +901,7 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
   <h3>Roulette</h3>
   <label class="note" for="zr" style="display:block;margin:0 0 4px">If zero lands on red/black, odd/even or high/low</label>
   <select id="zr"><option value="1">Half back</option><option value="0">Lose all</option></select>
-  <label class="note" for="s_c2" style="display:block;margin:8px 0 4px">Your £2 colour chip (it varies by table)</label><select id="s_c2"><option value="#7b4bb3">Purple</option><option value="#e0a019">Yellow</option><option value="#e2701e">Orange</option><option value="#1f9aa0">Teal</option><option value="#2f8a3c">Green</option><option value="#6b6b6b">Grey</option></select>
+  <label class="note" for="s_c2" style="display:block;margin:8px 0 4px">Your £2 colour chip (it varies by table)</label><select id="s_c2"><option value="#7b4bb3">Purple</option><option value="#e0a019">Yellow</option><option value="#e2701e">Orange</option><option value="#1f9aa0">Teal</option><option value="#2f8a3c">Green</option><option value="#8a8f98">Grey</option></select>
   <h3>Other blackjack players</h3>
   <div class="sg">
     <div><label for="s_nb">How many</label><select id="s_nb"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
@@ -1078,9 +1079,10 @@ function haptic(kind){
   function add(el){if(el.__hp||el instanceof SVGElement||el.tagName==='SELECT'||el.tagName==='INPUT')return;el.__hp=1;
     if(getComputedStyle(el).position==='static')el.style.position='relative';
     var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l)}
-  function scan(root){if(typeof SET!=='undefined'&&SET.hap==='off')return;if(root.matches&&root.matches('[data-k]'))add(root);if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
+  function off(){if(typeof SET!=='undefined')return SET.hap==='off';try{var s=JSON.parse(localStorage.getItem('ct_set'));return!!s&&s.hap==='off'}catch(e){return false}}
+  function scan(root){if(off())return;if(root.matches&&root.matches('[data-k]'))add(root);if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n)})})}).observe(document.body,{childList:true,subtree:true});
-  scan(document.body);add(document.getElementById('wov'));
+  window.hapSync=function(){if(off()){document.querySelectorAll('.hpl').forEach(function(l){if(l.parentNode)l.parentNode.__hp=0;l.remove()});return}scan(document.body);add(document.getElementById('wov'))};hapSync();
 })();
 var PCOINS=[];
 function coinPos(){var best=null,bd=-1;for(var i=0;i<14;i++){var l=Math.random()<.5,p={x:l?6+Math.random()*14:80+Math.random()*14,y:12+Math.random()*72},d=PCOINS.reduce(function(m,c){return Math.min(m,Math.hypot(c.x-p.x,(c.y-p.y)*.6))},99);if(d>bd){bd=d;best=p}if(d>14)break}return best}
@@ -1135,7 +1137,7 @@ function renderSet(){
   }else if(STAB==='feel'){
     h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics','Feel the fun'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Cards, ball and winnings',1),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
   }else{
-    h+=grp('Experimental',[sw('s_xdrop','Drop the ball','Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings'),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels')],'iPhone only buzzes when you tap, so the first three add a tap at big moments.');
+    h+=grp('Experimental',[sw('s_xdrop','Drop the ball',SET.anim==='off'?'Needs Animations on':'Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",SET.anim==='off'?'Needs Animations on':'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings'),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels')],'iPhone only buzzes when you tap, so the first three add a tap at big moments.');
     h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
   }
   h+='<div style="text-align:center;font-size:11px;opacity:.5;padding:14px 0 0">Casino Trainer v'+APPV+'</div>';
@@ -1317,8 +1319,9 @@ function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBou
   function at(e){var b=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-b.left,e.clientY-b.top,18,0,7);x.fill();var n=performance.now();if(n-last>60){last=n;haptic('tick');check()}}
   function check(){var d=x.getImageData(0,0,c.width,c.height).data,cl=0,tot=0;for(var i=3;i<d.length;i+=64){tot++;if(d[i]<40)cl++}if(cl/tot>.55){c.style.transition='opacity .4s';c.style.opacity=0;var b=$('msok');if(b&&b.disabled){b.disabled=false;haptic('win')}}}
   c.addEventListener('pointerdown',function(e){down=true;c.setPointerCapture(e.pointerId);at(e)});c.addEventListener('pointermove',function(e){if(down)at(e)});c.addEventListener('pointerup',function(){down=false;check()})}
-function wheelSpin(btn){var seg=[50,75,100,60,150,80,120,90],k=rnd(8),sv=$('mwsv');btn.disabled=true;var rot=360*5+(360-k*45);sv.style.transition='transform 3.2s cubic-bezier(.15,.7,.1,1)';sv.style.transform='rotate('+rot+'deg)';
-  setTimeout(function(){haptic('big');btn.outerHTML='<button class="btn pri" data-k="mscol" data-v="'+seg[k]+'" style="width:100%;margin-top:12px">Collect £'+seg[k]+'</button>'},3300)}
+function wheelSpin(btn){var seg=[50,75,100,60,150,80,120,90],k=rnd(8),sv=$('mwsv');btn.disabled=true;var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
+  setTimeout(function(){haptic('big');btn.outerHTML='<button class="btn pri" data-k="mscol" data-v="'+seg[k]+'" style="width:100%;margin-top:12px">Collect £'+seg[k]+'</button>'},dur*1000+100)}
+function wspd(s){return SET.anim==='off'?0:SET.anim==='fast'?s/2:s}
 var UNITS=[
  {n:'Stiff hands',r:['Dealer 2–6: stand on 13–16. They have to hit and often bust.','Dealer 7–A: hit 13–16 until you reach 17.','Always stand on hard 17 or more.'],k:function(){return ks(['H13','H14','H15','H16','H17'])}},
  {n:'Twelves',r:['12 vs 4, 5, 6: stand.','12 vs 2 or 3: hit. Only a 10-card busts you.','12 vs 7–A: hit.'],k:function(){return ks(['H12'])}},
@@ -1557,8 +1560,8 @@ function dailyWheel(){DAY.dw=today();saveDay();var seg=DWP.map(function(x){retur
   xauto('<div class="xh">🎡 Daily spin</div><p>5 right answers today earns a free spin.</p><div class="mwh"><div class="mptr">▼</div><svg viewBox="-100 -100 200 200" id="mwsv">'+seg.map(function(v,i){var a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,mid=(i*45-90)*Math.PI/180,tx=(66*Math.cos(mid)).toFixed(1),ty=(66*Math.sin(mid)).toFixed(1);return'<path d="M0 0 L'+(95*Math.cos(a0)).toFixed(1)+' '+(95*Math.sin(a0)).toFixed(1)+' A95 95 0 0 1 '+(95*Math.cos(a1)).toFixed(1)+' '+(95*Math.sin(a1)).toFixed(1)+'Z" fill="'+(v>=25?'#b8922e':i%2?'#b3262c':'#1b1b1b')+'" stroke="#e0bf63" stroke-width="1.5"/><text x="'+tx+'" y="'+ty+'" fill="#fff" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(i*45)+' '+tx+' '+ty+')">'+dwLbl(v)+'</text>'}).join('')+'<circle r="14" fill="#e0bf63"/></svg></div><div class="row2" style="margin-top:12px"><button class="btn" data-k="dwodds">Odds</button><button class="btn pri" data-k="dwspin">Spin</button></div>')}
 var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');btn.disabled=true;
   var off=0;if(v<5&&Math.random()<.4){var nb=[(k+1)%8,(k+7)%8],big=nb.filter(function(j){return DWP[j][0]>=10})[0];if(big!==undefined)off=(big===(k+1)%8?-1:1)*19}
-  var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;sv.style.transition='transform 3s cubic-bezier(.15,.7,.1,1)';sv.style.transform='rotate('+(base+off)+'deg)';
-  setTimeout(function(){haptic(v>=10?'big':'good');if(v>=10)celebrate(true);btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+(v>=25?' 🎉':off?' <small class="note">so close…</small>':'')+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'},3100)}
+  var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=wspd(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
+  setTimeout(function(){haptic(v>=10?'big':'good');if(v>=10)celebrate(true);btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+(v>=25?' 🎉':off?' <small class="note">so close…</small>':'')+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'},dur*1000+100)}
 /* ---------- random events ---------- */
 var GOLD=false,HOT=0,EVCD=8,EVN=0;
 var EVW=0;function evCheck(ok){if(!ok){EVW++;return}var ch=.08+Math.min(4,EVW)*.05;EVW=0;if(!warmed()||STORM||UNIT||PLACE||WARM){return}EVN++;if(EVN<EVCD||Math.random()>ch){return}EVN=0;var r=rnd(4);
@@ -1697,7 +1700,7 @@ function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(
 function pxOut(){var c=pxCode();xmod('<div class="xh">Your progress code</div><p class="note" style="margin:0 0 8px">Copy all of it, then paste it in the other copy of the app (⚙ → Move my progress → Paste).</p><textarea id="pxt" readonly style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)">'+c+'</textarea><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Close</button><button class="btn pri" data-k="pxcopy">Copy</button></div>');var t=$('pxt');t.focus();t.select()}
 function pxCopy(){var t=$('pxt'),b=document.querySelector('[data-k=pxcopy]');t.select();var ok=function(){b.textContent='Copied ✓'};try{navigator.clipboard.writeText(t.value).then(ok,function(){document.execCommand('copy')&&ok()})}catch(e){try{document.execCommand('copy')&&ok()}catch(_){}}}
 function pxIn(){xmod('<div class="xh">Paste progress code</div><p class="note" style="margin:0 0 8px">This replaces everything here with the progress from the code.</p><textarea id="pxt" placeholder="CT1.…" style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)"></textarea><p id="pxe" class="note" style="color:var(--red);margin:6px 0 0" hidden>That code doesn\'t look right. Copy it again.</p><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="pxload">Load</button></div>')}
-function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(v.indexOf('CT1.')!==0)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object')throw 0}catch(e){$('pxe').hidden=false;return}
+function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(v.indexOf('CT1.')!==0)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)}))throw 0}catch(e){$('pxe').hidden=false;return}
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0)localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(k.indexOf('ct_')===0&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
@@ -1752,7 +1755,7 @@ function reward(amt,lab,from){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
     if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
   function count(){var t0=performance.now(),d=450*spd;w.classList.add('win');(function step(n){var k=Math.min(1,(n-t0)/d);$('walv').textContent=gbp(Math.round(start+amt*k));if(k<1)requestAnimationFrame(step);else{$('walv').textContent=gbp(WALLET);setTimeout(function(){w.classList.remove('win')},350)}})(t0);txt()}
-  if(SET.anim==='off'||!from||!w.animate){sfx('coin');$('walv').textContent=gbp(WALLET);txt();return}
+  if(SET.anim==='off'||!from||!w.animate){sfx('coin');$('walv').textContent=gbp(WALLET);if(SET.anim!=='off'){txt()}return}
   var PS=pieces(amt).slice(0,8),fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=PS.length||1,cx=fr.left+fr.width/2,cy=fr.top+Math.min(40,fr.height/2),tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,left=n;
   for(var i=0;i<n;i++)(function(i){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*20;c.className='flyk '+pcls(PS[i]||amt);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);
     var dx=tx-(cx+jx),dy=ty-(cy+jy);
@@ -1784,7 +1787,7 @@ function houseEdge(R){
 </script>
 <script>
 var $=function(i){return document.getElementById(i)};
-function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function ls(k,v){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&(' ct_bdg ct_coins ct_fmu ct_m ct_rh ct_shu '.indexOf(' '+k+' ')>=0?!Array.isArray(x):' ct_ck ct_day ct_dh ct_gs ct_nav ct_path ct_pb ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.indexOf(' '+k+' ')>=0&&(typeof x!=='object'||Array.isArray(x))))return null;return x}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function rnd(n){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 var RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','♦','♣'];
 function rv(r){return r==='A'?1:(r==='J'||r==='Q'||r==='K')?10:+r}
@@ -2090,11 +2093,11 @@ async function round(){
   var sa=[];['pp','top','t3'].forEach(function(k){if(!SIDE[k])return;var res=k==='pp'?ppResult(yc[0],yc[1]):k==='t3'?t3Result(yc[0],yc[1],G.dealer[0]):(function(){var t=t3Result(yc[0],yc[1],G.dealer[0]),tp={'Suited trips':270,'Straight flush':180,'Three of a kind':90};return t&&tp[t[0]]?[t[0],tp[t[0]]]:null})();sa.push({k:k,lab:{pp:'Pairs',top:'Top 3',t3:'21+3'}[k],am:SIDE[k],res:res,chips:chipsOf('spot',k,SIDE[k])})});
   if(sa.length&&SET.anim!=='off'){var sel=$('sanim');sa.forEach(function(x){var bx=sel.querySelector('[data-sk="'+x.k+'"]');if(!bx)return;bx.className='sa '+(x.res?'w':'l');bx.querySelector('.rs').textContent=sel.classList.contains('bes')?(x.res?'+£'+x.am*x.res[1]:'-£'+x.am):x.res?x.res[0]+' +£'+x.am*x.res[1]:'Lost £'+x.am});sel.hidden=false;await wait(900);sel.classList.add('go');await wait(1000);sel.hidden=true;sel.className='sanim'}else $('sanim').hidden=true;
   if(Object.keys(G.bsRes).length&&SET.anim!=='off'){render();await wait(1500)}G.bsDone=true;render();
-  if(sm.length){saveW();G.sideMsg=sm.join(' · ');G.coach={hd:'Side bets',html:G.sideMsg};render();await wait(1300);G.coach=null;render()}
+  if(sm.length){saveW();G.sideMsg=sm.join(' · ');G.coach={hd:'Side bets',html:G.sideMsg};render();await wait(1300)}
   var up=rv(G.dealer[0].r);
   if(RULES.peek&&(up===1||up===10)){
     var hv=rv(G.hole.r),bj=(up===1&&hv===10)||(up===10&&hv===1);
-    G.coach={hd:'Dealer peeks',html:bj?'Dealer has blackjack.':'No blackjack. Play on.'};render();await wait(800);G.coach=null;
+    G.coach={hd:'Dealer peeks',html:bj?'Dealer has blackjack.':'No blackjack. Play on.'};render();await wait(800);
     if(bj){revealHole();render();await wait(400);return finish()}
   }
   for(var j=0;j<G.seats.length;j++)await playSeat(G.seats[j]);
@@ -2152,7 +2155,7 @@ async function userDecide(h,o,bst,up){
     G.phase='confirm';
     var cb=chartBest(h.cards,up);G.coach={hd:'Coach',html:'<b>'+(cb===bst?'Basic strategy says '+NAME[bst]:'For these exact cards, best is '+NAME[bst])+'.</b> '+(cb&&cb!==bst?'(The chart says '+NAME[cb]+'; this is a rare exception.) ':'')+NAME[a]+' costs you about '+gbp(loss*h.bet)+' here on average. '+why(h.cards,up,bst)+evMaybe(o,bst,h.bet,a),btns:'<button class="btn" data-k="in" data-v="'+a+'">'+NAME[a]+' anyway</button><button class="btn pri" data-k="in" data-v="'+bst+'">'+NAME[bst]+'</button>'};
     render();a=await input();G.coach=null;
-  }else G.coach=null;
+  }else if(!G.coach||G.coach.hd!=='Dealer peeks')G.coach=null;
   G.phase='busy';render();return a;
 }
 async function narrate(seat,h,a,o,bst,up){
@@ -2175,7 +2178,7 @@ async function tapWait(){G.revWait=true;render();await new Promise(function(r){R
 async function dealerPlay(){
   G.active=null;G.phase='busy';
   var live=G.seats.some(function(s){return!s.sit&&s.hands.some(function(h){return info(h.cards).t<=21&&!isNat(s,h)})});
-  var y=you(),yl=SET.xrev==='on'&&!y.sit&&y.hands.some(function(h){return info(h.cards).t<=21&&!isNat(y,h)});
+  var y=you(),yl=SET.xrev==='on'&&SET.anim!=='off'&&!y.sit&&y.hands.some(function(h){return info(h.cards).t<=21&&!isNat(y,h)});
   var c2=G.hole||draw(),n2=G.dealer.concat([c2]);
   if(yl&&(!live||dStop(n2)||info(n2).t===21))await tapWait();
   if(G.hole)revealHole();else G.dealer.push(c2);
@@ -2618,7 +2621,8 @@ function qSpin(){
   var wonOnly=0,withStake=0,p36=0;ks.forEach(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n);if(win){var p=b[0]==='n'?35:PAY[b];wonOnly+=a*p;withStake+=a*(p+1);p36+=a*(b[0]==='n'?36:p)}else{withStake-=a;p36-=a}});
   [wonOnly,withStake,p36,net+10,net-10,-net,net+2].forEach(function(v){if(opts.indexOf(v)<0&&opts.length<4)opts.push(v)});
   var exp=ks.map(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n),p=b[0]==='n'?35:PAY[b];return bName(b)+': '+(win?'£'+a+' × '+p+' = +£'+a*p:'loses -£'+a)}).join('<br>');
-  return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+(n===0?'<br>Zero: every outside bet loses (unless the table gives half back).':'')};}
+  var er=0;for(var q=0;q<=36;q++){er+=retFor(bets,q,SET.partage)}var tot=rTotal(bets),avg=tot-er/37,mx='Maths: over all 37 pockets these bets get back £'+(er/37).toFixed(2)+' of your £'+tot+' on average, a loss of £'+avg.toFixed(2)+' a spin ('+(avg/tot*100).toFixed(1)+'%).';
+  return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+(n===0?'<br>Zero: every outside bet loses (unless the table gives half back).':''),mx:mx};}
 function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':qShort(Q.html.replace(/<[^>]+>/g,''));Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
 function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
 function newQ(){PTPEND=false;ptReset();
@@ -2632,7 +2636,8 @@ function newQ(){PTPEND=false;ptReset();
 }
 function qOk(){var m=coinMult()*evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+'+pTxt(ptAmt(pr(RQ.st%5===0?12:2)*evMult()))+(m>1?' (×'+m+')':'')+'</span> '}
 function qBad(){return'<b class="b">✗ It\'s '+(Q.kp?'£':'')+Q.ans+'.</b> '}
-function qExp(){return SET.detail==='short'?'':'<div class="note" style="color:var(--ink)">'+Q.exp+'</div>'}
+function qExp(){return SET.detail==='short'?'':'<div class="note" style="color:var(--ink)">'+Q.exp+(SET.detail==='maths'?'<br><small>'+(Q.mx||'Maths: 37 pockets, but every bet pays as if there were 36. Each £1 comes back as 36/37 = 97.3p on average: a 2.7% house edge.')+'</small>':'')+'</div>'}
+function hdet(a,b,c){var d=SET.detail||'why';return a+(d==='short'?'':' '+b)+(d==='maths'?' '+c:'')}
 function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok)tc[1]++;var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=dh();dq.qn++;if(ok)dq.qc++;dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
   document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
@@ -2695,7 +2700,7 @@ function rulesChanged(){if(typeof renderLookup==='function')renderLookup();
 ['r_dk','r_pk','r_17','r_db','r_das','r_cs'].forEach(function(i){$(i).onchange=function(){
   RULES={decks:+$('r_dk').value,peek:$('r_pk').value==='1',h17:$('r_17').value==='1',dbl:$('r_db').value,das:$('r_das').value==='1',csm:$('r_cs').value==='1'};ls('ct_r',RULES);rulesChanged()}});
 ['s_nb','s_seat','s_lvl','s_det','s_exp','s_tiph','s_ride','s_anim','s_hap','s_snd','s_swp','s_sig','s_xdrop','s_xrev','s_xcol','s_b0','s_b1','s_b2','s_b3','zr'].forEach(function(i){$(i).onchange=function(){
-  SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.tiph=$('s_tiph').value;SET.ride=$('s_ride').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;SET.snd=$('s_snd').value;SET.sig=$('s_sig').value;SET.swipe=$('s_swp').value;SET.xdrop=$('s_xdrop').value;SET.xrev=$('s_xrev').value;SET.xcol=$('s_xcol').value;SET.partage=$('zr').value==='1';
+  SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.tiph=$('s_tiph').value;SET.ride=$('s_ride').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;hapSync();SET.snd=$('s_snd').value;SET.sig=$('s_sig').value;SET.swipe=$('s_swp').value;SET.xdrop=$('s_xdrop').value;SET.xrev=$('s_xrev').value;SET.xcol=$('s_xcol').value;SET.partage=$('zr').value==='1';
   SET.bots=[0,1,2,3].map(function(k){return $('s_b'+k).value});saveSet();syncUI();renderR();
   if(G.phase==='bet'||G.phase==='broke'){previewSeats();render()}}});
 $('mode').onchange=function(){var m=$('mode').value;STORM=null;SUD=null;
@@ -2770,9 +2775,9 @@ document.addEventListener('click',function(e){
       BSTK.push([k,v,CHIPB]);G.coach=null;
       if(SET.level==='coach'&&!cur){
         if(k==='behind'){var bs=G.seats.filter(function(s){return s.name===v})[0];G.coach={hd:'Coach',html:'<b>Playing behind '+v+'</b>: your chips ride on their hand and they make every decision. '+(bs.type==='pro'?'They play perfectly, so it\'s the same odds as your own hand.':'They\'re a '+BOTT[bs.type].toLowerCase()+', so their mistakes cost you too.')+' Here it follows their first hand only (you don\'t match doubles or splits).'}}
-        else if(v==='pp')G.coach={hd:'Coach',html:'<b>Perfect Pairs</b> pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards. House edge about 4.1% (vs ~0.6% for the main game).'};
-        else if(v==='top')G.coach={hd:'Coach',html:'<b>Top 3</b> uses your 2 cards + the dealer\'s up card. Only pays on three of a kind 90:1, straight flush 180:1, suited three of a kind 270:1. Wins about 1 hand in 134. House edge about 9% with 8 decks, the worst bet on the table.'};
-        else if(v==='t3')G.coach={hd:'Coach',html:'<b>21+3</b> uses your 2 cards + the dealer\'s up card as a poker hand: flush 5:1, straight 10:1, trips 30:1, straight flush 40:1, suited trips 100:1. House edge about 3-4%.'};
+        else if(v==='pp')G.coach={hd:'Coach',html:hdet('<b>Perfect Pairs</b> costs more than the main game.','It pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards.','House edge about 4.1% (vs '+(EDGE*100).toFixed(1)+'% for the main game).')};
+        else if(v==='top')G.coach={hd:'Coach',html:hdet('<b>Top 3</b> is the worst bet on the table.','It uses your 2 cards + the dealer\'s up card and only pays on three of a kind 90:1, straight flush 180:1, suited three of a kind 270:1.','Wins about 1 hand in 134. House edge about 9% with 8 decks.')};
+        else if(v==='t3')G.coach={hd:'Coach',html:hdet('<b>21+3</b> costs more than the main game.','It uses your 2 cards + the dealer\'s up card as a poker hand: flush 5:1, straight 10:1, trips 30:1, straight flush 40:1, suited trips 100:1.','House edge about 3-4%.')};
       }
       render()}break;
     case'bundo':if(G.phase==='bet'){var u=BSTK.pop();if(u){if(u[0]==='behind'){BEHIND[u[1]]-=u[2];if(BEHIND[u[1]]<=0)delete BEHIND[u[1]]}else if(u[1]==='main'){G.bet-=u[2];you().hands[0].bet=G.bet}else SIDE[u[1]]-=u[2]}G.coach=null;render()}break;
@@ -2793,7 +2798,7 @@ document.addEventListener('click',function(e){
     case'lkclose':$('lkpop').hidden=true;break;
     case'resetw':WALLET=200;saveW();if(G.phase==='broke'||G.phase==='done'||G.phase==='bet'){G.phase='bet';G.bet=0;previewSeats();G.coach=null;render()}break;
     case'pxout':pxOut();break;case'pxcopy':pxCopy();break;case'pxin':pxIn();break;case'pxload':pxLoad();break;
-    case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_pmig:1,ct_srmig:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k])localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
+    case'resets':$('cmod').hidden=true;var KEEP={ct_set:1,ct_c2:1,ct_r:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k]&&!/mig$/.test(k))localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
     case'coin':takeCoin(v,b);break;
     case'ptgo':ptGo();break;
     case'reveal':if(REVR){var rr=REVR;REVR=null;rr()}break;
@@ -2875,7 +2880,7 @@ rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
 
 
-(function(){var c=ls('ct_c2')||'#7b4bb3';function ap(v){document.documentElement.style.setProperty('--chip2',v)}ap(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);ap(el.value)}}})();
+(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}function ap(v){document.documentElement.style.setProperty('--chip2',v)}ap(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);ap(el.value)}}})();
 </script>
 </body>
 </html>
