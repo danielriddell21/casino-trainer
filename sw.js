@@ -18,10 +18,23 @@ self.addEventListener('fetch', e => {
   // ?n= links are one page: cache it once, without the query.
   const nav = e.request.mode === 'navigate';
   const key = nav ? new URL('./', location.href).href : e.request;
-  e.respondWith(fetch(e.request, nav ? { cache: 'no-cache' } : undefined)
-    .then(r => { if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return r; })
-    .catch(() => caches.match(key, { ignoreSearch: nav }).then(r => r || caches.match('index.html'))));
+  e.respondWith(netFirst(e, key, nav));
 });
+
+async function stash(key, r) {
+  const c = await caches.open(CACHE);
+  await c.put(key, r);
+}
+
+async function netFirst(e, key, nav) {
+  try {
+    const r = await fetch(e.request, nav ? { cache: 'no-cache' } : undefined);
+    if (r.ok && r.type === 'basic') e.waitUntil(stash(key, r.clone()));
+    return r;
+  } catch {
+    return (await caches.match(key, { ignoreSearch: nav })) || caches.match('index.html');
+  }
+}
 
 // Notifications sent from the push service. n says which screen a tap opens.
 self.addEventListener('push', e => {

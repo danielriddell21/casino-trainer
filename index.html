@@ -943,6 +943,7 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
 </div></div></div>
 
 <script>
+/* global WALLET */ // declared in the second script block
 // Exact infinite-deck blackjack EV engine (matches 6-8 deck basic strategy for total-dependent play)
 var P0=[0,1/13,1/13,1/13,1/13,1/13,1/13,1/13,1/13,1/13,4/13];
 function probs(R,known){
@@ -1301,11 +1302,13 @@ var MSLAB='Streak bonus',EVP={n:0,cd:0,h:[],e:0};
 function evRun(h,v){var n=0;for(var i=h.length-1;i>=0&&h[i]===v;i--){n++}return n}
 var EVAMT=[[.25,28.5],[.5,22],[1,16],[2,11],[5,7.5],[10,5],[25,3.5],[50,2.5],[100,1.8],[250,1.2],[500,1]];
 function evAmt(){var x=Math.random()*100;for(var a of EVAMT){x-=a[1];if(x<0){return a[0]}}return .25}
-function evPlay(net,st){setTimeout(badgeCheck,1200);var P=EVP,v=Math.sign(net);P.n++;P.h=P.h.concat(v).slice(-6);P.e+=.4*st*Math.max(.003,NAV.g==='rl'?(SET.partage?.0135:.027):EDGE);if(P.cd>0){P.cd--;return}if(P.n<=3||WARM||!$('xmod').hidden){return}
+function evEdge(){if(NAV.g!=='rl'){return EDGE}return SET.partage?.0135:.027}
+function evHead(ls3,ws3,chop,big){if(big){return'Nice win! One for the road'}if(chop){return'Up and down? Have this on the house'}if(ws3>=3){return'On a roll! A little extra'}return ls3>=3?'Rough run? This one\'s on the house':'One from the house'}
+function evPick(P){var amt=evAmt(),r=rnd(3);while(amt>P.e&&amt>.25){amt=EVAMT[EVAMT.findIndex(function(a){return a[0]===amt})-1][0]}if(r===2&&P.e<3.5){r=0}P.e-=r===2?3.5:amt;return[amt,r]}
+function evPlay(net,st){setTimeout(badgeCheck,1200);var P=EVP,v=Math.sign(net);P.n++;P.h=P.h.concat(v).slice(-6);P.e+=.4*st*Math.max(.003,evEdge());if(P.cd>0){P.cd--;return}if(P.n<=3||WARM||!$('xmod').hidden){return}
   var h=P.h,ls3=evRun(h,-1),ws3=evRun(h,1),chop=h.length>=4&&h.slice(-4).every(function(x,i,a){return x!==0&&(!i||x!==a[i-1])}),big=net>=Math.max(25,st*3);
   var ch=.03+(ls3>=3?.06*(ls3-2):0)+(ws3>=3?.06:0)+(chop?.1:0)+(big?.12:0);if(Math.random()>=Math.min(.35,ch)||P.e<.25){return}P.cd=6;
-  var hd='One from the house';if(ls3>=3){hd='Rough run? This one\'s on the house'}if(big){hd='Nice win! One for the road'}else if(chop){hd='Up and down? Have this on the house'}else if(ws3>=3){hd='On a roll! A little extra'}
-  var amt=evAmt(),r=rnd(3);while(amt>P.e&&amt>.25){amt=EVAMT[EVAMT.findIndex(function(a){return a[0]===amt})-1][0]}if(r===2&&P.e<3.5){r=0}P.e-=r===2?3.5:amt;setTimeout(function(){if(r===2){coinRain(.25);return}MSLAB='Bonus';msShow(r?'chip':'scratch',amt,'<div class="xh">'+hd+'</div>')},1500)}
+  var hd=evHead(ls3,ws3,chop,big),pk=evPick(P),amt=pk[0],r=pk[1];setTimeout(function(){if(r===2){coinRain(.25);return}MSLAB='Bonus';msShow(r?'chip':'scratch',amt,'<div class="xh">'+hd+'</div>')},1500)}
 function msShow(t,amt,head,s){haptic('big');celebrate();
   if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>'+dwLbl(amt)+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:12px" disabled>Collect '+dwLbl(amt)+'</button>');setTimeout(scratchInit,50)}
   else if(t==='chip'){xmod(head+'<p>A gold chip from the house.</p><div class="gfelt"><button class="gchip" data-k="mscol" data-v="'+amt+'"><b>'+dwLbl(amt)+'</b></button></div><p class="note" style="text-align:center;margin:8px 0 0">Tap the chip to cash in</p>')}
@@ -1542,7 +1545,7 @@ function shopBuy(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0
   if(owned(c,id)){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();shopRender();haptic('tap');if(c==='cel')celebrate(true);return}
   var pz=salePrice(c,id,x[2]);if(WALLET<pz){xmod('<div class="xh">Not enough yet</div><p>'+x[1]+' costs £'+pz.toLocaleString()+'. You have '+gbp(WALLET)+'.</p><p class="note" style="margin:0 0 12px">Practice earns coins. Keep your streak for boosts.</p><button class="btn pri" data-k="xclose" style="width:100%">OK</button>');return}
   xmod('<div class="xh">Buy '+x[1]+'?</div><p>£'+pz.toLocaleString()+(pz<x[2]?' (sale, ends in '+saleLeft()+')':'')+' from your pot ('+gbp(WALLET)+').</p><div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="sconf" data-v="'+c+'|'+id+'">Buy</button></div>')}
-function shopConf(c,id){if(!uOpen(c,id))return;var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0],pz=salePrice(c,id,x[2]);if(WALLET<pz)return;WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);pushSoon();xclose();shopApply();shopRender();haptic('big');celebrate(true)}
+function shopConf(c,id){if(!uOpen(c,id)){return;}var x=SHOPI[c].it.find(function(i){return i[0]===id}),pz=salePrice(c,id,x[2]);if(WALLET<pz){return;}WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);pushSoon();xclose();shopApply();shopRender();haptic('big');celebrate(true)}
 /* ---------- celebrations ---------- */
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
   else if(t==='goldrain'){sp.left=(Math.random()*100)+'vw';sp.top='-2vh';sp.setProperty('--dx',((Math.random()-.5)*30)+'px');sp.setProperty('--dy',(320+Math.random()*380)+'px');sp.background=['#ffd76a','#e0bf63','#fff1b8'][i%3]}}
@@ -1609,7 +1612,7 @@ function saleLeft(){var s=saleGet();if(!s)return'';var m=Math.max(0,Math.round((
 function coinExpire(){var now=Date.now(),n=PCOINS.length;PCOINS=PCOINS.filter(function(c){c.ts=c.ts||now;return now-c.ts<7*864e5});if(PCOINS.length<n){ls('ct_coins',PCOINS);renderCoins();evToast('💨 '+(n-PCOINS.length)+' uncollected coin'+(n-PCOINS.length>1?'s':'')+' expired')}}
 /* win-back */
 var PSN=0,WBK=false;function psnAdd(n){PSN+=n}function hapNet(n,big){if(n>=big){return'big'}if(n>0){return'win'}return n<0?'lose':'tap'}
-function winBack(){if(WBK||PSN>-30)return;WBK=true;var dn=-PSN;setTimeout(function(){if(PSN>-30){WBK=false;return}xauto('<div class="xh">😬 Rough run</div><p>You\'re down £'+dn.toFixed(0)+' this session.</p><p class="note" style="margin:0 0 12px">Win it back: <b>2× practice coins for 10 minutes</b>, starting now.</p><div class="row2"><button class="btn" data-k="xclose">No thanks</button><button class="btn pri" data-k="wbgo">Win it back</button></div>')},1200)}
+function winBack(){if(WBK||PSN>-30){return;}WBK=true;var dn=-PSN;setTimeout(function(){if(PSN>-30){WBK=false;return}xauto('<div class="xh">😬 Rough run</div><p>You\'re down £'+dn.toFixed(0)+' this session.</p><p class="note" style="margin:0 0 12px">Win it back: <b>2× practice coins for 10 minutes</b>, starting now.</p><div class="row2"><button class="btn" data-k="xclose">No thanks</button><button class="btn pri" data-k="wbgo">Win it back</button></div>')},1200)}
 
 /* ---------- floor managers: ten faces, nine moods, drawn as inline SVG ---------- */
 var FMSK='#F8DCC8',FMSS='#E7B597',FMIN='#3a2414';
