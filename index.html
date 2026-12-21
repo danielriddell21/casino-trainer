@@ -942,6 +942,7 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
 </div></div></div>
 
 <script>
+/* global WALLET */ // declared in the second script block
 // Exact infinite-deck blackjack EV engine (matches 6-8 deck basic strategy for total-dependent play)
 var P0=[0,1/13,1/13,1/13,1/13,1/13,1/13,1/13,1/13,1/13,4/13];
 function probs(R,known){
@@ -1541,7 +1542,7 @@ function shopBuy(c,id){var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0
   if(owned(c,id)){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();shopRender();haptic('tap');if(c==='cel')celebrate(true);return}
   var pz=salePrice(c,id,x[2]);if(WALLET<pz){xmod('<div class="xh">Not enough yet</div><p>'+x[1]+' costs £'+pz.toLocaleString()+'. You have '+gbp(WALLET)+'.</p><p class="note" style="margin:0 0 12px">Practice earns coins. Keep your streak for boosts.</p><button class="btn pri" data-k="xclose" style="width:100%">OK</button>');return}
   xmod('<div class="xh">Buy '+x[1]+'?</div><p>£'+pz.toLocaleString()+(pz<x[2]?' (sale, ends in '+saleLeft()+')':'')+' from your pot ('+gbp(WALLET)+').</p><div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="sconf" data-v="'+c+'|'+id+'">Buy</button></div>')}
-function shopConf(c,id){if(!uOpen(c,id))return;var x=SHOPI[c].it.filter(function(i){return i[0]===id})[0],pz=salePrice(c,id,x[2]);if(WALLET<pz)return;WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);pushSoon();xclose();shopApply();shopRender();haptic('big');celebrate(true)}
+function shopConf(c,id){if(!uOpen(c,id)){return;}var x=SHOPI[c].it.find(function(i){return i[0]===id}),pz=salePrice(c,id,x[2]);if(WALLET<pz){return;}WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;SHOP.eq[c]=id;ls('ct_shop',SHOP);pushSoon();xclose();shopApply();shopRender();haptic('big');celebrate(true)}
 /* ---------- celebrations ---------- */
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
   else if(t==='goldrain'){sp.left=(Math.random()*100)+'vw';sp.top='-2vh';sp.setProperty('--dx',((Math.random()-.5)*30)+'px');sp.setProperty('--dy',(320+Math.random()*380)+'px');sp.background=['#ffd76a','#e0bf63','#fff1b8'][i%3]}}
