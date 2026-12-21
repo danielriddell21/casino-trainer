@@ -944,7 +944,7 @@ body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold
 </div></div></div>
 
 <script>
-/* global WALLET */ // declared in the second script block
+/* global WALLET, PTPEND, PTG */ // declared in the second script block
 // Exact infinite-deck blackjack EV engine (matches 6-8 deck basic strategy for total-dependent play)
 var P0=[0,1/13,1/13,1/13,1/13,1/13,1/13,1/13,1/13,1/13,4/13];
 function probs(R,known){
@@ -1372,7 +1372,7 @@ function plcEnd(){var res=PLACE.res;PLACE=null;PATH.plc=1;for(var u=0;u<6;u++){i
 var STORM=null,SUD=null,LOCKU=0,PB={};
 function gateOff(){PTPEND=false;PTG='';ptWaitSet(false)}
 function stormStart(){xclose();$('mode').value='storm';if(NAV.g!=='bj'||NAV.v!=='prac'){NAV.g='bj';NAV.v='prac';show()}gateOff();STORM={end:Date.now()+180000,n:0,c:0,combo:0,coins:0};SUD=null;newDrill();drShow();stormTick()}
-function stormTick(){if(!STORM)return;if(NAV.g!=='bj'||NAV.v!=='prac'||PTW||!$('xmod').hidden){STORM.end+=250;setTimeout(stormTick,250);return}var left=Math.max(0,STORM.end-Date.now());dayUI();if(left<=0){stormEnd();return}setTimeout(stormTick,250)}
+function stormTick(){if(!STORM){return;}if(NAV.g!=='bj'||NAV.v!=='prac'||PTW||!$('xmod').hidden){STORM.end+=250;setTimeout(stormTick,250);return}var left=Math.max(0,STORM.end-Date.now());dayUI();if(left<=0){stormEnd();return}setTimeout(stormTick,250)}
 function stormEnd(){var s=STORM;STORM=null;var dst=dh();dst.st=Math.max(dst.st||0,s.c);dhSave();if(s.c>(PB.storm||0))celebrate();var best=PB.storm||0,nb=s.c>best;if(nb){PB.storm=s.c;ls('ct_pb',PB)}fbOn('fbw',false);
   xmod('<div class="xh">⚡ Storm over</div><p><b>'+s.c+'</b> right out of '+s.n+(nb?' · <b style="color:var(--gold)">New best!</b>':' · Best '+best)+'</p><p class="note" style="margin:0 0 12px">Coins earned: '+gbp(s.coins)+'</p><div class="row2"><button class="btn" data-k="xclose">Done</button><button class="btn pri" data-k="stormgo">Again</button></div>');
   if(s.coins)setTimeout(function(){reward(s.coins,'Storm',document.querySelector('#xmod .xb'))},300);$('mode').value='smart';newDrill();drShow();dayUI()}
@@ -1807,7 +1807,7 @@ function houseEdge(R){
 
 </script>
 <script>
-/* global DWQ, MSS */ // declared in the first script block
+/* global DWQ, MSS, PCOINS */ // declared in the first script block
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */return null}}
 function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_m ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_ck ct_day ct_dh ct_gs ct_nav ct_path ct_pb ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
@@ -2337,7 +2337,7 @@ function drShow(){ptReset();
 }
 function drUpd(){$('d_sc').textContent=DS.c+'/'+DS.n;$('d_pc').textContent=DS.n?Math.round(DS.c/DS.n*100)+'%':'-';$('d_st').textContent=DS.st;$('d_ct').textContent='£'+DS.cost.toFixed(2);ls('ct_t',DS)}
 function drAnswer(a){
-  if(DR.locked||PTW||(SUD&&SUD.lives<=0))return;DR.locked=true;
+  if(DR.locked||PTW||(SUD&&SUD.lives<=0)){return;}DR.locked=true;
   var o=DR.o,loss=o[DR.best]-o[a],close=loss<.005,ok=a===DR.best||close,up=rv(DR.d.r);
   rec(DR.p.map(function(c){return rv(c.r)}),up,a,o,DR.best);var rk0=cellKey(DR.p.map(function(c){return rv(c.r)}),up);if(rk0){RECENT.push(rk0);if(RECENT.length>6)RECENT.shift()}
   DS.n++;if(ok){DS.c++;DS.st++;DS.bs=Math.max(DS.bs||0,DS.st)}else{DS.st=0;DS.cost+=loss*10}
@@ -2643,9 +2643,9 @@ function qSpin(){
   var net=retFor(bets,n,SET.partage)-rTotal(bets),opts=[net];
   var wonOnly=0,withStake=0,p36=0;ks.forEach(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n);if(win){var p=b[0]==='n'?35:PAY[b];wonOnly+=a*p;withStake+=a*(p+1);p36+=a*(b[0]==='n'?36:p)}else{withStake-=a;p36-=a}});
   [wonOnly,withStake,p36,net+10,net-10,-net,net+2].forEach(function(v){if(opts.indexOf(v)<0&&opts.length<4)opts.push(v)});
-  var exp=ks.map(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n),p=b[0]==='n'?35:PAY[b],hb=!win&&n===0&&SET.partage&&EVEN[b];return bName(b)+': '+(win?'£'+a+' × '+p+' = +£'+a*p:hb?'half back, -£'+(a/2):'loses -£'+a)}).join('<br>');
+  var exp=ks.map(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n),p=b[0]==='n'?35:PAY[b],hb=!win&&n===0&&SET.partage&&EVEN[b];return bName(b)+': '+qRes(a,p,win,hb)}).join('<br>');
   var er=0;for(var q=0;q<=36;q++){er+=retFor(bets,q,SET.partage)}var tot=rTotal(bets),avg=tot-er/37,mx='Maths: over all 37 pockets these bets get back £'+(er/37).toFixed(2)+' of your £'+tot+' on average, a loss of £'+avg.toFixed(2)+' a spin ('+(avg/tot*100).toFixed(1)+'%).';
-  return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+(n===0?(SET.partage?'<br>Zero: even-money bets get half back; other outside bets lose.':'<br>Zero: every outside bet loses.'):''),mx:mx};}
+  return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+qZero(n),mx:mx};}
 function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':qShort(Q.html.replace(/<[^>]+>/g,''));Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
 function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
 function newQ(){PTPEND=false;ptReset();
@@ -2713,7 +2713,10 @@ function syncUI(){
   $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'fallback';$('s_sig').value=SET.sig||'off';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('zr').value=SET.partage?'1':'0';
   for(var i=0;i<4;i++){$('s_b'+i).value=SET.bots[i];$('bw'+i).hidden=i>=SET.nbots}
 }
-function rulesChanged(){if(typeof renderLookup==='function')renderLookup();var il=$('insdl');if(il){il.textContent=RULES.peek?'the dealer 2, one face down (with a 10 or Ace showing, the dealer checks it for blackjack).':'the dealer 1.'}var npo=document.querySelector('#mode option[value=nopeek]');if(npo){npo.hidden=npo.disabled=!!RULES.peek;if(RULES.peek&&$('mode').value==='nopeek'){$('mode').value='smart';if(typeof newDrill==='function'&&DR){newDrill();drShow()}}}
+function qRes(a,p,win,hb){if(win){return'£'+a+' × '+p+' = +£'+a*p}return hb?'half back, -£'+(a/2):'loses -£'+a}
+function qZero(n){if(n!==0){return''}return SET.partage?'<br>Zero: even-money bets get half back; other outside bets lose.':'<br>Zero: every outside bet loses.'}
+function npoSync(){var npo=document.querySelector('#mode option[value=nopeek]');if(!npo){return}npo.hidden=npo.disabled=!!RULES.peek;if(RULES.peek&&$('mode').value==='nopeek'){$('mode').value='smart';if(typeof newDrill==='function'&&DR){newDrill();drShow()}}}
+function rulesChanged(){if(typeof renderLookup==='function'){renderLookup();}var il=$('insdl');if(il){il.textContent=RULES.peek?'the dealer 2, one face down (with a 10 or Ace showing, the dealer checks it for blackjack).':'the dealer 1.'}npoSync();
   EDGE=houseEdge(RULES);BC={};chartDirty=true;
   $('edge').innerHTML='House edge with perfect play: <b>'+(EDGE*100).toFixed(2)+'%</b>, about '+(EDGE*1000).toFixed(0)+'p per £10 hand. Each mistake adds to that.';
   if(DR){drEval();if(!DR.locked)drShow()}
@@ -2726,7 +2729,8 @@ function rulesChanged(){if(typeof renderLookup==='function')renderLookup();var i
   SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.tiph=$('s_tiph').value;SET.ride=$('s_ride').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;hapSync();SET.snd=$('s_snd').value;SET.sig=$('s_sig').value;SET.swipe=$('s_swp').value;SET.xdrop=$('s_xdrop').value;SET.xrev=$('s_xrev').value;SET.xcol=$('s_xcol').value;if(SET.xcol==='off'&&PCOINS.length){var bank=PCOINS.reduce(function(t,c){return t+c.a},0);PCOINS=[];ls('ct_coins',PCOINS);renderCoins();reward(bank,'Coins')}SET.partage=$('zr').value==='1';
   SET.bots=[0,1,2,3].map(function(k){return $('s_b'+k).value});saveSet();syncUI();renderR();
   if(G.phase==='bet'||G.phase==='broke'){previewSeats();render()}}});
-$('mode').onchange=function(){var m=$('mode').value;if(STORM||SUD){if(STORM){stormEnd()}else{sudEnd()}if(m!=='storm'&&m!=='sudden'&&m!=='lock'){$('mode').value=m;newDrill();drShow()}return}
+function runEnd(m){if(STORM){stormEnd()}else{sudEnd()}if(m!=='storm'&&m!=='sudden'&&m!=='lock'){$('mode').value=m;newDrill();drShow()}}
+$('mode').onchange=function(){var m=$('mode').value;if(STORM||SUD){runEnd(m);return}
   if(m==='storm'){xmod('<div class="xh">⚡ Storm</div><p>3 minutes. Answer as many as you can.</p><p class="note" style="margin:0 0 12px">Right answers move on instantly. Every 5 in a row adds 5 seconds. A wrong answer costs 10 seconds.'+(PB.storm?' Best: '+PB.storm+'.':'')+'</p><div class="row2"><button class="btn" data-k="spcancel">Cancel</button><button class="btn pri" data-k="stormgo">Start</button></div>');return}
   if(m==='sudden'){xmod('<div class="xh">💀 Sudden death</div><p>No timer. 3 wrong answers and the run ends.</p>'+(PB.sudden?'<p class="note">Best run: '+PB.sudden+'</p>':'')+'<div class="row2"><button class="btn" data-k="spcancel">Cancel</button><button class="btn pri" data-k="sudgo">Start</button></div>');return}
   if(m==='lock'){lockPick();return}
@@ -2899,7 +2903,7 @@ function msPending(){var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===
 var BDAY=today();document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||today()===BDAY){return}BDAY=today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
 function bootRest(){if(DAY.wu>=today()){msPending()}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}
 if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR[k]=w[1]>0&&w[2]<3?{b:0,d:today(),n:w[0],m:w[1]}:{b:1,d:today()+1,n:w[0],m:w[1]}});ls('ct_sr',SR);ls('ct_srmig',1)}
-if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!(c.a>0)||PIECES.indexOf(c.a)<0});if(odd.length){PCOINS=PCOINS.filter(function(c){return odd.indexOf(c)<0})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
+if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=gbp(WALLET);window.PCOINS=ls('ct_coins')||[];var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!PIECES.includes(c.a)});if(odd.length){PCOINS=PCOINS.filter(function(c){return !odd.includes(c)})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
