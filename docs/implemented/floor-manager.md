@@ -4,7 +4,7 @@ Shipped: v0.7.0 as an emoji face; redrawn as eleven characters in v1.3.0. GitHub
 
 ![All managers and moods](../images/floor-managers.png)
 
-- Eleven managers in `FMD`, drawn as inline SVG by `fm(mood, px, who)`. `who` defaults to the one equipped in the shop (`SHOP.eq.fm`, default `a`).
+- Twelve managers in `FMD`, drawn as inline SVG by `fm(mood, px, who)`. `who` defaults to the one equipped in the shop (`SHOP.eq.fm`, default `a`).
 - Nine moods for every manager: happy, sad, smug, wow, wink, doubt, wince, watch, proud. The last five are drawn but not placed anywhere yet.
 - The Pit boss (`a`) is the default and the app icon (his happy face on green felt).
 - He appears in the intro and notifications popup, the streak envelope, the "stops by" tip visit, the golden-hand and coin-rain toasts, the streak-lost popup and the tip thank-you.

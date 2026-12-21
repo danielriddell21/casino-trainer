@@ -2,7 +2,7 @@
 
 Shipped: v0.2.0 (hint levels), extended through v1.2.0.
 
-- Play modes: Coach (hints and mistake checks), Score (silent grade), Clean (nothing). The switch lives in the header as the 💡 icon (v1.1.0); a second tap closes its menu (v1.1.2).
+- Play modes: Coach (hints and mistake checks), Score (silent grade), Clean (nothing). The switch lives in the header as the 📖 icon (v1.1.0); a second tap closes its menu (v1.1.2).
 - Hint detail Short, Why or Maths, in both games and the payout quiz (roulette since v1.1.0).
 - Mistake check panel: "Keep stand / Use hit".
 - Big-bet panel in Coach mode when the table holds more than 10% of the pot: "Keep bet / Lower it" (v1.1.0). Stake advice is about 5% a hand or spin.
