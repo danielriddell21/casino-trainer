@@ -1080,10 +1080,10 @@ function haptic(kind){
   function add(el){if(el.__hp||el instanceof SVGElement||el.tagName==='SELECT'||el.tagName==='INPUT')return;el.__hp=1;
     if(getComputedStyle(el).position==='static')el.style.position='relative';
     var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l)}
-  function off(){if(typeof SET!=='undefined')return SET.hap==='off';try{var s=JSON.parse(localStorage.getItem('ct_set'));return!!s&&s.hap==='off'}catch(e){return false}}
-  function scan(root){if(off())return;if(root.matches&&root.matches('[data-k]'))add(root);if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
+  function off(){if(window.SET){return window.SET.hap==='off';}try{var s=JSON.parse(localStorage.getItem('ct_set'));return!!s&&s.hap==='off'}catch(e){/* no saved settings yet: haptics stay on */return false}}
+  function scan(root){if(off()){return;}if(root.matches&&root.matches('[data-k]')){add(root);}if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n)})})}).observe(document.body,{childList:true,subtree:true});
-  window.hapSync=function(){if(off()){document.querySelectorAll('.hpl').forEach(function(l){if(l.parentNode)l.parentNode.__hp=0;l.remove()});return}scan(document.body);add(document.getElementById('wov'))};hapSync();
+  window.hapSync=function(){if(off()){document.querySelectorAll('.hpl').forEach(function(l){if(l.parentNode){l.parentNode.__hp=0;}l.remove()});return}scan(document.body);add(document.getElementById('wov'))};hapSync();
 })();
 var PCOINS=[];
 function coinPos(){var best=null,bd=-1;for(var i=0;i<14;i++){var l=Math.random()<.5,p={x:l?6+Math.random()*14:80+Math.random()*14,y:12+Math.random()*72},d=PCOINS.reduce(function(m,c){return Math.min(m,Math.hypot(c.x-p.x,(c.y-p.y)*.6))},99);if(d>bd){bd=d;best=p}if(d>14)break}return best}
@@ -1324,7 +1324,7 @@ function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBou
   c.addEventListener('pointerdown',function(e){down=true;c.setPointerCapture(e.pointerId);at(e)});c.addEventListener('pointermove',function(e){if(down)at(e)});c.addEventListener('pointerup',function(){down=false;check()})}
 function wheelSpin(btn){var seg=[50,75,100,60,150,80,120,90],k=rnd(8),sv=$('mwsv');btn.disabled=true;var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
   setTimeout(function(){haptic('big');btn.outerHTML='<button class="btn pri" data-k="mscol" data-v="'+seg[k]+'" style="width:100%;margin-top:12px">Collect £'+seg[k]+'</button>'},dur*1000+100)}
-function wspd(s){return SET.anim==='off'?0:SET.anim==='fast'?s/2:s}
+function wspd(s){if(SET.anim==='off'){return 0}return SET.anim==='fast'?s/2:s}
 var UNITS=[
  {n:'Stiff hands',r:['Dealer 2–6: stand on 13–16. They have to hit and often bust.','Dealer 7–A: hit 13–16 until you reach 17.','Always stand on hard 17 or more.'],k:function(){return ks(['H13','H14','H15','H16','H17'])}},
  {n:'Twelves',r:['12 vs 4, 5, 6: stand.','12 vs 2 or 3: hit. Only a 10-card busts you.','12 vs 7–A: hit.'],k:function(){return ks(['H12'])}},
@@ -1564,7 +1564,7 @@ function dailyWheel(){DAY.dw=today();saveDay();var seg=DWP.map(function(x){retur
 var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');btn.disabled=true;
   var off=0;if(v<5&&Math.random()<.4){var nb=[(k+1)%8,(k+7)%8],big=nb.filter(function(j){return DWP[j][0]>=10})[0];if(big!==undefined)off=(big===(k+1)%8?-1:1)*19}
   var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=wspd(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
-  setTimeout(function(){haptic(v>=10?'big':'good');if(v>=10)celebrate(true);btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+(v>=25?' 🎉':off?' <small class="note">so close…</small>':'')+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'},dur*1000+100)}
+  setTimeout(function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+dwTag(v,off)+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'},dur*1000+100)}
 /* ---------- random events ---------- */
 var GOLD=false,HOT=0,EVCD=8,EVN=0;
 var EVW=0;function evCheck(ok){if(!ok){EVW++;return}var ch=.08+Math.min(4,EVW)*.05;EVW=0;if(!warmed()||STORM||UNIT||PLACE||WARM){return}EVN++;if(EVN<EVCD||Math.random()>ch){return}EVN=0;var r=rnd(4);
@@ -1703,7 +1703,8 @@ function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(
 function pxOut(){var c=pxCode();xmod('<div class="xh">Your progress code</div><p class="note" style="margin:0 0 8px">Copy all of it, then paste it in the other copy of the app (⚙ → Move my progress → Paste).</p><textarea id="pxt" readonly style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)">'+c+'</textarea><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Close</button><button class="btn pri" data-k="pxcopy">Copy</button></div>');var t=$('pxt');t.focus();t.select()}
 function pxCopy(){var t=$('pxt'),b=document.querySelector('[data-k=pxcopy]');t.select();var ok=function(){b.textContent='Copied ✓'};try{navigator.clipboard.writeText(t.value).then(ok,function(){document.execCommand('copy')&&ok()})}catch(e){try{document.execCommand('copy')&&ok()}catch(_){}}}
 function pxIn(){xmod('<div class="xh">Paste progress code</div><p class="note" style="margin:0 0 8px">This replaces everything here with the progress from the code.</p><textarea id="pxt" placeholder="CT1.…" style="width:100%;height:110px;font:11px/1.3 monospace;border-radius:10px;padding:8px;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line)"></textarea><p id="pxe" class="note" style="color:var(--red);margin:6px 0 0" hidden>That code doesn\'t look right. Copy it again.</p><div class="row2" style="margin-top:10px"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="pxload">Load</button></div>')}
-function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(v.indexOf('CT1.')!==0)throw 0;o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)}))throw 0}catch(e){$('pxe').hidden=false;return}
+function dwTag(v,off){if(v>=25){return' 🎉'}return off?' <small class="note">so close…</small>':''}
+function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(!v.startsWith('CT1.')){throw new Error('not a progress code')}o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)})){throw new Error('no progress in code')}}catch{/* bad code: show the error */$('pxe').hidden=false;return}
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0)localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(k.indexOf('ct_')===0&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
@@ -1790,7 +1791,8 @@ function houseEdge(R){
 </script>
 <script>
 var $=function(i){return document.getElementById(i)};
-function ls(k,v){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&(' ct_bdg ct_coins ct_fmu ct_m ct_rh ct_shu '.indexOf(' '+k+' ')>=0?!Array.isArray(x):' ct_ck ct_day ct_dh ct_gs ct_nav ct_path ct_pb ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.indexOf(' '+k+' ')>=0&&(typeof x!=='object'||Array.isArray(x))))return null;return x}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function ls(k,v){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */return null}}
+function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_m ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_ck ct_day ct_dh ct_gs ct_nav ct_path ct_pb ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
 function rnd(n){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 var RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','♦','♣'];
 function rv(r){return r==='A'?1:(r==='J'||r==='Q'||r==='K')?10:+r}
@@ -2639,7 +2641,7 @@ function newQ(){PTPEND=false;ptReset();
 }
 function qOk(){var m=coinMult()*evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+'+pTxt(ptAmt(pr(RQ.st%5===0?12:2)*evMult()))+(m>1?' (×'+m+')':'')+'</span> '}
 function qBad(){return'<b class="b">✗ It\'s '+(Q.kp?'£':'')+Q.ans+'.</b> '}
-function qExp(){return SET.detail==='short'?'':'<div class="note" style="color:var(--ink)">'+Q.exp+(SET.detail==='maths'?'<br><small>'+(Q.mx||'Maths: 37 pockets, but every bet pays as if there were 36. Each £1 comes back as 36/37 = 97.3p on average: a 2.7% house edge.')+'</small>':'')+'</div>'}
+function qExp(){if(SET.detail==='short'){return''}var mx=SET.detail==='maths'?'<br><small>'+(Q.mx||'Maths: 37 pockets, but every bet pays as if there were 36. Each £1 comes back as 36/37 = 97.3p on average: a 2.7% house edge.')+'</small>':'';return'<div class="note" style="color:var(--ink)">'+Q.exp+mx+'</div>'}
 function hdet(a,b,c){var d=SET.detail||'why';return a+(d==='short'?'':' '+b)+(d==='maths'?' '+c:'')}
 function qAnswer(v,btn){
   if(Q.done)return;Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok)tc[1]++;var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=dh();dq.qn++;if(ok)dq.qc++;dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else RQ.st=0;
