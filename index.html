@@ -443,6 +443,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 .scr{position:relative;height:96px;border-radius:12px;overflow:hidden;background:#123d29;border:2px dashed var(--gold)}
 .scr .sv{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;font-weight:900;font-size:22px;color:var(--gold)}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.slm{position:relative;margin:4px auto 0;width:268px;padding:10px 34px 12px 10px;border-radius:16px;background:linear-gradient(#3a0d14,#1c0609);border:3px solid #e0bf63;box-shadow:0 8px 20px rgba(0,0,0,.6),inset 0 0 0 2px #7a5a12}.slt{text-align:center;font:900 13px Georgia,serif;letter-spacing:3px;color:#ffd76a;margin:0 0 7px;text-shadow:0 0 6px rgba(255,200,80,.6)}.slw{position:relative;display:flex;gap:6px;padding:6px;border-radius:10px;background:#0c0c0e;box-shadow:inset 0 3px 8px #000}.slw::after{content:'';position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:rgba(224,60,60,.85);box-shadow:0 0 6px #e03c3c;pointer-events:none}.slw.won::after{background:#ffd76a;box-shadow:0 0 10px #ffd76a}.slr{flex:1;height:138px;overflow:hidden;border-radius:6px;background:linear-gradient(#bdb6a4,#fffdf6 30%,#fffdf6 70%,#bdb6a4)}.sls>i{display:grid;place-items:center;height:46px;font-style:normal;font:900 30px Georgia,serif}.sls{will-change:transform}.sls .s7{color:#c8202f;-webkit-text-stroke:1.5px #7a5a12}.sls .sr{color:#c8202f}.sls .sb{color:#1b1b20}.slv{position:absolute;right:6px;top:22px;width:22px;height:104px;transform-origin:50% 100%;transition:transform .25s}.slv::before{content:'';position:absolute;left:8px;top:14px;bottom:0;width:6px;border-radius:3px;background:linear-gradient(90deg,#999,#eee,#999)}.slv::after{content:'';position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#c8202f 60%,#6a0d15)}.slv.dn{transform:scaleY(-.55)}.slr.wf{animation:slwf .5s ease-in-out 3}@keyframes slwf{50%{background:linear-gradient(#e0bf63,#fff6cf 30%,#fff6cf 70%,#e0bf63)}}
 .gfelt{height:150px;border-radius:14px;background:radial-gradient(circle at 50% 30%,#1e6d48,#0f4129);display:grid;place-items:center;overflow:hidden}
 .gfm{display:inline-flex;mix-blend-mode:multiply;filter:grayscale(1) contrast(.9) brightness(1.25) drop-shadow(1px 1px 0 #fff6cf) drop-shadow(-1px -1px 0 rgba(120,80,8,.7))}.gchip:not(.gflp)::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 38%,rgba(255,252,230,.8) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:150% 0;mix-blend-mode:screen;pointer-events:none;animation:glint 2.6s ease-in-out .9s infinite}.gchip:not(.gflp)::before{content:'✦';position:absolute;top:13%;left:24%;z-index:1;color:#fffbe6;font:19px/1 system-ui;text-shadow:0 0 8px #fff,0 0 2px #fff;opacity:0;pointer-events:none;animation:twink 2.6s ease-in-out 1.9s infinite}@keyframes glint{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}@keyframes twink{0%,100%{opacity:0;transform:scale(.3) rotate(0)}12%{opacity:1;transform:scale(1) rotate(45deg)}26%{opacity:0;transform:scale(.3) rotate(90deg)}}@media (prefers-reduced-motion:reduce){.gchip::after,.gchip::before{animation:none!important;opacity:0}.gchip,.gchip.gflp{animation:none}}.noanim .gchip::after,.noanim .gchip::before{animation:none!important;opacity:0}
 .gchip.gflp{animation:gflip calc(.5s*var(--spd)) ease-in-out both}@keyframes gflip{50%{transform:rotateY(90deg)}to{transform:rotateY(0)}}
@@ -828,6 +829,7 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 .sg label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 /* Landscape (v1.5.0): tabs in the header, table on the left with the chip rail inside it, stats and buttons on the right. Landscape only: portrait is locked by tests/portrait.mjs. Big screens zoom .wrap and .nav (lzoom); body-level tips and panels stay unzoomed so their positions still match */
 @media (orientation:landscape){
+.slt{display:none}.slr{height:102px}.sls>i{height:34px;font-size:24px}.sls .fm{width:28px!important;height:28px!important}.slv{top:8px;height:86px}.slm{padding-top:8px}
 :root{--r:clamp(170px,21vw,240px)}
 .cmod{padding:8px}.cmod>div,.cmod>dialog{max-height:calc((100dvh - 16px) / var(--zt,1));overflow-y:auto}.mwh{width:min(210px,calc(100dvh - 210px));height:min(210px,calc(100dvh - 210px))}.crack{font-size:40px;line-height:1.1}.sadm{line-height:0}.sadm svg{width:32px!important;height:48px!important}.cmod .xh{font-size:17px}
 .nav{top:calc(8px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:40px;padding:3px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px}
@@ -1112,7 +1114,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.7.1';
+var APPV='1.7.2';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -1597,13 +1599,34 @@ var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i
 /* ---------- random events ---------- */
 var GOLD=false,HOT=0,EVCD=8,EVN=0;
 var EVW=0;function evCheck(ok){if(!ok){EVW++;return}var ch=.08+Math.min(4,EVW)*.05;EVW=0;if(!warmed()||STORM||UNIT||PLACE||WARM||DAY.wu<today()){return}EVN++;if(EVN<EVCD||Math.random()>ch){return}EVN=0;var r=rnd(4);
-  setTimeout(function(){if(r===0)coinRain();else if(r===1){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(r===2){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else pitTip()},700)}
+  setTimeout(function(){if(r===0)coinRain();else if(r===1){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(r===2){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else slotShow()},700)}
 function evToast(t){var e=document.createElement('div');e.className='dtoast fmt';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=fmToast(t);document.body.appendChild(e);dtStack(e);setTimeout(function(){e.remove()},2800);haptic('good')}
 function evMult(){var m=1;if(GOLD)m*=5;if(HOT>0)m*=2;return m}
 var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now()-T0>=5*60000}
 function evUse(ok){SESSN++;if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
-var TIPS=['Sit at third base (last seat) to see more cards before you act. It doesn\'t change the odds, but it gives you time to think.','Ask the dealer to explain anything. They\'d rather you ask than slow the game with a mistake.','Set a stop-win as well as a stop-loss. Leaving while up is the only way to keep a win.','If a table is fast, it\'s fine to say "one moment". Speed only costs you money.','Never put more chips on after the cards are dealt, except to double or split.','Colour up before you cash out: swap small chips for big ones at the table.','Free drinks slow your decisions. One drink max at the table.','Write your plan down before you play: budget, bet size, stop points.'];
-function pitTip(){var a=pr(3);xauto('<div class="fmhd">'+fm('happy',64)+'</div><div class="xh" style="text-align:center">The floor manager stops by</div><p>'+TIPS[rnd(TIPS.length)]+'</p><button class="btn pri" data-k="mscol" data-v="'+a+'" style="width:100%">Thanks (+£'+a+')</button>')}
+/* floor manager's slot machine: the prize is drawn first, the reels are set to show it; 40% of small results stage a near miss on 7s */
+var SLP=[['mix',.25,22],['mix',.5,18],['mix',1,15],['pair',3,33],['three',10,9],['777',25,3]],SLM=null;
+function slSym(k){var w=fmEq();if(k==='7')return'<b class="s7">7</b>';if(k.charAt(0)==='f'){var m=k.split(':');return fmFace(m[1],38,m[2]||w)}return'<b class="'+('♥♦'.includes(k)?'sr':'sb')+'">'+k+'</b>'}
+function slBase(){var w=fmEq(),o=['j','g','b','h'].filter(function(x){return x!==w})[0];return['7','♠','♥','♦','♣','f:happy:'+w,'f:wow:'+o]}
+function slOut(){var r=Math.random()*100,k=0;for(;k<SLP.length-1;k++){r-=SLP[k][2];if(r<0)break}var p=SLP[k],B=slBase(),nb=B.slice(1),a=nb[rnd(nb.length)],line,near=false;
+  if(p[0]==='777'){line=['7','7','7']}else if(p[0]==='three'){line=[a,a,a]}else if(p[0]==='pair'){near=Math.random()<.4;if(near){line=['7','7','f:wink:'+fmEq()]}else{var b=nb.filter(function(x){return x!==a})[rnd(nb.length-1)];line=[a,a,b];line.splice(rnd(3),0,line.pop())}}
+  else{line=[];var pool=B.slice();for(var i=0;i<3;i++){line.push(pool.splice(rnd(pool.length),1)[0])}}
+  return{t:p[0],v:p[1],line:line,near:near}}
+function slStrip(fin,n,near){var B=slBase(),c=[];for(var i=0;i<n;i++){c.push(B[rnd(B.length)])}c[0]=B[1+rnd(4)];c[1]=fin;c[2]=near?'7':B[1+rnd(4)];return c}
+function slAmt(v,paid){var m=paid?1:coinMult();return Math.max(.25,Math.round(v*m*4)/4)}
+function slotShow(){SLM={paid:0};MSLAB='Slot';xauto('<div class="fmsay" id="slsay">'+fm('happy',76)+'<div class="fmb"><div class="xh">One on the house</div><p style="margin:0">Fancy a free pull?</p></div></div>'+slBox()+'<div id="slres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><small class="note">Three 7s pay '+gbp(slAmt(25))+'</small></p><button class="btn pri" data-k="slpull" style="width:100%">Pull</button></div>')}
+function slBox(){var B=slBase();return'<div class="slm"><div class="slt">★ LUCKY 7s ★</div><div class="slw" id="slw">'+[0,1,2].map(function(i){return'<div class="slr"><div class="sls">'+[B[1+i],B[(i+5)%7],B[2+i]].map(function(k){return'<i>'+slSym(k)+'</i>'}).join('')+'</div></div>'}).join('')+'</div><button class="slv" data-k="slpull" aria-label="Pull the lever"></button></div>'}
+function slPull(){if(!SLM||SLM.on)return;SLM.on=1;var o=slOut(),lv=document.querySelector('#xmod .slv'),rs=$('slres');SLM.o=o;if(rs){rs.lastChild.outerHTML='<button class="btn pri" style="width:100%" disabled>Good luck…</button>'}if(lv){lv.classList.add('dn');setTimeout(function(){lv.classList.remove('dn')},300)}haptic('tap');sfx('chip');
+  var reels=document.querySelectorAll('#slw .slr'),last=0,h=reels[0].firstChild.firstChild.offsetHeight||46;reels.forEach(function(r,i){var slow=o.near&&i===2,n=18+i*6+(slow?8:0),c=slStrip(o.line[i],n,slow),st=r.firstChild,d=wspd(slow?3.6:1.1+i*.45);
+    st.innerHTML=c.map(function(k){return'<i>'+slSym(k)+'</i>'}).join('');st.style.transition='none';st.style.transform='translateY('+(-(n-3)*h)+'px)';st.offsetHeight;
+    st.style.transition=d?'transform '+d+'s '+(slow?'cubic-bezier(.1,.6,.05,1)':'cubic-bezier(.2,.75,.25,1.02)'):'none';st.style.transform='translateY(0)';last=Math.max(last,d);setTimeout(function(){haptic('tick');sfx('tap')},d*1000)});
+  setTimeout(slDone,last*1000+150)}
+function slDone(){var o=SLM.o,v=slAmt(o.v,SLM.paid),w=$('slw'),say=$('slsay'),big=o.t==='777'||o.t==='three';SLM.on=0;if(!w)return;
+  if(o.t!=='mix'){w.classList.add('won');w.querySelectorAll('.slr').forEach(function(r,i){if(o.t!=='pair'||o.line[i]===o.line.filter(function(x,j,a){return a.indexOf(x)!==j})[0])r.classList.add('wf')})}
+  var hd=o.near?['wink','So close…','Two sevens. The third one just rolled by.']:o.t==='777'?['wow','Jackpot!','Three sevens. Don\'t get used to it.']:o.t==='three'?['wow','Three of a kind!','Not bad at all.']:o.t==='pair'?['happy','A pair','Small win.']:['wink','No line','Have a little something anyway.'];
+  if(say){say.outerHTML='<div class="fmsay" id="slsay">'+fm(hd[0],76)+'<div class="fmb"><div class="xh">'+hd[1]+'</div><p style="margin:0">'+hd[2]+'</p></div></div>'}
+  haptic(big?'big':'good');if(big){celebrate(true)}
+  $('slres').innerHTML='<p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+gbp(v)+'</b>'+(o.near?' <small class="note">so close…</small>':'')+'</p><div class="row2"><button class="btn" data-k="slre">Pull again £5</button><button class="btn pri" data-k="mscol" data-v="'+v+'">Collect</button></div>'}
 function coinRain(cv){cv=cv||pr(1);if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(10*cv,'Coin rain');evToast(fm('wow',22)+' Coin rain! '+gbp(10*cv)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
   evToast(fm('wow',22)+' Coin rain! Tap the coins');for(var i=0;i<14;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';c.style.animationDelay=(Math.random()*2.2)+'s';c.style.animationDuration=(1.6+Math.random()*.8)+'s';L.appendChild(c)}
   RAIN={add:function(el){got++;el.remove();WALLET+=cv;saveW();haptic('coin')}};setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},4200)}
@@ -2903,6 +2926,8 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'dwre':if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();var dr=$('dwres');dr.outerHTML='<div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip" disabled>Skip</button><button class="btn pri" data-k="dwspin" id="dwsb">Spin</button></div>';dwSpin($('dwsb'));break;
     case'srep':streakRepair();break;
     case'wbgo':DAY.dbl=Date.now()+10*60000;saveDay();xclose();dayUI();evToast('2× coins for 10 minutes. Go!');NAV.v='prac';show();break;
+    case'slpull':slPull();break;
+    case'slre':if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();SLM.paid=1;slPull();break;
     case'dwcol':DAY.dw=today();DWQ=false;saveDay();reward(+v,'Daily spin',b);xclose();break;
     case'dwskip':DAY.dw=today();DWQ=false;saveDay();xclose();break;
     case'rain':if(RAIN)RAIN.add(b);break;

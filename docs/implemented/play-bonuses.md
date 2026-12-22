@@ -8,4 +8,4 @@ Shipped: v1.5.3.
 - Bonuses never pay back more than 40% of what the house edge has taken in Play (`EVP.e` grows by 40% of stake × edge each round; a bonus spends it, and a prize too big for it steps down the curve). Playing still costs on average, so the coach's "zero is how the house wins" stays true.
 - The heading follows what happened: "Rough run?" only after 3+ losses in a row, otherwise a neutral "One from the house" (or the win streak, up-and-down or big-win line).
 - A casino trick (comps that keep you playing): listed under the tricks in `AGENTS.md`. Only practice chips, and the odds of the games don't change.
-- Practice random events (coin rain, golden hand, hot streak, floor manager tip) get more likely after wrong answers.
+- Practice random events (coin rain, golden hand, hot streak, floor manager's slot machine) get more likely after wrong answers.
