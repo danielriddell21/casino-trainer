@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step), served by GitHub Pages from the `trunk` branch root. A copy also lives as a claude.ai artifact.
+A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
 
 ## Ground rules
 
@@ -10,28 +10,11 @@ A blackjack and roulette trainer for iPhone. One static page (`index.html`, no b
 - The version shown at the bottom of Settings is `APPV` in `index.html`: bump it with each release.
 - Don't reformat `index.html`. It is dense on purpose: make small, exact edits.
 - Never commit secrets. The VAPID private key lives only in Cloudflare.
-- Ask before anything outward-facing: pushing, releases, publishing the artifact, Cloudflare changes.
+- Ask before anything outward-facing: pushing, releases, Cloudflare changes.
 
 ## Feature docs
 
 Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipping one, add or move its file in `docs/implemented/` with the version. Reasons behind the standing rules are in `docs/decisions/`.
-
-## Two copies of the app
-
-| Change | GitHub Pages | claude.ai artifact |
-|---|---|---|
-| Game rules, coaching, hints, drills | Yes | Yes |
-| UI, layout, wording, sounds, haptics | Yes | Yes |
-| Bug fixes and SonarQube fixes | Yes | Yes, where the code exists |
-| Push notifications, `PUSHCFG`, `?n=` links, the "Stay in the game" popup | Yes | No |
-| Floor managers (`FMD`, the shop's Floor manager tab, unlock popups) | Yes | No, it keeps the original face |
-| Shop unlocks (`SHOPU`, locked items, unlock popups) | Yes | No, it keeps buy-anything shopping |
-| Service worker (`sw.js`), manifest, icons, Home Screen tags | Yes | No |
-| Landscape layout (the `@media (orientation:landscape)` block, `lzoom()`) | Yes | No, it stays portrait |
-| Cloudflare Worker (`worker/`) | Yes | No |
-| `claude:search` meta tag | No | Yes, keep it |
-
-The artifact has drifted from the repo. Patch it by matching content, never by line number or by pasting the whole file. After publishing, check it loads and plays.
 
 ## App map
 
