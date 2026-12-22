@@ -17,6 +17,6 @@ Shipped: Play bonuses in v1.5.3, Practice events in the daily loop, one shared s
 - How often, in simulation: £10 blackjack every 24 hands in Coach mode (19 without), £10 roulette every 22 spins (16), £2 roulette about every 39. Practice every 27 answers at 60% right, 16 at 80%, 11 at 95%.
 - The heading follows what happened: "Rough run?" only after 3+ losses in a row, "On a roll!" after 3+ wins, otherwise a neutral "One from the house".
 - The scratch card hides its prize until scratched. The gold chip shows the equipped floor manager's face, flips over when tapped, and a second tap cashes it in.
-- Coin rain (v1.7.3, landing fixed in v1.7.4): tap or swipe to grab; a finger grabs any coin within 30px, and coins land at the bottom of the screen and pile up for about 2 seconds before fading.
+- Coin rain (v1.7.3, landing fixed in v1.7.4): tap or swipe to grab; a finger grabs any coin within 30px, and coins land at the bottom of the screen. Each one vanishes half a second after it lands (v1.7.5).
 - The daily spin, streak rewards (their wheel still pays £50 to £150) and flash sales are separate.
 - A casino trick (comps that keep you playing): listed under the tricks in `AGENTS.md`. Only practice chips, and the odds of the games don't change.
