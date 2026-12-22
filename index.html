@@ -82,7 +82,7 @@ body[data-scoin=rose] .rcoin{filter:sepia(.3) saturate(1.4) hue-rotate(-18deg)}
 body[data-scoin=ancient] .rcoin{filter:sepia(.6) brightness(.82) contrast(.92)}
 body[data-scoin=silver] .pcoin,body[data-scoin=silver] .flyk{filter:saturate(.55) brightness(1.1)}body[data-scoin=rose] .pcoin,body[data-scoin=rose] .flyk{filter:sepia(.3) saturate(1.4) hue-rotate(-18deg)}body[data-scoin=ancient] .pcoin,body[data-scoin=ancient] .flyk{filter:sepia(.6) brightness(.82) contrast(.92)}
 .chips.tipon,.rchips.tipon{gap:4px!important}.chips.tipon button:not(.tipk),.rchips.tipon .rch{width:34px;height:34px;min-width:34px;font-size:10px!important}
-.chips .tipk,.rchips .tipk{display:flex;align-items:center;width:auto;height:auto;min-width:0;padding:0;margin-right:2px;border:0;border-radius:0;background:none;box-shadow:none;opacity:1!important;aspect-ratio:auto;flex:none;cursor:pointer}
+.bchips .chips button.tipk,.rchips .tipk{display:flex;align-items:center;width:auto;height:auto;min-width:0;padding:0;margin-right:2px;border:0!important;border-radius:0;background:none;box-shadow:none!important;opacity:1!important;aspect-ratio:auto;flex:none;cursor:pointer}
 .tipk i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 7px/1 system-ui;font-style:normal;color:#3b1d08;background:radial-gradient(circle at 35% 30%,#f2c49a,#c07a45 55%,#7c4320);box-shadow:inset 0 0 0 2px #0003,0 1px 3px #0009;margin-left:-6px}
 .tipk i:first-child{margin-left:0}.tipk i.m50{width:26px;height:26px;font-size:8px}
 body[data-scoin=silver] .tipk i{filter:saturate(.55) brightness(1.1)}body[data-scoin=rose] .tipk i{filter:sepia(.3) saturate(1.4) hue-rotate(-18deg)}body[data-scoin=ancient] .tipk i{filter:sepia(.6) brightness(.82) contrast(.92)}
@@ -1113,7 +1113,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.7.4';
+var APPV='1.7.5';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
