@@ -1113,7 +1113,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.7.5';
+var APPV='1.7.6';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -2269,10 +2269,10 @@ async function dealerPlay(){
 function review(){
   if(SET.level==='clean')return'';
   if(!G.log.length)return'<div class="note">No decisions to grade this hand.</div>';
-  var bad=G.log.filter(function(d){return d.side||(d.behind?d.type!=='pro':!d.ok)}).length;
-  return'<div style="margin-top:8px"><b class="'+(bad?'b':'g')+'">Your play: '+(bad?bad+' mistake'+(bad>1?'s':''):'perfect ✓')+'</b></div><div class="note" style="color:var(--ink)">'+G.log.map(function(d){if(d.behind||d.side)d.ok=d.behind&&d.type==='pro';
+  var gl=G.log.filter(function(d){return!d.side}),bad=gl.filter(function(d){return d.behind?d.type!=='pro':!d.ok}).length;
+  return(gl.length?'<div style="margin-top:8px"><b class="'+(bad?'b':'g')+'">Your play: '+(bad?bad+' mistake'+(bad>1?'s':''):'perfect ✓')+'</b></div>':'<div class="note">No decisions to grade this hand.</div>')+'<div class="note" style="color:var(--ink)">'+G.log.map(function(d){if(d.behind)d.ok=d.type==='pro';
     if(d.ins)return d.ok?'✓ Declined insurance':'✗ Took insurance (costs ~'+gbp(Math.round(d.loss*100)/100)+' on average)';
-    if(d.side)return'✗ '+d.side+' side bet £'+d.amt+(d.edge?' (costs ~'+Math.round(d.edge*1000)/10+'%, '+gbp(Math.round(d.amt*d.edge*100)/100)+' on average)':' (jackpot-style bet: most of your £5 is gone on average)');
+    if(d.side)return'• '+d.side+' side bet £'+d.amt+(d.edge?' (costs ~'+Math.round(d.edge*1000)/10+'%, '+gbp(Math.round(d.amt*d.edge*100)/100)+' on average)':' (jackpot-style bet: most of your £5 is gone on average)');
     if(d.behind)return(d.type==='pro'?'✓ Played behind '+d.behind+' (perfect player, same odds as your own hand)':'✗ Played behind '+d.behind+' ('+BOTT[d.type].toLowerCase()+': their mistakes cost you)');
     return(d.ok?'✓ ':'✗ ')+NAME[d.a]+' on '+d.cards+' vs '+upName(d.up)+(d.ok?'':' · best was <b>'+NAME[d.bst]+'</b> (costs ~'+gbp(Math.round(d.loss*100)/100)+')');
   }).join('<br>')+'</div>';
