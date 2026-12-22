@@ -9,3 +9,4 @@ Shipped: v1.5.3.
 - The heading follows what happened: "Rough run?" only after 3+ losses in a row, otherwise a neutral "One from the house" (or the win streak, up-and-down or big-win line).
 - A casino trick (comps that keep you playing): listed under the tricks in `AGENTS.md`. Only practice chips, and the odds of the games don't change.
 - Practice random events (coin rain, golden hand, hot streak, floor manager's slot machine) get more likely after wrong answers.
+- Coin rain (v1.7.3): tap or swipe to grab; a finger grabs any coin within 30px, and coins that reach the bottom pile up for about 2 seconds before fading.
