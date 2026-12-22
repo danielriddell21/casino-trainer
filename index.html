@@ -480,8 +480,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 .fmsw i{position:absolute;font-style:normal;font-size:18px}.sws1.tt{display:grid;place-items:center;background:rgba(0,0,0,.3);font-weight:900;color:var(--gold)}
 .cfx{position:fixed;z-index:90;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:cfx 1.4s cubic-bezier(.2,.7,.4,1) forwards}.cfx.flames{width:7px;height:11px;border-radius:50% 50% 40% 40%;box-shadow:0 0 8px currentColor}.cfx.goldrain{width:6px;height:9px;border-radius:2px;box-shadow:0 0 6px #ffd76a}.cfx.sparks{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px #ffd76a}.cfx.fireworks{width:5px;height:5px;border-radius:50%;box-shadow:0 0 6px currentColor}
 @keyframes cfx{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-.rainl{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;transition:opacity .4s}.rainl.out{opacity:0;pointer-events:none}.rcoin{position:absolute;top:-40px;width:36px;height:36px;border-radius:50%;border:0;pointer-events:auto;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 2px #b8922e,0 3px 6px rgba(0,0,0,.5);animation:rfall 2s cubic-bezier(.45,0,.9,.6) forwards}.rcoin::after{content:'';position:absolute;inset:-12px;border-radius:50%}
-@keyframes rfall{to{transform:translateY(var(--ly,calc(100vh + 80px))) rotate(360deg)}}
+.rainl{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;transition:opacity .4s}.rainl.out{opacity:0;pointer-events:none}.rcoin{position:absolute;top:-40px;width:36px;height:36px;border-radius:50%;border:0;pointer-events:auto;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 2px #b8922e,0 3px 6px rgba(0,0,0,.5);}.rcoin::after{content:'';position:absolute;inset:-12px;border-radius:50%}
 .dtbl.golden{box-shadow:inset 0 0 0 4px #ffd76a,0 0 22px rgba(255,215,106,.6)!important}
 .rbn{position:fixed;left:10px;right:10px;top:12px;z-index:75;padding:12px 14px;border-radius:14px;border:1px solid #ffb547;background:rgba(40,20,0,.95);color:#ffd38a;font-size:14px;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.6);animation:dtin .3s ease-out;transition:opacity .4s}.rbn.out{opacity:0}
 .dyd{font-size:11px;color:var(--mut);font-weight:700}.dhot{font-weight:900;font-size:12px;color:#ff9b4a}
@@ -1114,7 +1113,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
 var STAB='table',SROPEN=false;
-var APPV='1.7.3';
+var APPV='1.7.4';
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -1628,7 +1627,7 @@ function slDone(){var o=SLM.o,v=slAmt(o.v,SLM.paid),w=$('slw'),say=$('slsay'),bi
   haptic(big?'big':'good');if(big){celebrate(true)}
   $('slres').innerHTML='<p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+gbp(v)+'</b>'+(o.near?' <small class="note">so close…</small>':'')+'</p><div class="row2"><button class="btn" data-k="slre">Pull again £5</button><button class="btn pri" data-k="mscol" data-v="'+v+'">Collect</button></div>'}
 function coinRain(cv){cv=cv||pr(1);if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(10*cv,'Coin rain');evToast(fm('wow',22)+' Coin rain! '+gbp(10*cv)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
-  evToast(fm('wow',22)+' Coin rain! Tap or swipe the coins');var nb=document.querySelector('.nav'),nt=nb?nb.getBoundingClientRect().top:innerHeight,fl=(nt<innerHeight/2?innerHeight:nt)-30;for(var i=0;i<14;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';c.style.animationDelay=(Math.random()*2.2)+'s';c.style.animationDuration=(1.6+Math.random()*.8)+'s';c.style.setProperty('--ly',(fl-Math.random()*44)+'px');L.appendChild(c)}
+  evToast(fm('wow',22)+' Coin rain! Tap or swipe the coins');var fl=L.getBoundingClientRect().height+4;for(var i=0;i<14;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';L.appendChild(c);c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY('+Math.round(fl-Math.random()*40)+'px) rotate(360deg)'}],{duration:1600+Math.random()*800,delay:Math.random()*2200,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'})}
   RAIN={add:function(el){if(!el.isConnected)return;got++;el.remove();WALLET+=cv;saveW();haptic('coin')}};rainSweep(L);setTimeout(function(){L.classList.add('out')},6200);setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},6600)}
 /* a finger anywhere on the rain layer grabs every coin within 30px of it, so a swipe sweeps them up */
 function rainSweep(L){var on=false;function hit(e){if(!RAIN)return;L.querySelectorAll('.rcoin').forEach(function(c){var r=c.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);if(dx*dx+dy*dy<900){RAIN.add(c)}})}
