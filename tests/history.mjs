@@ -1,0 +1,150 @@
+// Play history: real hands and spins are saved with the right net, practice is not, old rounds drop off,
+// and the screen fits. Run: node --test tests/history.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
+// Served over http: Chromium can lose file:// storage on a reload
+const server = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); } else { r.statusCode = 404; r.end(); } });
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+test.after(() => { server.closeAllConnections(); server.close(); });
+const page = `http://127.0.0.1:${server.address().port}/`;
+const SHOTS = process.env.SHOTS;
+
+async function open(browser, [w, h], hist) {
+  const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true, deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'});
+  const p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(hist => {
+    if (localStorage.getItem('ct_noask')) return;
+    localStorage.setItem('ct_noask', '1');
+    localStorage.setItem('ct_w', '5000');
+    localStorage.setItem('ct_set', JSON.stringify({anim: 'off', level: 'score', explain: 'off'}));
+    if (hist) localStorage.setItem('ct_hist', JSON.stringify(hist));
+  }, hist);
+  await p.goto(page);
+  await p.waitForTimeout(400);
+  return {ctx, p, errs};
+}
+
+const DAY = 86400;
+// Noon, so sessions never straddle midnight
+const at = (days, min) => { const d = new Date(); d.setHours(12, 0, 0, 0); return Math.floor(d / 1000) - days * DAY + min * 60; };
+const hand = (t, net) => ['b', t, net, [['T♣5♦', 10, net > 0 ? 'Win' : 'Lose', 0]], '7♥T♠', [['S', '15', 7, 'H', 1.06]], '', 0];
+const spin = (t, net) => ['r', t, net, net > 0 ? 32 : 17, {red: 10}, 1, 0.14];
+const SEED = [spin(0 + at(1, 50), 10), hand(at(1, 48), -10), hand(at(1, 5), 10), spin(at(3, 0), -10), hand(at(9, 0), 10), hand(at(29, 0), 10), hand(at(40, 0), 10)];
+
+test('hands and spins are saved, practice is not', {timeout: 180000}, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {p, errs} = await open(browser, [393, 737]);
+    await p.click('#mine .spot.mn');
+    for (let i = 1; i <= 12; i++) {
+      await p.evaluate(() => { SIDE.pp = 5; BEHIND = {}; const b = G.seats.find(s => !s.you); if (b) BEHIND[b.name] = 10; if (!G.bet) G.bet = 10; render(); document.querySelector('#ctl :is([data-k=deal],[data-k=again])').click(); });
+      for (let n = 0; n < 200 && await p.evaluate(() => HS.length) < i; n++) {
+        await p.evaluate(() => { const b = document.querySelector('#ctl [data-k=in][data-v="' + (G.phase === 'act' ? G.best : 'S') + '"]:not([disabled])'); if (b) b.click(); });
+        await p.waitForTimeout(40);
+      }
+      assert.equal(await p.evaluate(() => HS.length), i, 'hand ' + i + ' saved');
+      await p.waitForTimeout(500);
+      await p.evaluate(() => { const x = document.querySelector('#xmod [data-k=xclose]'); if (x) x.click(); });
+    }
+    const bj = await p.evaluate(() => ({net: GS.net, sum: hSum(HS), last: HS[0]}));
+    assert.equal(bj.sum, bj.net);
+    assert.match(bj.last[6], /Perfect Pairs: /);
+    assert.match(bj.last[6], /Behind /);
+    await p.evaluate(() => { NAV.g = 'rl'; show(); });
+    for (let i = 1; i <= 8; i++) {
+      await p.evaluate(() => { RB = {red: 10, n17: 2, 'm1-2': 2}; renderR(); document.querySelector('#rspin').click(); });
+      await p.waitForFunction(n => HS.length === n, 12 + i);
+      await p.waitForTimeout(500);
+    }
+    const rl = await p.evaluate(() => ({net: RS.net, sum: hSum(HS.filter(r => r[0] === 'r'))}));
+    assert.equal(rl.sum, rl.net);
+    for (const g of ['bj', 'rl']) {
+      await p.evaluate(g => { NAV.g = g; NAV.v = 'prac'; show(); }, g);
+      await p.locator('.ptgo:visible').click();
+      await p.locator('.panel:not([hidden]) :is([data-k=dr],[data-k=qa],[data-k=qkey]):visible').first().click();
+    }
+    assert.equal(await p.evaluate(() => HS.length), 20);
+    await p.reload();
+    assert.equal(await p.evaluate(() => HS.length), 20, 'kept after a reload');
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => { $('xmod').hidden = true; profRender(); $('prof').hidden = false; });
+    await p.click('[data-k=hist]');
+    await p.click('[data-k=hses]');
+    assert.equal(await p.locator('.hsr').count(), 20);
+    for (let i = 0; i < 20; i++) { await p.locator('.hsr').nth(i).click(); await p.click('[data-k=hrx]'); }
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+});
+
+test('sessions, days, filters and clean mode', {timeout: 60000}, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {p, errs} = await open(browser, [393, 737], SEED);
+    await p.evaluate(() => histOpen());
+    assert.equal(await p.locator('.hss').count(), 3, 'a 30-minute gap starts a new session');
+    await p.click('.hsb button:nth-of-type(6)');
+    assert.equal(await p.locator('.hss').count(), 2);
+    assert.equal(await p.locator('.hsr').count(), 2, 'the day opens its latest session');
+    assert.equal(await p.locator('.hsr em').count(), 1);
+    await p.click('[data-k=hf][data-v=r]');
+    assert.equal(await p.locator('.hss').count(), 2);
+    await p.click('[data-k=hf][data-v=all]');
+    await p.click('[data-k=hwk][data-v="-1"]');
+    assert.equal(await p.locator('.hss').count(), 1);
+    await p.evaluate(() => { SET.level = 'clean'; histOpen(); });
+    await p.locator('[data-k=hses]').first().click();
+    assert.equal(await p.locator('.hsr em').count(), 0, 'Clean shows no grades');
+    await p.evaluate(() => hAdd(['r', Math.floor(Date.now() / 1000), 10, 1, {red: 10}, 1, 0.14]));
+    assert.equal(await p.evaluate(() => HS.length), 7, 'rounds past 30 days drop off');
+    const bad = await open(browser, [393, 737], [null, 'x', ['b'], {}]);
+    await bad.p.evaluate(() => histOpen());
+    assert.deepEqual([...errs, ...bad.errs], []);
+  } finally { await browser.close(); }
+});
+
+test('history fits every screen', {timeout: 120000}, async () => {
+  const browser = await pw.chromium.launch(), bad = [];
+  const big = [];
+  for (let d = 0; d < 7; d++) for (let i = 0; i < 9; i++) big.push(i % 2 ? hand(at(d, 40 - i), d % 2 ? -1250.5 : 400) : spin(at(d, 40 - i), 10));
+  try {
+    for (const [name, data] of [['seed', SEED], ['big', big], ['empty', []]]) {
+      for (const size of [[320, 568], [375, 667], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1920, 1080]]) {
+        const {ctx, p, errs} = await open(browser, size, data), at = `${size.join('x')} ${name}`;
+        const shot = async n => { if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${n}.png`}); };
+        const check = async n => {
+          const over = await p.evaluate(() => [...document.querySelectorAll('.hsf,.hscard,.hsh>*,.hst>*,.hsk div,.hsr>*,#hround .sh>*,#hround .hsm>*')].filter(e => {
+            const box = (e.closest('.hsh,.hst,.hsk,.hsr,.hsm') || e.closest('.hsc,.sh') || e).getBoundingClientRect(), r = e.getBoundingClientRect();
+            return r.width && (r.right > box.right + 1 || r.left < box.left - 1 || r.right > innerWidth + 1);
+          }).map(e => e.outerHTML.slice(0, 90)));
+          const clash = await p.evaluate(() => [...document.querySelectorAll('.hsh,.hst')].filter(e => { const k = [...e.children].filter(c => !['svg', 'LABEL'].includes(c.tagName) && c.getClientRects().length).map(c => { const g = document.createRange(); g.selectNodeContents(c); const a = c.getBoundingClientRect(), b = g.getBoundingClientRect(); return [a.left, Math.max(a.right, b.right)]; }); return k.some((c, i) => i && k[i - 1][1] > c[0] + 1); }).map(e => e.textContent));
+          for (const o of [...over, ...clash]) bad.push(`${at} ${n}: ${o}`);
+          await shot(n);
+        };
+        await p.evaluate(() => { profRender(); $('prof').hidden = false; });
+        await p.waitForTimeout(300); await shot('profile');
+        await p.click('[data-k=hist]');
+        await p.waitForTimeout(300); await check('week');
+        if (data.length) {
+          await p.locator('.hsb button:not([disabled])').last().click(); await check('day');
+          await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('spin');
+          await p.click('[data-k=hrx]');
+          await p.locator('.hsr').nth(1).click(); await p.waitForTimeout(300); await check('hand');
+        }
+        for (const e of errs) bad.push(`${at}: ${e}`);
+        await ctx.close();
+      }
+    }
+  } finally { await browser.close(); }
+  assert.deepEqual(bad, []);
+});
