@@ -2,6 +2,8 @@
 
 Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
+![Landscape layout of every page](../images/layout-landscape.png)
+
 - Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The Play, Practice and Guide tabs move into the header as a pill.
 - Play: the table fills the left side top to bottom, with bots seated either side of you. "On table" and the chips sit on a rail inside the felt along its bottom edge, only while betting. Stats are top right, buttons stacked bottom right with Deal and Spin last, matching between games.
 - Practice: streak, daily goal, unit and drill picker in a bar above the drill table; stats and answers on the right. Feedback pops up over the table.

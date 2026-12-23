@@ -2,6 +2,8 @@
 
 Shipped: v0.6.0, new items in v0.7.0.
 
+![Everything in the shop](../images/shop-items.png)
+
 - Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, coin skins. Nothing changes odds or payouts.
 - Coin skins change the finish (Silver brighter, Rose warmer, Ancient worn), not the coin's colour (v1.2.1).
 - Items and prices are in `SHOPI`.

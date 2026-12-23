@@ -2,6 +2,8 @@
 
 Shipped: v0.6.0.
 
+![All badges and what they unlock](../images/badges.png)
+
 Earned, never bought. Thirty in `BADGES`, covering first steps, hand types at 90%+ accuracy, chart mastery (25%, 50%, all), the lesson path, Storm and Sudden death runs, roulette payouts in a row, and 7- and 30-day streaks. Shown on the profile; a toast appears when one is earned.
 
 ## v1.5.7: 14 more (30 in all)

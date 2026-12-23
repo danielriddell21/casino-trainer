@@ -2,6 +2,8 @@
 
 Shipped: v0.1.0, refined through v1.5.1.
 
+![Every bet, where it goes and what it pays](../images/roulette-bets.png)
+
 - European single zero, half back on zero for even-money bets by default.
 - The layout fills the page inside a felt border (v0.2.0).
 - Tap a number for a straight bet; long-press for the bet ring: slide to Split, Street, Corner or Six line and let go. Split then asks for the neighbouring number. Short taps go back to straight bets (v1.1.0).
