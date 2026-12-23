@@ -13,7 +13,7 @@ Open the link in Safari on your iPhone, tap **Share → Add to Home Screen**, an
 - **Daily:** a short warm-up, a streak, and coins to spend on table cosmetics.
 - **Reminders:** optional notifications for the daily warm-up and a streak warning. See [worker/README.md](worker/README.md) to set up the service that sends them.
 
-Progress is saved in your browser and never leaves your device. To move it between copies of the app, use **⚙ → Move my progress**.
+Progress is saved in your browser and never leaves your device. To move it between copies of the app, use **Profile (tap the wallet) → ⚙ → Lab → Move my progress**.
 
 ## Development
 
