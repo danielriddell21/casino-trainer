@@ -449,7 +449,6 @@ details.pan summary{font-weight:800;cursor:pointer}
 #shop{z-index:52}
 #hround{z-index:53}#hround .sh{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 #histbody{overflow:hidden;display:flex;flex-direction:column;gap:10px;padding-bottom:0}.hsl{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-.hsf{margin:0 0 10px}.hsf button{padding:11px 4px;font-size:14px}
 .hsc{flex:none}.hscard{padding:8px 6px 4px}.hsh{display:flex;align-items:center;gap:6px;padding:0 4px;height:44px}.hsh>div{min-width:0}.hsh>div b{display:block;font-size:15px;line-height:1.3;white-space:nowrap}.hsh small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap}.hsh>strong{margin-left:auto;font-size:22px;white-space:nowrap}.hsh .btn{flex:none;width:32px;height:32px;padding:0;position:relative}.hsh .btn::after{content:'';position:absolute;inset:-6px}
 .hsb{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px}.hsb hr{position:absolute;left:4px;right:4px;height:1px;margin:0;border:0;background:#5d7565}
 .hsb button{position:relative;height:158px;padding:0;border:0;border-radius:10px;background:none;font-size:12px}.hsb button.on{background:rgba(255,255,255,.12)}.hsb button i{position:absolute;left:50%;width:22px;margin-left:-11px;background:var(--red);border-radius:0 0 4px 4px}.hsb button i.up{background:var(--ok);border-radius:4px 4px 0 0}.hsb button b{position:absolute;left:-4px;right:-4px;line-height:16px;white-space:nowrap}.hsb button span{position:absolute;left:0;right:0;bottom:5px;line-height:14px;color:var(--mut)}.hsb button.on span{color:var(--ink)}
@@ -2328,7 +2327,7 @@ function finish(){
 /* play history: every hand and spin in Play for 30 days (HMAX at most), newest first, in ct_hist. Practice and career mode are not saved.
    Hand: ['b',seconds,net,[[cards,bet,result,doubled]],dealer cards,[[move,your hand,dealer up,best move or 0,cost]],side and behind results,insurance net or 0]
    Spin: ['r',seconds,net,number,{bet:stake},half back on zero (1/0),edge cost] */
-var HS=(ls('ct_hist')||[]).filter(function(r){return Array.isArray(r)&&r.length>6&&Number.isFinite(r[1])&&Number.isFinite(r[2])}),HMAX=3000,HGAP=1800,HF='all',HW=0,HD=null,HO=null;
+var HS=(ls('ct_hist')||[]).filter(function(r){return Array.isArray(r)&&r.length>6&&Number.isFinite(r[1])&&Number.isFinite(r[2])}),HMAX=3000,HGAP=1800,HW=0,HD=null,HO=null;
 function hDay(t){var d=new Date(t*1000);return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
 function hDate(n){return new Date(n*86400000)}
 function hTime(t){return new Date(t*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
@@ -2348,7 +2347,7 @@ function histBj(y,dbj,net){
 function histRl(n,net,ex){hAdd(['r',Math.floor(Date.now()/1000),net,n,Object.assign({},RB),SET.partage?1:0,Math.round(ex*100)/100])}
 /* sessions: a new one starts after a 30-minute gap or at midnight. Each is {id,day,r:[rounds, newest first]}; id is the time of its first round */
 function hSes(){var out=[],cur=null,last=0;HS.forEach(function(r){var d=hDay(r[1]);if(!cur||cur.day!==d||last-r[1]>HGAP){cur={day:d,r:[]};out.push(cur)}cur.r.push(r);cur.id=r[1];last=r[1]});return out}
-function hPick(){return hSes().map(function(s){return{id:s.id,day:s.day,r:s.r.filter(function(r){return HF==='all'||r[0]===HF})}}).filter(function(s){return s.r.length})}
+function hPick(){var g=NAV.g==='bj'?'b':'r';return hSes().map(function(s){return{id:s.id,day:s.day,r:s.r.filter(function(r){return r[0]===g})}}).filter(function(s){return s.r.length})}
 function hCount(a){var h=a.filter(function(r){return r[0]==='b'}).length,s=a.length-h,o=[];if(h){o.push(h+' hand'+(h>1?'s':''))}if(s){o.push(s+' spin'+(s>1?'s':''))}return o.join(', ')||'No rounds'}
 function hBad(r){return r[0]==='b'&&SET.level!=='clean'?r[5].filter(function(m){return m[3]}):[]}
 function hBall(n,big){return'<span class="hsn '+ncls(n)+(big?' big':'')+'">'+n+'</span>'}
@@ -2383,15 +2382,15 @@ function hCard(P,W){
   return'<div class="grp hscard"><div class="hsh"><button class="btn" data-k="hwk" data-v="-1" aria-label="Earlier"'+(P.some(function(s){return s.day<W[0]})?'':' disabled')+'>‹</button><button class="btn" data-k="hwk" data-v="1" aria-label="Later"'+(HW<0?'':' disabled')+'>›</button><div><b>'+t+'</b><small>'+hCount(A)+'</small></div>'+hB(hSum(A))+'</div><div class="hsb"><hr style="top:'+z.toFixed(1)+'px">'+W.map(function(d,i){return hBar(d,N[i],z,k)}).join('')+'</div></div>'}
 function histRender(){
   var W=[0,1,2,3,4,5,6].map(function(i){return today()+HW*7-6+i}),P=hPick(),L=P.filter(function(s){return HD===null?s.day>=W[0]&&s.day<=W[6]:s.day===HD}),old=document.querySelector('#histbody .hsl'),y=old?old.scrollTop:0,none='No rounds here.';
-  if(!HS.length){none='Play a hand or spin and it shows up here.'}
-  $('histbody').innerHTML='<div class="hsc"><div class="pls hsf">'+[['all','All'],['b','Blackjack'],['r','Roulette']].map(function(f){return'<button data-k="hf" data-v="'+f[0]+'" aria-pressed="'+(HF===f[0])+'"'+(HF===f[0]?' class="on"':'')+'>'+f[1]+'</button>'}).join('')+'</div>'+hCard(P,W)+'</div><div class="hsl">'+(L.map(hSesH).join('')||'<p class="note" style="text-align:center;margin:24px 0">'+none+'</p>')+'</div>';
+  if(!P.length){none='Play a '+(NAV.g==='bj'?'hand':'spin')+' and it shows up here.'}
+  $('histbody').innerHTML='<div class="hsc">'+hCard(P,W)+'</div><div class="hsl">'+(L.map(hSesH).join('')||'<p class="note" style="text-align:center;margin:24px 0">'+none+'</p>')+'</div>';
   document.querySelector('#histbody .hsl').scrollTop=y}
 /* tapping a day opens its latest session */
 function histFirst(){var s=hPick().find(function(x){return x.day===HD});if(s){HO=s.id;histRender();document.querySelector('#histbody .hsl').scrollTop=0}}
 /* History has two halves: the rounds you played, and your progress in the game picked in the header */
 var HSEC='rounds';
 function histSec(){var p=HSEC==='prog';$('histbody').hidden=p;$('hprog').hidden=!p;document.querySelectorAll('#hsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===HSEC)});if(p){renderProg();renderRProg();$('prog').hidden=NAV.g!=='bj';$('rprog').hidden=NAV.g!=='rl'}}
-function histOpen(){HF='all';HW=0;HD=HO=null;$('histbody').innerHTML='';histRender();$('hist').hidden=false;histSec()}
+function histOpen(){HW=0;HD=HO=null;$('histbody').innerHTML='';histRender();$('hist').hidden=false;histSec()}
 function hMove(m){var ok=!m[3],txt=(NAME[m[0]]||'')+' on '+hEsc(m[1])+' vs '+upName(+m[2]);if(SET.level==='clean'){return'<div class="hsm"><b>'+txt+'</b></div>'}
   return'<div class="hsm"><b class="'+(ok?'g':'b')+'">'+(ok?'✓':'✗')+'</b><b>'+txt+'</b><small>'+(ok?'Right move':'Best was '+NAME[m[3]]+'. Costs about '+gbp(+m[4]||0))+'</small></div>'}
 function hSide(x){var i=x.indexOf(': '),v=x.slice(i+2),c='';if(v.includes('+£')){c='g'}else if(/lost|-£/.test(v)){c='b'}return'<div class="hsm"><b>'+hEsc(x.slice(0,i))+'</b><strong class="'+c+'">'+hEsc(v)+'</strong></div>'}
@@ -2935,7 +2934,7 @@ function pgFree(e){if(RSPIN||PGT>=0||e.target.closest('#lay,#track,#s_bd .acts,#
 function histTab(on){if(!on){$('hist').hidden=true;return}histOpen();histFit()}
 function histFit(){var h=$('hist'),z=+getComputedStyle(h).zoom||1,n=document.querySelector('.nav').getBoundingClientRect();
   h.style.top=(document.querySelector('.top').getBoundingClientRect().bottom)/z+'px';h.style.bottom=(LZ.matches?0:innerHeight-n.top)/z+'px'}
-function gameGo(g){NAV.g=g;show();if(NAV.v==='hist'){HF=g==='bj'?'b':'r';histRender()}}
+function gameGo(g){NAV.g=g;show()}
 /* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it */
 function segDraw(p,drag){var s=document.querySelector('.seg');s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5)}
 /* drag the chip along the bar: always on, it is a slider */
@@ -3135,7 +3134,6 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'srgo':if(DAY.last<today()-1){DAY.streak=0;saveDay();dayUI()}xclose();break;
     case'riskgo':b.remove();if(DAY.wu<today()&&!WARM&&$('xmod').hidden){warmStart()}else{NAV.v='prac';show()}break;
     case'hsec':HSEC=v;histSec();break;
-    case'hf':HF=v;HD=HO=null;histRender();break;
     case'hwk':HW+=+v;HD=HO=null;histRender();break;
     case'hday':HD=HD===+v?null:+v;HO=null;histRender();if(HD!==null){histFirst()}break;
     case'hses':HO=HO===+v?null:+v;histRender();break;

@@ -25,7 +25,7 @@ async function phone(store = {}, [width, height] = [393, 737]) {
     if (localStorage.getItem('seeded')) return;
     localStorage.setItem('seeded', '1');
     const h = [], n = Math.floor(Date.now() / 1000);
-    for (let i = 0; i < 40; i++) h.push(['r', n - i * 4000, i % 2 ? 10 : -10, 32, {red: 10}, 1, 0.14]);
+    for (let i = 0; i < 40; i++) h.push(['b', n - i * 4000, i % 2 ? 10 : -10, [['T♣5♦', 10, 'Win', 0]], '7♥T♠', [], '', 0]);
     localStorage.setItem('ct_hist', JSON.stringify(h));
     for (const [k, v] of Object.entries(store)) localStorage.setItem(k, JSON.stringify(v));
   }, store);
@@ -99,7 +99,7 @@ test('the game switch slides on every page', async () => {
   await drag(170, 30, 190, 30); assert.equal(await at(), 'rl play', 'no page or game past the end');
   await drag(170, 30, 70, 30); assert.equal(await at(), 'bj play');
   for (const v of ['prac', 'hist']) { await tap('#v_' + v, 900); await drag(50, 30, 150, 30); assert.equal(await at(), 'rl ' + v); await drag(170, 30, 70, 30); assert.equal(await at(), 'bj ' + v); }
-  assert.equal(await ev(() => HF), 'b', 'History filters to that game');
+  assert.equal(await ev(() => [...hPick()].every(x => x.r.every(r => r[0] === 'b'))), true, 'History shows that game');
   await done();
 });
 

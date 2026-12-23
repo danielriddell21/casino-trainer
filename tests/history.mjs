@@ -81,26 +81,30 @@ test('hands and spins are saved, practice is not', {timeout: 180000}, async () =
     await p.evaluate(() => { $('xmod').hidden = true; });
     await p.click('#v_hist');
     await p.waitForTimeout(700);
-    await p.click('[data-k=hses]');
-    assert.equal(await p.locator('.hsr').count(), 20);
-    for (let i = 0; i < 20; i++) { await p.locator('.hsr').nth(i).click(); await p.click('[data-k=hrx]'); }
+    for (const [g, n] of [['bj', 12], ['rl', 8]]) { // the header's game switch picks the game
+      await p.click('#g_' + g); await p.waitForTimeout(400);
+      await p.click('[data-k=hses]');
+      assert.equal(await p.locator('.hsr').count(), n);
+      for (let i = 0; i < n; i++) { await p.locator('.hsr').nth(i).click(); await p.click('[data-k=hrx]'); }
+    }
     assert.deepEqual(errs, []);
   } finally { await browser.close(); }
 });
 
-test('sessions, days, filters and clean mode', {timeout: 60000}, async () => {
+test('sessions, days, the game switch and clean mode', {timeout: 60000}, async () => {
   const browser = await pw.chromium.launch();
   try {
     const {p, errs} = await open(browser, [393, 737], SEED);
     await p.evaluate(() => { NAV.v = 'hist'; show(); });
-    assert.equal(await p.locator('.hss').count(), 3, 'a 30-minute gap starts a new session');
+    assert.equal(await p.locator('.hss').count(), 2, 'a 30-minute gap starts a new session');
     await p.click('.hsb button:nth-of-type(6)');
     assert.equal(await p.locator('.hss').count(), 2);
-    assert.equal(await p.locator('.hsr').count(), 2, 'the day opens its latest session');
+    assert.equal(await p.locator('.hsr').count(), 1, 'the day opens its latest session');
     assert.equal(await p.locator('.hsr em').count(), 1);
-    await p.click('[data-k=hf][data-v=r]');
+    await p.click('#g_rl');
     assert.equal(await p.locator('.hss').count(), 2);
-    await p.click('[data-k=hf][data-v=all]');
+    assert.match(await p.locator('.hsh small').innerText(), /^\d+ spins?$/);
+    await p.click('#g_bj');
     await p.click('[data-k=hwk][data-v="-1"]');
     assert.equal(await p.locator('.hss').count(), 1);
     await p.evaluate(() => { SET.level = 'clean'; show(); });
@@ -124,7 +128,7 @@ test('history fits every screen', {timeout: 120000}, async () => {
         const {ctx, p, errs} = await open(browser, size, data), at = `${size.join('x')} ${name}`;
         const shot = async n => { if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${n}.png`}); };
         const check = async n => {
-          const over = await p.evaluate(() => [...document.querySelectorAll('.hsf,.hscard,.hsh>*,.hst>*,.hsk div,.hsr>*,#hround .sh>*,#hround .hsm>*')].filter(e => {
+          const over = await p.evaluate(() => [...document.querySelectorAll('.hscard,.hsh>*,.hst>*,.hsk div,.hsr>*,#hround .sh>*,#hround .hsm>*')].filter(e => {
             const box = (e.closest('.hsh,.hst,.hsk,.hsr,.hsm') || e.closest('.hsc,.sh') || e).getBoundingClientRect(), r = e.getBoundingClientRect();
             return r.width && (r.right > box.right + 1 || r.left < box.left - 1 || r.right > innerWidth + 1);
           }).map(e => e.outerHTML.slice(0, 90)));
@@ -134,13 +138,14 @@ test('history fits every screen', {timeout: 120000}, async () => {
         };
         await p.click('#v_hist');
         await p.waitForTimeout(700); await check('week');
-        const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hsf,.hscard')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
+        const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hscard')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
         rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1) bad.push(`${at}: History sits under the row above`); });
         if (data.length) {
           await p.locator('.hsb button:not([disabled])').last().click(); await check('day');
-          await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('spin');
+          await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('hand');
           await p.click('[data-k=hrx]');
-          await p.locator('.hsr').nth(1).click(); await p.waitForTimeout(300); await check('hand');
+          await p.click('#g_rl'); await p.waitForTimeout(300); await check('roulette week');
+          await p.locator('.hsb button:not([disabled])').last().click(); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('roulette spin');
         }
         for (const e of errs) bad.push(`${at}: ${e}`);
         await ctx.close();
