@@ -1345,20 +1345,30 @@ function evPick(){var P=EVP,max=P.e;if(evOff()||!$('xmod').hidden||max<.25||Math
   var t=evKind(Object.keys(EVT).filter(function(k){return EVMIN[k]<=max}));if(!t){return}var amt=evDraw(t,P.w,max),hd=evHead();P.e-=amt;P.last=t;setTimeout(function(){evShow(t,amt,hd,max)},1500)}
 var MWB=[50,75,100,60,150,80,120,90],MWS=MWB,MWK=0;
 function msShow(t,amt,head,s){haptic('big');celebrate();
-  if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>'+dwLbl(amt)+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" data-l="Collect '+dwLbl(amt)+'" style="width:100%;margin-top:12px" disabled>Scratch to reveal</button>');setTimeout(scratchInit,50)}
+  if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>'+dwLbl(amt)+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn" id="msok" data-k="scrgo" data-v="'+amt+'" data-l="Collect '+dwLbl(amt)+'" style="width:100%;margin-top:12px">Scratch, or tap to reveal</button>');setTimeout(scratchInit,50)}
   else if(t==='chip'){xmod(head+'<p>A gold chip from the house.</p><div class="gfelt"><button class="gchip" data-k="gflip" data-v="'+amt+'" aria-label="Gold chip, tap to turn it over"><span class="gfm">'+fmFace('happy',58)+'</span></button></div><p class="note" id="gnote" style="text-align:center;margin:8px 0 0">Tap the chip to turn it over</p>')}
   else if(t==='wheel'){if(s){MWS=MWB;MWK=rnd(8)}var seg=MWS;xmod(head+'<p>Spin the bonus wheel. Every slice wins.</p><div class="mwh"><div class="mptr">▼</div><svg viewBox="-100 -100 200 200" id="mwsv">'+seg.map(function(v,i){var a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,mid=(i*45-90)*Math.PI/180;return'<path d="M0 0 L'+(95*Math.cos(a0)).toFixed(1)+' '+(95*Math.sin(a0)).toFixed(1)+' A95 95 0 0 1 '+(95*Math.cos(a1)).toFixed(1)+' '+(95*Math.sin(a1)).toFixed(1)+'Z" fill="'+(i%2?'#b3262c':'#1b1b1b')+'" stroke="#e0bf63" stroke-width="1.5"/><text x="'+(66*Math.cos(mid)).toFixed(1)+'" y="'+(66*Math.sin(mid)).toFixed(1)+'" fill="#fff" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(i*45)+' '+(66*Math.cos(mid)).toFixed(1)+' '+(66*Math.sin(mid)).toFixed(1)+')">'+dwLbl(v)+'</text>'}).join('')+'<circle r="14" fill="#e0bf63"/></svg></div><button class="btn pri" data-k="mwspin" style="width:100%;margin-top:12px">Spin</button>')}
   else{xmod(head+'<div class="env" data-k="envopen"><div class="eflap"></div><div class="ebody"></div><div class="enote"><small>'+fm('happy',30)+' From the floor manager</small><b>'+s+' days in a row.</b><span>Here\'s '+dwLbl(amt)+' on the house.</span></div><div class="eseal">G</div></div><p class="note" style="text-align:center;margin:10px 0 0" id="envtip">Tap the envelope</p><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:10px" hidden>Collect '+dwLbl(amt)+'</button>')}
 }
+function scratchOpen(){var c=$('scc'),b=$('msok');c.style.transition='opacity .4s';c.style.opacity=0;if(b.dataset.k==='scrgo'){b.dataset.k='mscol';b.classList.add('pri');b.textContent=b.dataset.l;haptic('win')}}
 function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);
   var g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#bfc5cc');g.addColorStop(.5,'#eef1f4');g.addColorStop(1,'#9aa2ab');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
   x.fillStyle='rgba(0,0,0,.35)';x.font='700 13px system-ui';x.textAlign='center';for(var i=0;i<3;i++)x.fillText('SCRATCH',r.width*(i*2+1)/6,r.height/2+4);
   x.globalCompositeOperation='destination-out';x.fillStyle='#000';var down=false,last=0;
   function at(e){var b=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-b.left,e.clientY-b.top,18,0,7);x.fill();var n=performance.now();if(n-last>60){last=n;haptic('tick');check()}}
-  function check(){var d=x.getImageData(0,0,c.width,c.height).data,cl=0,tot=0;for(var i=3;i<d.length;i+=64){tot++;if(d[i]<40)cl++}if(cl/tot>.55){c.style.transition='opacity .4s';c.style.opacity=0;var b=$('msok');if(b&&b.disabled){b.disabled=false;if(b.dataset.l){b.textContent=b.dataset.l}haptic('win')}}}
+  function check(){var d=x.getImageData(0,0,c.width,c.height).data,cl=0,tot=0;for(var i=3;i<d.length;i+=64){tot++;if(d[i]<40)cl++}if(cl/tot>.55){scratchOpen()}}
   c.addEventListener('pointerdown',function(e){down=true;c.setPointerCapture(e.pointerId);at(e)});c.addEventListener('pointermove',function(e){if(down)at(e)});c.addEventListener('pointerup',function(){down=false;check()})}
+/* a spinning wheel or slot (els) that settles after ms, then done(). Tapping it or its button skips: it eases to its place in a quarter second. Taps in the first 400ms don't count, so a double tap on Spin can't skip */
+var FXSK=null,FXT=0;
+function fxRun(els,btn,ms,done){var run={go:false},t0=Date.now(),t=setTimeout(fin,ms);function fin(){FXSK=null;done()}
+  if(btn&&ms>400){btn.disabled=false;btn.dataset.k='fxskip';btn.textContent='Tap to skip'}
+  FXSK=function(){if(run.go||Date.now()-t0<400){return}run.go=true;clearTimeout(t);FXT=Date.now()+270;
+    els.forEach(function(el){var to=el.style.transform,at=getComputedStyle(el).transform;el.style.transition='none';el.style.transform=at;el.getBoundingClientRect();el.style.transition='transform .25s ease-out';el.style.transform=to});setTimeout(fin,270)};
+  return run}
+/* right after a skip the result buttons ignore taps, so a second tap can't collect or pay by accident */
+function fxHold(){return Date.now()-FXT<400}
 function wheelSpin(btn){var seg=MWS,k=MWK,sv=$('mwsv');btn.disabled=true;var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
-  setTimeout(function(){haptic('big');btn.outerHTML='<button class="btn pri" data-k="mscol" data-v="'+seg[k]+'" style="width:100%;margin-top:12px">Collect '+dwLbl(seg[k])+'</button>'},dur*1000+100)}
+  fxRun([sv],btn,dur*1000+100,function(){haptic('big');btn.outerHTML='<button class="btn pri" data-k="mscol" data-v="'+seg[k]+'" style="width:100%;margin-top:12px">Collect '+dwLbl(seg[k])+'</button>'})}
 function wspd(s){if(SET.anim==='off'){return 0}return SET.anim==='fast'?s/2:s}
 var UNITS=[
  {n:'Stiff hands',r:['Dealer 2–6: stand on 13–16. They have to hit and often bust.','Dealer 7–A: hit 13–16 until you reach 17.','Always stand on hard 17 or more.'],k:function(){return ks(['H13','H14','H15','H16','H17'])}},
@@ -1613,7 +1623,7 @@ var DWQ=false;function dailyWheel(){if(DWQ||DAY.dw===today()){return}DWQ=true;va
 var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');btn.disabled=true;var skb=document.querySelector('#xmod [data-k=dwskip]');if(skb){skb.disabled=true}
   var off=0;if(v<5&&Math.random()<.4){var nb=[(k+1)%8,(k+7)%8],big=nb.filter(function(j){return DWP[j][0]>=10})[0];if(big!==undefined)off=(big===(k+1)%8?-1:1)*19}
   var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=wspd(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
-  setTimeout(function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+dwTag(v,off)+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'},dur*1000+100)}
+  fxRun([sv],btn,dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+dwTag(v,off)+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'})}
 /* ---------- random events ---------- */
 var GOLD=false,HOT=0;
 function evCheck(ok){if(!ok||STORM||UNIT||PLACE||evOff()||Math.random()>=evStep(EVWI,EVP.r,5)){return}var t=evKind(Object.keys(EVT).concat('gold','hot'));EVP.last=t;evSave();
@@ -1634,12 +1644,12 @@ function slStrip(fin,n,near){var B=slBase(),c=[];for(var i=0;i<n;i++){c.push(B[r
 /* v: the prize drawn for the free pull, top: the best it could pay, re: offer the paid re-pull (Practice only) */
 function slotShow(v,top,re){xq(function(){SLM={v:v,top:top,re:re};MSLAB='Slot';xmod('<div class="fmsay" id="slsay">'+fm('happy',76)+'<div class="fmb"><div class="xh">One on the house</div><p style="margin:0">Fancy a free pull?</p></div></div>'+slBox()+'<div id="slres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><small class="note">'+(top>=5?'Three 7s pay ':'Win up to ')+gbp(top)+'</small></p><button class="btn pri" data-k="slpull" style="width:100%">Pull</button></div>')})}
 function slBox(){var B=slBase();return'<div class="slm"><div class="slt">★ LUCKY 7s ★</div><div class="slw" id="slw">'+[0,1,2].map(function(i){return'<div class="slr"><div class="sls">'+[B[1+i],B[(i+5)%7],B[2+i]].map(function(k){return'<i>'+slSym(k)+'</i>'}).join('')+'</div></div>'}).join('')+'</div><button class="slv" data-k="slpull" aria-label="Pull the lever"></button></div>'}
-function slPull(){if(!SLM||SLM.on)return;SLM.on=1;var o=slOut(SLM.v),lv=document.querySelector('#xmod .slv'),rs=$('slres');SLM.o=o;if(rs){rs.lastChild.outerHTML='<button class="btn pri" style="width:100%" disabled>Good luck…</button>'}if(lv){lv.classList.add('dn');setTimeout(function(){lv.classList.remove('dn')},300)}haptic('tap');sfx('chip');
+function slPull(){if(!SLM||SLM.on)return;SLM.on=1;var o=slOut(SLM.v),lv=document.querySelector('#xmod .slv'),rs=$('slres');SLM.o=o;if(rs){rs.lastChild.outerHTML='<button class="btn pri" style="width:100%" disabled>Good luck…</button>'}var run;if(lv){lv.classList.add('dn');setTimeout(function(){lv.classList.remove('dn')},300)}haptic('tap');sfx('chip');
   var reels=document.querySelectorAll('#slw .slr'),last=0,h=reels[0].firstChild.firstChild.offsetHeight||46;reels.forEach(function(r,i){var slow=o.near&&i===2,n=18+i*6+(slow?8:0),c=slStrip(o.line[i],n,slow),st=r.firstChild,d=wspd(slow?3.6:1.1+i*.45);
     st.innerHTML=c.map(function(k){return'<i>'+slSym(k)+'</i>'}).join('');st.style.transition='none';st.style.transform='translateY('+(-(n-3)*h)+'px)';st.getBoundingClientRect();
-    st.style.transition=d?'transform '+d+'s '+(slow?'cubic-bezier(.1,.6,.05,1)':'cubic-bezier(.2,.75,.25,1.02)'):'none';st.style.transform='translateY(0)';last=Math.max(last,d);setTimeout(function(){haptic('tick');sfx('tap')},d*1000)});
-  setTimeout(slDone,last*1000+150)}
-function slDone(){var o=SLM.o,v=o.v,w=$('slw'),say=$('slsay'),big=o.t==='777'||o.t==='three';SLM.on=0;if(!w)return;
+    st.style.transition=d?'transform '+d+'s '+(slow?'cubic-bezier(.1,.6,.05,1)':'cubic-bezier(.2,.75,.25,1.02)'):'none';st.style.transform='translateY(0)';last=Math.max(last,d);setTimeout(function(){if(!run.go){haptic('tick');sfx('tap')}},d*1000)});
+  run=fxRun([].map.call(reels,function(r){return r.firstChild}),rs&&rs.lastChild,last*1000+150,slDone)}
+function slDone(){var o=SLM.o,v=o.v,w=$('slw'),say=$('slsay'),big=o.t==='777'||o.t==='three';if(!w)return;
   if(o.t!=='mix'){w.classList.add('won');w.querySelectorAll('.slr').forEach(function(r,i){if(o.t!=='pair'||o.line[i]===o.line.filter(function(x,j,a){return a.indexOf(x)!==j})[0])r.classList.add('wf')})}
   var hd=o.near?['wink','So close…','Two sevens. The third one just rolled by.']:o.t==='777'?['wow','Jackpot!','Three sevens. Don\'t get used to it.']:o.t==='three'?['wow','Three of a kind!','Not bad at all.']:o.t==='pair'?['happy','A pair','Small win.']:['wink','No line','Have a little something anyway.'];
   if(say){say.outerHTML='<div class="fmsay" id="slsay">'+fm(hd[0],76)+'<div class="fmb"><div class="xh">'+hd[1]+'</div><p style="margin:0">'+hd[2]+'</p></div></div>'}
@@ -1647,9 +1657,10 @@ function slDone(){var o=SLM.o,v=o.v,w=$('slw'),say=$('slsay'),big=o.t==='777'||o
   $('slres').innerHTML='<p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+gbp(v)+'</b>'+(o.near?' <small class="note">so close…</small>':'')+'</p><div'+(SLM.re?' class="row2"><button class="btn" data-k="slre">Pull again £5</button>':'>')+'<button class="btn pri" data-k="mscol" style="width:100%" data-v="'+v+'">Collect</button></div>'}
 function coinRain(cv,n){var all=n*cv;if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(all,'Coin rain');evToast(fm('wow',22)+' Coin rain! '+gbp(all)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
   evToast(fm('wow',22)+' Coin rain! Tap or swipe the coins');var fl=L.getBoundingClientRect().height+4;for(var i=0;i<n;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';L.appendChild(c);rainGone(c,c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY('+Math.round(fl-Math.random()*40)+'px) rotate(360deg)'}],{duration:1600+Math.random()*800,delay:Math.random()*2200,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'}))}
-  RAIN={add:function(el){if(!el.isConnected)return;got++;el.remove();WALLET+=cv;saveW();haptic('coin')}};rainSweep(L);setTimeout(function(){L.classList.add('out')},5200);setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},5600)}
+  RAIN={add:function(el){if(!el.isConnected)return;got++;el.remove();WALLET+=cv;saveW();haptic('coin');rainLeft(L)}};rainSweep(L);L.end=function(){L.end=function(){};L.classList.add('out');setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},400)};setTimeout(function(){L.end()},5200)}
 /* a landed coin can be grabbed for half a second, then it's gone */
-function rainGone(c,a){a.onfinish=function(){setTimeout(function(){c.remove()},500)}}
+function rainGone(c,a){a.onfinish=function(){setTimeout(function(){var L=c.parentNode;c.remove();if(L){rainLeft(L)}},500)}}
+function rainLeft(L){if(!L.querySelector('.rcoin')){L.end()}}
 /* a finger anywhere on the rain layer grabs every coin within 30px of it, so a swipe sweeps them up */
 function rainSweep(L){var on=false;function hit(e){if(!RAIN)return;L.querySelectorAll('.rcoin').forEach(function(c){var r=c.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);if(dx*dx+dy*dy<900){RAIN.add(c)}})}
   L.addEventListener('pointerdown',function(e){on=true;hit(e)});L.addEventListener('pointermove',function(e){if(on)hit(e)});L.addEventListener('pointerup',function(){on=false});L.addEventListener('pointercancel',function(){on=false})}
@@ -2843,6 +2854,7 @@ document.addEventListener('click',function(e){
     if(e.target.id==='lkpop'){$('lkpop').hidden=true;return}
     if(SET.sig==='on'&&NAV.v==='prac'&&e.target.closest('#dr_p')&&DR&&!DR.locked){var dh=document.querySelector('#s_bd [data-k=dr][data-v=H]:not([disabled])');if(dh)dh.click();return}
     if(SET.sig==='on'&&G.phase==='act'&&e.target.closest('#mine .cards')){var hb=document.querySelector('[data-k=in][data-v=H]:not([disabled])');if(hb)hb.click();return}
+    if(FXSK&&e.target.closest('.mwh,.slm')){haptic('tap');FXSK();return}
     if(e.target.closest('#wov')){if(DROPGO){var dg=DROPGO;DROPGO=null;haptic('tap');dg()}else if(DROPARM){DROPARM=false;DROPEARLY=true;haptic('tap');$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop')}else skipSpin()}
     if(e.target.id==='sheet'&&window.LC&&LC.matches)$('sheet').hidden=true;
     if(e.target.id==='seatpop')$('seatpop').hidden=true;
@@ -2947,12 +2959,12 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'sbuy':var sb=v.split('|');shopBuy(sb[0],sb[1]);break;
     case'sconf':var sc=v.split('|');shopConf(sc[0],sc[1],+sc[2]);break;
     case'dwspin':dwSpin(b);break;
-    case'dwre':if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();var dr=$('dwres');dr.outerHTML='<div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip" disabled>Skip</button><button class="btn pri" data-k="dwspin" id="dwsb">Spin</button></div>';dwSpin($('dwsb'));break;
+    case'dwre':if(fxHold())break;if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();var dr=$('dwres');dr.outerHTML='<div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip" disabled>Skip</button><button class="btn pri" data-k="dwspin" id="dwsb">Spin</button></div>';dwSpin($('dwsb'));break;
     case'srep':streakRepair();break;
     case'wbgo':DAY.dbl=Date.now()+10*60000;saveDay();xclose();dayUI();evToast('2× coins for 10 minutes. Go!');NAV.v='prac';show();break;
-    case'slpull':slPull();break;
-    case'slre':if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();SLM.v=evPrac('slot',0);slPull();break;
-    case'dwcol':DAY.dw=today();DWQ=false;saveDay();reward(+v,'Daily spin',b);xclose();break;
+    case'slpull':if(SLM&&SLM.on){if(FXSK)FXSK()}else{slPull()}break;
+    case'slre':if(fxHold())break;if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();SLM.v=evPrac('slot',0);SLM.on=0;slPull();break;
+    case'dwcol':if(fxHold())break;DAY.dw=today();DWQ=false;saveDay();reward(+v,'Daily spin',b);xclose();break;
     case'dwskip':DAY.dw=today();DWQ=false;saveDay();xclose();break;
     case'rain':if(RAIN)RAIN.add(b);break;
     case'srgo':if(DAY.last<today()-1){DAY.streak=0;saveDay();dayUI()}xclose();break;
@@ -2975,8 +2987,10 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'intronx':if(+v>=INTRO.length){ls('ct_intro',1);if(pnAsk())introShow(0,'new');else warmStart()}else introShow(+v);break;
     case'introon':ls('ct_pnask',1);pushOn();if(v==='new'){warmStart()}else{xclose();setTimeout(bootRest,250)}break;
     case'gflip':if(b.classList.contains('gflp'))break;b.classList.add('gflp');haptic('tap');setTimeout(function(){b.innerHTML='<b>'+dwLbl(+v)+'</b>';b.setAttribute('aria-label','Gold chip: '+dwLbl(+v)+', tap to cash in');b.dataset.k='mscol';if($('gnote')){$('gnote').textContent='Tap again to cash in'}},wspd(250));break;
-    case'mscol':if(MSLAB==='Streak bonus'&&MSS){DAY.ms[MSS]=1;MSS=0;saveDay()}reward(+v,MSLAB,b);xclose();if(MSLAB!=='Streak bonus'&&+v>=25){GS.lucky=1;saveGS()}break;
+    case'mscol':if(fxHold())break;if(MSLAB==='Streak bonus'&&MSS){DAY.ms[MSS]=1;MSS=0;saveDay()}reward(+v,MSLAB,b);xclose();if(MSLAB!=='Streak bonus'&&+v>=25){GS.lucky=1;saveGS()}break;
     case'mwspin':wheelSpin(b);break;
+    case'fxskip':if(FXSK)FXSK();break;
+    case'scrgo':FXT=Date.now();scratchOpen();break;
     case'envopen':if(!b.classList.contains('open')){b.classList.add('open');haptic('good');setTimeout(function(){$('envtip').hidden=true;$('msok').hidden=false},700)}break;
     case'pkon':pushOn();break;case'pkoff':pushOff().then(renderSet);break;
     case'dgoal':DAY.goal=+v;saveDay();renderSet();dayUI();if(DAY.cd===today()&&DAY.cnt>=DAY.goal)creditDay('goal');break;
