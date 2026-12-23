@@ -373,11 +373,6 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 </section>
 
 <style>
-.pb{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
-.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--gold)}
-.wl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.wl span{font-size:12px;padding:4px 8px;border-radius:8px;background:rgba(255,139,130,.15);border:1px solid rgba(255,139,130,.4)}
 .ch{width:100%;border-collapse:collapse;font-size:12px;text-align:center;table-layout:fixed}
 .ch th{font-weight:700;padding:3px 0;color:var(--mut)}
 .ch th.rl{text-align:left;color:var(--ink);width:42px}
@@ -388,13 +383,12 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .ch td.et::before{border-top-width:2px}.ch td.eb::before{border-bottom-width:2px}.ch td.el::before{border-left-width:2px}.ch td.er::before{border-right-width:2px}
 .ch td.miss::after{content:attr(data-m);position:absolute;top:0;right:1px;font-size:8px;color:#fff}
 .gl{margin:6px 0 0;padding-left:18px}.gl li{margin:4px 0}
-details.pan summary{font-weight:800;cursor:pointer}
 .lk .lkh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .lk .lkl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
 .lk .kb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .rkv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}.rkv div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:7px 2px;font-size:11px;color:var(--mut)}.rkv b{display:block;font-size:15px;color:var(--ink)}
 .ch td.um{filter:saturate(.5) brightness(.72)}.ch td.ms{filter:brightness(1.12)}.ch td.dim{opacity:.22}.ch th.hc{color:var(--gold)!important;transform:scale(1.15)}.ch td.hc{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}.ch th[data-k]{cursor:pointer}
-.key2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.key2 div{display:flex;align-items:center;gap:8px;font-size:13px}.key2 i{flex:none;width:28px;height:24px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff}.key2 i.kw{background:transparent;outline:2px solid var(--red);outline-offset:-2px}
+#cskey{margin-top:8px;font-size:12px}#cskey div{display:flex;justify-content:space-between;gap:6px}#cskey div+div{margin-top:5px}#cskey span{display:flex;align-items:center;gap:5px;white-space:nowrap}#cskey i{flex:none;width:24px;height:20px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff}#cskey i.kw,#cskey i.km{width:15px;height:15px;border-radius:4px}#cskey i.kw{outline:2px solid #ff6b6b;outline-offset:-2px}#cskey i.km{outline:2px solid #d9b13f;outline-offset:-2px}
 .swl{position:fixed;left:50%;top:45%;z-index:45;transform:translate(-50%,-50%);padding:10px 18px;border-radius:999px;background:rgba(8,20,14,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:16px;pointer-events:none;opacity:0;transition:opacity .15s}
 .sgrab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:-4px auto 8px}
 #ctl,#mine,#s_bd .dtbl,#s_rp .rbar,#s_rp .row3,.sbar,.dst,.nav,.top,#chart,#spbody,#fbw,#qfbw,#lay,#track{touch-action:pan-y}
@@ -448,7 +442,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 .msv{width:100%;height:auto;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
 #shop{z-index:52}
 #hround{z-index:53}#hround .sh{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-#histbody{overflow:hidden;display:flex;flex-direction:column;gap:10px;padding-bottom:0}.hsl{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#histbody{padding-top:10px}.hstr{margin-top:10px;padding:0 12px 12px}
 .hsc{flex:none}.hscard{padding:8px 6px 4px}.hsh{display:flex;align-items:center;gap:6px;padding:0 4px;height:44px}.hsh>div{min-width:0}.hsh>div b{display:block;font-size:15px;line-height:1.3;white-space:nowrap}.hsh small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap}.hsh>strong{margin-left:auto;font-size:22px;white-space:nowrap}.hsh .btn{flex:none;width:32px;height:32px;padding:0;position:relative}.hsh .btn::after{content:'';position:absolute;inset:-6px}
 .hsb{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:4px}.hsb hr{position:absolute;left:4px;right:4px;height:1px;margin:0;border:0;background:#5d7565}
 .hsb button{position:relative;height:158px;padding:0;border:0;border-radius:10px;background:none;font-size:12px}.hsb button.on{background:rgba(255,255,255,.12)}.hsb button i{position:absolute;left:50%;width:22px;margin-left:-11px;background:var(--red);border-radius:0 0 4px 4px}.hsb button i.up{background:var(--ok);border-radius:4px 4px 0 0}.hsb button b{position:absolute;left:-4px;right:-4px;line-height:16px;white-space:nowrap}.hsb button span{position:absolute;left:0;right:0;bottom:5px;line-height:14px;color:var(--mut)}.hsb button.on span{color:var(--ink)}
@@ -816,7 +810,6 @@ body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sfra
 #s_rq .qo{grid-template-columns:1fr!important;gap:8px!important}#s_rq .qo .btn{padding:0!important;height:48px}
 .fbw.on{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + (100% - 30px - var(--r))/2);width:min(520px,calc(100% - 40px - var(--r)))}
 .cmod,.sheet,.setpg,#hist,.hcard{zoom:var(--zt,1)}.tdrop,#tpan{zoom:var(--z,1)}
-#histbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr);gap:14px}#histbody .hsc{overflow:auto}
 @media (min-width:1000px) and (min-height:600px){.setpg{inset:0;margin:auto;width:780px;height:min(680px,calc(88vh / var(--zt,1)));border-radius:18px;border:1px solid var(--line);box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.6);animation:pop2 calc(.25s*var(--spd)) both;overflow:hidden}.setpg .sph{padding-top:12px}}
 .tdrop{left:calc(var(--dl,8px)/var(--z,1))!important;right:calc(var(--dr,8px)/var(--z,1))!important;top:calc(var(--dt,8px)/var(--z,1))!important;max-height:calc(45vh/var(--z,1))}#tpan{left:calc(var(--pl,8px)/var(--z,1));right:calc(var(--pr,8px)/var(--z,1));bottom:calc(var(--pb,8px)/var(--z,1))}
 @media (max-width:760px){.nav button{padding:0 9px;font-size:12.5px;gap:4px}.seg{max-width:180px}#s_bp .bchips .note>b+br+span{display:none}#s_rp .rbar .t{font-size:0}#s_rp .rbar .t::before{content:'On table ';font-size:13px}#s_rp .rbar .t b{font-size:13px}#s_rp .rbar .t b::after{content:none}}
@@ -824,7 +817,7 @@ body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sfra
 #cbar{top:0;height:32px}#cchip{left:1px;top:1px;width:30px;height:30px}#cedge{border-width:4px}#cchip svg{inset:7px;width:16px;height:16px}#cbar b{left:36px;line-height:32px;font-size:13.5px}
 #wal{margin-top:-24px;padding-top:24px}#scard{margin-top:-24px;margin-bottom:-6px}
 #csheet{padding-top:38px}#csheet .ch td{padding:0!important;font-size:11px}#csheet p{margin-bottom:5px}.cs{margin-top:5px}.cs button{padding:6px 2px;font-size:12.5px}.cpull{margin:6px auto 0}#rpay td{padding:3px 4px;font-size:13px}#csheet .pls{margin-bottom:4px}#csheet .pls button{padding:5px}
-@media (max-height:600px){#csheet{left:max(12px,calc(50% - 370px));right:max(12px,calc(50% - 370px));display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr auto;gap:0 18px}#csch,#cspay{grid-column:1;grid-row:1/3}#csbody{grid-column:2;grid-row:1}#csmode{grid-column:2;grid-row:2;align-self:end}#csheet .cpull{grid-column:1/-1}#csheet .ch td{padding:3px 0!important}.cs button{padding:10px 2px}}
+@media (max-height:600px){#csheet{left:max(12px,calc(50% - 370px));right:max(12px,calc(50% - 370px));display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto 1fr auto;gap:0 18px}#csch,#cspay{grid-column:1;grid-row:1/4}#csbody{grid-column:2;grid-row:1}#cskey{grid-column:2;grid-row:2;margin-top:0}.htw{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;align-items:start}.htw .hstr{margin-top:0}#csmode{grid-column:2;grid-row:3;align-self:end}#csheet .cpull{grid-column:1/-1}#csheet .ch td{padding:3px 0!important}.cs button{padding:10px 2px}}
 @media (max-width:760px){.seg{max-width:172px}.nav{left:182px;transform:none;margin:0;width:262px}.top .seg button{font-size:11.5px}}
 @media (max-height:600px){#psheet{left:max(12px,calc(50% - 370px));right:max(12px,calc(50% - 370px));display:grid;grid-template-columns:1fr 1.5fr;grid-template-rows:auto auto auto auto 1fr auto;gap:0 14px;height:calc(100dvh + 14px);padding-top:40px}#psheet>*{grid-column:1}#profbody{grid-column:2;grid-row:1/6}#psheet .cpull{grid-column:1/-1;grid-row:6}#pstop{flex-direction:column;gap:8px}#psbtn{order:9}}
 @media (max-height:400px){#s_bp .ctl .row3,#s_rp .row3,#s_bp .acts2,#s_bd .acts,#s_rq .qo{gap:6px!important}#s_bp .ctl .row3 .btn,#s_rp .row3 .btn,#s_bp .acts2 .btn,#s_bd .acts .btn,#s_rq .qo .btn{height:44px}}
@@ -833,81 +826,14 @@ body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sfra
 <nav class="nav" role="tablist"><div><button id="v_play" role="tab" data-k="view" data-v="play"><i></i>Play</button><button id="v_prac" role="tab" data-k="view" data-v="prac"><i></i>Practice</button><button id="v_hist" role="tab" data-k="view" data-v="hist"><i></i>History</button><span id="cbar" aria-hidden="true"><span id="cchip"></span><b>Play</b><b>Practice</b><b>History</b></span></div></nav>
 <div id="cdim"></div><div id="hang">
 <div id="csheet" class="hcard" role="dialog" aria-label="Strategy card"><div id="csbody"></div>
-<div id="csch" class="cspg"><div class="pls" id="chsec"><button data-k="chsec" data-v="H">Hard</button><button data-k="chsec" data-v="S">Soft</button><button data-k="chsec" data-v="P">Pairs</button><button data-k="chsec" data-v="R">Rules</button></div>
+<div id="csch" class="cspg"><div class="pls" id="chsec"><button data-k="chsec" data-v="H">Hard</button><button data-k="chsec" data-v="S">Soft</button><button data-k="chsec" data-v="P">Pairs</button></div>
   <table class="ch" id="chart"></table>
-  <div class="csr" id="csrul" hidden><div class="pan key2"><div><i class="aH">H</i>Hit</div><div><i class="aS">S</i>Stand</div><div><i class="aD">D</i>Double, else hit</div><div><i class="aDs">Ds</i>Double, else stand</div><div><i class="aP">P</i>Split</div><div><i class="kw"></i>Your weak spot</div><div><i class="aS" style="box-shadow:inset 0 0 0 2px #f3d77a">S</i>Mastered</div></div>
-    <details class="pan"><summary>How blackjack works</summary><ul class="gl">
-      <li>Beat the dealer by finishing closer to 21 without going over. Over 21 is bust and loses straight away.</li>
-      <li>Cards 2–10 count as their number, J/Q/K count 10, an Ace counts 1 or 11.</li>
-      <li>Ace + a 10-value card in your first two cards is blackjack and pays 3:2 (£15 on £10).</li>
-      <li>You get 2 cards, <span id="insdl">the dealer 1.</span> On your turn: <b>Hit</b> (another card), <b>Stand</b> (stop), <b>Double</b> (double your bet, take exactly one card) or <b>Split</b> a pair into two hands.</li>
-      <li>After everyone plays, the dealer draws to 17 or more. Then hands are compared. A tie is a push: you get your bet back.</li>
-    </ul></details>
-    <details class="pan" id="bjrules"></details>
-    <details class="pan"><summary>Hand signals</summary><ul class="gl">
-      <li>Dealers go by your hand, not your words, because the cameras record signals.</li>
-      <li><b>Hit:</b> tap the felt behind your cards or point at them.</li>
-      <li><b>Stand:</b> wave your hand flat, side to side, over your cards.</li>
-      <li><b>Double:</b> put a matching stake next to your bet (not on top) and hold up one finger.</li>
-      <li><b>Split:</b> put a matching stake next to your bet and make a V with two fingers.</li>
-      <li>Never touch the cards or your bet once the hand has started.</li>
-    </ul></details>
-    <details class="pan"><summary>Table etiquette</summary><ul class="gl">
-      <li>Buy in between hands: put your cash on the table, not in the dealer's hand. They count it out and swap it for chips.</li>
-      <li>Check the minimum sign before you sit. Your table: £10.</li>
-      <li>Place a new bet before the dealer starts each hand. Stop adding chips once cards are out.</li>
-      <li>Stack chips with the biggest at the bottom. Leave your winnings until the hand is paid.</li>
-      <li>Stand up and colour up (swap small chips for bigger ones) when you leave.</li>
-      <li>Tipping is optional. Ask before you tip, as some casinos don't allow it.</li>
-    </ul></details>
-    <details class="pan"><summary>Side bets and play behind</summary><ul class="gl">
-      <li>The 3 boxes above your bet are optional side bets: Perfect Pairs (your first 2 cards are a pair), Top 3, and 21+3 (your 2 cards plus the dealer's make a poker hand).</li>
-      <li>They pay big but rarely. The house edge is roughly 3–9%, against about 0.5% on the main bet played well.</li>
-      <li>Play behind: betting on someone else's hand. You win or lose with their choices, so you can't play it well.</li>
-      <li>Best value: skip all three and keep your money on your own hand.</li>
-    </ul></details>
-    <details class="pan"><summary>Insurance and even money</summary><ul class="gl">
-      <li>When the dealer shows an Ace you'll be offered insurance: a side bet, up to half your stake, that the dealer has blackjack.</li>
-      <li>It pays 2:1 but loses money over time. Say no every time.</li>
-      <li>Even money (taking 1:1 on your blackjack against an Ace) is the same bet in disguise. Also no.</li>
-    </ul></details>
-  </div></div>
-<div id="cspay" class="cspg" hidden><div class="pls" id="rcsec"><button data-k="rcsec" data-v="pay">Payouts</button><button data-k="rcsec" data-v="plan">Bet plan</button><button data-k="rcsec" data-v="rules">Rules</button></div>
+</div>
+<div id="cskey"><div><span><i class="aH">H</i>Hit</span><span><i class="aS">S</i>Stand</span><span><i class="aP">Sp</i>Split</span><span><i class="aD">D</i>Double</span></div><div><span><i class="aDs">Ds</i>Double or stand</span><span><i class="kw"></i>Weak spot</span><span><i class="km"></i>Mastered</span></div></div>
+<div id="cspay" class="cspg" hidden><div class="pls" id="rcsec"><button data-k="rcsec" data-v="pay">Payouts</button><button data-k="rcsec" data-v="plan">Bet plan</button></div>
   <table id="rpay"></table>
   <div class="csr lk" id="rplan" hidden></div>
-  <div class="csr" id="rrul" hidden>
-    <details class="pan"><summary>How a spin works</summary><ul class="gl">
-      <li>Buy colour chips at the table. Tell the croupier what each chip is worth (e.g. £2). Only that table uses them.</li>
-      <li>Place bets until the croupier says "no more bets".</li>
-      <li>A marker goes on the winning number. Don't touch chips until it's lifted.</li>
-      <li>Check your payout (practise in Practice). Winning stakes usually stay on the table.</li>
-      <li>Swap colour chips back for cash chips before you leave the table.</li>
-    </ul></details>
-    <details class="pan"><summary>The racetrack (call bets)</summary><ul class="gl">
-      <li>The oval beside the layout shows numbers in wheel order. Put your chips down and say the bet (e.g. "Voisins, £2 a chip") before "no more bets". At many tables you can't call a bet without putting the money down first.</li>
-      <li><b>Neighbours:</b> a number plus 2 either side on the wheel, 5 chips.</li>
-      <li><b>Voisins du zéro:</b> the 17 numbers around zero, 9 chips. <b>Tiers:</b> the 12 opposite zero, 6 chips. <b>Orphelins:</b> the 8 left over, 5 chips. <b>Jeu zéro:</b> 7 numbers closest to zero, 4 chips.</li>
-      <li>Same 2.7% house edge. They're just a quick way to cover a slice of the wheel.</li>
-    </ul></details>
-    <details class="pan"><summary>Your table's limits</summary><ul class="gl">
-      <li>Inside bets (numbers, splits, corners, streets, six lines): £2 minimum per bet.</li>
-      <li>Outside bets (red/black, odd/even, high/low, dozens, columns): £10 minimum each.</li>
-      <li id="zrlim">Zero: half back on red/black, odd/even and high/low.</li>
-      <li>There's also a maximum per bet. Check the sign at the table.</li>
-    </ul></details>
-    <details class="pan"><summary>Buying in and colour chips</summary><ul class="gl">
-      <li>Put cash on the table between spins and tell the croupier the value you want per chip, e.g. "£2 chips".</li>
-      <li>Each player gets their own colour of roulette chips, so bets on the layout don't get mixed up. They're only worth anything at that table.</li>
-      <li>When you leave, the croupier swaps your colour chips back for cash chips. Cash those at the cash desk.</li>
-    </ul></details>
-    <details class="pan"><summary>Etiquette at the wheel</summary><ul class="gl">
-      <li>Place bets while the croupier allows it. When they say "no more bets", hands off.</li>
-      <li>After the ball lands, a marker (the dolly) goes on the winning number. Don't touch any chips until it's lifted.</li>
-      <li>Losing chips are swept first, then winners are paid. Check your payout before you pick it up.</li>
-      <li>Your winning stake stays on the table unless you take it back. Collect or move it before the next spin.</li>
-      <li>Hand your call bets over with the chips and say the bet clearly.</li>
-    </ul></details>
-  </div></div>
+</div>
 <div id="csmode"></div><div class="cpull"></div></div>
 <div id="psheet" class="hcard" role="dialog" aria-label="Player card"><div id="pstop"><div><small id="pstier"></small><div id="psname"></div></div><div id="psbtn"><button id="psshop" data-k="shop">Shop</button><button class="gear" data-k="open" aria-label="Settings">⚙︎</button></div></div><div id="pspot"></div><div id="psline"><span><b id="psst"></b>streak</span><span><b id="psbest"></b>best</span><span><b id="pscoin"></b><i id="psboost"></i></span></div><div id="profbody"></div><div class="cpull"></div></div></div>
 
@@ -915,7 +841,7 @@ body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sfra
 <div class="cmod" id="xmod" hidden><div><div class="xb"></div></div></div>
 <div class="sheet" id="lkpop" hidden><div class="sh"><div class="sgrab"></div><div class="shh"><b style="font-size:17px" id="lkt">📖 Your hand</b><button class="gear" data-k="lkclose" aria-label="Close">✕</button></div><div id="lkexact"></div><div class="pan lk" id="lkbody" style="margin:0"></div></div></div>
 <div class="setpg" id="shop" hidden><div class="sph"><button class="spb" data-k="shopx" aria-label="Back">‹ Back</button><b>Shop</b><span></span></div><div class="spbody" id="shopbody"></div></div>
-<div id="hist" hidden><div id="histin"><div class="pls" id="hsec"><button data-k="hsec" data-v="rounds">Rounds</button><button data-k="hsec" data-v="prog">Progress</button></div><div class="spbody" id="histbody"></div><div class="spbody" id="hprog" hidden><div class="pan" id="prog"></div><div class="pan" id="rprog"></div></div></div></div>
+<div id="hist" hidden><div id="histin"><div class="pls" id="hsec"><button data-k="hsec" data-v="rounds">Rounds</button><button data-k="hsec" data-v="time">Over time</button></div><div class="spbody" id="histbody"></div></div></div>
 <div class="sheet" id="hround" hidden><div class="sh"></div></div>
 <div class="setpg" id="sheet" hidden>
   <div class="sph"><button class="spb" data-k="close" aria-label="Back">‹ Back</button><b>Settings</b><span></span></div>
@@ -1215,13 +1141,6 @@ function renderRLookup(){var b=RBETS.filter(function(x){return x[0]===RLK.b})[0]
   '<div class="rkv"><div><b>'+(b[3]?b[3]+':1':'varies')+'</b>pays</div><div><b>'+(ch*100).toFixed(1)+'%</b>win chance</div><div><b>'+(win!==null?'+£'+win:'varies')+'</b>if it wins</div><div><b>£'+(tot*edge).toFixed(2)+'</b>avg cost</div></div>'+
   '<div class="note" style="margin:8px 0 0">'+(chips>1?'Total stake £'+tot+' ('+chips+' chips). ':'')+(b[2]<5&&b[3]?'Covers '+b[2]+' of 37 numbers. ':'')+(em&&SET.partage?'Half back on zero at your table.':em?'Zero loses it.':'Zero only wins if your bet covers it.')+(b[2]>=12&&b[3]&&st<10?'<br><b style="color:var(--red)">Below the £10 outside-bet minimum: use £10 or more.</b>':'')+'</div></div>';
   $('lkbody').innerHTML=h}
-function renderRProg(){var el=$('rprog');if(!el)return;var st=RS.st||0,q=RQ||{c:0,n:0,bs:0};
-  var exc=(RS.ex||0)+(st-(RS.exst||0))*.027,sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null;var tiles=[[RS.spins,'spins'],[money(RS.net),'net',RS.net>0?'g':RS.net<0?'b':''],[sp===null?'-':sp+'%','value bets',sp===null?'':sp>=80?'g':sp<50?'b':''],['£'+exc.toFixed(2),'edge cost']];
-  var bars=[['Payouts',pcx((RQT.pay||[0,0])[1],(RQT.pay||[0,0])[0])],['Odds',pcx((RQT.odds||[0,0])[1],(RQT.odds||[0,0])[0])],['Call bets',pcx((RQT.call||[0,0])[1],(RQT.call||[0,0])[0])]];
-  var ws=Object.keys(RQW).filter(function(k){return RQW[k][1]>0&&RQW[k][2]<3}).sort(function(a,b){return RQW[b][1]-RQW[a][1]});
-  el.innerHTML=progHTML('Your roulette',tiles,bars,q.n?'<div class="note" style="margin:6px 0 0">'+q.c+'/'+q.n+' correct · best streak '+(q.bs||0)+'</div>':'',
-    ws.length?'Each one clears once you get it right 3 times in a row.':(Object.keys(RQW).length?'No weak spots right now. Nice.':'Play or practise and they show up here.'),
-    ws.slice(0,8).map(function(k){return'<span>'+k+' · '+(RQW[k][0]-RQW[k][1])+'/'+RQW[k][0]+'</span>'}),'<button class="btn pri" data-k="rqprac" style="width:100%;margin-top:10px">Practise payouts</button>')+trendBlock('rl')}
 var SWIPED=0;function noA(){return SET.anim==='off'}
 var RINGON=false;
 function swLock(o,dx,dy){if(o.axis==='y'){return Math.abs(dy)>Math.abs(dx)*1.3&&(!o.down||dy>0)}return Math.abs(dx)>Math.abs(dy)*1.3}
@@ -1255,8 +1174,8 @@ function initSwipes(){
   addSwipe(document.querySelector('.top'),{axis:'x',ok:function(e){return!RSPIN&&PGT<0&&!e.target.closest('#wal,#scard')},
     move:function(d){var bj=NAV.g==='bj',can=bj?d>0:d<0,p=d/(document.querySelector('.seg').offsetWidth/2);segDraw(bj?Math.max(-.04,Math.min(1,p)):Math.min(1.04,Math.max(0,1+p)),true);follow(pgEl(),-d*.6,can)},
     end:function(d){var to=d>45&&NAV.g==='bj'?'rl':d<-45&&NAV.g==='rl'?'bj':null;segDraw((to||NAV.g)==='rl'?1:0);if(!to){snapBack(pgEl());return}haptic('tap');swapAnim(pgEl,to==='rl'?1:-1,function(){gameGo(to)})}});
-  var csPg=function(){return $(NAV.g==='bj'?(CHSEC==='R'?'csrul':'chart'):{pay:'rpay',plan:'rplan',rules:'rrul'}[RCSEC])};
-  tabSwipe($('csheet'),csPg,function(){return NAV.g==='bj'?['H','S','P','R']:['pay','plan','rules']},function(){return NAV.g==='bj'?CHSEC:RCSEC},function(v){if(NAV.g==='bj'){CHSEC=v;CHCOL=0}else{RCSEC=v}csRender(false)});
+  var csPg=function(){return $(NAV.g==='bj'?'chart':RCSEC==='pay'?'rpay':'rplan')};
+  tabSwipe($('csheet'),csPg,function(){return NAV.g==='bj'?['H','S','P']:['pay','plan']},function(){return NAV.g==='bj'?CHSEC:RCSEC},function(v){if(NAV.g==='bj'){CHSEC=v;CHCOL=0}else{RCSEC=v}csRender(false)});
   tabSwipe($('spbody'),function(){return $('spbody')},function(){return['table','coach','feel','lab']},function(){return STAB},function(v){STAB=v;renderSet();$('spbody').scrollTop=0},function(e){return e.clientX>=28&&!e.target.closest('.pls,.sws,.sw')});
   ['sheet','shop'].forEach(function(pid){  var sp=$(pid);addSwipe(sp,{axis:'x',ok:function(e){return e.clientX<28},move:function(d){if(d>0&&!noA()){sp.style.transition='none';sp.style.transform='translateX('+d+'px)'}},end:function(d){sp.style.transition='transform .22s cubic-bezier(.2,.8,.3,1)';if(d>90){sp.style.transform='translateX(100%)';setTimeout(function(){sp.hidden=true;sp.style.transform='';sp.style.transition=''},220)}else{sp.style.transform='';setTimeout(function(){sp.style.transition=''},220)}}});});
   ['lkpop','seatpop','hround'].forEach(function(id){var sh=document.querySelector('#'+id+' .sh'),bg=$(id);addSwipe(sh,{axis:'y',down:true,ok:function(e){return e.target.closest('.shh,.sgrab')||(sh.scrollTop<=0&&!e.target.closest('.kb,.pls,button'))},
@@ -1308,7 +1227,7 @@ function warmDone(){var wd=WARM.day||today();WARM=null;DAY.wu=Math.max(DAY.wu||0
   var q=WARMQ;WARMQ=[];q.forEach(function(f){xq(f)});if(!q.length){msPending()}
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
 /* first-ever intro */
-var INTRO=[['📖','Learn','Pull down the strategy card at the top for the rules and the right play for any hand.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a casino table. The coach steps in before mistakes.']];
+var INTRO=[['📖','Learn','Pull down the strategy card at the top for the right play for any hand.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a casino table. The coach steps in before mistakes.']];
 var INOTE=['fm','Stay in the game','The floor manager will give you a nudge when your streak is on the line.'];
 function pnAsk(){return pushOK()&&!ls('ct_pnask')&&Notification.permission==='default'}
 function introShow(i,solo){var L=solo?[INOTE]:INTRO,it=L[i],pn=it===INOTE,lbl='Next';if(pn){lbl='Continue'}else if(i===L.length-1){lbl='Start warm-up'}
@@ -2014,9 +1933,6 @@ function rec(vals,up,a,o,bst){
   ls('ct_wk',WK);chartDirty=true;
 }
 function weakKeys(){return Object.keys(SR).filter(function(k){return SR[k].m>0&&SR[k].b<2&&WK[k]})}
-function keyLabel(k){var p=k.split('|'),t=p[0][0],n=+p[0].slice(1),s;
-  if(t==='P')s=n===1?'A,A':n+','+n;else if(t==='S')s='Soft '+n;else s=n===8?'Hard ≤8':n===17?'Hard 17+':'Hard '+n;
-  return s+' vs '+(+p[1]===1?'A':p[1])}
 
 // ---------- shoe
 var SHOE=[],CUT=0,SHOEDK=0;
@@ -2327,7 +2243,7 @@ function finish(){
 /* play history: every hand and spin in Play for 30 days (HMAX at most), newest first, in ct_hist. Practice and career mode are not saved.
    Hand: ['b',seconds,net,[[cards,bet,result,doubled]],dealer cards,[[move,your hand,dealer up,best move or 0,cost]],side and behind results,insurance net or 0]
    Spin: ['r',seconds,net,number,{bet:stake},half back on zero (1/0),edge cost] */
-var HS=(ls('ct_hist')||[]).filter(function(r){return Array.isArray(r)&&r.length>6&&Number.isFinite(r[1])&&Number.isFinite(r[2])}),HMAX=3000,HGAP=1800,HW=0,HD=null,HO=null;
+var HS=(ls('ct_hist')||[]).filter(function(r){return Array.isArray(r)&&r.length>6&&Number.isFinite(r[1])&&Number.isFinite(r[2])}),HMAX=3000,HGAP=1800,HW=0,HO=null,HSEC='rounds';
 function hDay(t){var d=new Date(t*1000);return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
 function hDate(n){return new Date(n*86400000)}
 function hTime(t){return new Date(t*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
@@ -2347,7 +2263,7 @@ function histBj(y,dbj,net){
 function histRl(n,net,ex){hAdd(['r',Math.floor(Date.now()/1000),net,n,Object.assign({},RB),SET.partage?1:0,Math.round(ex*100)/100])}
 /* sessions: a new one starts after a 30-minute gap or at midnight. Each is {id,day,r:[rounds, newest first]}; id is the time of its first round */
 function hSes(){var out=[],cur=null,last=0;HS.forEach(function(r){var d=hDay(r[1]);if(!cur||cur.day!==d||last-r[1]>HGAP){cur={day:d,r:[]};out.push(cur)}cur.r.push(r);cur.id=r[1];last=r[1]});return out}
-function hPick(){var g=NAV.g==='bj'?'b':'r';return hSes().map(function(s){return{id:s.id,day:s.day,r:s.r.filter(function(r){return r[0]===g})}}).filter(function(s){return s.r.length})}
+function hPick(){var g=NAV.g==='bj'?'b':'r',lo=today()-29;return hSes().filter(function(s){return s.day>=lo}).map(function(s){return{id:s.id,day:s.day,r:s.r.filter(function(r){return r[0]===g})}}).filter(function(s){return s.r.length})}
 function hCount(a){var h=a.filter(function(r){return r[0]==='b'}).length,s=a.length-h,o=[];if(h){o.push(h+' hand'+(h>1?'s':''))}if(s){o.push(s+' spin'+(s>1?'s':''))}return o.join(', ')||'No rounds'}
 function hBad(r){return r[0]==='b'&&SET.level!=='clean'?r[5].filter(function(m){return m[3]}):[]}
 function hBall(n,big){return'<span class="hsn '+ncls(n)+(big?' big':'')+'">'+n+'</span>'}
@@ -2372,25 +2288,22 @@ function hTiles(a){var n=a.map(function(r){return r[2]}),hi=Math.max.apply(null,
   else{var bad=[].concat.apply([],a.map(hBad)),c=bad.reduce(function(m,x){return m+(+x[4]||0)},0);v=bad.length?bad.length+' ('+gbp(Math.round(c*100)/100)+')':'None'}
   return'<div class="hsk"><div><b class="'+netCls(hi)+'">'+hNet(hi)+'</b><small>best round</small></div><div><b class="'+netCls(lo)+'">'+hNet(lo)+'</b><small>worst round</small></div><div><b>'+v+'</b><small>'+l+'</small></div></div>'}
 function hSesH(s){var op=HO===s.id;return'<section class="grp hss"><button class="hst" data-k="hses" data-v="'+s.id+'" aria-expanded="'+op+'"><span><b>'+hName(s.day)+'</b><small>'+hTime(s.r[s.r.length-1][1])+' to '+hTime(s.r[0][1])+'</small><small>'+hCount(s.r)+'</small></span>'+hLine(s.r)+hB(hSum(s.r))+'<i>›</i></button>'+(op?hTiles(s.r)+s.r.map(hRow).join(''):'')+'</section>'}
-function hBar(d,a,z,k){var no=!a.length,v=hSum(a),h=Math.abs(v)*k,on=HD===d,top=z+1,lt=z+h+2;if(v>=0){top=z-h;lt=z-h-18}
-  return'<button data-k="hday" data-v="'+d+'" aria-pressed="'+on+'" aria-label="'+hName(d)+', '+(no?'no play':hNet(v))+'"'+(on?' class="on"':'')+(no?' disabled':'')+'>'+(no?'':'<i'+(v>0?' class="up"':'')+' style="top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px"></i><b style="top:'+lt.toFixed(1)+'px">'+hShort(v)+'</b>')+'<span>'+hFmt(d,{weekday:'short'})+'<br>'+hDate(d).getUTCDate()+'</span></button>'}
+function hBar(d,a,z,k){var no=!a.length,v=hSum(a),h=Math.abs(v)*k,top=z+1,lt=z+h+2;if(v>=0){top=z-h;lt=z-h-18}
+  return'<button data-k="hday" data-v="'+d+'" aria-label="'+hName(d)+', '+(no?'no play':hNet(v))+'"'+(no?' disabled':'')+'>'+(no?'':'<i'+(v>0?' class="up"':'')+' style="top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px"></i><b style="top:'+lt.toFixed(1)+'px">'+hShort(v)+'</b>')+'<span>'+hFmt(d,{weekday:'short'})+'<br>'+hDate(d).getUTCDate()+'</span></button>'}
 function hShort(v){var a=Math.abs(v);if(!v){return'Even'}return(v>0?'+£':'-£')+(a<1000?Math.round(a):(a/1000).toFixed(a<9950?1:0)+'k')}
 function hCard(P,W){
-  var N=W.map(function(d){return P.filter(function(s){return s.day===d}).reduce(function(m,s){return m.concat(s.r)},[])}),A=HD===null?[].concat.apply([],N):N[W.indexOf(HD)],
+  var N=W.map(function(d){return P.filter(function(s){return s.day===d}).reduce(function(m,s){return m.concat(s.r)},[])}),A=[].concat.apply([],N),
     v=N.map(hSum),hi=Math.max.apply(null,[0].concat(v)),lo=Math.min.apply(null,[0].concat(v)),k=(82-(lo<0?16:0))/Math.max(1,hi-lo),z=18+hi*k,t='Last 7 days';
-  if(HD!==null){t=hName(HD)}else if(HW){t=hFmt(W[0],{day:'numeric',month:'short'})+' to '+hFmt(W[6],{day:'numeric',month:'short'})}
+  if(HW){t=hFmt(W[0],{day:'numeric',month:'short'})+' to '+hFmt(W[6],{day:'numeric',month:'short'})}
   return'<div class="grp hscard"><div class="hsh"><button class="btn" data-k="hwk" data-v="-1" aria-label="Earlier"'+(P.some(function(s){return s.day<W[0]})?'':' disabled')+'>‹</button><button class="btn" data-k="hwk" data-v="1" aria-label="Later"'+(HW<0?'':' disabled')+'>›</button><div><b>'+t+'</b><small>'+hCount(A)+'</small></div>'+hB(hSum(A))+'</div><div class="hsb"><hr style="top:'+z.toFixed(1)+'px">'+W.map(function(d,i){return hBar(d,N[i],z,k)}).join('')+'</div></div>'}
 function histRender(){
-  var W=[0,1,2,3,4,5,6].map(function(i){return today()+HW*7-6+i}),P=hPick(),L=P.filter(function(s){return HD===null?s.day>=W[0]&&s.day<=W[6]:s.day===HD}),old=document.querySelector('#histbody .hsl'),y=old?old.scrollTop:0,none='No rounds here.';
-  if(!P.length){none='Play a '+(NAV.g==='bj'?'hand':'spin')+' and it shows up here.'}
-  $('histbody').innerHTML='<div class="hsc">'+hCard(P,W)+'</div><div class="hsl">'+(L.map(hSesH).join('')||'<p class="note" style="text-align:center;margin:24px 0">'+none+'</p>')+'</div>';
-  document.querySelector('#histbody .hsl').scrollTop=y}
-/* tapping a day opens its latest session */
-function histFirst(){var s=hPick().find(function(x){return x.day===HD});if(s){HO=s.id;histRender();document.querySelector('#histbody .hsl').scrollTop=0}}
-/* History has two halves: the rounds you played, and your progress in the game picked in the header */
-var HSEC='rounds';
-function histSec(){var p=HSEC==='prog';$('histbody').hidden=p;$('hprog').hidden=!p;document.querySelectorAll('#hsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===HSEC)});if(p){renderProg();renderRProg();$('prog').hidden=NAV.g!=='bj';$('rprog').hidden=NAV.g!=='rl'}}
-function histOpen(){HW=0;HD=HO=null;$('histbody').innerHTML='';histRender();$('hist').hidden=false;histSec()}
+  var P=hPick(),b=$('histbody'),y=b.scrollTop;document.querySelectorAll('#hsec button').forEach(function(x){x.classList.toggle('on',x.dataset.v===HSEC)});
+  if(HSEC==='time'){b.innerHTML='<div class="htw"><div class="hsc">'+hCard(P,[0,1,2,3,4,5,6].map(function(i){return today()+HW*7-6+i}))+'</div><div class="grp hstr">'+trendBlock(NAV.g)+'</div></div>'}
+  else{b.innerHTML=P.map(hSesH).join('')||'<p class="note" style="text-align:center;margin:24px 0">Play a '+(NAV.g==='bj'?'hand':'spin')+' and it shows up here.</p>'}
+  b.scrollTop=y}
+/* tapping a day in Over time opens its latest session in Rounds */
+function histDay(d){HO=hPick().find(function(x){return x.day===d}).id;HSEC='rounds';histRender();document.querySelector('#histbody [data-v="'+HO+'"]').parentNode.scrollIntoView()}
+function histOpen(){HW=0;HO=null;histRender();$('histbody').scrollTop=0;$('hist').hidden=false}
 function hMove(m){var ok=!m[3],txt=(NAME[m[0]]||'')+' on '+hEsc(m[1])+' vs '+upName(+m[2]);if(SET.level==='clean'){return'<div class="hsm"><b>'+txt+'</b></div>'}
   return'<div class="hsm"><b class="'+(ok?'g':'b')+'">'+(ok?'✓':'✗')+'</b><b>'+txt+'</b><small>'+(ok?'Right move':'Best was '+NAME[m[3]]+'. Costs about '+gbp(+m[4]||0))+'</small></div>'}
 function hSide(x){var i=x.indexOf(': '),v=x.slice(i+2),c='';if(v.includes('+£')){c='g'}else if(/lost|-£/.test(v)){c='b'}return'<div class="hsm"><b>'+hEsc(x.slice(0,i))+'</b><strong class="'+c+'">'+hEsc(v)+'</strong></div>'}
@@ -2519,7 +2432,7 @@ function chartEdges(){var R=[...document.querySelectorAll('#chart tr')].map(func
   function st(r,c){var td=R[r]&&R[r][c];if(!td){return''}if(td.classList.contains('miss')){return'm'}return td.classList.contains('ms')?'s':''}
   R.forEach(function(row,r){row.forEach(function(td,c){var s=st(r,c);if(!s){return}td.classList.add(s==='m'?'gm':'gs');if(st(r-1,c)!==s){td.classList.add('et')}if(st(r+1,c)!==s){td.classList.add('eb')}if(st(r,c-1)!==s){td.classList.add('el')}if(st(r,c+1)!==s){td.classList.add('er')}})})}
 function drawChart(){
-  renderBJRules();if(!chartDirty||CHSEC==='R')return;chartDirty=false;
+  if(!chartDirty)return;chartDirty=false;
   var ups=[2,3,4,5,6,7,8,9,10,1],h='<tr><th class="rl"></th>'+ups.map(function(u){return'<th data-k="chcol" data-v="'+u+'"'+(CHCOL===u?' class="hc"':'')+'>'+(u===1?'A':u)+'</th>'}).join('')+'</tr>';
   document.querySelectorAll('#chsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===CHSEC)});
   function row(lab,c,key){
@@ -2528,7 +2441,7 @@ function drawChart(){
       var E=Engine(u,RULES,RULES.peek,c),o=E.options(c),b=bestAct(o),t=b;
       if(b==='D'){var vs=c[0]+c[1],a=c[0]===1||c[1]===1;t=E.stand(a&&vs+10<=21?vs+10:vs)>E.hit(vs,a)?'Ds':'D'}
       var w=WK[key+'|'+u],sr=SR[key+'|'+u],miss=sr&&sr.m>0&&sr.b<2,ms=mastered(key+'|'+u);
-      h+='<td data-k="chc" data-v="'+lab+'|'+u+'|'+c.join(',')+'" class="a'+t+(miss?' miss':'')+(ms?' ms':' um')+(CHCOL&&CHCOL!==u?' dim':'')+(CHCOL===u?' hc':'')+'"'+(miss?' data-m="'+sr.m+'"':'')+'>'+t+'</td>';
+      h+='<td data-k="chc" data-v="'+lab+'|'+u+'|'+c.join(',')+'" class="a'+t+(miss?' miss':'')+(ms?' ms':' um')+(CHCOL&&CHCOL!==u?' dim':'')+(CHCOL===u?' hc':'')+'"'+(miss?' data-m="'+sr.m+'"':'')+'>'+(t==='P'?'Sp':t)+'</td>';
     });h+='</tr>';
   }
   if(CHSEC==='H'){row('5-8',[2,6],'H8');[[2,7],[3,7],[2,9],[10,2],[10,3],[10,4],[10,5],[10,6]].forEach(function(c){row(String(c[0]+c[1]),c,'H'+(c[0]+c[1]))});row('17+',[10,7],'H17')}
@@ -2536,30 +2449,11 @@ function drawChart(){
   else{for(x=2;x<=10;x++)row(x+','+x,[x,x],'P'+x);row('A,A',[1,1],'P1')}
   $('chart').innerHTML=h;chartEdges();
 }
-function progHTML(title,tiles,bars,extra,weakTxt,weak,btn){
-  return'<b>'+title+'</b><div class="rkv" style="margin-top:10px">'+tiles.map(function(t){return'<div><b'+(t[2]?' class="'+t[2]+'"':'')+'>'+t[0]+'</b>'+t[1]+'</div>'}).join('')+'</div>'+
-  '<div class="lkl" style="margin-top:16px">Practice</div>'+(bars.every(function(b){return b[1]===null})?'<p class="note" style="margin:0">Nothing yet. Answer a few in Practice and these bars fill in.</p>':'')+bars.filter(function(){return!bars.every(function(b){return b[1]===null})}).map(function(b){return'<div class="pb"><span>'+b[0]+'</span><div class="bar"><i style="width:'+(b[1]||0)+'%"></i></div><b>'+(b[1]===null?'-':b[1]+'%')+'</b></div>'}).join('')+(extra||'')+
-  '<div class="lkl" style="margin-top:16px">Weak spots</div>'+(weak.length?'<div class="note" style="margin:0 0 6px">'+weakTxt+'</div><div class="wl">'+weak.join('')+'</div>'+btn:'<p class="note" style="margin:0">'+weakTxt+'</p>')}
-function pcx(a,b){return b?Math.round(a/b*100):null}
 function stm(a){a=Math.abs(a);if(a<1000){return'£'+a.toFixed(2)}if(a<9999.5){return'£'+Math.round(a).toLocaleString('en-GB')}if(a>=999500){return'£'+(a/1e6).toFixed(1)+'m'}return'£'+(a/1000).toFixed(a<99950?1:0)+'k'}
 function pmSign(v){if(v>0){return'+'}return v<0?'-':''}
 function rmCls(gp){if(gp===null||SET.level==='clean'){return''}if(gp>=95){return'g'}return gp<85?'b':''}
 function vbCls(sp){if(sp===null){return''}if(sp>=80){return'g'}return sp<50?'b':''}
 function money(v){return(v>0?'+':v<0?'-':'')+'£'+Math.abs(v).toFixed(2)}
-function renderProg(){
-  var cat={H:[0,0],S:[0,0],P:[0,0]};Object.keys(WK).forEach(function(k){var c=cat[k[0]];c[0]+=WK[k][0];c[1]+=WK[k][1]});
-  var ws=weakKeys().sort(function(x,y){return WK[y][1]/WK[y][0]-WK[x][1]/WK[x][0]});
-  var gp2=GS.dec?pcx(GS.ok,GS.dec):null;var tiles=[[GS.hands,'hands'],[money(GS.net),'net',GS.net>0?'g':GS.net<0?'b':''],[gp2===null?'-':gp2+'%','right moves',gp2===null?'':gp2>=95?'g':gp2<85?'b':''],['£'+(GS.cost||0).toFixed(2),'mistake cost']];
-  var bars=['H','S','P'].map(function(c){var a=cat[c][0];return[{H:'Hard',S:'Soft',P:'Pairs'}[c],a?Math.round((1-cat[c][1]/a)*100):null]});
-  $('prog').innerHTML=progHTML('Your blackjack',tiles,bars,DS.n?'<div class="note" style="margin:6px 0 0">'+DS.c+'/'+DS.n+' correct · best streak '+(DS.bs||0)+'</div>':'',ws.length?'Each one clears once you get it right on two different days.':(Object.keys(WK).length?'No weak spots right now. Nice.':'Play or practise and they show up here.'),
-    ws.slice(0,8).map(function(k){return'<span>'+keyLabel(k)+' · '+(WK[k][0]-WK[k][1])+'/'+WK[k][0]+'</span>'}),'<button class="btn pri" data-k="drweak" style="width:100%;margin-top:10px">Practise my weak spots ('+ws.length+')</button>')+trendBlock('bj');
-}
-function renderBJRules(){
-  var np=!RULES.peek;
-  var wo=$('bjrules').open;$('bjrules').innerHTML='<summary>Your table: the plays that matter most</summary><ul class="gl">'+
-    (np?'<li>No peek: the dealer takes the 2nd card last, so a dealer blackjack takes doubles and splits too.</li><li>11 vs 10 or Ace: <b>hit</b>, don\'t double.</li><li>8,8 vs 10 or Ace: <b>hit</b>, don\'t split.</li><li>A,A vs Ace: <b>hit</b>, don\'t split.</li>':'<li>Dealer peeks for blackjack first, so doubles and splits are safe from a dealer blackjack.</li>')+
-    '<li>Split aces get one card each. No doubling or re-splitting them.</li><li>Never take insurance.</li><li>House edge with perfect play: <b>'+(EDGE*100).toFixed(2)+'%</b>.</li></ul>';$('bjrules').open=wo;
-}
 
 // ---------- roulette play
 var ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
@@ -2882,7 +2776,7 @@ function syncUI(){
 function qRes(a,p,win,hb){if(win){return'£'+a+' × '+p+' = +£'+a*p}return hb?'half back, -£'+(a/2):'loses -£'+a}
 function qZero(n){if(n!==0){return''}return SET.partage?'<br>Zero: even-money bets get half back; other outside bets lose.':'<br>Zero: every outside bet loses.'}
 function npoSync(){var npo=document.querySelector('#mode option[value=nopeek]');if(!npo){return}npo.hidden=npo.disabled=!!RULES.peek;if(RULES.peek&&$('mode').value==='nopeek'){$('mode').value='smart';if(typeof newDrill==='function'&&DR){newDrill();drShow()}}}
-function rulesChanged(){if(typeof renderLookup==='function'){renderLookup();}var il=$('insdl');if(il){il.textContent=RULES.peek?'the dealer 2, one face down (with a 10 or Ace showing, the dealer checks it for blackjack).':'the dealer 1.'}npoSync();
+function rulesChanged(){if(typeof renderLookup==='function'){renderLookup();}npoSync();
   EDGE=houseEdge(RULES);BC={};chartDirty=true;
   $('edge').innerHTML='House edge with perfect play: <b>'+(EDGE*100).toFixed(2)+'%</b>, about '+(EDGE*1000).toFixed(0)+'p per £10 hand. Each mistake adds to that.';
   if(DR){drEval();if(!DR.locked)drShow()}
@@ -2979,12 +2873,12 @@ function csMark(h){var v=h.c.map(function(c){return rv(c.r)}),t=v.reduce(functio
   if(v.length===2&&v[0]===v[1]){CHSEC='P'}else{CHSEC=ace?'S':'H'}
   return CHSEC==='P'?(v[0]===1?'A,A':v[0]+','+v[0]):ace?'A,'+(t-1):t<=8?'5-8':t>=17?'17+':String(t)}
 function csRender(open){var b=$('csbody'),H=null,lab='';
-  if(NAV.g==='bj'){H=csHand();if(open){CHCOL=0;if(H){csMark(H)}else if(CHSEC==='R'){CHSEC='H'}}$('csch').hidden=false;$('cspay').hidden=true;chartDirty=true;drawChart();var ru=CHSEC==='R';$('chart').style.visibility=ru?'hidden':'';$('csrul').hidden=!ru;document.querySelectorAll('#chsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===CHSEC)});
-    if(H&&!ru){lab=csMark2(H);document.querySelectorAll('#chart td').forEach(function(d){if(d.dataset.v.indexOf(lab+'|'+(H.u===11?1:H.u)+'|')===0){d.classList.add('me')}})}
+  if(NAV.g==='bj'){H=csHand();if(open){CHCOL=0;if(H){csMark(H)}}$('csch').hidden=$('cskey').hidden=false;$('cspay').hidden=true;chartDirty=true;drawChart();document.querySelectorAll('#chsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===CHSEC)});
+    if(H){lab=csMark2(H);document.querySelectorAll('#chart td').forEach(function(d){if(d.dataset.v.indexOf(lab+'|'+(H.u===11?1:H.u)+'|')===0){d.classList.add('me')}})}
     b.innerHTML=H?'<h4>Your hand: '+NAME[H.b].toLowerCase()+'</h4><p>'+why(H.c,H.u,H.b)+'</p>':'<h4>Strategy card</h4><p>Tap a square to see why.</p>'}
-  else{if(NAV.v==='prac'&&Q&&PQ.amt===null){PQ.lk=true}$('csch').hidden=true;$('cspay').hidden=false;if(open){RCSEC='pay'}b.innerHTML='<h4>Roulette card</h4><p>Tap a bet to work out its payout. '+(SET.partage?'Zero gives half back on 1 to 1 bets.':'Zero loses every 1 to 1 bet.')+'</p>';
+  else{if(NAV.v==='prac'&&Q&&PQ.amt===null){PQ.lk=true}$('csch').hidden=$('cskey').hidden=true;$('cspay').hidden=false;if(open){RCSEC='pay'}b.innerHTML='<h4>Roulette card</h4><p>Tap a bet to work out its payout. '+(SET.partage?'Zero gives half back on 1 to 1 bets.':'Zero loses every 1 to 1 bet.')+'</p>';
     $('rpay').innerHTML='<tr><th>Bet</th><th>Pays</th><th>Numbers of 37</th></tr>'+RBETS.slice(0,10).map(function(x){return'<tr data-k="rlkp" data-v="'+x[0]+'"><td>'+x[1]+'</td><td>'+x[3]+' to 1</td><td>'+x[2]+'</td></tr>'}).join('');
-    $('rpay').style.visibility=RCSEC==='pay'?'':'hidden';$('rrul').hidden=RCSEC!=='rules';if(RCSEC==='plan'&&$('rplan').hidden){renderPlan()}$('rplan').hidden=RCSEC!=='plan';document.querySelectorAll('#rcsec button').forEach(function(x){x.classList.toggle('on',x.dataset.v===RCSEC)})}
+    $('rpay').style.visibility=RCSEC==='pay'?'':'hidden';if(RCSEC==='plan'&&$('rplan').hidden){renderPlan()}$('rplan').hidden=RCSEC!=='plan';document.querySelectorAll('#rcsec button').forEach(function(x){x.classList.toggle('on',x.dataset.v===RCSEC)})}
   csModes()}
 function csMark2(h){var k=CHSEC,l=csMark(h),s=CHSEC;CHSEC=k;return s===k?l:'none'}
 function csModes(){$('csmode').innerHTML='<div class="csg">'+csSeg('lvl',[['coach','Coach'],['score','Score'],['clean','Clean']],SET.level)+csSeg('det',[['short','Short'],['why','Why'],['maths','Maths']],SET.detail||'why')+'</div>'}
@@ -2997,7 +2891,7 @@ var PSC=hangCard($('wal'),$('psheet'),function(){PMON=0;BCT=0;badgeCheck();profR
 function clubName(){var t=SHOPI.title.it.find(function(x){return x[0]===SHOP.eq.title});$('walt').textContent='♠ '+(t?t[1]:'Rookie')}
 function rPot(){var sp=$('rspin');if(!sp||!window.RB){return}var low=!RSPIN&&!rTotal()&&WALLET<2;if((sp.dataset.k==='earn')!==low){renderR()}}
 function bjPot(){if(G.phase==='broke'&&WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render();return}if((G.phase==='bet'||G.phase==='done')&&WALLET<10){G.phase='broke';G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];previewSeats();render()}}
-function showPre(){if(window.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}var zl=document.getElementById('zrlim');if(zl&&window.SET){zl.textContent=SET.partage?'Zero: half back on red/black, odd/even and high/low.':'Zero: even-money bets lose everything at this table.'}}
+function showPre(){if(window.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}}
 function show(){setTimeout(function(){fitBars();fitMine()},0);showPre();
   if(!PGS.includes(NAV.v)){NAV.v='play'}evTab();var id={bj:{play:'s_bp',prac:'s_bd'},rl:{play:'s_rp',prac:'s_rq'}}[NAV.g][NAV.v];
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
@@ -3072,7 +2966,6 @@ document.addEventListener('click',function(e){
     case'in':give(v);break;
     case'less':SET.explain=SET.explain==='all'?'mistakes':'off';saveSet();give('c');break;
     case'hint':if(G.phase==='act'){hintOpen(G.cur.h.cards,G.cur.up,G.best,G.opts,G.cur.h.bet)}break;
-    case'rqprac':NAV.v='prac';show();break;
     case'chsec':CHSEC=v;CHCOL=0;chartDirty=true;drawChart();break;
     case'chcol':CHCOL=CHCOL===+v?0:+v;chartDirty=true;drawChart();break;
     case'chc':(function(){var p=v.split('|'),lab=p[0],u=+p[1],c=p[2].split(',').map(Number),E=Engine(u,RULES,RULES.peek,c),o=E.options(c),b=bestAct(o),rk=function(x){return x===1?'A':String(x)},cards=c.map(function(x,i){return{r:rk(x),s:'♠♥'[i]}});
@@ -3096,7 +2989,6 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'earn':NAV.v='prac';show();break;
     case'dr':drAnswer(v);break;
     case'drnx':if(UNIT&&UNIT.n>=10){unitEnd();newDrill();drShow();break}if(PLACE&&PLACE.i>=PLACE.keys.length){plcEnd();newDrill();drShow();break}if(WARM&&WARM.i>=10&&!DR.next){NAV.g='rl';NAV.v='prac';show();newQ();ptWaitSet(false);break}if(DR.next){DR={p:DR.next,d:DR.d};drEval()}else newDrill();drShow();break;
-    case'drweak':$('mode').value='weak';newDrill();drShow();NAV.v='prac';show();break;
     case'rb':if(RBT!=='n'&&v[0]==='n'){insideTap(+v.slice(1));break}if(SPL!==null){splClear();document.querySelectorAll('#lay .sel,#lay .cand').forEach(function(x){x.classList.remove('sel','cand')})}placeR(v);break;
     case'qkey':if(Q.done)break;if(v==='⌫'){qkSet(QKEY.slice(0,-1))}else if(v==='OK'){if(QKEY)qAnswer(QKEY,null);break}else if(QKEY.length<5){qkSet(QKEY+v)}$('kpv').textContent='£'+QKEY;break;
     case'pln':var pp=v.split('|');PLN[pp[0]]=isNaN(+pp[1])?pp[1]:+pp[1];renderPlan();break;
@@ -3133,9 +3025,9 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rain':if(RAIN)RAIN.add(b);break;
     case'srgo':if(DAY.last<today()-1){DAY.streak=0;saveDay();dayUI()}xclose();break;
     case'riskgo':b.remove();if(DAY.wu<today()&&!WARM&&$('xmod').hidden){warmStart()}else{NAV.v='prac';show()}break;
-    case'hsec':HSEC=v;histSec();break;
-    case'hwk':HW+=+v;HD=HO=null;histRender();break;
-    case'hday':HD=HD===+v?null:+v;HO=null;histRender();if(HD!==null){histFirst()}break;
+    case'hsec':HSEC=v;histRender();$('histbody').scrollTop=0;break;
+    case'hwk':HW+=+v;histRender();break;
+    case'hday':histDay(+v);break;
     case'hses':HO=HO===+v?null:+v;histRender();break;
     case'hrnd':histRound(+v);break;
     case'hrx':$('hround').hidden=true;break;

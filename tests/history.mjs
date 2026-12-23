@@ -96,17 +96,19 @@ test('sessions, days, the game switch and clean mode', {timeout: 60000}, async (
   try {
     const {p, errs} = await open(browser, [393, 737], SEED);
     await p.evaluate(() => { NAV.v = 'hist'; show(); });
-    assert.equal(await p.locator('.hss').count(), 2, 'a 30-minute gap starts a new session');
+    assert.equal(await p.locator('.hss').count(), 4, 'a 30-minute gap starts a new session; 30 days are listed');
+    await p.click('[data-k=hsec][data-v=time]');
+    assert.match(await p.locator('.hsh small').innerText(), /^2 hands$/);
+    await p.click('[data-k=hwk][data-v="-1"]');
+    assert.match(await p.locator('.hsh small').innerText(), /^1 hand$/);
+    await p.click('[data-k=hwk][data-v="1"]');
     await p.click('.hsb button:nth-of-type(6)');
-    assert.equal(await p.locator('.hss').count(), 2);
-    assert.equal(await p.locator('.hsr').count(), 1, 'the day opens its latest session');
+    assert.equal(await p.locator('.hss').count(), 4, 'a day opens its latest session in Rounds');
+    assert.equal(await p.locator('.hsr').count(), 1);
     assert.equal(await p.locator('.hsr em').count(), 1);
     await p.click('#g_rl');
-    assert.equal(await p.locator('.hss').count(), 2);
-    assert.match(await p.locator('.hsh small').innerText(), /^\d+ spins?$/);
+    assert.equal(await p.locator('.hss').count(), 2, 'the header picks the game');
     await p.click('#g_bj');
-    await p.click('[data-k=hwk][data-v="-1"]');
-    assert.equal(await p.locator('.hss').count(), 1);
     await p.evaluate(() => { SET.level = 'clean'; show(); });
     await p.locator('[data-k=hses]').first().click();
     assert.equal(await p.locator('.hsr em').count(), 0, 'Clean shows no grades');
@@ -137,15 +139,12 @@ test('history fits every screen', {timeout: 120000}, async () => {
           await shot(n);
         };
         await p.click('#v_hist');
-        await p.waitForTimeout(700); await check('week');
-        const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hscard')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
-        rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1) bad.push(`${at}: History sits under the row above`); });
-        if (data.length) {
-          await p.locator('.hsb button:not([disabled])').last().click(); await check('day');
-          await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('hand');
-          await p.click('[data-k=hrx]');
-          await p.click('#g_rl'); await p.waitForTimeout(300); await check('roulette week');
-          await p.locator('.hsb button:not([disabled])').last().click(); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('roulette spin');
+        await p.waitForTimeout(700); await check('rounds');
+        for (const g of ['bj', 'rl']) {
+          await p.click('#g_' + g); await p.click('[data-k=hsec][data-v=time]'); await p.waitForTimeout(300); await check(g + ' over time');
+          const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hscard,.hstr')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
+          rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1 && !(i === 3 && r[0] === rows[2][0])) bad.push(`${at}: History sits under the row above`); });
+          if (data.length) { await p.locator('.hsb button:not([disabled])').last().click(); await check(g + ' day'); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check(g + ' round'); await p.click('[data-k=hrx]'); }
         }
         for (const e of errs) bad.push(`${at}: ${e}`);
         await ctx.close();

@@ -77,13 +77,11 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await tap('#scard'); assert.equal(await open(), 'CSC');
   const [x, y] = await mid('#chart');
   await drag(x + 90, y, x - 90, y); assert.equal(await ev(() => CHSEC), 'S'); assert.equal(await open(), 'CSC');
-  await tap('#chsec [data-v=R]'); await drag(x, y + 90, x, y - 60); assert.equal(await open(), 'CSC', 'the rules scroll');
-  assert.ok(await ev(() => $('csrul').scrollTop > 30));
   await tap('#chsec [data-v=H]'); await tap('#chart td', 300); assert.ok(await ev(() => !$('lkpop').hidden));
   await p.keyboard.press('Escape'); assert.equal(await open(), 'CSC');
   await drag(x, y + 100, x, y - 120); assert.equal(await open(), '');
   await ev(() => { NAV.g = 'rl'; show(); }); await tap('#scard'); await drag(300, 300, 120, 300); assert.equal(await ev(() => RCSEC), 'plan', 'sideways anywhere on the card changes its tab');
-  await drag(300, 500, 120, 500); assert.equal(await ev(() => RCSEC), 'rules'); const [hx, hy] = await mid('#csheet .cpull'); await drag(hx, hy, hx, hy - 250); assert.equal(await open(), ''); await ev(() => { NAV.g = 'bj'; show(); });
+  await drag(200, 400, 200, 250); assert.equal(await open(), 'CSC', 'the bet plan scrolls'); assert.ok(await ev(() => $('rplan').scrollTop > 30)); const [hx, hy] = await mid('#csheet .cpull'); await drag(hx, hy, hx, hy - 250); assert.equal(await open(), ''); await ev(() => { NAV.g = 'bj'; show(); });
   await tap('#scard'); await p.touchscreen.tap(200, 725); await p.waitForTimeout(400); assert.equal(await open(), '', 'a tap outside closes it');
   assert.equal(await at(), 'bj play');
   await ev(() => $('wal').click()); await p.waitForTimeout(500); assert.equal(await open(), 'PSC', 'a click without a finger works too');
@@ -109,7 +107,7 @@ test('pages swipe, and a hand in play is safe', async () => {
   await tap('#v_prac', 900); seen.add(await colour()); await tap('#v_hist', 900); seen.add(await colour());
   assert.equal(seen.size, 3, 'a chip colour for each page');
   await drag(8, 400, 300, 400); assert.equal(await at(), 'bj hist', 'the screen edge belongs to the phone');
-  await drag(200, 500, 200, 300); assert.ok(await ev(() => document.querySelector('.hsl').scrollTop > 30)); assert.equal(await at(), 'bj hist');
+  await drag(200, 500, 200, 300); assert.ok(await ev(() => $('histbody').scrollTop > 30)); assert.equal(await at(), 'bj hist');
   await drag(...BACK, {steps: 5, wait: 40}); await drag(...BACK, {steps: 5, wait: 1000});
   assert.ok(await ev(() => CP === pgIdx() && [...document.querySelectorAll('section.panel:not([hidden])')].every(e => !e.style.transform && !e.style.opacity)), 'two quick swipes land cleanly');
   await go('bj', 'play'); await deal({p, ev});
