@@ -1,22 +1,32 @@
 # Random events
 
-Shipped: Play bonuses in v1.5.3, Practice events in the daily loop, one shared system for both in v1.7.5.
+Shipped: Play bonuses in v1.5.3, one shared system for Play and Practice in v1.7.5, new chances and prizes in v1.7.7.
 
-| Event | Play | Practice |
-|---|---|---|
-| Coin rain | 4 coins of 25p | 14 coins, scaled by the streak |
-| Scratch card, gold chip, bonus wheel | 25p to £10 | 25p to £50 (the daily spin's odds, `DWP`) |
-| Slot machine | 25p to £10, one free pull | 25p to £25, paid re-pull (see `slot-machine.md`) |
-| Golden hand (5× coins), hot streak (next 5 right pay double) | No | Yes, they boost Practice answers |
+Coach off only: Coach mode has no random events, in Play or Practice, and builds no chance.
 
-- One saved state (`EVP`, stored as `ct_ev`) for both, so closing the app loses nothing. The same event never comes twice in a row, across Play and Practice.
-- Base chance 4% a hand, spin or right answer. A run of wins or right answers adds 2% each from the 2nd, up to 15% in all in Play and 10% in Practice. No minimum gap and no guarantee. Nothing fires until the day's warm-up is done.
-- Pick-me-up, Play only: 5% more for each loss from the 3rd in a row, up to 15% more.
-- Coach mode cuts the Play chance by a quarter, because its hints help you win. Practice ignores the play mode; there, an answer given after opening the lookup doesn't build the run.
-- Play prizes don't change with the bet: 25p 45%, 50p 30%, £1 15%, £2 7%, £5 2.5%, £10 0.5% (`EVAMT`). They come out of a budget that grows by 75% of stake × house edge each round (`EVP.e`). The next prize is drawn and held (`EVP.pend`) until the budget covers it, so small bets see events less often and events never pay back more than the house takes. The coach's "zero is how the house wins" stays true.
-- How often, in simulation: £10 blackjack every 24 hands in Coach mode (19 without), £10 roulette every 22 spins (16), £2 roulette about every 39. Practice every 27 answers at 60% right, 16 at 80%, 11 at 95%.
+| Prize | Coin rain | Gold chip | Scratch card | Bonus wheel | Slot machine |
+|---|---|---|---|---|---|
+| 25p | | | 15% | 14% | 12% |
+| 50p | | 22% | 20% | 18% | 15% |
+| £1 | 65% | 42% | 35% | 34% | 35% |
+| £2 | 22% | 20% | 16% | 18% | 25% |
+| £5 | 10% | 11% | 9% | 10% | 9.5% |
+| £10 | 3% | 4% | 3% | 4% | 3% |
+| £25 | | 1% | 1.3% | 1.5% | 0.5% |
+| £50 | | | 0.5% | 0.5% | |
+| £100 | | | 0.2% | | |
+| Most in Practice (`EVCAP`) | £5 | £10 | £50 | £25 | £10 |
+
+- Practice uses the same odds, with the top prizes cut to half the Play maximum (£12.50 rounds down to £10). It also has golden hand (5× coins) and hot streak (next 5 right pay double).
+- Chance per hand, spin or right answer: 1%. In Play, 3, 6, 9 and 12 losses in a row make it 3, 6, 12 and 24%. Wins in Play and right answers in Practice make it 5, 10 and 15% at 5, 10 and 15 in a row. Ending the run puts it back to 1%. An event doesn't end the run.
+- A push keeps the run as it is. In Practice a wrong answer ends the run and builds nothing, and an answer given after opening the lookup doesn't add to it.
+- Play and Practice have separate runs. Leaving the tab for Practice, Play or Guide resets them; switching game in the same tab doesn't (`evTab`).
+- Boost: past 15 in a row the chance stays at 15%, but at 20, 25, 30 and 35 there is a 3, 6, 12 and 24% chance that the prize moves up one size.
+- Play prizes come out of a budget that grows by 75% of stake × house edge each round (`EVP.e`), so events never pay back more than the house takes and the coach's "zero is how the house wins" stays true. When the budget is short, the event pays the biggest prize it covers, and the wheel and slot only show prizes it can pay. Coin rain, the wheel and the slot need £1 in it, the gold chip 50p.
+- How often, in simulation: every 68 hands at £10 blackjack and 69 spins at £10 roulette, paying back 58% and 23% of the house edge. Practice every 107 answers at 60% right, 36 at 80%, 11 at 95%.
+- The same event never comes twice in a row. Nothing fires until the day's warm-up is done. State is saved in `ct_ev`.
 - The heading follows what happened: "Rough run?" only after 3+ losses in a row, "On a roll!" after 3+ wins, otherwise a neutral "One from the house".
 - The scratch card hides its prize until scratched. The gold chip shows the equipped floor manager's face, flips over when tapped, and a second tap cashes it in.
-- Coin rain (v1.7.3, landing fixed in v1.7.4): tap or swipe to grab; a finger grabs any coin within 30px, and coins land at the bottom of the screen. Each one vanishes half a second after it lands (v1.7.5).
+- Coin rain (v1.7.3): 4 to 10 coins that add up to the prize (`EVRN`). Tap or swipe to grab; a finger grabs any coin within 30px. Each coin vanishes half a second after it lands (v1.7.5).
 - The daily spin, streak rewards (their wheel still pays £50 to £150) and flash sales are separate.
 - A casino trick (comps that keep you playing): listed under the tricks in `AGENTS.md`. Only practice chips, and the odds of the games don't change.
