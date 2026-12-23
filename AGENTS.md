@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
+A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step; career mode is in `career.js`), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
 
 ## Ground rules
 
@@ -28,6 +28,7 @@ Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Profile | Opened from the wallet: calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
 | Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, floor managers. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. Every item except its category's free default unlocks (units, streaks, badges: `SHOPU`, floor managers `FMD`) before it can be bought; the Pit boss is free, the default and the app icon. |
+| Career mode | Secret story in `career.js`, played on its own page (a shadow root over the app). The file loads only once the player has earned the invitation: 90% right over 200 hands and £10,000 net up at blackjack (`careerOk`), checked after each hand. Act 1: 7 venues from Blackpool to Las Vegas, each with 3 missions and a boss (10 hands each, bigger stack wins). Act 2: 4 dealer shifts. | Own money and save (`ct_career`): the main pot only changes when a boss or the last shift pays its prize, once. Same engine as the coach, on the default table rules, whatever the player's own rules are; one split a hand. Nothing in the app hints at it before the invitation, and later places and bosses stay hidden until reached. Real city names are allowed here only; the casinos are made up. |
 | Settings | Tabs: Table (after a hand or spin, table rules, roulette, other players), Coach (play mode, hint detail, tips hide after, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
 
 ## Coaching
@@ -114,5 +115,6 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 
 - Worker: `node --test worker/test.mjs`.
 - Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
+- Career mode: `node --test tests/career.mjs` (about 40 seconds): the unlock, a bot playing every venue and shift, prizes paid once, and every screen fitting.
 - Page: drive it with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
 - After a push, check SonarCloud has no new issues and the live site serves the new commit.

@@ -1,0 +1,251 @@
+// Career mode: the unlock, the rules, a full play-through (7 venues, 4 shifts) with rewards paid once, and every screen fits.
+// Run: node --test tests/career.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// served over http, because Chromium can lose a file:// page's localStorage on reload
+const FILES = {'/': ['index.html', 'text/html'], '/career.js': ['career.js', 'text/javascript']};
+const server = http.createServer((q, r) => {
+  const f = FILES[q.url];
+  if (!f) { r.writeHead(404).end(); return; }
+  r.writeHead(200, {'content-type': f[1] + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f[0])));
+});
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+test.after(() => { server.close(); server.closeAllConnections(); });
+const page = `http://127.0.0.1:${server.address().port}/`;
+const SHOTS = process.env.SHOTS; // folder for screenshots, optional
+
+const READY = {hands: 210, net: 10500, dec: 300, ok: 285, cost: 5};
+async function open(browser, {size = [393, 737], store = {}} = {}) {
+  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
+  const p = await ctx.newPage(), errs = [], asked = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('request', r => { if (r.url().endsWith('career.js')) asked.push(r.url()); });
+  await p.clock.install({time: new Date('2026-06-10T12:00:00')});
+  await p.addInitScript(s => {
+    if (localStorage.getItem('ct_set')) return;
+    const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_set: {anim: 'off', explain: 'off', nbots: 0}, ...s};
+    for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
+  }, store);
+  await p.goto(page);
+  if (store.ct_career) await p.waitForFunction(() => window.Career);
+  await p.clock.runFor(1000);
+  return {ctx, p, errs, asked};
+}
+const view = p => p.evaluate(() => { const r = document.getElementById('career')?.shadowRoot; return r && !document.getElementById('career').hidden ? r.querySelector('.sc')?.id : null; });
+const hand = async p => { // one real hand on the normal table, always standing
+  await p.evaluate(() => { document.querySelector('#mine .spot.mn').click(); document.querySelector('[data-k=deal]').click(); });
+  for (let i = 0; i < 20; i++) {
+    await p.clock.runFor(500);
+    if (await p.evaluate(() => { document.querySelector('[data-k=in][data-v=S]:not(:disabled)')?.click(); return ['done', 'broke'].includes(G.phase); })) break;
+  }
+  assert.ok(await p.evaluate(() => ['done', 'broke'].includes(G.phase)), 'the hand finished');
+  await p.clock.runFor(4000);
+};
+// plays whatever career screen is up, the way a perfect player would, by reading the cards on screen
+const BOT = () => {
+  const $ = s => document.getElementById('career').shadowRoot.querySelector(s), all = (e, s) => [...e.querySelectorAll(s)];
+  const read = e => all(e, '.card').map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+  const num = e => +e.textContent.replace(/[^\d]/g, '');
+  const total = h => { let t = 0, a = 0; for (const c of h) { t += c.r === 'A' ? 11 : 'TJQK'.includes(c.r) ? 10 : +c.r; a += c.r === 'A'; } while (t > 21 && a) { t -= 10; a--; } return t; };
+  if ($('#pop')) return 'pop';
+  if ($('#table')) {
+    const deal = $('[data-a=deal]');
+    if (deal) { if (!deal.disabled) deal.click(); return 'table'; }
+    const on = $('.hd.on') || $('.hd'), can = v => !$(`[data-a=mv1][data-v=${v}]`).disabled;
+    const b = Career.best(read(on), read($('.felt .zone'))[0], {d: can('d'), p: can('p')});
+    if (b.m === 'p') window.SPLITS = (window.SPLITS || 0) + 1;
+    $(`[data-a=mv1][data-v=${b.m}]`).click();
+    return 'table';
+  }
+  if ($('#shift')) {
+    const cu = all($('.cust'), 'button'), key = cu.map(b => read(b).map(c => c.r + c.s).join('')).join('|');
+    if (window.SEEN?.key !== key) window.SEEN = {key, bets: cu.map(b => num(b.querySelector('.bet')))};
+    const i = cu.findIndex((b, n) => num(b.querySelector('.bet')) > window.SEEN.bets[n]);
+    if (i >= 0) { window.CAUGHT = (window.CAUGHT || 0) + 1; cu[i].click(); return 'shift'; }
+    const me = read($('.felt > .zone')), seat = $('.cust .on');
+    let a;
+    if (!seat) a = total(me) < 17 ? 'h' : 's';
+    else {
+      const h = read(seat), r = Career.pay(h, me, 100);
+      a = r < 0 ? 'take' : r === 0 ? 'push' : r === 150 ? 'bj' : 'pay';
+    }
+    $(`[data-a=call][data-v=${a}]`).click();
+    return 'shift';
+  }
+  return $('.sc')?.id;
+};
+const tap = (p, sel) => p.evaluate(s => { const b = document.getElementById('career').shadowRoot.querySelector(s); if (!b) throw new Error('missing ' + s); if (b.disabled) throw new Error('disabled ' + s); b.click(); }, sel);
+const has = (p, sel) => p.evaluate(s => !!document.getElementById('career').shadowRoot.querySelector(s), sel);
+// opens the profile and taps something in it (clicked in the page, since daily popups may be on top)
+const profile = (p, sel) => p.evaluate(s => { document.querySelector('[data-k=prof]').click(); document.querySelector('#prof ' + s).click(); }, sel);
+const reload = async p => { await p.reload(); await p.waitForFunction(() => window.Career); await p.clock.runFor(1000); };
+const saved = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
+// runs the bot on this screen until a popup appears
+async function play(p) {
+  for (let i = 0; i < 4000; i++) {
+    if (await p.evaluate(BOT) === 'pop') return p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent);
+    await p.clock.runFor(700);
+  }
+  throw new Error('table never ended');
+}
+async function withBrowser(fn) {
+  const b = await pw.chromium.launch();
+  try { await fn(b); } finally { await b.close(); }
+}
+
+test('the invitation comes only when it is earned', {timeout: 60000}, () => withBrowser(async b => {
+  const runs = [['one short on hands', {...READY, hands: 100}], ['89% right', {...READY, ok: 266}], ['not far enough up', {...READY, net: 9000}], ['earned', READY]];
+  await Promise.all(runs.map(async ([name, gs]) => {
+    const {ctx, p, errs, asked} = await open(b, {store: {ct_gs: gs}});
+    assert.equal(asked.length, 0, name + ': career.js loaded before it was needed');
+    await hand(p);
+    if (name === 'earned') { await p.waitForFunction(() => window.Career); await p.clock.runFor(3000); }
+    const want = name === 'earned' ? 'invite' : null;
+    assert.equal(await view(p), want, name);
+    if (want) {
+      await tap(p, '.env'); await p.clock.runFor(200);
+      await tap(p, '[data-a=notnow]'); await tap(p, '[data-a=exit]');
+      assert.ok(await p.isVisible('.cgc'), 'gold card in the profile');
+      await reload(p);
+      await profile(p, '.cgc');
+      assert.equal(await view(p), 'map');
+    } else assert.equal(await p.evaluate(() => localStorage.getItem('ct_career')), null, name);
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }));
+}));
+
+test('moves match the coach and payouts follow the rules', {timeout: 60000}, () => withBrowser(async b => {
+  const {p} = await open(b, {store: {ct_career: {on: true}}});
+  const r = await p.evaluate(() => {
+    const H = s => [...s].map(r => ({r, s: '♠'})), all = {d: true, p: true}, m = (h, u, can = all) => Career.best(H(h), H(u)[0], can).m;
+    const bad = [];
+    for (const u of 'A23456789T') for (const x of 'A23456789T') for (const y of 'A23456789T') {
+      const v = c => c === 'A' ? 1 : c === 'T' ? 10 : +c, app = chartBest([{r: x === 'T' ? '10' : x}, {r: y === 'T' ? '10' : y}], v(u));
+      if (app && !Career.best(H(x + y), H(u)[0], all).ok(app.toLowerCase())) bad.push(`${x}${y} v ${u}: ${m(x + y, u)} not ${app}`);
+    }
+    const g = (him, pot, hl) => i => Career.hisBet({i, him, pot, hl, v: {min: 100}});
+    return {
+      bad, moves: [m('88', 'T'), m('88', '6'), m('AA', 'A'), m('T6', 'T'), m('65', 'T'), m('88', '6', {}), m('A7', '9')],
+      pay: [Career.pay(H('AK'), H('99'), 10), Career.pay(H('AK'), H('AK'), 10), Career.pay(H('AK'), H('99'), 10, true), Career.pay(H('T56'), H('T6T'), 10), Career.pay(H('TT5'), H('T6T'), 10), Career.pay(H('T9'), H('T9'), 10), Career.pay(H('777'), H('AK'), 10)],
+      bets: [0, 1, 2, 3, 4, 5, 6].map(g(3000, 2000, 200)), short: [0, 1, 2, 3, 4, 5, 6].map(g(150, 2000, 200)),
+    };
+  });
+  assert.deepEqual(r.bad, []);
+  assert.deepEqual(r.moves, ['h', 'p', 'h', 'h', 'h', 's', 'h']);
+  assert.deepEqual(r.pay, [15, 0, 10, 10, -10, 0, -10]);
+  assert.deepEqual(r.bets, [100, 500, 200, 300, 400, 300, 400]);
+  assert.ok(r.short.every(x => x <= 150), 'a boss never bets more than their stack');
+}));
+
+test('the whole story plays through and pays once', {timeout: 240000}, () => withBrowser(async b => {
+  const PRIZE = [25, 50, 100, 150, 250, 350, 500];
+  // each venue is played for real on its own page, from the point a player would reach it
+  const venue = async i => {
+    const P = Array.from({length: 7}, (_, n) => n < i ? [1, 1, 1, 1] : [0, 0, 0, 0]);
+    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P, let: i, seen: i, job: false, sh: [0, 0, 0, 0], got: [...Array(i).keys()]}}});
+    await profile(p, '.cgc');
+    for (let k = 0; k < 4; k++) {
+      for (let tries = 0; ; tries++) {
+        assert.ok(tries < 60, `venue ${i} step ${k} never won`);
+        if (!tries) { await tap(p, `[data-a=venue][data-v="${i}"]`); await tap(p, `[data-a=play][data-v="${i},${k}"]`); }
+        const t = await play(p);
+        if (/complete|see you|beaten/.test(t)) break;
+        await tap(p, `#pop [data-a=play]`); // rematch, or start again after going broke
+      }
+      if (k < 3) await tap(p, '#pop [data-a=map]');
+    }
+    assert.equal(await p.evaluate(() => WALLET), 1000 + PRIZE[i], `venue ${i} prize`);
+    const s = await saved(p, 'ct_career');
+    assert.ok(s.got.includes(i) && s.P[i].every(Boolean), `venue ${i} saved`);
+    await tap(p, '#pop [data-a=map]'); await p.clock.runFor(1000);
+    if (i < 6) assert.equal(await view(p), 'invite', `venue ${i}: next letter`);
+    else assert.ok(await has(p, '[data-a=offer]'), 'the job offer');
+    const own = await saved(p, 'ct_shop');
+    assert.ok(Object.keys(own.own).length >= 4, `venue ${i} rewards`);
+    assert.deepEqual(errs, [], `venue ${i}`);
+    const splits = await p.evaluate(() => window.SPLITS || 0);
+    await ctx.close();
+    return splits;
+  };
+  const shifts = async () => {
+    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: Array(7).fill([3, 3, 3, 3]), let: 6, seen: 7, job: false, sh: [0, 0, 0, 0], got: [0, 1, 2, 3, 4, 5, 6]}}});
+    await profile(p, '.cgc');
+    await tap(p, '[data-a=offer]');
+    for (let n = 0; n < 3; n++) await tap(p, '.sc [data-a=offer]');
+    await tap(p, '[data-a=takejob]');
+    for (let k = 0; k < 4; k++) {
+      await tap(p, '[data-a=clock]');
+      for (let n = 0; n < 9; n++) {
+        const t = await play(p);
+        if (/Shift done|Sent home/.test(t)) { assert.equal(t, 'Shift done', `shift ${k}`); break; }
+        await tap(p, `[data-a=calm][data-v="${[1, 2, 0, 1][k]}"]`);
+      }
+      await tap(p, k < 3 ? `#pop [data-a=shift][data-v="${k + 1}"]` : '#pop [data-a=finale]');
+    }
+    assert.equal(await p.evaluate(() => WALLET), 2000);
+    assert.ok(await p.evaluate(() => window.CAUGHT > 0), 'late chips were spotted');
+    await tap(p, '#pop [data-a=exit]');
+    assert.equal(await p.locator('.tsh button').count(), 8, 'eight trophies');
+    // everything won stays after a reload, and can be worn
+    await p.evaluate(() => { Object.assign(SHOP.eq, {fm: 'ruby', fd: 'munro', cb: 'legend', chips: 'ashby', title: 'house', frame: 'marquee'}); ls('ct_shop', SHOP); });
+    await reload(p);
+    assert.equal(await p.evaluate(() => fmEq()), 'ruby');
+    assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.tbl'), '::before').backgroundImage.includes('gradient')));
+    await profile(p, '[data-k=shop]');
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  };
+  const r = await Promise.all([shifts(), ...[0, 1, 2].map(venue)]);
+  const q = await Promise.all([3, 4, 5, 6].map(venue));
+  assert.ok([...r.slice(1), ...q].some(n => n > 0), 'pairs were split');
+}));
+
+test('replaying a beaten boss does not pay again', {timeout: 90000}, () => withBrowser(async b => {
+  const {p} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[1, 1, 1, 1], ...Array(6).fill([0, 0, 0, 0])], let: 1, seen: 1, job: false, sh: [0, 0, 0, 0], got: [0]}}});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '[data-a=play][data-v="0,3"]');
+  for (let n = 0; n < 60 && !/beaten/.test(await play(p)); n++) await tap(p, '#pop [data-a=play]');
+  assert.equal(await p.evaluate(() => WALLET), 1000);
+}));
+
+test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
+  const SIZES = [[375, 548], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1440, 900]];
+  const bad = [];
+  const done = n => Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : i === n ? [1, 1, 1, 0] : [0, 0, 0, 0]);
+  await Promise.all(SIZES.map(async size => {
+    for (const [name, c, steps] of [
+      ['uk', 3, [['map'], ['sheet', '.dock [data-a=venue]'], ['boss', '[data-a=play][data-v="3,3"]'], ['boss dealt', '[data-a=deal]']]],
+      ['mission', 0, [['map'], ['sheet', '.dock [data-a=venue]'], ['table', '[data-a=play][data-v="0,0"]'], ['dealt', '[data-a=deal]']]],
+      ['world', 6, [['map'], ['sheet', '.dock [data-a=venue]']]],
+      ['offer', 7, [['map'], ['offer', '[data-a=offer]'], ['line 2', '.sc [data-a=offer]'], ['line 3', '.sc [data-a=offer]'], ['job', '.sc [data-a=offer]'], ['brief', '[data-a=takejob]'], ['shift', '[data-a=clock]']]],
+    ]) {
+      const {ctx, p, errs} = await open(b, {size, store: {ct_career: {on: true, P: done(c), let: c, seen: c, job: false, sh: [0, 0, 0, 0], got: []}}});
+      await profile(p, '.cgc');
+      for (const [step, sel] of steps) {
+        if (sel) await tap(p, sel);
+        const off = await p.evaluate(() => {
+          const r = document.getElementById('career').shadowRoot, out = [];
+          r.querySelectorAll('button,.tot,.bet,.cards,h2').forEach(e => { const q = e.getBoundingClientRect(); if (q.width && (q.left < -1 || q.right > innerWidth + 1 || q.top < -1 || q.bottom > innerHeight + 1)) out.push((e.dataset.a || e.className || e.tagName) + ' off screen'); if (e.matches('.btn') && e.scrollWidth > e.clientWidth + 1) out.push(e.textContent + ' is cut off'); });
+          r.querySelectorAll('#pop>div,#sheet>div,.felt').forEach(e => { if (e.scrollHeight > e.clientHeight + 1) out.push((e.className || 'panel') + ' overflows by ' + (e.scrollHeight - e.clientHeight)); });
+          return [...new Set(out)];
+        });
+        off.forEach(o => bad.push(`${size.join('x')} ${name} ${step}: ${o}`));
+        if (SHOTS) await p.screenshot({path: `${SHOTS}/${size[0]}-${name}-${step}.png`.replaceAll(' ', '_')});
+      }
+      errs.forEach(e => bad.push(`${size.join('x')} ${name}: ${e}`));
+      await ctx.close();
+    }
+  }));
+  assert.deepEqual(bad, []);
+}));
