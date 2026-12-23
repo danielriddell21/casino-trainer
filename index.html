@@ -1315,34 +1315,34 @@ var MSP={3:20,7:50,14:0,30:200};
 function msType(s){return s===3?'scratch':s===7?'chip':s===14?'wheel':s===30?'env':['scratch','chip','wheel','env'][(s/30)%4]}
 var MSS=0;function milestone(s){if(DAY.ms[s]){return}MSS=s;MSLAB='Streak bonus';msShow(msType(s),MSP[s]!==undefined?MSP[s]:100,'<div class="xh">🔥 '+s+'-day streak!</div>',s)}
 var MSLAB='Streak bonus';
-/* random events (none in Coach mode), saved in ct_ev. e: house budget for Play prizes, w and l: wins and losses in a row in Play, r: right answers in a row in Practice (all three reset on leaving the tab), last: last event (never twice in a row), cn and ca: hands played in Coach since the last ask to switch, and asks so far */
-var EVP={e:0,w:0,l:0,r:0,last:'',cn:0,ca:0},EVV='',EVLO=[.01,.03,.06,.12,.24],EVWI=[.01,.05,.1,.15],EVBO=[0,.03,.06,.12,.24];
+/* random events (none in Coach mode), saved in ct_ev. e: house budget for Play prizes, w: wins in a row in Play, r: right answers in a row in Practice, b: wins or right answers at the top chance without an event, each a 5% better chance of a bigger prize (all three reset on leaving the tab), last: last event (never twice in a row), cn and ca: hands played in Coach since the last ask to switch, and asks so far */
+var EVP={e:0,w:0,r:0,b:0,last:'',cn:0,ca:0},EVV='',EVWI=[.01,.03,.06,.12,.24];
 var EVT={rain:[[1,65],[2,22],[5,10],[10,3]],chip:[[.5,22],[1,42],[2,20],[5,11],[10,4],[25,1]],scratch:[[.25,15],[.5,20],[1,35],[2,16],[5,9],[10,3],[25,1.3],[50,.5],[100,.2]],wheel:[[.25,14],[.5,18],[1,34],[2,18],[5,10],[10,4],[25,1.5],[50,.5]],slot:[[.25,12],[.5,15],[1,35],[2,25],[5,9.5],[10,3],[25,.5]]};
 var EVMIN={rain:1,chip:.5,scratch:.25,wheel:1,slot:1},EVCAP={rain:5,chip:10,scratch:50,wheel:25,slot:10},EVRN={1:[.25,4],2:[.25,8],5:[.5,10],10:[1,10]};
 function evSave(){ls('ct_ev',EVP)}
 function evOff(){return SET.level==='coach'||WARM||DAY.wu<today()||RAIN}
-function evZero(){Object.assign(EVP,{w:0,l:0,r:0});evSave()}
+function evZero(){Object.assign(EVP,{w:0,r:0,b:0});evSave()}
 function evTab(){if(EVV&&EVV!==NAV.v){evZero()}EVV=NAV.v}
-function evStep(T,n,by){return T[Math.min(T.length-1,Math.floor(n/by))]}
-function evChance(){return EVP.l?evStep(EVLO,EVP.l,3):evStep(EVWI,EVP.w,5)}
+function evStep(n){return EVWI[Math.min(EVWI.length,Math.max(1,n))-1]}
+function evMiss(n){if(n>=EVWI.length){EVP.b++}}
 function evKind(L){var o=L.filter(function(k){return k!==EVP.last});return o[rnd(o.length)]}
-function evDraw(t,run,max){var T=EVT[t],x=Math.random()*100,k=0;while(k<T.length-1&&x>=T[k][1]){x-=T[k][1];k++}if(k<T.length-1&&Math.random()<evStep(EVBO,Math.max(0,run-15),5)){k++}while(k>0&&T[k][0]>max){k--}return T[k][0]}
+function evDraw(t,b,max){var T=EVT[t],x=Math.random()*100,k=0;while(k<T.length-1&&x>=T[k][1]){x-=T[k][1];k++}if(k<T.length-1&&Math.random()<.05*b){k++}while(k>0&&T[k][0]>max){k--}return T[k][0]}
 function evEdge(){if(NAV.g!=='rl'){return EDGE}return SET.partage?.0135:.027}
-function evHead(){if(EVP.l>=3){return'Rough run? This one\'s on the house'}return EVP.w>=3?'On a roll! A little extra':'One from the house'}
+function evHead(){return EVP.w>=3?'On a roll! A little extra':'One from the house'}
 /* Practice prizes stop at half the event's Play maximum (EVCAP) */
-function evPrac(t,run){return Math.min(EVCAP[t],evDraw(t,run,100))}
+function evPrac(t,b){return Math.min(EVCAP[t],evDraw(t,b,100))}
 /* the wheel and slot only show prizes this event can pay */
 function evTops(t,max,pr){return EVT[t].map(function(x){return pr?Math.min(EVCAP[t],x[0]):x[0]}).filter(function(v){return v<=max})}
 function evSeg(max,pr){var a=evTops('wheel',max,pr),o=[];for(var i=0;i<8;i++){o.push(a[a.length<8?i%a.length:i*3%8])}return o}
 function evShow(t,amt,hd,max,pr){if(t==='rain'){coinRain(EVRN[amt][0],EVRN[amt][1]);return}if(t==='slot'){slotShow(amt,evTops('slot',max,pr).pop(),pr);return}
   xq(function(){MSLAB='Bonus';if(t==='wheel'){MWS=evSeg(max,pr);MWK=MWS.indexOf(amt)}msShow(t,amt,'<div class="xh">'+hd+'</div>')})}
-function evPlay(net,st){setTimeout(badgeCheck,1200);var P=EVP;if(SET.level==='coach'){coachAsk();evZero();return}if(net>0){P.w++;P.l=0}else if(net<0){P.l++;P.w=0}P.e+=.75*st*Math.max(.003,evEdge());evPick();evSave()}
+function evPlay(net,st){setTimeout(badgeCheck,1200);var P=EVP;if(SET.level==='coach'){coachAsk();evZero();return}if(net<0){P.w=0;P.b=0}P.e+=.75*st*Math.max(.003,evEdge());if(net>0){P.w++;if(!evPick()){evMiss(P.w)}}evSave()}
 function lvlSet(v){SET.level=v;saveSet();syncUI();renderLvl();if(G.phase!=='confirm'&&G.phase!=='pause'){if(v!=='coach'&&G.coach&&G.coach.hd==='Hint')G.coach=null;render()}if(!RSPIN)rCoach()}
 /* after 25 hands or spins in Coach, then every 100, three times at most: events only happen with the coach off */
 function coachAsk(){var P=EVP;P.cn++;if(P.ca>2||P.cn<(P.ca?100:25)||WARM||DAY.wu<today()||!$('xmod').hidden){return}P.cn=0;P.ca++;
   setTimeout(function(){xauto('<div class="xh">You know the moves</div><p>Play without the coach and I\'ll slip you a bonus now and then.</p><div class="row2"><button class="btn" data-k="xclose">Stay in Coach</button><button class="btn pri" data-k="coachoff">Switch to Score</button></div>')},1500)}
-function evPick(){var P=EVP,max=P.e;if(evOff()||!$('xmod').hidden||max<.25||Math.random()>=evChance()){return}
-  var t=evKind(Object.keys(EVT).filter(function(k){return EVMIN[k]<=max}));if(!t){return}var amt=evDraw(t,P.w,max),hd=evHead();P.e-=amt;P.last=t;setTimeout(function(){evShow(t,amt,hd,max)},1500)}
+function evPick(){var P=EVP,max=P.e;if(evOff()||!$('xmod').hidden||max<.25||Math.random()>=evStep(P.w)){return false}
+  var t=evKind(Object.keys(EVT).filter(function(k){return EVMIN[k]<=max}));if(!t){return false}var amt=evDraw(t,P.b,max),hd=evHead();P.e-=amt;P.last=t;P.b=0;setTimeout(function(){evShow(t,amt,hd,max)},1500);return true}
 var MWB=[50,75,100,60,150,80,120,90],MWS=MWB,MWK=0;
 function msShow(t,amt,head,s){haptic('big');celebrate();
   if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>'+dwLbl(amt)+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn" id="msok" data-k="scrgo" data-v="'+amt+'" data-l="Collect '+dwLbl(amt)+'" style="width:100%;margin-top:12px">Scratch, or tap to reveal</button>');setTimeout(scratchInit,50)}
@@ -1626,12 +1626,12 @@ var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i
   fxRun([sv],btn,dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+dwTag(v,off)+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'})}
 /* ---------- random events ---------- */
 var GOLD=false,HOT=0;
-function evCheck(ok){if(!ok||STORM||UNIT||PLACE||evOff()||Math.random()>=evStep(EVWI,EVP.r,5)){return}var t=evKind(Object.keys(EVT).concat('gold','hot'));EVP.last=t;evSave();
-  setTimeout(function(){if(t==='gold'){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(t==='hot'){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else evShow(t,evPrac(t,EVP.r),'One from the house',50,true)},700)}
+function evCheck(ok){if(!ok||STORM||UNIT||PLACE||evOff()){return}if(Math.random()>=evStep(EVP.r)){if(!PQ.lk){evMiss(EVP.r)}evSave();return}var t=evKind(Object.keys(EVT).concat('gold','hot')),b=EVP.b;EVP.last=t;EVP.b=0;evSave();
+  setTimeout(function(){if(t==='gold'){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(t==='hot'){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else evShow(t,evPrac(t,b),'One from the house',50,true)},700)}
 function evToast(t){var e=document.createElement('div');e.className='dtoast fmt';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=fmToast(t);document.body.appendChild(e);dtStack(e);setTimeout(function(){e.remove()},2800);haptic('good')}
 function evMult(){var m=1;if(GOLD)m*=5;if(HOT>0)m*=2;return m}
 var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now()-T0>=5*60000}
-function evUse(ok){SESSN++;if(!ok||SET.level==='coach'){EVP.r=0}else if(!PQ.lk){EVP.r++}evSave();if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
+function evUse(ok){SESSN++;if(!ok||SET.level==='coach'){EVP.r=0;EVP.b=0}else if(!PQ.lk){EVP.r++}evSave();if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
 /* floor manager's slot machine: the prize is drawn first, the reels are set to show it; 40% of pairs stage a near miss on 7s */
 var SLM=null,SLT={.25:'mix',.5:'mix',1:'pair',2:'pair',5:'three',10:'three'};
 function slSym(k){var w=fmEq();if(k==='7')return'<b class="s7">7</b>';if(k.charAt(0)==='f'){var m=k.split(':');return fmFace(m[1],38,m[2]||w)}return'<b class="'+('♥♦'.includes(k)?'sr':'sb')+'">'+k+'</b>'}
