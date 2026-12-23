@@ -87,7 +87,7 @@ const BOT = () => {
 const tap = (p, sel) => p.evaluate(s => { const b = document.getElementById('career').shadowRoot.querySelector(s); if (!b) throw new Error('missing ' + s); if (b.disabled) throw new Error('disabled ' + s); b.click(); }, sel);
 const has = (p, sel) => p.evaluate(s => !!document.getElementById('career').shadowRoot.querySelector(s), sel);
 // opens the profile and taps something in it (clicked in the page, since daily popups may be on top)
-const profile = (p, sel) => p.evaluate(s => { document.querySelector('[data-k=prof]').click(); document.querySelector('#prof ' + s).click(); }, sel);
+const profile = (p, sel) => p.evaluate(s => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet ' + s).click(); }, sel);
 const reload = async p => { await p.reload(); await p.waitForFunction(() => window.Career); await p.clock.runFor(1000); };
 const saved = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
 // runs the bot on this screen until a popup appears

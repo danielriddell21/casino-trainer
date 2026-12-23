@@ -2,7 +2,7 @@
 
 Shipped: v1.9.0.
 
-- A Play history row under the Shop button in Profile shows today's net and opens the History screen.
+- History is a page in the bottom bar. Rounds is described here; Progress holds the totals, weak spots and trends that used to be in the Guide.
 - Top: a bar for each of the last 7 days. Tap a day to see only that day, tap it again for the week; the arrows go back through the 30 days kept. A filter (All, Blackjack, Roulette) changes everything on the screen.
 - Middle: sessions, each with its net and a small running line. A new session starts after a 30-minute gap or at midnight. Open one for the best round, worst round and mistakes with their cost (house edge when it was only roulette).
 - Inside: every hand and spin. Tap one for the cards, each move against the best one, side bets, or each roulette bet and what it returned.

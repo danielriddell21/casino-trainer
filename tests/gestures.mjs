@@ -1,0 +1,194 @@
+// Gestures: every swipe, drag and hold with real touch events, and that none of them clash.
+// Run: node --test tests/gestures.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
+
+const browser = await pw.chromium.launch();
+test.after(() => browser.close());
+
+// one finger on a phone; `store` is what localStorage holds before the first load
+async function phone(store = {}, [width, height] = [393, 737]) {
+  const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
+  const p = await ctx.newPage(), errs = [];
+  p.setDefaultTimeout(5000);
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(store => {
+    localStorage.setItem('ct_noask', '1'); // the app clears it, so every load needs it
+    if (localStorage.getItem('seeded')) return;
+    localStorage.setItem('seeded', '1');
+    const h = [], n = Math.floor(Date.now() / 1000);
+    for (let i = 0; i < 40; i++) h.push(['r', n - i * 4000, i % 2 ? 10 : -10, 32, {red: 10}, 1, 0.14]);
+    localStorage.setItem('ct_hist', JSON.stringify(h));
+    for (const [k, v] of Object.entries(store)) localStorage.setItem(k, JSON.stringify(v));
+  }, store);
+  await p.goto(page);
+  await p.waitForTimeout(1200);
+  const cdp = await ctx.newCDPSession(p);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+  const drag = async (x, y, x2, y2, {steps = 10, wait = 650} = {}) => {
+    await touch('touchStart', x, y);
+    for (let i = 1; i <= steps; i++) { await touch('touchMove', x + (x2 - x) * i / steps, y + (y2 - y) * i / steps); await p.waitForTimeout(16); }
+    await touch('touchEnd');
+    await p.waitForTimeout(wait);
+  };
+  const mid = async sel => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const tap = async (sel, wait = 550) => { await p.locator(sel).first().tap(); await p.waitForTimeout(wait); };
+  const at = () => p.evaluate(() => NAV.g + ' ' + NAV.v);
+  const go = async (g, v) => { await p.evaluate(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(700); };
+  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
+  return {p, touch, drag, mid, tap, at, go, done, ev: (f, a) => p.evaluate(f, a)};
+}
+// deals until it is the player's turn
+async function deal({p, ev}) {
+  for (let k = 0; k < 12 && !await ev(() => G.phase === 'act'); k++) {
+    await ev(() => {
+      SET.explain = 'off'; SET.level = 'clean'; SET.nbots = 0; SET.anim = 'fast';
+      if (['bet', 'done'].includes(G.phase)) { G.bet = 10; render(); document.querySelector('#ctl :is([data-k=deal],[data-k=again])')?.click(); }
+    });
+    for (let i = 0; i < 25 && !await ev(() => G.phase === 'act' || G.phase === 'done'); i++) await p.waitForTimeout(120);
+  }
+  assert.equal(await ev(() => G.phase), 'act');
+}
+const STATS = [300, 85, 100, 85], BACK = [100, 85, 300, 85]; // a swipe on the stats row to the next page, and back
+
+test.describe('gestures', {concurrency: 4}, () => {
+test('the two cards pull down, scroll inside and go back up', async () => {
+  const {drag, tap, mid, ev, at, p, done} = await phone();
+  const open = () => ev(() => ['CSC', 'PSC'].filter(k => window[k].y === 0).join());
+  await tap('#wal'); assert.equal(await open(), 'PSC');
+  await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling inside keeps it open');
+  assert.ok(await ev(() => $('profbody').scrollTop > 50));
+  await tap('[data-k=open]'); await drag(300, 500, 120, 500); assert.equal(await ev(() => STAB), 'coach');
+  await drag(8, 500, 260, 500); assert.ok(await ev(() => $('sheet').hidden)); assert.equal(await open(), 'PSC', 'Settings closes back to the card');
+  await tap('#psshop'); assert.ok(await ev(() => !$('shop').hidden));
+  await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), 'PSC', 'Escape closes one layer at a time');
+  await drag(200, 130, 200, 20); assert.equal(await open(), '');
+  await drag(290, 30, 280, 330); assert.equal(await open(), 'PSC', 'pull down');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400); assert.equal(await open(), '');
+  await drag(300, 30, 120, 36); assert.equal(await at(), 'bj play', 'sideways from a card does nothing');
+  await tap('#scard'); assert.equal(await open(), 'CSC');
+  const [x, y] = await mid('#chart');
+  await drag(x + 90, y, x - 90, y); assert.equal(await ev(() => CHSEC), 'S'); assert.equal(await open(), 'CSC');
+  await tap('#chsec [data-v=R]'); await drag(x, y + 90, x, y - 60); assert.equal(await open(), 'CSC', 'the rules scroll');
+  assert.ok(await ev(() => $('csrul').scrollTop > 30));
+  await tap('#chsec [data-v=H]'); await tap('#chart td', 300); assert.ok(await ev(() => !$('lkpop').hidden));
+  await p.keyboard.press('Escape'); assert.equal(await open(), 'CSC');
+  await drag(x, y + 100, x, y - 120); assert.equal(await open(), '');
+  await ev(() => { NAV.g = 'rl'; show(); }); await tap('#scard'); await drag(300, 300, 120, 300); assert.equal(await ev(() => RCSEC), 'plan', 'sideways anywhere on the card changes its tab');
+  await drag(300, 500, 120, 500); assert.equal(await ev(() => RCSEC), 'rules'); const [hx, hy] = await mid('#csheet .cpull'); await drag(hx, hy, hx, hy - 250); assert.equal(await open(), ''); await ev(() => { NAV.g = 'bj'; show(); });
+  await tap('#scard'); await p.touchscreen.tap(200, 725); await p.waitForTimeout(400); assert.equal(await open(), '', 'a tap outside closes it');
+  assert.equal(await at(), 'bj play');
+  await ev(() => $('wal').click()); await p.waitForTimeout(500); assert.equal(await open(), 'PSC', 'a click without a finger works too');
+  await done();
+});
+
+test('the game switch slides on every page', async () => {
+  const {touch, drag, tap, at, ev, p, done} = await phone();
+  await touch('touchStart', 50, 30); for (let x = 60; x <= 110; x += 10) await touch('touchMove', x, 30);
+  const half = await ev(() => +document.querySelector('.seg').style.getPropertyValue('--gp'));
+  assert.ok(half > 0.2 && half < 1, 'the gold half follows the finger: ' + half);
+  await touch('touchEnd'); await p.waitForTimeout(700); assert.equal(await at(), 'rl play');
+  await drag(170, 30, 190, 30); assert.equal(await at(), 'rl play', 'no page or game past the end');
+  await drag(170, 30, 70, 30); assert.equal(await at(), 'bj play');
+  for (const v of ['prac', 'hist']) { await tap('#v_' + v, 900); await drag(50, 30, 150, 30); assert.equal(await at(), 'rl ' + v); await drag(170, 30, 70, 30); assert.equal(await at(), 'bj ' + v); }
+  assert.equal(await ev(() => HF), 'b', 'History filters to that game');
+  await done();
+});
+
+test('pages swipe, and a hand in play is safe', async () => {
+  const {drag, tap, mid, at, ev, p, go, done} = await phone();
+  const colour = () => ev(() => $('cchip').style.backgroundColor), seen = new Set([await colour()]);
+  await tap('#v_prac', 900); seen.add(await colour()); await tap('#v_hist', 900); seen.add(await colour());
+  assert.equal(seen.size, 3, 'a chip colour for each page');
+  await drag(8, 400, 300, 400); assert.equal(await at(), 'bj hist', 'the screen edge belongs to the phone');
+  await drag(200, 500, 200, 300); assert.ok(await ev(() => document.querySelector('.hsl').scrollTop > 30)); assert.equal(await at(), 'bj hist');
+  await drag(...BACK, {steps: 5, wait: 40}); await drag(...BACK, {steps: 5, wait: 1000});
+  assert.ok(await ev(() => CP === pgIdx() && [...document.querySelectorAll('section.panel:not([hidden])')].every(e => !e.style.transform && !e.style.opacity)), 'two quick swipes land cleanly');
+  await go('bj', 'play'); await deal({p, ev});
+  const [x, y] = await mid('#ctl [data-v=H]');
+  await drag(x - 40, y, x + 80, y); assert.equal(await at(), 'bj play', 'Hit and Stand ignore swipes');
+  await drag(...STATS); assert.equal(await at(), 'bj prac'); await drag(...BACK);
+  assert.equal(await at(), 'bj play'); assert.equal(await ev(() => G.phase), 'act', 'the hand is still there');
+  const [mx, my] = await mid('#mine');
+  await drag(mx + 80, my, mx - 100, my); assert.equal(await at(), 'bj prac', 'the table swipes too');
+  await drag(...BACK); assert.equal(await ev(() => G.phase), 'act');
+  await done();
+});
+
+test('the roulette board only takes bets', async () => {
+  const {touch, drag, tap, mid, at, ev, p, go, done} = await phone();
+  await go('rl', 'play'); const [x, y] = await mid('#lay [data-v=n17]');
+  await drag(x + 60, y, x - 140, y); assert.ok(await ev(() => !$('lay').hidden && !rTotal())); assert.equal(await at(), 'rl play');
+  await tap('#lay [data-v=n17]', 200); assert.ok(await ev(() => rTotal() > 0));
+  await touch('touchStart', x, y); await p.waitForTimeout(700); assert.ok(await ev(() => RINGON), 'holding opens the bet ring');
+  await touch('touchEnd'); await p.waitForTimeout(300);
+  await tap('#rspin', 400); assert.ok(await ev(() => !!RSPIN));
+  await drag(...STATS); await drag(200, 705, 330, 705); await drag(150, 30, 60, 30);
+  assert.equal(await at(), 'rl play', 'nothing changes page or game mid-spin');
+  await done();
+});
+
+test('practice: the table swipes, the answers do not, the answer card goes on', async () => {
+  const {drag, tap, mid, at, ev, go, done} = await phone();
+  await go('bj', 'prac'); await tap('.ptgo');
+  const [ax, ay] = await mid('#s_bd .acts');
+  await drag(ax + 80, ay, ax - 100, ay); assert.equal(await at(), 'bj prac'); assert.equal(await ev(() => DS.n), 0);
+  await ev(() => document.querySelector('#s_bd [data-k=dr][data-v=' + (DR.best === 'H' ? 'S' : 'H') + ']').click());
+  await ev(() => new Promise(ok => setTimeout(ok, 700)));
+  assert.ok(await ev(() => $('fbw').classList.contains('on') && !$('drnx').hidden), 'a wrong answer shows the card');
+  const [fx, fy] = await mid('#fbw'); await drag(fx + 80, fy, fx - 90, fy);
+  assert.ok(await ev(() => !$('fbw').classList.contains('on'))); assert.equal(await at(), 'bj prac');
+  const [x, y] = await mid('#s_bd .dtbl');
+  await drag(x + 80, y, x - 100, y); assert.equal(await at(), 'bj hist');
+  await done();
+});
+
+test('nothing makes the page wider than the screen', async () => {
+  const {touch, tap, go, p, ev, done} = await phone();
+  const wide = () => ev(() => document.documentElement.scrollWidth - document.documentElement.clientWidth + Math.abs(scrollX) + Math.abs(visualViewport.pageLeft));
+  assert.equal(await wide(), 0);
+  for (const [g, v] of [['bj', 'play'], ['bj', 'prac'], ['bj', 'hist'], ['rl', 'play'], ['rl', 'prac']]) {
+    await go(g, v);
+    for (const [from, to] of [[330, 60], [60, 330]]) {
+      await touch('touchStart', from, 200);
+      for (let i = 1; i <= 8; i++) { await touch('touchMove', from + (to - from) * i / 8, 200); await p.waitForTimeout(16); assert.equal(await wide(), 0, `${g} ${v} while swiping`); }
+      await touch('touchEnd');
+      for (let i = 0; i < 6; i++) { assert.equal(await wide(), 0, `${g} ${v} as the page changes`); await p.waitForTimeout(60); }
+    }
+  }
+  for (const c of ['CSC', 'PSC']) for (const y of [0.9, 0.5, 0.1, 0]) { await ev(([c, y]) => window[c].draw(y), [c, y]); assert.equal(await wide(), 0, c + ' at ' + y); }
+  await done();
+});
+
+test('a tap that slides a little still counts', async () => {
+  const {drag, tap, mid, at, ev, done} = await phone();
+  await tap('#mine .spot.mn', 300); const [x, y] = await mid('#ctl [data-k=deal]');
+  await drag(x, y, x + 13, y + 2, {steps: 3, wait: 900});
+  assert.notEqual(await ev(() => G.phase), 'bet'); assert.equal(await at(), 'bj play');
+  await done();
+});
+
+test('swiping is switched on once, and can be turned off', async () => {
+  const old = await phone({ct_set: {swipe: 'off'}});
+  assert.equal(await old.ev(() => SET.swipe), 'on', 'players who had it off get it once');
+  await old.done();
+  const {drag, tap, at, ev, done} = await phone({ct_set: {swipe: 'off'}, ct_swmig: 1});
+  assert.equal(await ev(() => SET.swipe), 'off', 'after that their own choice stays');
+  await drag(...STATS); assert.equal(await at(), 'bj play');
+  await drag(50, 30, 150, 30); assert.equal(await at(), 'bj play');
+  await drag(60, 705, 200, 705); assert.equal(await at(), 'bj prac', 'the chip is a slider, so it always drags');
+  await drag(200, 705, 225, 705, {steps: 3, wait: 900}); assert.equal(await at(), 'bj hist', 'a flick moves one page');
+  await tap('#scard'); await drag(200, 400, 200, 200); assert.equal(await ev(() => CSC.y), 1, 'the cards always pull');
+  await tap('#wal'); await tap('[data-k=open]'); await tap('[data-k=stab][data-v=feel]'); await tap('#spbody [data-v*=s_swp]');
+  assert.equal(await ev(() => ls('ct_set').swipe), 'on', 'the switch is in Feel');
+  await done();
+});
+});

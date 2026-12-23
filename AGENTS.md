@@ -18,19 +18,19 @@ Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipp
 
 ## App map
 
-Each game has three tabs in the bottom bar: Play, Practice and Guide. Panels are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`.
+The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Practice are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`; History (`#hist`) serves both games. The help and the profile are two cards that hang from the top right (`hangCard`).
 
 | Area | What it is | Rules to keep |
 |---|---|---|
 | Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). After each hand or spin, bets follow the After a hand or spin setting (`ride`); tapping the Bet spot after a hand adds the selected chip. Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 an inside bet and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
-| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the lookup, never below 25p, in 25p steps; the bar at the top of the table shows it. The clock waits behind "Tap when you're ready" ("Resume" mid-set) when you open Practice or come back to it, with the answer buttons greyed; starting the warm-up from its popup skips this. Prizes are paid as money: 25p and 50p bronze coins, £1 silver, £2 gold, £5, £10, £25 and £50 notes (paper with a coloured band). Shop coin skins change the finish, not the colour. |
-| Guide | Lookup, Strategy, Progress and Instructions. | The strategy chart and the coach must agree. |
+| Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the strategy card, never below 25p, in 25p steps; the bar at the top of the table shows it. The clock waits behind "Tap when you're ready" ("Resume" mid-set) when you open Practice or come back to it, with the answer buttons greyed; starting the warm-up from its popup skips this. Prizes are paid as money: 25p and 50p bronze coins, £1 silver, £2 gold, £5, £10, £25 and £50 notes (paper with a coloured band). Shop coin skins change the finish, not the colour. |
+| Strategy card | The white card at the top right (`#scard`, `#csheet`). Blackjack: chart (Hard, Soft, Pairs) and Rules; roulette: Payouts, Bet plan and Rules; play mode and hint detail along the bottom. | The strategy chart and the coach must agree. Mid-hand it opens on your hand and marks its square. Opening it in Practice halves the prize. |
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
-| Profile | Opened from the wallet: the ⚙ for Settings (top right; hold it to reset), calendar, streak, badges, equipped title and boost. | Badges are earned, never bought. |
-| Play history | Opened from Profile (`data-k="hist"`, `histOpen()`): net per day for a week, sessions, then every hand and spin; tap one for its cards, moves or bets. | Play only: practice and career mode are never saved. Rounds are kept 30 days (`HMAX`, 3,000 at most) in `ct_hist`. Clean mode hides the grades. |
+| Player card | The wallet (`#wal`, `#psheet`): pot, streak, Shop, the ⚙ for Settings (hold it to reset), calendar, streak rewards and badges. | It takes the colour of the equipped frame (`--tier`, `--tink`). Badges are earned, never bought. |
+| History | Rounds: net per day for a week, sessions, then every hand and spin; tap one for its cards, moves or bets. Progress: totals, weak spots and trends for the game picked in the header. | Rounds come from Play only: practice and career mode are never saved. They are kept 30 days (`HMAX`, 3,000 at most) in `ct_hist`. Clean mode hides the grades. |
 | Shop | Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, floor managers. Flash sales and coin expiry live here. | Cosmetic only: nothing in the shop changes odds or payouts. Every item except its category's free default unlocks (units, streaks, badges: `SHOPU`, floor managers `FMD`) before it can be bought; the Pit boss is free, the default and the app icon. |
 | Career mode | Secret story in `career.js`, played on its own page (a shadow root over the app). The file loads only once the player has earned the invitation: 90% right over 200 hands and £10,000 net up at blackjack (`careerOk`), checked after each hand. Act 1: 7 venues from Blackpool to Las Vegas, each with 3 missions and a boss (10 hands each, bigger stack wins). Act 2: 4 dealer shifts. | Own money and save (`ct_career`): the main pot only changes when a boss or the last shift pays its prize, once. Same engine as the coach, on the default table rules, whatever the player's own rules are; one split a hand. Nothing in the app hints at it before the invitation, and later places and bosses stay hidden until reached. Real city names are allowed here only; the casinos are made up. |
-| Settings | Tabs: Table (after a hand or spin, table rules, roulette, other players), Coach (play mode, hint detail, tips hide after, reminders), Feel (sounds, haptics, hand signals), Lab (swipe gestures, drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
+| Settings | Tabs: Table (after a hand or spin, table rules, roulette, other players), Coach (play mode, hint detail, tips hide after, reminders), Feel (sounds, haptics, swipe gestures), Lab (drop the ball, practice coins, reset stats, move my progress). | New options go in the tab that matches their kind. |
 
 ## Coaching
 
@@ -55,8 +55,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
 | Sounds (`snd`) | If no haptics, Always, Off | Game sounds only: cards dealt, ball spin and landing, chips for a win in Play, coins in Practice. If no haptics: they play only when the phone can't vibrate or haptics are off. |
-| Swipe gestures (`swipe`) | Off, On | On: swipe between pages, tabs and panels. Lives in Lab (experimental). |
-| Casino hand signals (`sig`) | Off, On | On: tap your cards to hit, swipe across to stand, in Play and Practice. |
+| Swipe gestures (`swipe`) | On, Off | On: swipe between pages, tabs and games. Off: the chip bar still drags and the cards still pull. Lives in Feel; `ct_swmig` switched it on once for everyone (v1.9.0). |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
@@ -72,10 +71,28 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 
 - Pages are fixed size with no scrolling. Test at 393x737 (iPhone).
 - Portrait is locked: `tests/portrait.mjs` must pass with zero pixel changes. Rebaseline (`UPDATE=1`) only for a portrait change the user asked for.
-- Landscape (any landscape screen): Play, Practice and Guide tabs as a pill in the header; table on the left, full height, with the chip rail ("On table" and chips) inside the felt along its bottom edge; stats top right and buttons bottom right, Deal/Spin last. Practice puts streak, goal, unit and drill picker in a bar above the table. Guide and Settings put their tabs in a column on the left. Big screens zoom `.wrap`, `.nav`, tips and panels together (`lzoom()`, `--z`, up to 2x; tip and panel positions divide by `--z`); reading pages (Guide, Settings, Profile, Shop, popups) stop at 1.35x (`--zt`). From 1000x600, Settings, Profile and Shop open as a centred card over the dimmed table; tapping outside closes it. All landscape CSS goes in the one `@media (orientation:landscape)` block after the nav styles, never in shared rules.
-- Keep blackjack and roulette aligned: same header, stats row (Play: 3 stats; Practice: 4, ending in best streak), table frame, chip bar and button row, with the same wording where the meaning is the same. Blocks keep a fixed size so switching games or states doesn't shift anything (wallet pill 94px, chip bar 46px, button row 49px).
+- Landscape (any landscape screen): the chip bar sits in the header; table on the left, full height, with the chip rail ("On table" and chips) inside the felt along its bottom edge; stats top right and buttons bottom right, Deal/Spin last. Practice puts streak, goal, unit and drill picker in a bar above the table. Settings puts its tabs in a column on the left. Big screens zoom `.wrap`, `.nav`, tips and panels together (`lzoom()`, `--z`, up to 2x; tip and panel positions divide by `--z`); reading pages (History, the two cards, Settings, Shop, popups) stop at 1.35x (`--zt`). From 1000x600, Settings and Shop open as a centred card over the dimmed table; tapping outside closes it. All landscape CSS goes in the one `@media (orientation:landscape)` block after the nav styles, never in shared rules.
+- Keep blackjack and roulette aligned: same header, stats row (Play: 3 stats; Practice: 4, ending in best streak), table frame, chip bar and button row, with the same wording where the meaning is the same. Blocks keep a fixed size so switching games or states doesn't shift anything (player card 92px, chip bar 46px, button row 49px).
 - Keep on-screen text short: one line where possible, and don't wrap a line that would fit.
-- The header holds the game switch, wallet and guide icon (fixed 📖, doesn't follow the play mode). Settings opens from the ⚙ in Profile and closes back to it. Tap the 📖 for the play-mode menu; hold it for the quick lookup, on every page. Controls that belong in the header stay there, not on the tables.
+- The header holds the game switch, player card and strategy card. Settings opens from the ⚙ on the player card and closes back to it. Controls that belong in the header stay there, not on the tables.
+- The chip bar is drawn from one number, `CP` (0 Play, 1 Practice, 2 History): the chip rolls, changes colour (red, blue, green) and the gold bar slides with it.
+
+## Gestures
+
+Each gesture has one owner. Check a new one against this table and add it to `tests/gestures.mjs`.
+
+| Where | Gesture | Does |
+|---|---|---|
+| Game switch | Drag sideways | Changes game, on every page |
+| Everything between the header and the bar | Swipe sideways | Changes page. Not in the 22px at the screen edges |
+| Roulette board, answer buttons, Hit and Stand in a live hand | None | Taps only (hold a number for the bet ring) |
+| Practice answer card | Swipe left | Next question |
+| Chip bar | Drag, flick | Changes page, one page a flick; works with swiping off |
+| Two cards | Pull down, swipe up | Open and close; long pages scroll inside; work with swiping off |
+| Strategy card open, Settings | Swipe sideways | Changes tab |
+| Settings, Shop | Swipe from the left edge | Goes back |
+
+Nothing changes page or game while the wheel spins. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page.
 
 ## In-game messages
 
@@ -116,6 +133,7 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 
 - Worker: `node --test worker/test.mjs`.
 - Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
+- Gestures: `node --test tests/gestures.mjs` (about 25 seconds): real touch events on every swipe, drag and hold. History: `node --test tests/history.mjs`.
 - Career mode: `node --test tests/career.mjs` (about 40 seconds): the unlock, a bot playing every venue and shift, prizes paid once, and every screen fitting.
 - Page: drive it with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
 - After a push, check SonarCloud has no new issues and the live site serves the new commit.

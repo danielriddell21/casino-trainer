@@ -4,19 +4,19 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
 ![Landscape layout of every page](../images/layout-landscape.png)
 
-- Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The Play, Practice and Guide tabs move into the header as a pill.
+- Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The chip bar moves into the header.
 - Play: the table fills the left side top to bottom, with bots seated either side of you. "On table" and the chips sit on a rail inside the felt along its bottom edge, only while betting. Stats are top right, buttons stacked bottom right with Deal and Spin last, matching between games.
 - Practice: streak, daily goal, unit and drill picker in a bar above the drill table; stats and answers on the right. Feedback pops up over the table.
 - Big screens scale the whole layout up (`lzoom()`: zoom up to 2x, from 1.15x), overlays included, so desktop looks like a larger phone layout rather than a small one in an empty room. Text never shrinks below portrait sizes.
-- Guide and Settings: tabs in a column on the left, content beside it. Guide pages scroll inside the panel, up to 1000px wide.
-- Desktop (from 1000x600): Settings, Profile and Shop open as a centred card, 780px wide, over the dimmed table; tapping outside closes it. Phones keep the full page.
-- Reading pages (Guide, Settings, Profile, Shop, popups) scale to at most 1.35x so text isn't blown up; Play and Practice scale up to 2x.
+- Settings: tabs in a column on the left, content beside it. History is up to 1000px wide. On phones the two cards put their buttons beside the chart or calendar.
+- Desktop (from 1000x600): Settings and Shop open as a centred card, 780px wide, over the dimmed table; tapping outside closes it. Phones keep the full page.
+- Reading pages (History, the two cards, Settings, Shop, popups) scale to at most 1.35x so text isn't blown up; Play and Practice scale up to 2x.
 - The "Turn your phone upright" overlay and the portrait orientation lock are gone; the manifest allows any orientation.
 - Every landscape rule lives in one `@media (orientation:landscape)` block at the end of the nav styles in `index.html`, so it cannot reach portrait.
 
 ## Portrait lock
 
-Portrait must not change by accident. `tests/portrait.mjs` screenshots 23 states (both games, Practice, Guide tabs, Settings tabs, profile, shop, intro) at 375x667, 393x737 and 430x932 with a fixed clock and seeded randomness, and fails on any pixel change against `tests/portrait/*.png`. Rebaseline only for an intended, approved portrait change: `UPDATE=1 node --test tests/portrait.mjs`.
+Portrait must not change by accident. `tests/portrait.mjs` screenshots 24 states (both games, Practice, the two cards, History, Settings tabs, shop, intro) at 375x667, 393x737 and 430x932 with a fixed clock and seeded randomness, and fails on any pixel change against `tests/portrait/*.png`. Rebaseline only for an intended, approved portrait change: `UPDATE=1 node --test tests/portrait.mjs`.
 
 `tests/landscape.mjs` checks that Play and Practice fit with no page scroll at seven sizes from 667x375 to 1920x1080, that the tabs sit in the header and that the stats never overlap the buttons.
 

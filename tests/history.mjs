@@ -78,8 +78,9 @@ test('hands and spins are saved, practice is not', {timeout: 180000}, async () =
     await p.reload();
     assert.equal(await p.evaluate(() => HS.length), 20, 'kept after a reload');
     await p.waitForTimeout(1500);
-    await p.evaluate(() => { $('xmod').hidden = true; profRender(); $('prof').hidden = false; });
-    await p.click('[data-k=hist]');
+    await p.evaluate(() => { $('xmod').hidden = true; });
+    await p.click('#v_hist');
+    await p.waitForTimeout(700);
     await p.click('[data-k=hses]');
     assert.equal(await p.locator('.hsr').count(), 20);
     for (let i = 0; i < 20; i++) { await p.locator('.hsr').nth(i).click(); await p.click('[data-k=hrx]'); }
@@ -91,7 +92,7 @@ test('sessions, days, filters and clean mode', {timeout: 60000}, async () => {
   const browser = await pw.chromium.launch();
   try {
     const {p, errs} = await open(browser, [393, 737], SEED);
-    await p.evaluate(() => histOpen());
+    await p.evaluate(() => { NAV.v = 'hist'; show(); });
     assert.equal(await p.locator('.hss').count(), 3, 'a 30-minute gap starts a new session');
     await p.click('.hsb button:nth-of-type(6)');
     assert.equal(await p.locator('.hss').count(), 2);
@@ -102,13 +103,13 @@ test('sessions, days, filters and clean mode', {timeout: 60000}, async () => {
     await p.click('[data-k=hf][data-v=all]');
     await p.click('[data-k=hwk][data-v="-1"]');
     assert.equal(await p.locator('.hss').count(), 1);
-    await p.evaluate(() => { SET.level = 'clean'; histOpen(); });
+    await p.evaluate(() => { SET.level = 'clean'; show(); });
     await p.locator('[data-k=hses]').first().click();
     assert.equal(await p.locator('.hsr em').count(), 0, 'Clean shows no grades');
     await p.evaluate(() => hAdd(['r', Math.floor(Date.now() / 1000), 10, 1, {red: 10}, 1, 0.14]));
     assert.equal(await p.evaluate(() => HS.length), 7, 'rounds past 30 days drop off');
     const bad = await open(browser, [393, 737], [null, 'x', ['b'], {}]);
-    await bad.p.evaluate(() => histOpen());
+    await bad.p.evaluate(() => { NAV.v = 'hist'; show(); });
     assert.deepEqual([...errs, ...bad.errs], []);
   } finally { await browser.close(); }
 });
@@ -131,10 +132,10 @@ test('history fits every screen', {timeout: 120000}, async () => {
           for (const o of [...over, ...clash]) bad.push(`${at} ${n}: ${o}`);
           await shot(n);
         };
-        await p.evaluate(() => { profRender(); $('prof').hidden = false; });
-        await p.waitForTimeout(300); await shot('profile');
-        await p.click('[data-k=hist]');
-        await p.waitForTimeout(300); await check('week');
+        await p.click('#v_hist');
+        await p.waitForTimeout(700); await check('week');
+        const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hsf,.hscard')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
+        rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1) bad.push(`${at}: History sits under the row above`); });
         if (data.length) {
           await p.locator('.hsb button:not([disabled])').last().click(); await check('day');
           await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check('spin');

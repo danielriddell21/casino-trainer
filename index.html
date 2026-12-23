@@ -16,11 +16,10 @@
 :root{--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:#e0bf63;--line:rgba(255,255,255,.14);--pan:rgba(0,0,0,.26);--red:#ff8b82;--ok:#86e0ac;--spd:1;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-@media (orientation:portrait){.wrap:has(>#s_bg:not([hidden])),.wrap:has(>#s_rg:not([hidden])){height:100vh;height:100dvh}#s_bg:not([hidden]),#s_rg:not([hidden]){flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}}
-.top .lvlpop.hlvl>button,.rtog button,[data-k=pmon]{position:relative}.top .lvlpop.hlvl>button::after,.rtog button::after,[data-k=pmon]::after{content:'';position:absolute;inset:-5px}
+.rtog button,[data-k=pmon]{position:relative}.rtog button::after,[data-k=pmon]::after{content:'';position:absolute;inset:-5px}
 @media (max-width:380px){html .top{gap:6px}html .seg button{font-size:13px;padding:8px 2px;min-width:0;overflow:hidden;text-overflow:ellipsis}html .seg{min-width:0}}
 @media (orientation:portrait) and (max-height:600px){#gst,#rst{display:none}}
-@media (max-width:340px){html #s_bp .bchips .chips [data-v="2"]{display:none}html .seg button{font-size:12px}html .top .lvlpop.hlvl>button{width:34px;height:34px}html .wal{width:84px}}html{background:#0a2a1c}
+@media (max-width:340px){html #s_bp .bchips .chips [data-v="2"]{display:none}html .seg button{font-size:12px}html .wal{width:84px}}html{background:#0a2a1c}
 body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(130% 70% at 50% 0%,var(--f1),var(--f2) 75%);pointer-events:none}
 body{position:relative;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 .wrap{max-width:none;margin:0;padding:0 8px calc(76px + env(safe-area-inset-bottom))}
@@ -102,9 +101,6 @@ body[data-sce=goldrim] .chip[style^="width:16px"],body[data-sce=goldrim] .chip[s
 .seg{flex:1;display:flex;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:3px;max-width:340px}
 .seg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 4px;font-weight:800;font-size:14px;color:var(--mut);white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--gold);color:#2a1f05}
-.wal{padding:5px 6px;border-radius:999px;background:var(--pan);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;margin-left:auto;flex:none;box-sizing:border-box;width:94px;text-align:center;white-space:nowrap;overflow:hidden}
-.wal.bump{transform:scale(1.15)}
-.wal.win{transform:scale(1.18);box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
 .gear{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .2s}
 .gear.hold{transform:rotate(180deg) scale(1.1);transition:transform 1s linear;border-color:#e05555}.gear.armed{background:#c33;border-color:#e05555}
 .hpl{position:absolute;inset:0;z-index:4;border-radius:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}.hpl .hpi{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;margin:0}
@@ -158,7 +154,7 @@ body.ptwait #qopts .kpd{grid-template-columns:1fr 1fr;gap:10px}body.ptwait #qopt
 </style>
 <div class="top">
   <div class="seg" role="group" aria-label="Game"><button id="g_bj" data-k="game" data-v="bj" aria-pressed="true">♠ Blackjack</button><button id="g_rl" data-k="game" data-v="rl" aria-pressed="false">◎ Roulette</button></div>
-  <span class="wal" id="wal" data-k="prof" title="Your profile"><b id="walv">£200</b></span><div class="lvlpop hlvl"><button data-k="lvlt" aria-haspopup="true" aria-label="Play mode">📖</button><div class="menu"><button data-k="lvl" data-v="coach">💡 Coach<small>Hints and warnings as you play</small></button><button data-k="lvl" data-v="score">✓ Score<small>Graded after each hand or spin</small></button><button data-k="lvl" data-v="clean">♠ Clean<small>Just play, no help</small></button><div class="dsel"><span>Hint detail</span><div><button data-k="det" data-v="short">Short</button><button data-k="det" data-v="why">Why</button><button data-k="det" data-v="maths">Maths</button></div></div></div></div>
+  <button class="wal" id="wal" data-k="prof" aria-label="Your player card"><small id="walt">♠ Rookie</small><b id="walv">£200</b></button><button id="scard" data-k="scard" aria-label="Strategy card"><span class="mini"><i class="kH"></i><i class="kH"></i><i class="kS"></i><i class="kD"></i><i class="kH"></i><i class="kS"></i><i class="kS"></i><i class="kD"></i><i class="kH"></i><i class="kD"></i><i class="kS"></i><i class="kS"></i><i class="kH"></i><i class="kH"></i><i class="kD"></i></span>?</button>
 </div>
 
 <section id="s_bp" class="panel">
@@ -176,7 +172,7 @@ body.ptwait #qopts .kpd{grid-template-columns:1fr 1fr;gap:10px}body.ptwait #qopt
 .card.in{animation:deal calc(.3s*var(--spd)) cubic-bezier(.2,.8,.3,1) both}
 .card.flip{animation:flip calc(.35s*var(--spd)) ease-out both}
 .noanim .card,.skipping .card{animation:none!important}
-.noanim *,.noanim *::before,.noanim *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}.noanim .dtoast,.noanim .rbn,.noanim .lvlpop .menu,.noanim #xmod>div,.noanim .tdrop,.noanim .coach{animation:none!important}
+.noanim *,.noanim *::before,.noanim *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}.noanim .dtoast,.noanim .rbn,.noanim #xmod>div,.noanim .tdrop,.noanim .coach{animation:none!important}
 .noanim .setpg,.noanim .sh,.noanim #cmod>div,.noanim .fbw,.noanim .panel,.noanim .two,.noanim #chart,.noanim #spbody,.noanim #lay,.noanim #track,.noanim #seats{transition:none!important;animation:none!important}
 @keyframes deal{from{transform:translate(90px,-150px) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
@@ -246,27 +242,9 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .sbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;text-align:center}
 .sbar div{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:4px 2px;font-size:11px;color:var(--mut);line-height:1.25}
 .sbar b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
-.lvlpop{position:absolute;top:8px;left:8px;z-index:6}
-.top .lvlpop.hlvl{position:relative;top:auto;left:auto;bottom:auto;z-index:25;flex:none;display:block}
-.top .lvlpop.hlvl>button{width:38px;height:38px;border-radius:50%;padding:0;border:1px solid var(--gold);background:var(--pan);font-size:17px;line-height:1;text-align:center;overflow:visible;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.top .lvlpop.hlvl .menu{position:absolute;right:0;left:auto;top:100%;bottom:auto}
 .ptbar{position:absolute;left:12px;right:12px;top:6px;height:4px;border-radius:2px;background:rgba(0,0,0,.35);z-index:6;pointer-events:none}
 .ptbar>i{display:block;height:100%;width:100%;border-radius:2px;background:var(--gold);transition:width .3s}
-.lvlpop>button{padding:5px 10px;border-radius:999px;border:1px solid var(--gold);background:rgba(0,0,0,.5);color:var(--gold);font-weight:800;font-size:12.5px;white-space:nowrap}
-.lvlpop .menu{display:none;margin-top:6px;background:#0e3322;border:1px solid var(--gold);border-radius:12px;padding:4px;box-shadow:0 8px 20px rgba(0,0,0,.5);width:210px;animation:pop2 .15s both}
-.lvlpop.open .menu{display:block}
-.lvlpop .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:700}
-.lvlpop .menu small{display:block;color:var(--mut);font-size:11.5px;font-weight:400}
-.lvlpop .menu button[aria-pressed=true]{background:rgba(224,191,99,.18);color:var(--gold)}
 .laywrap{position:relative}
-.dsel{border-top:1px solid var(--line);margin-top:4px;padding:8px 6px 4px}
-.dsel span{font-size:11.5px;color:var(--mut)}
-.dsel div{display:flex;gap:4px;margin-top:4px}
-.lvlpop .menu .dsel button{flex:1;text-align:center;padding:6px 2px;font-size:12.5px;border:1px solid var(--line)}
-.lvlpop .menu .dsel button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(224,191,99,.18)}
-.laywrap .lvlpop{top:10px;left:10px}
-.laywrap .lvlpop>button{padding:3px 8px;font-size:11.5px;line-height:18px}
-.laywrap .track:not([hidden])~.lvlpop{display:none}
 .rtog{display:flex;gap:6px;margin:0 0 6px}
 .rtog button{flex:1;padding:6px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-weight:700;font-size:13px;color:var(--mut)}
 .rtog button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(224,191,99,.12)}
@@ -274,8 +252,6 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .track[hidden]{display:none!important}
 #tsvg{width:100%;display:block}
 #tsvg [data-k]{cursor:pointer}
-.laywrap .lay.hz~.lvlpop{top:auto;bottom:12px}
-.lay.hz~.lvlpop .menu{position:absolute;bottom:34px}
 .spots{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%}
 .srow{display:flex;gap:14px}
 .spot{position:relative;border:2px dashed rgba(224,191,99,.55);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,.12);flex:none}
@@ -396,7 +372,6 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 </div>
 </section>
 
-<section id="s_bg" class="panel" hidden>
 <style>
 .pb{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
 .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -414,8 +389,6 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .ch td.miss::after{content:attr(data-m);position:absolute;top:0;right:1px;font-size:8px;color:#fff}
 .gl{margin:6px 0 0;padding-left:18px}.gl li{margin:4px 0}
 details.pan summary{font-weight:800;cursor:pointer}
-.gtabs{margin:2px 0 10px}
-#s_bg [data-gt]:not(.gon),#s_rg [data-gt]:not(.gon){display:none!important}
 .lk .lkh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .lk .lkl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
 .lk .kb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -424,7 +397,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 .key2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.key2 div{display:flex;align-items:center;gap:8px;font-size:13px}.key2 i{flex:none;width:28px;height:24px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff}.key2 i.kw{background:transparent;outline:2px solid var(--red);outline-offset:-2px}
 .swl{position:fixed;left:50%;top:45%;z-index:45;transform:translate(-50%,-50%);padding:10px 18px;border-radius:999px;background:rgba(8,20,14,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:16px;pointer-events:none;opacity:0;transition:opacity .15s}
 .sgrab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:-4px auto 8px}
-#ctl,#mine,#s_bd .dtbl,#s_rp .rbar,#s_rp .row3,.sbar,.dst,.nav,.top,#chart,#spbody,#fbw,#qfbw,#lay,#track,#s_bg .two,#s_rg .two{touch-action:pan-y}
+#ctl,#mine,#s_bd .dtbl,#s_rp .rbar,#s_rp .row3,.sbar,.dst,.nav,.top,#chart,#spbody,#fbw,#qfbw,#lay,#track{touch-action:pan-y}
 .sh .shh,.sgrab{touch-action:none}
 .drow{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-height:34px}
 .dst1{font-weight:800;font-size:15px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--mut)}
@@ -474,8 +447,7 @@ details.pan summary{font-weight:800;cursor:pointer}
 .trs{width:100%;height:auto;display:block}
 .msv{width:100%;height:auto;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
 #shop{z-index:52}
-#hist{z-index:51}#hround{z-index:53}#hround .sh{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-.hsrow{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);font-weight:700;text-align:left}.hsrow svg{flex:none;color:var(--gold)}.hsrow small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mut)}.hsrow i{font-style:normal;color:var(--gold)}
+#hround{z-index:53}#hround .sh{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 #histbody{overflow:hidden;display:flex;flex-direction:column;gap:10px;padding-bottom:0}.hsl{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .hsf{margin:0 0 10px}.hsf button{padding:11px 4px;font-size:14px}
 .hsc{flex:none}.hscard{padding:8px 6px 4px}.hsh{display:flex;align-items:center;gap:6px;padding:0 4px;height:44px}.hsh>div{min-width:0}.hsh>div b{display:block;font-size:15px;line-height:1.3;white-space:nowrap}.hsh small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap}.hsh>strong{margin-left:auto;font-size:22px;white-space:nowrap}.hsh .btn{flex:none;width:32px;height:32px;padding:0;position:relative}.hsh .btn::after{content:'';position:absolute;inset:-6px}
@@ -515,7 +487,7 @@ body[data-schips=pastel] .c2{background:#c9b6f2}body[data-schips=pastel] .c5{bac
 body[data-schips=neon] .c2{background:#b44dff}body[data-schips=neon] .c5{background:#ff2d6f}body[data-schips=neon] .c10{background:#2bd9ff;color:#032a33!important}body[data-schips=neon] .c25{background:#39ff88;color:#062}body[data-schips=neon] .c100{background:#ffe14d;border-color:#ff2d6f!important;color:#3a2a00!important}
 body[data-schips=noir] .c2,body[data-schips=noir] .c5,body[data-schips=noir] .c10,body[data-schips=noir] .c25,body[data-schips=noir] .c100{background:#111;color:#d4af37!important;border-color:#d4af37!important}
 body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=platinum] .c10,body[data-schips=platinum] .c25,body[data-schips=platinum] .c100{background:linear-gradient(160deg,#f4f6f8,#b9c0c7);color:#2a2f35!important;border-color:#fff!important}
-body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}body[data-sframe=silver] .wal{box-shadow:0 0 0 3px #cfd6dd}body[data-sframe=gold] .wal{box-shadow:0 0 0 3px #e0bf63,0 0 12px rgba(224,191,99,.6)}body[data-sframe=diamond] .wal{box-shadow:0 0 0 3px #9fe7ff,0 0 16px rgba(159,231,255,.8)}body[data-sframe=platinum] .wal{box-shadow:0 0 0 3px #e5e4e2,0 0 0 5px #8f979f,0 0 14px rgba(229,228,226,.7)}
+
 .lk .kb.u{grid-template-columns:repeat(5,1fr)}
 .lk .kb button{border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);border-radius:10px;padding:9px 0;font-weight:800;font-size:14px;position:relative}
 .lk .kb button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
@@ -528,55 +500,7 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 .lk .res .tx small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
 
 </style>
-<div class="stabs gtabs" id="bgtabs"><button data-k="gtab" data-v="look">Lookup</button><button data-k="gtab" data-v="strat">Strategy</button><button data-k="gtab" data-v="prog">Progress</button><button data-k="gtab" data-v="instr">Instructions</button></div>
-<div class="two">
-  <div><div class="pan lk" data-gt="look" id="lookup"></div><div class="pan" style="padding:8px" data-gt="strat">
-    <div class="pls" id="chsec" style="margin-bottom:8px"><button data-k="chsec" data-v="H">Hard</button><button data-k="chsec" data-v="S">Soft</button><button data-k="chsec" data-v="P">Pairs</button></div>
-    <table class="ch" id="chart"></table>
-    
-  </div>
-<div class="pan" data-gt="strat" style="padding:10px 12px"><div class="key2"><div><i class="aH">H</i>Hit</div><div><i class="aS">S</i>Stand</div><div><i class="aD">D</i>Double, else hit</div><div><i class="aDs">Ds</i>Double, else stand</div><div><i class="aP">P</i>Split</div><div><i class="kw"></i>Your weak spot</div><div><i class="aS" style="box-shadow:inset 0 0 0 2px #f3d77a;filter:brightness(1.12)">S</i>Mastered (bright)</div><div><i class="aS" style="filter:saturate(.5) brightness(.72)">S</i>Still learning (dim)</div></div></div><div class="pan" data-gt="strat" style="padding:8px 12px;margin-top:8px"><ul class="note" style="margin:0;padding-left:18px"><li>Tap a dealer card to highlight its column.</li><li>Tap a square for why.</li></ul></div></div>
-  <div>
-    <div class="pan" id="prog" data-gt="prog"></div>
-    <details class="pan" data-gt="instr"><summary>How blackjack works</summary><ul class="gl">
-      <li>Beat the dealer by finishing closer to 21 without going over. Over 21 is bust and loses straight away.</li>
-      <li>Cards 2–10 count as their number, J/Q/K count 10, an Ace counts 1 or 11.</li>
-      <li>Ace + a 10-value card in your first two cards is blackjack and pays 3:2 (£15 on £10).</li>
-      <li>You get 2 cards, <span id="insdl">the dealer 1.</span> On your turn: <b>Hit</b> (another card), <b>Stand</b> (stop), <b>Double</b> (double your bet, take exactly one card) or <b>Split</b> a pair into two hands.</li>
-      <li>After everyone plays, the dealer draws to 17 or more. Then hands are compared. A tie is a push: you get your bet back.</li>
-    </ul></details>
-    <details class="pan" id="bjrules" data-gt="instr"></details>
-    <details class="pan" data-gt="instr"><summary>Hand signals</summary><ul class="gl">
-      <li>Dealers go by your hand, not your words, because the cameras record signals.</li>
-      <li><b>Hit:</b> tap the felt behind your cards or point at them.</li>
-      <li><b>Stand:</b> wave your hand flat, side to side, over your cards.</li>
-      <li><b>Double:</b> put a matching stake next to your bet (not on top) and hold up one finger.</li>
-      <li><b>Split:</b> put a matching stake next to your bet and make a V with two fingers.</li>
-      <li>Never touch the cards or your bet once the hand has started.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>Table etiquette</summary><ul class="gl">
-      <li>Buy in between hands: put your cash on the table, not in the dealer's hand. They count it out and swap it for chips.</li>
-      <li>Check the minimum sign before you sit. Your table: £10.</li>
-      <li>Place a new bet before the dealer starts each hand. Stop adding chips once cards are out.</li>
-      <li>Stack chips with the biggest at the bottom. Leave your winnings until the hand is paid.</li>
-      <li>Stand up and colour up (swap small chips for bigger ones) when you leave.</li>
-      <li>Tipping is optional. Ask before you tip, as some casinos don't allow it.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>Side bets and play behind</summary><ul class="gl">
-      <li>The 3 boxes above your bet are optional side bets: Perfect Pairs (your first 2 cards are a pair), Top 3, and 21+3 (your 2 cards plus the dealer's make a poker hand).</li>
-      <li>They pay big but rarely. The house edge is roughly 3–9%, against about 0.5% on the main bet played well.</li>
-      <li>Play behind: betting on someone else's hand. You win or lose with their choices, so you can't play it well.</li>
-      <li>Best value: skip all three and keep your money on your own hand.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>Insurance and even money</summary><ul class="gl">
-      <li>When the dealer shows an Ace you'll be offered insurance: a side bet, up to half your stake, that the dealer has blackjack.</li>
-      <li>It pays 2:1 but loses money over time. Say no every time.</li>
-      <li>Even money (taking 1:1 on your blackjack against an Ace) is the same bet in disguise. Also no.</li>
-    </ul></details>
-    
-  </div>
-</div>
-</section>
+
 
 <section id="s_rp" class="panel" hidden>
 <style>
@@ -608,15 +532,12 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 #s_rp .lay{grid-auto-rows:25px;gap:3px}
 #s_rp .cell{font-size:12.5px}
 #s_rp .cell.o{font-size:11px}
-#s_rp .laywrap .lvlpop{top:14px;left:12px}
 #s_rp .laywrap{position:relative;border:6px solid #3b2414;border-radius:22px;padding:10px 8px 12px;background:radial-gradient(120% 90% at 50% 10%,#1e6d48,#0f4129);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4)}
 #s_rp .laywrap .lay,#s_rp .laywrap .track{border:0;border-radius:0;padding:0;background:none;box-shadow:none}
 #s_rp .rhead{position:relative;margin-bottom:8px;z-index:6}
 #s_rp .rstrip{gap:6px;margin:0}
 #s_rp .rball{width:34px;height:34px;font-size:15px}
 #s_rp .rstrip .rtog button{width:34px;height:30px;font-size:15px}
-#s_bp .lvlpop{top:12px;left:8px}
-#s_bp .lvlpop>button{font-size:12px;line-height:18px}
 @media (max-width:699px) and (orientation:portrait),(orientation:landscape){
 #s_bp .two,#s_rp .two{min-height:0}
 #s_bp .two>div:first-child,#s_rp .two>div{min-height:0}
@@ -662,8 +583,6 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 .bchips,#s_rp .rbar{height:46px;box-sizing:content-box}
 .bchips .note,#s_rp .rbar .t{font-size:11.5px;line-height:1.35;max-height:46px;overflow:hidden}
 @media (orientation:landscape) and (max-height:600px),(min-width:700px){#s_rp .two{display:block}#s_rp .two>div{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}#s_rp .laywrap{grid-column:1;grid-row:1/3}#s_rp .rbar{grid-column:2;grid-row:1;margin:0 0 14px}#s_rp .row3{grid-column:2;grid-row:2;margin:0;align-self:start}}
-#s_rp .laywrap .lay.hz~.lvlpop{top:auto;bottom:18px;left:13px}
-#s_rp .laywrap .lay.hz~.lvlpop>button{width:30px;height:30px;padding:0 0 0 6px;overflow:hidden;white-space:nowrap;text-align:left}
 #s_rp .laywrap{margin-bottom:0}
 
 .rch{width:40px;height:40px;min-width:40px;font-size:11px!important;padding:0;aspect-ratio:1;border-radius:50%;border:3px dashed #fff;font-weight:800;font-size:12.5px;color:#fff;opacity:.55;flex:none}
@@ -746,54 +665,7 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 </div>
 </section>
 
-<section id="s_rg" class="panel" hidden>
-<style>
-.rt{width:100%;border-collapse:collapse;font-size:13.5px}
-.rt td,.rt th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.rt th{color:var(--gold);font-size:12px}
-</style>
-<div class="stabs gtabs" id="rgtabs"><button data-k="rgtab" data-v="look">Lookup</button><button data-k="rgtab" data-v="plan">Plan</button><button data-k="rgtab" data-v="prog">Progress</button><button data-k="rgtab" data-v="instr">Instructions</button></div>
-<div class="two">
-  <div>
-    <div class="pan lk" data-gt="look" id="rlookup"></div><div class="pan lk" data-gt="plan" id="rplan"></div>
-    
-  </div>
-  <div>
-    <details class="pan" data-gt="instr"><summary>How a spin works</summary><ul class="gl">
-      <li>Buy colour chips at the table. Tell the croupier what each chip is worth (e.g. £2). Only that table uses them.</li>
-      <li>Place bets until the croupier says "no more bets".</li>
-      <li>A marker goes on the winning number. Don't touch chips until it's lifted.</li>
-      <li>Check your payout (practise in Practice). Winning stakes usually stay on the table.</li>
-      <li>Swap colour chips back for cash chips before you leave the table.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>The racetrack (call bets)</summary><ul class="gl">
-      <li>The oval beside the layout shows numbers in wheel order. Put your chips down and say the bet (e.g. "Voisins, £2 a chip") before "no more bets". At many tables you can't call a bet without putting the money down first.</li>
-      <li><b>Neighbours:</b> a number plus 2 either side on the wheel, 5 chips.</li>
-      <li><b>Voisins du zéro:</b> the 17 numbers around zero, 9 chips. <b>Tiers:</b> the 12 opposite zero, 6 chips. <b>Orphelins:</b> the 8 left over, 5 chips. <b>Jeu zéro:</b> 7 numbers closest to zero, 4 chips.</li>
-      <li>Same 2.7% house edge. They're just a quick way to cover a slice of the wheel.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>Your table's limits</summary><ul class="gl">
-      <li>Inside bets (numbers, splits, corners, streets, six lines): £2 minimum per bet.</li>
-      <li>Outside bets (red/black, odd/even, high/low, dozens, columns): £10 minimum each.</li>
-      <li id="zrlim">Zero: half back on red/black, odd/even and high/low.</li>
-      <li>There's also a maximum per bet. Check the sign at the table.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>Buying in and colour chips</summary><ul class="gl">
-      <li>Put cash on the table between spins and tell the croupier the value you want per chip, e.g. "£2 chips".</li>
-      <li>Each player gets their own colour of roulette chips, so bets on the layout don't get mixed up. They're only worth anything at that table.</li>
-      <li>When you leave, the croupier swaps your colour chips back for cash chips. Cash those at the cash desk.</li>
-    </ul></details>
-    <details class="pan" data-gt="instr"><summary>Etiquette at the wheel</summary><ul class="gl">
-      <li>Place bets while the croupier allows it. When they say "no more bets", hands off.</li>
-      <li>After the ball lands, a marker (the dolly) goes on the winning number. Don't touch any chips until it's lifted.</li>
-      <li>Losing chips are swept first, then winners are paid. Check your payout before you pick it up.</li>
-      <li>Your winning stake stays on the table unless you take it back. Collect or move it before the next spin.</li>
-      <li>Hand your call bets over with the chips and say the bet clearly.</li>
-    </ul></details>
-    <div class="pan" data-gt="prog" id="rprog"></div>
-  </div>
-</div>
-</section>
+
 
 <section id="s_v" class="panel" hidden><div id="vdays"></div><div id="ck"></div><input id="vdate" type="hidden"><div id="sb"></div><div id="sp"></div><div id="sg"></div><button id="w10"></button><button id="l10"></button><input id="sa"><button id="swin"></button><button id="slose"></button><button id="sgm"></button><button id="sun"></button><button id="srs"></button><div id="sal"></div><div id="sx"></div></section>
 
@@ -841,6 +713,62 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 .edgeb{font-size:22px;font-weight:800;color:var(--gold)}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sg label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+/* chip bar */
+.nav{touch-action:none;-webkit-user-select:none;user-select:none}
+.nav>div{position:relative;height:52px;max-width:520px;width:100%;margin:0 auto}
+.nav>div>button{position:absolute;left:0;top:0;height:100%;padding:0;gap:2px;justify-content:center}
+.nav svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .f{fill:currentColor;fill-opacity:.28}
+#cbar{position:absolute;left:0;top:2px;height:48px;border-radius:999px;background:var(--gold);color:#2a1f05;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#cchip{position:absolute;left:3px;top:3px;width:42px;height:42px;border-radius:50%;background:#a8232c;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#cedge{position:absolute;inset:0;border-radius:50%;border:5px dashed #fff}
+#cchip svg,#cbar b{position:absolute;opacity:0}#cchip svg{inset:9px;width:24px;height:24px}
+#cbar b{left:54px;right:8px;top:0;line-height:48px;font-size:16px;font-weight:900;white-space:nowrap}
+/* the two cards */
+.top{overflow:visible}
+.top .seg button{padding:8px 0;font-size:13px;letter-spacing:-.02em}
+#wal{position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;margin:calc(-22px - env(safe-area-inset-top)) 0 -6px auto;padding:calc(24px + env(safe-area-inset-top)) 8px 6px;width:92px;border:0;border-radius:0 0 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(-1deg);cursor:pointer}
+#wal small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
+#wal.bump,#wal.win{transform:rotate(-1deg) scale(1.08)}#wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
+#scard{position:relative;flex:none;align-self:stretch;width:42px;margin:calc(-22px - env(safe-area-inset-top)) 2px -10px 0;border:0;border-radius:0 0 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(3deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0 0 6px;font-weight:900;font-size:19px;line-height:1;touch-action:none;cursor:pointer;z-index:2;transition:opacity .15s}
+#scard .mini{display:grid;grid-template-columns:repeat(5,5px);gap:1px}#scard .mini i{height:4px}
+.kH{background:#7f3a35}.kS{background:#8a7428}.kD{background:#2f5f91}
+#scard::after,#wal::after{content:'';position:absolute;inset:0 -4px -10px -4px;border-radius:8px}#scard::after{right:-10px}
+#cdim{position:fixed;inset:0;z-index:44;background:#000;opacity:0;pointer-events:none}
+#hang{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none}.hcard{pointer-events:auto}
+#csheet{position:absolute;top:-30px;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));padding:calc(44px + env(safe-area-inset-top)) 14px 8px;border-radius:0 0 18px 18px;background:#fffdf6;color:#1b1b1b;box-shadow:0 18px 50px rgba(0,0,0,.6);touch-action:none;transform-origin:100% 0;visibility:hidden;max-height:calc(100dvh / var(--zt,1) + 10px);overflow:hidden;--ink:#1b1b1b;--mut:#666;--line:#d9d2be;--f2:#fffdf6}
+#csheet h4{margin:0 0 2px;font-size:19px}#csheet p{margin:0 0 9px;font-size:13.5px;line-height:1.35;color:#4a4a4a}
+#csheet .ch td{padding:clamp(3px,calc((100dvh - 560px)/30),7px) 0!important;filter:none;color:#fff}#csheet .ch th{color:#444}#csheet .ch td.me{outline:3px solid #111;outline-offset:-1px;z-index:2}
+.cs{display:flex;gap:4px;background:#ece7d8;border-radius:12px;padding:3px;margin:8px 0 0}.cs button{flex:1;border:0;background:none;border-radius:9px;padding:11px 2px;font-weight:700;font-size:14px;color:#555;position:relative}.cs button.on{background:#1e6d48;color:#fff}
+#csheet .pls{margin:0 0 8px;background:#ece7d8}#csheet .pls button{color:#555;border-color:transparent}#csheet .pls button.on{background:#1b1b1b;color:#fff}
+#rpay{width:100%;border-collapse:collapse;font-size:14.5px}#rpay td,#rpay th{padding:clamp(4px,calc((100dvh - 560px)/20),8px) 4px;border-bottom:1px solid #e6e0cf;text-align:right}#rpay th{font-size:12px;color:#777;padding:2px 4px}#rpay td:first-child,#rpay th:first-child{text-align:left}#rpay td:nth-child(2){font-weight:800}
+.cpull{width:52px;height:5px;border-radius:3px;background:#cfc8b4;margin:12px auto 4px}
+/* card colours: the equipped frame */
+body{--tier:linear-gradient(135deg,#3a3f3c,#171a18 55%,#2d322f);--tink:#f0dca0;--tin:rgba(0,0,0,.28);--tcell:rgba(255,255,255,.05)}
+body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sframe=platinum]){--tin:rgba(255,255,255,.38);--tcell:rgba(255,255,255,.4)}
+body[data-sframe=silver]{--tier:linear-gradient(135deg,#f3f6f8,#aab4bd 55%,#d9e0e6);--tink:#20262b}
+body[data-sframe=gold]{--tier:linear-gradient(135deg,#f6e3a4,#c2943d 55%,#e8cb7b);--tink:#2c1c06}
+body[data-sframe=diamond]{--tier:linear-gradient(135deg,#e9fbff,#7fd0ee 45%,#c9f3ff 60%,#8fdcf5);--tink:#06303f}
+body[data-sframe=platinum]{--tier:linear-gradient(135deg,#fff,#b9b3c4 40%,#f4f1f6 58%,#a39db0);--tink:#26222e}
+#psheet{position:absolute;top:-30px;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));height:min(calc(100dvh / var(--zt,1) - 34px),720px);padding:calc(44px + env(safe-area-inset-top)) 12px 6px;border-radius:0 0 20px 20px;background:var(--tier);color:var(--tink);box-shadow:0 18px 50px rgba(0,0,0,.6);touch-action:none;transform-origin:100% 0;visibility:hidden;display:flex;flex-direction:column}
+#psheet>*{flex:none}#pstop{display:flex;justify-content:space-between;align-items:flex-start;padding:0 4px}#pstop small{display:block;font-size:13px;font-weight:700;opacity:.75}#psname{font-size:22px;font-weight:900;line-height:1.15}#pspot{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2;padding:0 4px;margin-top:6px}
+#psline{display:flex;gap:18px;padding:0 4px;margin:4px 0 10px;font-size:13px;font-weight:600}#psline i{font-style:normal}#psline b{font-size:15px;margin-right:4px}
+#psbtn{display:flex;gap:8px}#psbtn .gear{border-color:currentColor;background:none;color:inherit;width:44px;height:44px;font-size:20px;opacity:.85}
+#psshop{border:0;border-radius:12px;background:var(--tink);color:#fff;font-weight:800;font-size:15px;padding:0 18px;height:44px;position:relative}body:not([data-sframe=silver]):not([data-sframe=gold]):not([data-sframe=diamond]):not([data-sframe=platinum]) #psshop{color:#1b1d1c}
+#profbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--tin);color:var(--tink);border-radius:14px;padding:0 10px 14px;--ink:var(--tink);--mut:color-mix(in srgb,var(--tink) 78%,transparent);--line:color-mix(in srgb,var(--tink) 24%,transparent)}
+#profbody .grp,#profbody .msi,#profbody .bdg{background:var(--tcell)}#profbody .msi{opacity:.75}#profbody .bdg{opacity:.62}#profbody .msi.got,#profbody .bdg.got{opacity:1}#profbody .btn{background:none;color:inherit;border-color:var(--line)}#profbody .calg .td.on{color:#2a1700}#profbody .cgc{--ink:#f4efe1;--gold:#e0bf63}
+body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sframe=platinum]) #profbody{--gold:var(--tink)}
+#psheet .cpull{background:currentColor;opacity:.45;margin:9px auto 4px}
+/* History is a page of its own between the header and the bar */
+#hist{position:fixed;z-index:12;left:0;right:0;overflow:hidden}#histin{height:100%;display:flex;flex-direction:column}html{overflow-x:clip;touch-action:pan-y pinch-zoom}.wrap{overflow-x:clip}section.panel,section.panel *,#hist,#hist *,.tdrop{touch-action:pan-y}#histin>*{width:100%;max-width:1000px;margin-inline:auto}#hist #hsec{width:calc(100% - 28px);flex:none}#hsec button{padding:10px 4px;font-size:14px}#hprog{padding-top:10px}
+/* long pages on the strategy card scroll over the chart's space, so the card never changes size */
+.cspg{position:relative}.csr{position:absolute;inset:46px 0 0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:14px;--gold:#8a6414;--ok:#1e6d48;--red:#b3261e}.csr *{touch-action:pan-y}
+#csheet .csr .pan,#csheet .csr .res,#csheet .csr .rkv div{background:#f5f0e1;border-color:#e2dac4}#csheet .csr .rkv div{background:#fffdf6}#csheet .csr p{color:var(--mut)}#csheet .csr .res{color:var(--ink)!important}#csheet .msv [stroke="#86e0ac"]{stroke:#1e6d48}#csheet .msv [stroke="#ff8b82"]{stroke:#b3261e}#csheet .msv{background:#f5f0e1}#csheet .msv line{stroke:rgba(0,0,0,.3)}
+/* the game switch: its gold half slides, and follows a finger */
+.seg{position:relative}.seg::before{content:'';position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:999px;background:var(--gold);transform:translateX(calc(var(--gp,0)*100%));transition:transform .28s cubic-bezier(.2,.8,.3,1.15)}.seg.drag::before,.noanim .seg::before{transition:none}.seg button{position:relative}.seg button[aria-pressed=true]{background:none}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rt td,.rt th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rt th{color:var(--gold);font-size:12px}
 /* Landscape (v1.5.0): tabs in the header, table on the left with the chip rail inside it, stats and buttons on the right. Landscape only: portrait is locked by tests/portrait.mjs. Big screens zoom .wrap and .nav (lzoom); body-level tips and panels stay unzoomed so their positions still match */
 @media (orientation:landscape){
 .slt{display:none}.slr{height:102px}.sls>i{height:34px;font-size:24px}.sls .fm{width:28px!important;height:28px!important}.slv{top:8px;height:86px}.slm{padding-top:8px}
@@ -855,8 +783,7 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 .top{position:static;margin:0;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:none}
 .seg{max-width:230px}
 .panel:not([hidden]){min-height:0}
-#s_bg:not([hidden]),#s_rg:not([hidden]){overflow:auto;-webkit-overflow-scrolling:touch}
-#s_bg:not([hidden]),#s_rg:not([hidden]){zoom:var(--zr,1);display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 16px;align-content:start;width:100%;max-width:1000px;margin:0 auto}#s_bg>*,#s_rg>*{grid-column:2;width:100%}#bgtabs,#rgtabs{grid-column:1;grid-row:1/99;position:sticky;top:0;align-self:start;flex-direction:column;gap:2px;margin:2px 0 0;padding:4px}#bgtabs button,#rgtabs button,#sheet .stabs button{flex:none;text-align:left;padding:10px 12px}#sheet:not([hidden]){display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:6px}#sheet .sph{grid-column:1/-1}#sheet .stabs{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;align-self:stretch;gap:2px;margin:4px 0 14px 14px}#sheet .spbody{grid-column:2;grid-row:2}#s_bg .two>div,#s_rg .two>div{width:100%}#s_bg .two,#s_rg .two{display:block}
+#sheet .stabs button{flex:none;text-align:left;padding:10px 12px}#sheet:not([hidden]){display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:6px}#sheet .sph{grid-column:1/-1}#sheet .stabs{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;align-self:stretch;gap:2px;margin:4px 0 14px 14px}#sheet .spbody{grid-column:2;grid-row:2}
 #s_bp:not([hidden]),#s_rp:not([hidden]),#s_bd:not([hidden]),#s_rq:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) var(--r);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 10px}
 #s_bp .two,#s_rp .two,#s_rp .two>div,#s_rp .two>div:last-child,#s_bd .two,#s_rq .two,#s_bp .two>div:last-child,#s_bp .ctl{display:contents}
 #s_bp .two>div:first-child,#s_rp .laywrap{grid-column:1;grid-row:1/4;min-height:0}
@@ -889,26 +816,107 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
 #s_bd .acts{grid-template-columns:1fr!important;margin:0!important;gap:8px!important}#s_bd .acts .btn{padding:0!important;height:48px}
 #s_rq .qo{grid-template-columns:1fr!important;gap:8px!important}#s_rq .qo .btn{padding:0!important;height:48px}
 .fbw.on{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + (100% - 30px - var(--r))/2);width:min(520px,calc(100% - 40px - var(--r)))}
-.cmod,.sheet,.setpg{zoom:var(--zt,1)}.tdrop,#tpan{zoom:var(--z,1)}
+.cmod,.sheet,.setpg,#hist,.hcard{zoom:var(--zt,1)}.tdrop,#tpan{zoom:var(--z,1)}
 #histbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr);gap:14px}#histbody .hsc{overflow:auto}
 @media (min-width:1000px) and (min-height:600px){.setpg{inset:0;margin:auto;width:780px;height:min(680px,calc(88vh / var(--zt,1)));border-radius:18px;border:1px solid var(--line);box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.6);animation:pop2 calc(.25s*var(--spd)) both;overflow:hidden}.setpg .sph{padding-top:12px}}
 .tdrop{left:calc(var(--dl,8px)/var(--z,1))!important;right:calc(var(--dr,8px)/var(--z,1))!important;top:calc(var(--dt,8px)/var(--z,1))!important;max-height:calc(45vh/var(--z,1))}#tpan{left:calc(var(--pl,8px)/var(--z,1));right:calc(var(--pr,8px)/var(--z,1));bottom:calc(var(--pb,8px)/var(--z,1))}
 @media (max-width:760px){.nav button{padding:0 9px;font-size:12.5px;gap:4px}.seg{max-width:180px}#s_bp .bchips .note>b+br+span{display:none}#s_rp .rbar .t{font-size:0}#s_rp .rbar .t::before{content:'On table ';font-size:13px}#s_rp .rbar .t b{font-size:13px}#s_rp .rbar .t b::after{content:none}}
+.nav{width:292px;padding:3px;margin-left:-4px}.nav>div{height:32px}.nav>div>button{height:32px;font-size:12.5px;padding:0;gap:4px;background:none!important}.nav svg{width:18px;height:18px}
+#cbar{top:0;height:32px}#cchip{left:1px;top:1px;width:30px;height:30px}#cedge{border-width:4px}#cchip svg{inset:7px;width:16px;height:16px}#cbar b{left:36px;line-height:32px;font-size:13.5px}
+#wal{margin-top:-24px;padding-top:24px}#scard{margin-top:-24px;margin-bottom:-6px}
+#csheet{padding-top:38px}#csheet .ch td{padding:0!important;font-size:11px}#csheet p{margin-bottom:5px}.cs{margin-top:5px}.cs button{padding:6px 2px;font-size:12.5px}.cpull{margin:6px auto 0}#rpay td{padding:3px 4px;font-size:13px}#csheet .pls{margin-bottom:4px}#csheet .pls button{padding:5px}
+@media (max-height:600px){#csheet{left:max(12px,calc(50% - 370px));right:max(12px,calc(50% - 370px));display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr auto;gap:0 18px}#csch,#cspay{grid-column:1;grid-row:1/3}#csbody{grid-column:2;grid-row:1}#csmode{grid-column:2;grid-row:2;align-self:end}#csheet .cpull{grid-column:1/-1}#csheet .ch td{padding:3px 0!important}.cs button{padding:10px 2px}}
+@media (max-width:760px){.seg{max-width:172px}.nav{left:182px;transform:none;margin:0;width:262px}.top .seg button{font-size:11.5px}}
+@media (max-height:600px){#psheet{left:max(12px,calc(50% - 370px));right:max(12px,calc(50% - 370px));display:grid;grid-template-columns:1fr 1.5fr;grid-template-rows:auto auto auto auto 1fr auto;gap:0 14px;height:calc(100dvh + 14px);padding-top:40px}#psheet>*{grid-column:1}#profbody{grid-column:2;grid-row:1/6}#psheet .cpull{grid-column:1/-1;grid-row:6}#pstop{flex-direction:column;gap:8px}#psbtn{order:9}}
 @media (max-height:400px){#s_bp .ctl .row3,#s_rp .row3,#s_bp .acts2,#s_bd .acts,#s_rq .qo{gap:6px!important}#s_bp .ctl .row3 .btn,#s_rp .row3 .btn,#s_bp .acts2 .btn,#s_bd .acts .btn,#s_rq .qo .btn{height:44px}}
 }
 </style>
-<nav class="nav" role="tablist"><div>
-  <button id="v_play" role="tab" aria-selected="true" data-k="view" data-v="play"><i>▶</i>Play</button>
-  <button id="v_prac" role="tab" aria-selected="false" data-k="view" data-v="prac"><i>✓</i>Practice</button>
-  <button id="v_guide" role="tab" aria-selected="false" data-k="view" data-v="guide"><i>▤</i>Guide</button>
-</div></nav>
+<nav class="nav" role="tablist"><div><button id="v_play" role="tab" data-k="view" data-v="play"><i></i>Play</button><button id="v_prac" role="tab" data-k="view" data-v="prac"><i></i>Practice</button><button id="v_hist" role="tab" data-k="view" data-v="hist"><i></i>History</button><span id="cbar" aria-hidden="true"><span id="cchip"></span><b>Play</b><b>Practice</b><b>History</b></span></div></nav>
+<div id="cdim"></div><div id="hang">
+<div id="csheet" class="hcard" role="dialog" aria-label="Strategy card"><div id="csbody"></div>
+<div id="csch" class="cspg"><div class="pls" id="chsec"><button data-k="chsec" data-v="H">Hard</button><button data-k="chsec" data-v="S">Soft</button><button data-k="chsec" data-v="P">Pairs</button><button data-k="chsec" data-v="R">Rules</button></div>
+  <table class="ch" id="chart"></table>
+  <div class="csr" id="csrul" hidden><div class="pan key2"><div><i class="aH">H</i>Hit</div><div><i class="aS">S</i>Stand</div><div><i class="aD">D</i>Double, else hit</div><div><i class="aDs">Ds</i>Double, else stand</div><div><i class="aP">P</i>Split</div><div><i class="kw"></i>Your weak spot</div><div><i class="aS" style="box-shadow:inset 0 0 0 2px #f3d77a">S</i>Mastered</div></div>
+    <details class="pan"><summary>How blackjack works</summary><ul class="gl">
+      <li>Beat the dealer by finishing closer to 21 without going over. Over 21 is bust and loses straight away.</li>
+      <li>Cards 2–10 count as their number, J/Q/K count 10, an Ace counts 1 or 11.</li>
+      <li>Ace + a 10-value card in your first two cards is blackjack and pays 3:2 (£15 on £10).</li>
+      <li>You get 2 cards, <span id="insdl">the dealer 1.</span> On your turn: <b>Hit</b> (another card), <b>Stand</b> (stop), <b>Double</b> (double your bet, take exactly one card) or <b>Split</b> a pair into two hands.</li>
+      <li>After everyone plays, the dealer draws to 17 or more. Then hands are compared. A tie is a push: you get your bet back.</li>
+    </ul></details>
+    <details class="pan" id="bjrules"></details>
+    <details class="pan"><summary>Hand signals</summary><ul class="gl">
+      <li>Dealers go by your hand, not your words, because the cameras record signals.</li>
+      <li><b>Hit:</b> tap the felt behind your cards or point at them.</li>
+      <li><b>Stand:</b> wave your hand flat, side to side, over your cards.</li>
+      <li><b>Double:</b> put a matching stake next to your bet (not on top) and hold up one finger.</li>
+      <li><b>Split:</b> put a matching stake next to your bet and make a V with two fingers.</li>
+      <li>Never touch the cards or your bet once the hand has started.</li>
+    </ul></details>
+    <details class="pan"><summary>Table etiquette</summary><ul class="gl">
+      <li>Buy in between hands: put your cash on the table, not in the dealer's hand. They count it out and swap it for chips.</li>
+      <li>Check the minimum sign before you sit. Your table: £10.</li>
+      <li>Place a new bet before the dealer starts each hand. Stop adding chips once cards are out.</li>
+      <li>Stack chips with the biggest at the bottom. Leave your winnings until the hand is paid.</li>
+      <li>Stand up and colour up (swap small chips for bigger ones) when you leave.</li>
+      <li>Tipping is optional. Ask before you tip, as some casinos don't allow it.</li>
+    </ul></details>
+    <details class="pan"><summary>Side bets and play behind</summary><ul class="gl">
+      <li>The 3 boxes above your bet are optional side bets: Perfect Pairs (your first 2 cards are a pair), Top 3, and 21+3 (your 2 cards plus the dealer's make a poker hand).</li>
+      <li>They pay big but rarely. The house edge is roughly 3–9%, against about 0.5% on the main bet played well.</li>
+      <li>Play behind: betting on someone else's hand. You win or lose with their choices, so you can't play it well.</li>
+      <li>Best value: skip all three and keep your money on your own hand.</li>
+    </ul></details>
+    <details class="pan"><summary>Insurance and even money</summary><ul class="gl">
+      <li>When the dealer shows an Ace you'll be offered insurance: a side bet, up to half your stake, that the dealer has blackjack.</li>
+      <li>It pays 2:1 but loses money over time. Say no every time.</li>
+      <li>Even money (taking 1:1 on your blackjack against an Ace) is the same bet in disguise. Also no.</li>
+    </ul></details>
+  </div></div>
+<div id="cspay" class="cspg" hidden><div class="pls" id="rcsec"><button data-k="rcsec" data-v="pay">Payouts</button><button data-k="rcsec" data-v="plan">Bet plan</button><button data-k="rcsec" data-v="rules">Rules</button></div>
+  <table id="rpay"></table>
+  <div class="csr lk" id="rplan" hidden></div>
+  <div class="csr" id="rrul" hidden>
+    <details class="pan"><summary>How a spin works</summary><ul class="gl">
+      <li>Buy colour chips at the table. Tell the croupier what each chip is worth (e.g. £2). Only that table uses them.</li>
+      <li>Place bets until the croupier says "no more bets".</li>
+      <li>A marker goes on the winning number. Don't touch chips until it's lifted.</li>
+      <li>Check your payout (practise in Practice). Winning stakes usually stay on the table.</li>
+      <li>Swap colour chips back for cash chips before you leave the table.</li>
+    </ul></details>
+    <details class="pan"><summary>The racetrack (call bets)</summary><ul class="gl">
+      <li>The oval beside the layout shows numbers in wheel order. Put your chips down and say the bet (e.g. "Voisins, £2 a chip") before "no more bets". At many tables you can't call a bet without putting the money down first.</li>
+      <li><b>Neighbours:</b> a number plus 2 either side on the wheel, 5 chips.</li>
+      <li><b>Voisins du zéro:</b> the 17 numbers around zero, 9 chips. <b>Tiers:</b> the 12 opposite zero, 6 chips. <b>Orphelins:</b> the 8 left over, 5 chips. <b>Jeu zéro:</b> 7 numbers closest to zero, 4 chips.</li>
+      <li>Same 2.7% house edge. They're just a quick way to cover a slice of the wheel.</li>
+    </ul></details>
+    <details class="pan"><summary>Your table's limits</summary><ul class="gl">
+      <li>Inside bets (numbers, splits, corners, streets, six lines): £2 minimum per bet.</li>
+      <li>Outside bets (red/black, odd/even, high/low, dozens, columns): £10 minimum each.</li>
+      <li id="zrlim">Zero: half back on red/black, odd/even and high/low.</li>
+      <li>There's also a maximum per bet. Check the sign at the table.</li>
+    </ul></details>
+    <details class="pan"><summary>Buying in and colour chips</summary><ul class="gl">
+      <li>Put cash on the table between spins and tell the croupier the value you want per chip, e.g. "£2 chips".</li>
+      <li>Each player gets their own colour of roulette chips, so bets on the layout don't get mixed up. They're only worth anything at that table.</li>
+      <li>When you leave, the croupier swaps your colour chips back for cash chips. Cash those at the cash desk.</li>
+    </ul></details>
+    <details class="pan"><summary>Etiquette at the wheel</summary><ul class="gl">
+      <li>Place bets while the croupier allows it. When they say "no more bets", hands off.</li>
+      <li>After the ball lands, a marker (the dolly) goes on the winning number. Don't touch any chips until it's lifted.</li>
+      <li>Losing chips are swept first, then winners are paid. Check your payout before you pick it up.</li>
+      <li>Your winning stake stays on the table unless you take it back. Collect or move it before the next spin.</li>
+      <li>Hand your call bets over with the chips and say the bet clearly.</li>
+    </ul></details>
+  </div></div>
+<div id="csmode"></div><div class="cpull"></div></div>
+<div id="psheet" class="hcard" role="dialog" aria-label="Player card"><div id="pstop"><div><small id="pstier"></small><div id="psname"></div></div><div id="psbtn"><button id="psshop" data-k="shop">Shop</button><button class="gear" data-k="open" aria-label="Settings">⚙︎</button></div></div><div id="pspot"></div><div id="psline"><span><b id="psst"></b>streak</span><span><b id="psbest"></b>best</span><span><b id="pscoin"></b><i id="psboost"></i></span></div><div id="profbody"></div><div class="cpull"></div></div></div>
 
 <div class="cmod" id="cmod" hidden><dialog open aria-modal="true" aria-labelledby="cmh"><div class="fmsay"><i id="cmfm"></i><div class="fmb"><h3 id="cmh">Reset all stats?</h3><p>You sure? This clears your stats, weak spots, mistakes, streak, lesson path, badges, best scores, coins, play history and everything from the shop, floor managers too. Your chips go back to £200, notifications turn off, and there's no undo.</p></div></div><div class="row2"><button class="btn" data-k="cmno">Cancel</button><button class="btn" data-k="resets" style="background:#c33;border-color:#e05555;color:#fff;font-weight:800">Reset</button></div></dialog></div>
 <div class="cmod" id="xmod" hidden><div><div class="xb"></div></div></div>
 <div class="sheet" id="lkpop" hidden><div class="sh"><div class="sgrab"></div><div class="shh"><b style="font-size:17px" id="lkt">📖 Your hand</b><button class="gear" data-k="lkclose" aria-label="Close">✕</button></div><div id="lkexact"></div><div class="pan lk" id="lkbody" style="margin:0"></div></div></div>
 <div class="setpg" id="shop" hidden><div class="sph"><button class="spb" data-k="shopx" aria-label="Back">‹ Back</button><b>Shop</b><span></span></div><div class="spbody" id="shopbody"></div></div>
-<div class="setpg" id="prof" hidden><div class="sph"><button class="spb" data-k="profx" aria-label="Back">‹ Back</button><b>Profile</b><button class="gear" data-k="open" aria-label="Settings">⚙</button></div><div class="spbody" id="profbody"></div></div>
-<div class="setpg" id="hist" hidden><div class="sph"><button class="spb" data-k="histx" aria-label="Back">‹ Back</button><b>History</b><span></span></div><div class="spbody" id="histbody"></div></div>
+<div id="hist" hidden><div id="histin"><div class="pls" id="hsec"><button data-k="hsec" data-v="rounds">Rounds</button><button data-k="hsec" data-v="prog">Progress</button></div><div class="spbody" id="histbody"></div><div class="spbody" id="hprog" hidden><div class="pan" id="prog"></div><div class="pan" id="rprog"></div></div></div></div>
 <div class="sheet" id="hround" hidden><div class="sh"></div></div>
 <div class="setpg" id="sheet" hidden>
   <div class="sph"><button class="spb" data-k="close" aria-label="Back">‹ Back</button><b>Settings</b><span></span></div>
@@ -955,7 +963,6 @@ body[data-sframe] .wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px r
   <select id="s_hap"><option value="on">On</option><option value="off">Off</option></select>
   <p class="note">Little vibrations on taps, wins and losses. Works on most Android phones and on iPhone with iOS 18+ (taps only). Turn off Silent mode/Reduce Motion if you feel nothing.</p>
   <select id="s_swp"><option value="on">On</option><option value="off">Off</option></select>
-  <select id="s_sig"><option value="off">Off</option><option value="on">On</option></select>
   <h3>Sounds</h3>
   <select id="s_snd"><option value="fallback">When haptics can't play (iPhone)</option><option value="on">Always</option><option value="off">Off</option></select>
   <p class="note">Chip clacks, the ball rolling, bouncing and landing, wins and losses. Needs your ringer on.</p>
@@ -1165,10 +1172,10 @@ function renderSet(){
     h+=grp('Daily',['<div class="srw stk"><div class="l"><b>Daily goal</b><small>Correct answers a day to keep your streak</small></div><div class="pls">'+[10,20,40].map(function(g){return'<button data-k="dgoal" data-v="'+g+'"'+(DAY.goal===g?' class="on"':'')+'>'+g+'</button>'}).join('')+'</div></div>'],'Your streak grows each day you hit the goal or finish the warm-up. 3 days: 1.5× coins. 7 days: 2× coins. Warm-up doubles coins for 15 min (max 3×).');
     h+=pushRows();
   }else if(STAB==='feel'){
-    h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics','Feel the fun'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Cards, ball and winnings',1),sw('s_sig','Casino hand signals','Play and Practice: tap your cards to hit, swipe across to stand')]);
+    h+=grp('',[pills('s_anim',[['on','On'],['fast','Fast'],['off','Off']],'Animations','Tap the table or wheel to skip'),sw('s_hap','Haptics','Feel the fun'),pills('s_snd',[['fallback','If no haptics'],['on','Always'],['off','Off']],'Sounds','Cards, ball and winnings',1),sw('s_swp','Swipe gestures','Swipe between pages, tabs and games')]);
   }else{
-    h+=grp('Experimental',[sw('s_xdrop','Drop the ball',SET.anim==='off'?'Needs Animations on':'Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",SET.anim==='off'?'Needs Animations on':'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings'),sw('s_swp','Swipe gestures','Swipe between pages, tabs and panels')],'iPhone only buzzes when you tap, so the first three add a tap at big moments.');
-    h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ for a second on the main screen</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
+    h+=grp('Experimental',[sw('s_xdrop','Drop the ball',SET.anim==='off'?'Needs Animations on':'Tap the wheel to drop it'),sw('s_xrev',"Dealer's last card",SET.anim==='off'?'Needs Animations on':'Tap to see it'),sw('s_xcol','Practice coins','Tap coins to collect winnings')],'iPhone only buzzes when you tap, so these add a tap at big moments.');
+    h+=grp('Stats',['<div class="srw"><div class="l"><b>Reset stats</b><small>Hold ⚙ on your player card for a second</small></div></div>','<div class="srw"><div class="l"><b>Move my progress</b><small>Copy a code here, paste it in the other copy of the app</small></div><button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="pxin">Paste</button></div>']);
   }
   h+='<div style="text-align:center;font-size:11px;opacity:.5;padding:14px 0 0">Casino Trainer v'+APPV+'</div>';
   body.innerHTML=h;
@@ -1176,13 +1183,11 @@ function renderSet(){
   var d=$('srules');if(d)d.addEventListener('toggle',function(){if(SROPEN!==d.open){SROPEN=d.open;var v=d.querySelector('summary .val');if(v)v.textContent=SROPEN?'Hide':'Show'}});
 }
 
-var GT='look',RGT='look',CHSEC='H',CHCOL=0,LK={t:'hard',v:16,u:10};
-function gtabs(){document.querySelectorAll('#s_bg [data-gt]').forEach(function(e){e.classList.toggle('gon',e.dataset.gt===GT)});document.querySelectorAll('#bgtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===GT)});
-  document.querySelectorAll('#s_rg [data-gt]').forEach(function(e){e.classList.toggle('gon',e.dataset.gt===RGT)});document.querySelectorAll('#rgtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.v===RGT)});if(GT==='look')renderLookup();renderRLookup();renderRProg();if(RGT==='plan')renderPlan()}
+var CHSEC='H',CHCOL=0,LK={t:'hard',v:16,u:10};
 function lkCards(){var t=LK.t,v=LK.v;if(t==='soft')return[1,v];if(t==='pair')return[v,v];
   return v<=8?[2,6]:v===9?[2,7]:v===10?[3,7]:v===11?[2,9]:v>=17?[10,7]:[10,v-10]}
 function renderLookup(){
-  var els=[$('lookup'),$('lkbody')].filter(Boolean);if(!els.length)return;var c=lkCards(),u=LK.u;
+  var c=lkCards(),u=LK.u;
   var E=Engine(u,RULES,RULES.peek,c),o=E.options(c),b=bestAct(o),tag=b;
   if(b==='D'){var vs=c[0]+c[1],a=c[0]===1||c[1]===1;tag=E.stand(a&&vs+10<=21?vs+10:vs)>E.hit(vs,a)?'Ds':'D'}
   var rk=function(x){return x===1?'A':String(x)},cards=c.map(function(x,i){return{r:rk(x),s:['♠','♥','♦','♣'][i+1]}});
@@ -1193,30 +1198,24 @@ function renderLookup(){
     '<div class="lkl">Your hand</div><div class="kb">'+vals.map(function(x){return'<button data-k="lk" data-v="v|'+x[0]+'"'+(LK.v===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+
     '<div class="lkl">Dealer shows</div><div class="kb u">'+[2,3,4,5,6,7,8,9,10,1].map(function(x){return'<button data-k="lk" data-v="u|'+x+'"'+(u===x?' class="on"':'')+'>'+rk(x)+'</button>'}).join('')+'</div>'+
     '<div class="res"><div class="ab a'+tag+'">'+nm+(sub?'<div style="font-size:10.5px;font-weight:700;opacity:.85;margin-top:3px">'+sub+'</div>':'')+'</div><div class="tx">'+why(cards,u,b)+'</div></div>';
-  els.forEach(function(el){el.innerHTML=h});
+  $('lkbody').innerHTML=h;
 }
 
 var RLK={b:'straight',st:10};
 var RBETS=[['straight','Straight',1,35,'1 number'],['split','Split',2,17,'2 next to each other'],['street','Street',3,11,'Row of 3'],['corner','Corner',4,8,'Block of 4'],['line','Six line',6,5,'2 rows'],['dozen','Dozen',12,2,'1-12, 13-24, 25-36'],['column','Column',12,2,'A column of 12'],['red','Red/Black',18,1,'Even money'],['odd','Odd/Even',18,1,'Even money'],['high','High/Low',18,1,'1-18 or 19-36'],['nb','Neighbours',5,35,'5 chips: a number + 2 each side'],['voisins','Voisins',17,0,'9 chips around zero'],['tiers','Tiers',12,0,'6 chips opposite zero'],['orph','Orphelins',8,0,'5 chips, the rest'],['jeu','Jeu zéro',7,0,'4 chips: 0/3, 12/15, 32/35, 26']];
 function lkFrom(hc){var hi=info(hc);if(hc.length===2&&rv(hc[0].r)===rv(hc[1].r)){LK.t='pair';LK.v=rv(hc[0].r)}else if(hi.soft&&hi.t<21){LK.t='soft';LK.v=Math.max(2,Math.min(9,hi.t-11))}else{LK.t='hard';LK.v=Math.max(8,Math.min(17,hi.t))}}
-function hintOpen(hc,up,best,opts,bet){lkFrom(hc);LK.u=up;LKR=false;
+function hintOpen(hc,up,best,opts,bet){lkFrom(hc);LK.u=up;
   $('lkexact').innerHTML='Best for your exact cards'+(hc.length>2?' ('+hc.map(function(c){return c.r}).join(', ')+')':'')+': <b class="t a'+best+'" style="padding:2px 8px;border-radius:6px;color:#fff">'+NAME[best]+'</b><div style="margin-top:6px">'+why(hc,up,best)+'</div>'+evMaybe(opts,best,bet)+'<div class="note" style="margin:8px 0 0">Try other hands below.</div>';
   $('lkt').textContent='📖 Your hand';renderLookup();$('lkpop').hidden=false}
-var LKR=false;
-function lkOpen(){haptic('tap');if(NAV.g==='bj'){lkOpenBJ();return}
-  if(NAV.v==='prac'&&Q&&PQ.amt===null){PQ.lk=true}
-  LKR=true;$('lkexact').innerHTML='';$('lkt').textContent='📖 Quick lookup';renderRLookup();$('lkpop').hidden=false}
-function lkOpenBJ(){if(NAV.v==='play'&&G.phase==='act'){hintOpen(G.cur.h.cards,G.cur.up,G.best,G.opts,G.cur.h.bet);return}
-  if(NAV.v==='prac'&&DR&&PQ.amt===null&&!PTW){PQ.lk=true;hintOpen(DR.p,rv(DR.d.r),DR.best,DR.o,10);return}
-  LKR=false;$('lkexact').innerHTML='';$('lkt').textContent='📖 Quick lookup';renderLookup();$('lkpop').hidden=false}
-function renderRLookup(){var el=$('rlookup');if(!el)return;var b=RBETS.filter(function(x){return x[0]===RLK.b})[0],st=RLK.st,ch=b[2]/37,em=b[3]===1,edge=em&&SET.partage?.0135:.027,chips={nb:5,voisins:9,tiers:6,orph:5,jeu:4}[b[0]]||1,tot=st*chips;
+function rlkOpen(b){RLK.b=b;$('lkexact').innerHTML='';$('lkt').textContent='📖 Work out a payout';renderRLookup();$('lkpop').hidden=false}
+function renderRLookup(){var b=RBETS.filter(function(x){return x[0]===RLK.b})[0],st=RLK.st,ch=b[2]/37,em=b[3]===1,edge=em&&SET.partage?.0135:.027,chips={nb:5,voisins:9,tiers:6,orph:5,jeu:4}[b[0]]||1,tot=st*chips;
   var win=b[0]==='nb'?st*35-st*4:b[3]?st*b[3]:null;
   var h='<div class="lkh"><b>Quick lookup</b><span class="note" style="margin:0">Any bet, any stake</span></div><div class="lkl">Bet</div><div class="kb" style="grid-template-columns:repeat(3,1fr)">'+RBETS.map(function(x){return'<button data-k="rlk" data-v="b|'+x[0]+'"'+(x[0]===b[0]?' class="on"':'')+' style="font-size:12.5px;padding:9px 2px">'+x[1]+'</button>'}).join('')+'</div>'+
   '<div class="lkl">Chip</div><div class="pls">'+[2,5,10,25].map(function(v){return'<button data-k="rlk" data-v="st|'+v+'"'+(v===st?' class="on"':'')+'>£'+v+'</button>'}).join('')+'</div>'+
   '<div class="res" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">'+b[1]+'</b><span class="note" style="margin:0">'+b[4]+'</span></div>'+
   '<div class="rkv"><div><b>'+(b[3]?b[3]+':1':'varies')+'</b>pays</div><div><b>'+(ch*100).toFixed(1)+'%</b>win chance</div><div><b>'+(win!==null?'+£'+win:'varies')+'</b>if it wins</div><div><b>£'+(tot*edge).toFixed(2)+'</b>avg cost</div></div>'+
   '<div class="note" style="margin:8px 0 0">'+(chips>1?'Total stake £'+tot+' ('+chips+' chips). ':'')+(b[2]<5&&b[3]?'Covers '+b[2]+' of 37 numbers. ':'')+(em&&SET.partage?'Half back on zero at your table.':em?'Zero loses it.':'Zero only wins if your bet covers it.')+(b[2]>=12&&b[3]&&st<10?'<br><b style="color:var(--red)">Below the £10 outside-bet minimum: use £10 or more.</b>':'')+'</div></div>';
-  el.innerHTML=h;if(LKR){var lb=$('lkbody');if(lb){lb.innerHTML=h}}}
+  $('lkbody').innerHTML=h}
 function renderRProg(){var el=$('rprog');if(!el)return;var st=RS.st||0,q=RQ||{c:0,n:0,bs:0};
   var exc=(RS.ex||0)+(st-(RS.exst||0))*.027,sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null;var tiles=[[RS.spins,'spins'],[money(RS.net),'net',RS.net>0?'g':RS.net<0?'b':''],[sp===null?'-':sp+'%','value bets',sp===null?'':sp>=80?'g':sp<50?'b':''],['£'+exc.toFixed(2),'edge cost']];
   var bars=[['Payouts',pcx((RQT.pay||[0,0])[1],(RQT.pay||[0,0])[0])],['Odds',pcx((RQT.odds||[0,0])[1],(RQT.odds||[0,0])[0])],['Call bets',pcx((RQT.call||[0,0])[1],(RQT.call||[0,0])[0])]];
@@ -1227,16 +1226,16 @@ function renderRProg(){var el=$('rprog');if(!el)return;var st=RS.st||0,q=RQ||{c:
 var SWIPED=0;function noA(){return SET.anim==='off'}
 var RINGON=false;
 function swLock(o,dx,dy){if(o.axis==='y'){return Math.abs(dy)>Math.abs(dx)*1.3&&(!o.down||dy>0)}return Math.abs(dx)>Math.abs(dy)*1.3}
-function addSwipe(el,o){if(!el)return;var sx,sy,act=false,lock=null,pid;
-  el.addEventListener('pointerdown',function(e){if(SET.swipe==='off'&&!o.sig){return;}if(e.pointerType==='mouse'&&e.button){return;}if(o.ok&&!o.ok(e)){return;}sx=e.clientX;sy=e.clientY;act=true;lock=null;pid=e.pointerId});
+function addSwipe(el,o){if(!el)return;var sx,sy,act=false,lock=null,pid,SL=o.slop||12;
+  el.addEventListener('pointerdown',function(e){if(SET.swipe==='off'){return;}if(e.pointerType==='mouse'&&e.button){return;}if(o.ok&&!o.ok(e)){return;}sx=e.clientX;sy=e.clientY;act=true;lock=null;pid=e.pointerId});
   function swMove(e){var dx=e.clientX-sx,dy=e.clientY-sy;
-    if(!lock){if(Math.abs(dx)<12&&Math.abs(dy)<12){return}lock=swLock(o,dx,dy)?'me':'no';if(lock==='me'&&o.start){o.start(e)}}
+    if(!lock){if(Math.abs(dx)<SL&&Math.abs(dy)<SL){return}lock=swLock(o,dx,dy)?'me':'no';if(lock==='me'&&o.start){o.start(e)}}
     if(lock==='me'&&o.move){o.move(o.axis==='y'?dy:dx,e)}}
   el.addEventListener('pointermove',function(e){if(!act||e.pointerId!==pid){return}if(RINGON){act=false;return}swMove(e)});
   function fin(e,cancel){if(!act||e.pointerId!==pid)return;act=false;if(lock==='me'){var d=o.axis==='y'?e.clientY-sy:e.clientX-sx;SWIPED=Date.now();if(cancel){o.end&&o.end(0,e)}else o.end&&o.end(d,e)}}
   el.addEventListener('pointerup',function(e){fin(e,false)});el.addEventListener('pointercancel',function(e){fin(e,true)});
 }
-document.addEventListener('click',function(e){if(Date.now()-SWIPED<400){e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',function(e){if(Date.now()-SWIPED<150){e.stopImmediatePropagation();e.preventDefault()}},true);
 function swLabel(t,a){return;var l=$('swl');if(!l){l=document.createElement('div');l.id='swl';l.className='swl';document.body.appendChild(l)}l.textContent=t;l.style.opacity=a}
 function curPanel(){return document.querySelector('section.panel:not([hidden])')}
 // follow the finger; rubber-band when there is nowhere to go
@@ -1249,25 +1248,18 @@ function swapAnim(get,dir,cb){var a=get();if(!a||SET.anim==='off'){cb();if(a){a.
     b.style.transition='none';b.style.transform='translateX('+(dir*w*.45)+'px)';b.style.opacity='0';b.getBoundingClientRect();
     b.style.transition='transform '+(.26*sp)+'s cubic-bezier(.2,.8,.3,1),opacity '+(.2*sp)+'s';b.style.transform='';b.style.opacity='';
     setTimeout(function(){b.style.transition=''},300*sp)},160*sp)}
-var PAGES=['play','prac','guide'],PNAME={play:'Play',prac:'Practice',guide:'Guide'};
-function pageSwipe(el){addSwipe(el,{axis:'x',
-  move:function(d){var j=PAGES.indexOf(NAV.v)+(d<0?1:-1),can=j>=0&&j<3;follow(curPanel(),d,can);swLabel(can?(d<0?PNAME[PAGES[j]]+' →':'← '+PNAME[PAGES[j]]):'',can?Math.min(1,Math.abs(d)/60):0)},
-  end:function(d){swLabel('',0);var j=PAGES.indexOf(NAV.v)+(d<0?1:-1);if(Math.abs(d)<70||j<0||j>2){snapBack(curPanel());return}
-    swapAnim(curPanel,d<0?1:-1,function(){NAV.v=PAGES[j];show()});haptic('tap')}})}
 function tabSwipe(el,target,list,get,set,ok){addSwipe(el,{axis:'x',ok:ok,
   move:function(d){var a=list(),j=a.indexOf(get())+(d<0?1:-1);follow(target(),d,j>=0&&j<a.length)},
   end:function(d){var a=list(),j=a.indexOf(get())+(d<0?1:-1);if(Math.abs(d)<60||j<0||j>=a.length){snapBack(target());return}swapAnim(target,d<0?1:-1,function(){set(a[j])});haptic('tap')}})}
 function initSwipes(){
-  ['#ctl','#s_rp .rbar','#s_rp .row3','#gst','#rst','#s_bd .dst','#s_rq .dst','.nav'].forEach(function(q){document.querySelectorAll(q).forEach(pageSwipe)});
-  addSwipe(document.querySelector('.top'),{axis:'x',
-    move:function(d){var can=NAV.g==='bj'?d<0:d>0;follow(curPanel(),d,can);swLabel(can?(NAV.g==='bj'?'Roulette →':'← Blackjack'):'',can?Math.min(1,Math.abs(d)/60):0)},
-    end:function(d){swLabel('',0);var to=d<-70&&NAV.g==='bj'?'rl':d>70&&NAV.g==='rl'?'bj':null;if(!to){snapBack(curPanel());return}swapAnim(curPanel,d<0?1:-1,function(){NAV.g=to;show()});haptic('tap')}});
-  var gcont=function(){return document.querySelector('#s_bg .two')},rcont=function(){return document.querySelector('#s_rg .two')};
-  tabSwipe(gcont(),gcont,function(){return['look','strat','prog','instr']},function(){return GT},function(v){GT=v;gtabs();window.scrollTo(0,0)},function(e){return!e.target.closest('#chart')});
-  tabSwipe(rcont(),rcont,function(){return['look','plan','prog','instr']},function(){return RGT},function(v){RGT=v;gtabs();window.scrollTo(0,0)});
-  tabSwipe($('chart'),function(){return $('chart')},function(){return['H','S','P']},function(){return CHSEC},function(v){CHSEC=v;CHCOL=0;chartDirty=true;drawChart()});
+  ['section.panel','#hist','.tdrop'].forEach(function(q){document.querySelectorAll(q).forEach(pageSwipe)});
+  addSwipe(document.querySelector('.top'),{axis:'x',ok:function(e){return!RSPIN&&PGT<0&&!e.target.closest('#wal,#scard')},
+    move:function(d){var bj=NAV.g==='bj',can=bj?d>0:d<0,p=d/(document.querySelector('.seg').offsetWidth/2);segDraw(bj?Math.max(-.04,Math.min(1,p)):Math.min(1.04,Math.max(0,1+p)),true);follow(pgEl(),-d*.6,can)},
+    end:function(d){var to=d>45&&NAV.g==='bj'?'rl':d<-45&&NAV.g==='rl'?'bj':null;segDraw((to||NAV.g)==='rl'?1:0);if(!to){snapBack(pgEl());return}haptic('tap');swapAnim(pgEl,to==='rl'?1:-1,function(){gameGo(to)})}});
+  var csPg=function(){return $(NAV.g==='bj'?(CHSEC==='R'?'csrul':'chart'):{pay:'rpay',plan:'rplan',rules:'rrul'}[RCSEC])};
+  tabSwipe($('csheet'),csPg,function(){return NAV.g==='bj'?['H','S','P','R']:['pay','plan','rules']},function(){return NAV.g==='bj'?CHSEC:RCSEC},function(v){if(NAV.g==='bj'){CHSEC=v;CHCOL=0}else{RCSEC=v}csRender(false)});
   tabSwipe($('spbody'),function(){return $('spbody')},function(){return['table','coach','feel','lab']},function(){return STAB},function(v){STAB=v;renderSet();$('spbody').scrollTop=0},function(e){return e.clientX>=28&&!e.target.closest('.pls,.sws,.sw')});
-  ['sheet','prof','shop','hist'].forEach(function(pid){  var sp=$(pid);addSwipe(sp,{axis:'x',ok:function(e){return e.clientX<28},move:function(d){if(d>0&&!noA()){sp.style.transition='none';sp.style.transform='translateX('+d+'px)'}},end:function(d){sp.style.transition='transform .22s cubic-bezier(.2,.8,.3,1)';if(d>90){sp.style.transform='translateX(100%)';setTimeout(function(){sp.hidden=true;sp.style.transform='';sp.style.transition=''},220)}else{sp.style.transform='';setTimeout(function(){sp.style.transition=''},220)}}});});
+  ['sheet','shop'].forEach(function(pid){  var sp=$(pid);addSwipe(sp,{axis:'x',ok:function(e){return e.clientX<28},move:function(d){if(d>0&&!noA()){sp.style.transition='none';sp.style.transform='translateX('+d+'px)'}},end:function(d){sp.style.transition='transform .22s cubic-bezier(.2,.8,.3,1)';if(d>90){sp.style.transform='translateX(100%)';setTimeout(function(){sp.hidden=true;sp.style.transform='';sp.style.transition=''},220)}else{sp.style.transform='';setTimeout(function(){sp.style.transition=''},220)}}});});
   ['lkpop','seatpop','hround'].forEach(function(id){var sh=document.querySelector('#'+id+' .sh'),bg=$(id);addSwipe(sh,{axis:'y',down:true,ok:function(e){return e.target.closest('.shh,.sgrab')||(sh.scrollTop<=0&&!e.target.closest('.kb,.pls,button'))},
     move:function(d){if(d>0&&!noA()){sh.style.transition='none';sh.style.transform='translateY('+d+'px)';bg.style.background='rgba(0,0,0,'+Math.max(.1,.55-d/600)+')'}},end:function(d){sh.style.transition='transform .22s cubic-bezier(.2,.8,.3,1)';if(d>90){sh.style.transform='translateY(110%)';setTimeout(function(){bg.hidden=true;sh.style.transform='';sh.style.transition='';bg.style.background=''},220)}else{sh.style.transform='';bg.style.background='';setTimeout(function(){sh.style.transition=''},220)}}})});
   var cm=document.querySelector('#cmod>div');addSwipe(cm,{axis:'y',down:true,ok:function(e){return!e.target.closest('button')},move:function(d){if(d>0&&!noA()){cm.style.transition='none';cm.style.transform='translateY('+d+'px)';cm.style.opacity=Math.max(.3,1-d/300)}},end:function(d){cm.style.transition='transform .2s,opacity .2s';if(d>80){cm.style.transform='translateY(120px)';cm.style.opacity='0';setTimeout(function(){$('cmod').hidden=true;cm.style.transform='';cm.style.opacity='';cm.style.transition=''},200)}else{cm.style.transform='';cm.style.opacity='';setTimeout(function(){cm.style.transition=''},200)}}});
@@ -1278,12 +1270,6 @@ function initSwipes(){
     start:function(){nbBase=nbTo=SET.nbots},
     move:function(d){var n=Math.max(0,Math.min(4,nbBase+Math.round(d/38)));if(n!==nbTo){nbTo=n;haptic('tick')}document.querySelectorAll('#spbody [data-v^="s_nb|"]').forEach(function(b){b.classList.toggle('on',b.dataset.v==='s_nb|'+n)})},
     end:function(){if(nbTo!==SET.nbots){setSel('s_nb',String(nbTo));previewSeats();render()}else renderSet()}});
-  function rvSwipe(el,to,dirOk){addSwipe(el,{axis:'x',ok:function(){return!RSPIN},move:function(d){follow(el,d,dirOk(d))},end:function(d){if(Math.abs(d)<70||!dirOk(d)){snapBack(el);return}var cur=el;swapAnim(function(){return cur},d<0?1:-1,function(){setRView(to);cur=$(to==='track'?'track':'lay')});haptic('tap')}})}
-  rvSwipe($('lay'),'track',function(d){return d<0});rvSwipe($('track'),'grid',function(d){return d>0});
-  addSwipe(document.querySelector('#s_bd .dtbl'),{axis:'x',ok:function(e){return SET.sig==='on'&&DR&&!DR.locked&&!PTW&&!e.target.closest('.pcoin,.ptgo')},move:function(d){follow($('dr_p'),d*.4,true)},
-    end:function(d){snapBack($('dr_p'));if(Math.abs(d)<50)return;var b=document.querySelector('#s_bd [data-k=dr][data-v=S]:not([disabled])');if(b){SWIPED=0;b.click();SWIPED=Date.now()}}});
-  addSwipe($('mine'),{sig:1,axis:'x',ok:function(){return SET.sig==='on'&&G.phase==='act'},move:function(d){var c=document.querySelector('#mine .cards');follow(c,d*.4,true)},
-    end:function(d){var c=document.querySelector('#mine .cards');snapBack(c);if(Math.abs(d)<50)return;var b=document.querySelector('[data-k=in][data-v=S]:not([disabled])');if(b){SWIPED=0;b.click();SWIPED=Date.now()}}});
 }
 var DAY={last:0,streak:0,best:0,goal:20,cnt:0,cd:0,wu:0,dbl:0,ms:{},hist:[]},WARM=null;
 function saveDay(){ls('ct_day',DAY)}
@@ -1323,7 +1309,7 @@ function warmDone(){var wd=WARM.day||today();WARM=null;DAY.wu=Math.max(DAY.wu||0
   var q=WARMQ;WARMQ=[];q.forEach(function(f){xq(f)});if(!q.length){msPending()}
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
 /* first-ever intro */
-var INTRO=[['📖','Learn','The Guide has the rules, a quick lookup for any hand, and the full strategy chart.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a casino table. The coach steps in before mistakes.']];
+var INTRO=[['📖','Learn','Pull down the strategy card at the top for the rules and the right play for any hand.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a casino table. The coach steps in before mistakes.']];
 var INOTE=['fm','Stay in the game','The floor manager will give you a nudge when your streak is on the line.'];
 function pnAsk(){return pushOK()&&!ls('ct_pnask')&&Notification.permission==='default'}
 function introShow(i,solo){var L=solo?[INOTE]:INTRO,it=L[i],pn=it===INOTE,lbl='Next';if(pn){lbl='Continue'}else if(i===L.length-1){lbl='Start warm-up'}
@@ -1480,7 +1466,7 @@ function badgeCheck(){if(!BGOT)BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-B
   BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!BGOT.includes(b[1])){BGOT.push(b[1]);ls('ct_bdg',BGOT);var t=document.createElement('div');t.className='dtoast fmt';t.style.borderColor='var(--gold)';t.style.color='var(--gold)';t.innerHTML=fmToast('Badge: '+b[0]+' '+b[1],'wow');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},2800);haptic('win')}});fmCheck()}
 var PMON=0;
 function boostLbl(s){if(Date.now()<DAY.dbl){return'boosted'}if(s>=7){return'7-day boost'}if(s>=3){return'3-day boost'}return'no boost'}
-function profRender(){if(!BGOT)BGOT=ls('ct_bdg')||[];var s=curStreak(),m=coinMult(),d=new Date(),y=d.getFullYear(),mo=d.getMonth()+PMON;var f=new Date(y,mo,1),yy=f.getFullYear(),mm=f.getMonth(),dim=new Date(yy,mm+1,0).getDate(),st=(f.getDay()+6)%7,td=today();
+function profRender(){if(!BGOT)BGOT=ls('ct_bdg')||[];var d=new Date(),y=d.getFullYear(),mo=d.getMonth()+PMON;var f=new Date(y,mo,1),yy=f.getFullYear(),mm=f.getMonth(),dim=new Date(yy,mm+1,0).getDate(),st=(f.getDay()+6)%7,td=today();
   function dn(dd){var x=new Date(yy,mm,dd);return Math.floor((x.getTime()-x.getTimezoneOffset()*60000)/86400000)}
   var cal='<div class="cal"><div class="calh"><button class="btn dq" data-k="pmon" data-v="-1">‹</button><b>'+f.toLocaleString('en-GB',{month:'long',year:'numeric'})+'</b><button class="btn dq" data-k="pmon" data-v="1"'+(PMON>=0?' disabled':'')+'>›</button></div><div class="calg">'+['M','T','W','T','F','S','S'].map(function(x){return'<i>'+x+'</i>'}).join('')+'<span></span>'.repeat(st);
   for(var i=1;i<=dim;i++){var n=dn(i);cal+='<span class="'+(DAY.hist.indexOf(n)>=0?'on ':'')+(n===td?'td':'')+'">'+i+'</span>'}cal+='</div></div>';
@@ -1488,8 +1474,7 @@ function profRender(){if(!BGOT)BGOT=ls('ct_bdg')||[];var s=curStreak(),m=coinMul
   if(cur>=30)days=[3,7,14].concat(days);
   var ms=days.slice(-4).map(function(d){var got=DAY.ms[d],t=MI[msType(d)];return'<div class="msi'+(got?' got':'')+'"><b>'+(got?t[0]:'🎁')+'</b><span>Day '+d+'</span><small>'+(got?t[1]:'Surprise')+'</small></div>'}).join('');
   var bd=BADGES.map(function(b){var got=BGOT.indexOf(b[1])>=0;return'<div class="bdg'+(got?' got':'')+'"><b>'+b[0]+'</b><span>'+b[1]+'</span><small>'+b[2]+'</small></div>'}).join('');
-  var ttl=SHOPI.title.it.find(function(x){return x[0]===SHOP.eq.title})[1];$('profbody').innerHTML='<div style="text-align:center;margin:0 0 8px"><span class="dmul" style="font-size:13px">'+ttl+'</span></div><button class="btn pri" data-k="shop" style="width:100%;margin:0 0 10px">🛍 Shop: felt, cards, chips & more'+(saleGet()?' · <b>SALE '+saleLeft()+'</b>':'')+'</button>'+histRow()+'<div class="phead"><div><small>Practice pot</small><b>'+gbp(WALLET)+'</b></div><div><small>Streak</small><b>🔥 '+s+'</b><small>Best '+DAY.best+'</small></div><div><small>Coins</small><b>×'+m+'</b><small>'+boostLbl(s)+'</small></div></div>'+
-   '<div class="gh">Practice days</div><div class="grp" style="padding:10px">'+cal+'</div>'+
+  $('profbody').innerHTML='<div class="gh">Practice days</div><div class="grp" style="padding:10px">'+cal+'</div>'+
    '<div class="gh">Streak rewards</div><div class="msl">'+ms+'</div><p class="note" style="margin:6px 4px 0">After day 30 a new surprise comes every 30 days. If your streak breaks, the rewards start again from day 3.</p>'+
    '<div class="gh">Badges · '+BGOT.length+'/'+BADGES.length+'</div><div class="bdgs">'+bd+'</div>'}
 var RBT='n',SPL=null;
@@ -1564,7 +1549,7 @@ function renderPlan(){var el=$('rplan');if(!el)return;var r=simPlan();
 
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&((t.tagName==='INPUT'&&!t.classList.contains('hpi'))||t.tagName==='SELECT'||t.tagName==='TEXTAREA')||e.metaKey||e.ctrlKey||e.altKey)return;
   var k=e.key,K=k.toUpperCase();function cl(sel){var b=document.querySelector(sel);if(b&&!b.disabled&&b.offsetParent!==null&&!(PTW&&NAV.v==='prac')){b.click();e.preventDefault();return true}return false}
-  if(k==='Escape'){['xmod','cmod','lkpop','seatpop','hround','shop','sheet','hist','prof'].some(function(id){var m=$(id);if(m&&!m.hidden){if(id==='xmod'){var xc=document.querySelector('#xmod [data-k=xclose]');if(xc){xc.click()}return true}m.hidden=true;return true}});return}
+  if(k==='Escape'){var shut=['xmod','cmod','lkpop','seatpop','hround','shop','sheet'].some(function(id){var m=$(id);if(m&&!m.hidden){if(id==='xmod'){var xc=document.querySelector('#xmod [data-k=xclose]');if(xc){xc.click()}return true}m.hidden=true;return true}});if(!shut){cardsShut()}return}
   if(!$('xmod').hidden){if(k==='Enter'||k===' ')cl('#xmod .btn.pri');return}
   var v=NAV.v,g=NAV.g;
   if(g==='bj'&&v==='play'){if('HSDP'.includes(K)&&K.length===1){cl('#s_bp [data-k=in][data-v='+K+']');return}if(k==='Enter'||k===' '){cl('#s_bp [data-k=deal]');return}}
@@ -1608,7 +1593,7 @@ var SHOPI={
  coin:{n:'Coins',it:[['gold','Gold',0,'radial-gradient(circle at 32% 28%,#fff6cf,#f1cf6a 22%,#d2a73c 52%,#a57d1c 78%)'],['silver','Silver',150,'radial-gradient(circle at 32% 28%,#fff,#e3e7ea 22%,#b4bcc2 52%,#7c858c 78%)'],['rose','Rose gold',300,'radial-gradient(circle at 32% 28%,#fff0ea,#f2bfae 22%,#d88f7c 52%,#a45f50 78%)'],['ancient','Ancient',600,'radial-gradient(circle at 32% 28%,#e8d9a8,#b99a55 25%,#8a6a2e 55%,#4f3a14 85%)'],['blackgold','Black & gold',800,'radial-gradient(circle at 32% 28%,#5a5a5a,#222 30%,#0a0a0a 70%,#d4af37 72%,#8a6a14 90%)']]},
  ce:{n:'Chip edges',it:[['dashed','Classic dashes',0,'#c9302c','<i class="cep" style="border-style:dashed"></i>'],['dotted','Dots',150,'#c9302c','<i class="cep" style="border-style:dotted"></i>'],['double','Double ring',300,'#c9302c','<i class="cep" style="border:4px double #fff"></i>'],['goldrim','Gold rim',700,'#c9302c','<i class="cep" style="border:3px solid #e0bf63;box-shadow:inset 0 0 0 2px #c9302c,inset 0 0 0 3px #fff"></i>'],['brass','Brass rim',900,'#c9302c','<i class="cep" style="border:3px solid #b5893a"></i>']]}};
 var SHOP={own:{},eq:{felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a'}},SCAT='felt';
-function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k){b.dataset['s'+k]=SHOP.eq[k]});
+function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k){b.dataset['s'+k]=SHOP.eq[k]});clubName();
   var bc={ivory:['#fff','#ececec','#8f8f8f'],gold:['#fff6cf','#e7c45a','#8a6a14'],crystal:['#ffffff','#cdeeff','#6fa9c9'],ruby:['#ffd0d6','#d21f3c','#6b0a18']}[SHOP.eq.ball];var st=document.querySelectorAll('#bgr stop');if(st.length===3){st.forEach(function(s,i){s.setAttribute('stop-color',bc[i])})}if(typeof buildWheel==='function'&&$('wheel')){buildWheel()}}
 function owned(c,id){return SHOPI[c].it[0][0]===id||SHOP.own[c+'.'+id]||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
 function shopRender(){var c=SHOPI[SCAT];$('shopbody').innerHTML='<div class="phead" style="grid-template-columns:1fr"><div><small>Your pot</small><b>'+gbp(WALLET)+'</b></div></div><div class="pls" style="flex-wrap:wrap;margin:6px 0 10px">'+Object.keys(SHOPI).map(function(k){return'<button data-k="scat" data-v="'+k+'"'+(k===SCAT?' class="on"':'')+'>'+SHOPI[k].n+'</button>'}).join('')+'</div><div class="shg">'+
@@ -1847,7 +1832,7 @@ function pushRows(){if(!pushShow()){return''}
 /* notification taps open ./?n=<type> */
 function pushHint(){var n=null;try{var u=new URL(location.href);n=u.searchParams.get('n');if(n!==null){u.searchParams.delete('n');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){n=null;console.warn('Notification link ignored',e)}return PUSHN.has(n)?n:null}
 function pushWarm(n){return n==='warmup'||n==='streak'||n==='comeback'}
-function pushGo(n){if(n==='shop'){shopRender();$('shop').hidden=false}else if(n==='coins'){NAV.v='prac';show()}else if(n==='milestone'){PMON=0;BCT=0;badgeCheck();profRender();$('prof').hidden=false}else if(pushWarm(n)){warmAsk(true)}}
+function pushGo(n){if(n==='shop'){shopRender();$('shop').hidden=false}else if(n==='coins'){NAV.v='prac';show()}else if(n==='milestone'){PSC.open()}else if(pushWarm(n)){warmAsk(true)}}
 (function(){try{localStorage.removeItem('ct_push')}catch(e){}var sd=saveDay;saveDay=function(){sd();pushSoon()};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){pushSync(true)}});
   if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){var n=e.data&&e.data.n;if(PUSHN.has(n)){pushSync(true);xq(function(){pushGo(n)})}})}})();
 var GEARHELD=false;
@@ -1912,7 +1897,7 @@ function upName(u){return u===1?'Ace':String(u)}
 var NAME={H:'Hit',S:'Stand',D:'Double',P:'Split'},VERB={H:'Hits',S:'Stands',D:'Doubles',P:'Splits'};
 
 // ---------- settings & state
-var DEF={level:'coach',detail:'why',nbots:2,bots:['pro','bad','avg','avg'],seat:'middle',coach:'warn',explain:'all',tiph:'10',ride:'ride',anim:'on',partage:true,xcol:'on',swipe:'off'};
+var DEF={level:'coach',detail:'why',nbots:2,bots:['pro','bad','avg','avg'],seat:'middle',coach:'warn',explain:'all',tiph:'10',ride:'ride',anim:'on',partage:true,xcol:'on',swipe:'on'};
 var SET=Object.assign({},DEF,ls('ct_set')||{});
 var RULES=Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
 var WALLET=ls('ct_w');if(typeof WALLET!=='number')WALLET=200;
@@ -2403,7 +2388,10 @@ function histRender(){
   document.querySelector('#histbody .hsl').scrollTop=y}
 /* tapping a day opens its latest session */
 function histFirst(){var s=hPick().find(function(x){return x.day===HD});if(s){HO=s.id;histRender();document.querySelector('#histbody .hsl').scrollTop=0}}
-function histOpen(){HF='all';HW=0;HD=HO=null;$('histbody').innerHTML='';histRender();$('hist').hidden=false}
+/* History has two halves: the rounds you played, and your progress in the game picked in the header */
+var HSEC='rounds';
+function histSec(){var p=HSEC==='prog';$('histbody').hidden=p;$('hprog').hidden=!p;document.querySelectorAll('#hsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===HSEC)});if(p){renderProg();renderRProg();$('prog').hidden=NAV.g!=='bj';$('rprog').hidden=NAV.g!=='rl'}}
+function histOpen(){HF='all';HW=0;HD=HO=null;$('histbody').innerHTML='';histRender();$('hist').hidden=false;histSec()}
 function hMove(m){var ok=!m[3],txt=(NAME[m[0]]||'')+' on '+hEsc(m[1])+' vs '+upName(+m[2]);if(SET.level==='clean'){return'<div class="hsm"><b>'+txt+'</b></div>'}
   return'<div class="hsm"><b class="'+(ok?'g':'b')+'">'+(ok?'✓':'✗')+'</b><b>'+txt+'</b><small>'+(ok?'Right move':'Best was '+NAME[m[3]]+'. Costs about '+gbp(+m[4]||0))+'</small></div>'}
 function hSide(x){var i=x.indexOf(': '),v=x.slice(i+2),c='';if(v.includes('+£')){c='g'}else if(/lost|-£/.test(v)){c='b'}return'<div class="hsm"><b>'+hEsc(x.slice(0,i))+'</b><strong class="'+c+'">'+hEsc(v)+'</strong></div>'}
@@ -2416,13 +2404,10 @@ function hSpin(r){var L=Object.keys(r[4]).map(function(b){var o={};o[b]=+r[4][b]
   return'<div class="tbl hsv"><div>'+hBall(r[3],true)+'</div></div><h3>Your bets</h3>'+L.map(function(x){return x.h}).join('')+'<div class="note" style="margin:4px 0 0">House edge on these bets: about '+gbp(+r[6]||0)+'</div>'}
 function histRound(i){var r=HS[i];if(!r){return}var sh=document.querySelector('#hround .sh');
   sh.innerHTML='<div class="sgrab"></div><div class="shh"><div><b style="font-size:17px">'+hHead(r)+' <span class="'+netCls(r[2])+'">'+hNet(r[2])+'</span></b><div class="note" style="margin:0">'+hName(hDay(r[1]))+' '+hTime(r[1])+' · '+(r[0]==='b'?'Blackjack':'Roulette')+'</div></div><button class="gear" data-k="hrx" aria-label="Close">✕</button></div>'+(r[0]==='b'?hHand(r):hSpin(r));sh.scrollTop=0;$('hround').hidden=false}
-function histRow(){var t=HS.filter(function(r){return hDay(r[1])===today()}),x='<small>No rounds yet</small>';
-  if(t.length){x='<small>Today</small><b class="'+netCls(hSum(t))+'">'+hNet(hSum(t))+'</b>'}else if(HS.length){x='<small>'+hCount(HS)+'</small>'}
-  return'<button class="hsrow" data-k="hist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Play history'+x+'<i>›</i></button>'}
 /* career mode: its file loads only once the player has earned the invitation */
 function careerLoad(cb){if(window.Career){if(cb)cb();return}var s=document.createElement('script');s.src='career.js';s.onload=function(){if(cb)cb()};document.head.appendChild(s)}
 function careerOk(){return GS.hands>=200&&GS.dec>0&&GS.ok/GS.dec>=.9&&GS.net>=10000}
-function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||!$('prof').hidden||!['bet','done'].includes(G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}Career.ask()},1900)})}
+function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||PSC.y<1||!['bet','done'].includes(G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}Career.ask()},1900)})}
 
 
 function showSeat(name){
@@ -2489,12 +2474,6 @@ function newDrill(){PTPEND=false;
 }
 var PQ={t:Date.now(),lk:false,amt:null};
 setInterval(ptBar,250);setInterval(tipCoins,400);
-function lkHold(){var b=document.querySelector('.top .lvlpop.hlvl>button'),T=null,sx=0,sy=0;if(!b){return}
-  function clr(){clearTimeout(T);T=null}
-  b.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;clr();T=setTimeout(function(){T=null;haptic('hold');var kill=function(ev){ev.stopImmediatePropagation();ev.preventDefault();document.removeEventListener('click',kill,true)};document.addEventListener('click',kill,true);setTimeout(function(){document.removeEventListener('click',kill,true)},600);document.querySelectorAll('.lvlpop.open').forEach(function(x){x.classList.remove('open')});lkOpen()},450)});
-  b.addEventListener('pointermove',function(e){var dx=e.clientX-sx,dy=e.clientY-sy;if(dx*dx+dy*dy>100){clr()}});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,clr)});b.addEventListener('contextmenu',function(e){e.preventDefault()})}
-lkHold();
 var PTW=false,PTLAST='';
 function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var o=t.querySelector('.ptgo');if(!o){o=document.createElement('button');o.className='ptgo';o.dataset.k='ptgo';t.appendChild(o)}o.hidden=!on;if(on){o.innerHTML='<span class="tap">👆</span><span class="t">'+(SETC.n>0?'Resume':'Tap when you\'re ready')+'</span><span class="s">The clock starts when you tap.</span>'}})}
 function ptDone(){if(NAV.g==='bj'){return !!(DR&&DR.locked)}return !!(Q&&Q.done)}
@@ -2541,7 +2520,7 @@ function chartEdges(){var R=[...document.querySelectorAll('#chart tr')].map(func
   function st(r,c){var td=R[r]&&R[r][c];if(!td){return''}if(td.classList.contains('miss')){return'm'}return td.classList.contains('ms')?'s':''}
   R.forEach(function(row,r){row.forEach(function(td,c){var s=st(r,c);if(!s){return}td.classList.add(s==='m'?'gm':'gs');if(st(r-1,c)!==s){td.classList.add('et')}if(st(r+1,c)!==s){td.classList.add('eb')}if(st(r,c-1)!==s){td.classList.add('el')}if(st(r,c+1)!==s){td.classList.add('er')}})})}
 function drawChart(){
-  renderProg();renderBJRules();if(!chartDirty)return;chartDirty=false;
+  renderBJRules();if(!chartDirty||CHSEC==='R')return;chartDirty=false;
   var ups=[2,3,4,5,6,7,8,9,10,1],h='<tr><th class="rl"></th>'+ups.map(function(u){return'<th data-k="chcol" data-v="'+u+'"'+(CHCOL===u?' class="hc"':'')+'>'+(u===1?'A':u)+'</th>'}).join('')+'</tr>';
   document.querySelectorAll('#chsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===CHSEC)});
   function row(lab,c,key){
@@ -2589,7 +2568,7 @@ var EVEN={red:1,black:1,odd:1,even:1,low:1,high:1},PAY={red:1,black:1,odd:1,even
 var BNAME={red:'Red',black:'Black',odd:'Odd',even:'Even',low:'1-18',high:'19-36',d1:'1st 12',d2:'2nd 12',d3:'3rd 12',c1:'Column 1',c2:'Column 2',c3:'Column 3'};
 var RB={},RSTK=[],RLAST=null,RCHIP=2,RSPIN=false,WANG=0,RSP=null,RHIST=ls('ct_rh')||[],RS=Object.assign({spins:0,net:0},ls('ct_rs')||{}),RSS=0,RLR=null,RLOSS=0;
 var LS=window.matchMedia('(orientation:landscape) and (max-height:600px),(min-width:900px)');
-var LZ=window.matchMedia('(orientation:landscape)');function lzoom(){var z=LZ.matches?Math.min(innerHeight/560,innerWidth/900,2):1,r=document.documentElement;z=z>=1.15?Math.round(z*100)/100:1;[document.querySelector('.wrap'),document.querySelector('.nav')].forEach(function(e){if(e)e.style.zoom=z>1?z:''});if(z>1)r.style.setProperty('--z',z);else {r.style.removeProperty('--z');}var t=Math.min(z,1.35);r.style.setProperty('--zt',t);r.style.setProperty('--zr',t/z);var hd=document.querySelector('.top');if(LZ.matches&&hd)r.style.setProperty('--hb',Math.round(hd.getBoundingClientRect().bottom+6)+'px');else r.style.removeProperty('--hb')}addEventListener('resize',lzoom);lzoom();var LC=window.matchMedia('(orientation:landscape) and (min-width:1000px) and (min-height:600px)');var LCO=[];document.addEventListener('pointerdown',function(e){LCO=LC.matches&&!e.target.closest('.setpg,.cmod,.sheet')?['shop','hist','prof','sheet'].filter(function(i){return!$(i).hidden}):[]},true);document.addEventListener('click',function(e){var o=LCO.filter(function(i){return!$(i).hidden});LCO=[];if(!o.length||e.target.closest('.setpg,.cmod,.sheet')){return;}e.stopPropagation();e.preventDefault();$(o[0]).querySelector('.spb').click()},true);
+var LZ=window.matchMedia('(orientation:landscape)');function lzoom(){var z=LZ.matches?Math.min(innerHeight/560,innerWidth/900,2):1,r=document.documentElement;z=z>=1.15?Math.round(z*100)/100:1;[document.querySelector('.wrap'),document.querySelector('.nav')].forEach(function(e){if(e)e.style.zoom=z>1?z:''});if(z>1)r.style.setProperty('--z',z);else {r.style.removeProperty('--z');}var t=Math.min(z,1.35);r.style.setProperty('--zt',t);r.style.setProperty('--zr',t/z);var hd=document.querySelector('.top');if(LZ.matches&&hd)r.style.setProperty('--hb',Math.round(hd.getBoundingClientRect().bottom+6)+'px');else r.style.removeProperty('--hb')}addEventListener('resize',lzoom);lzoom();var LC=window.matchMedia('(orientation:landscape) and (min-width:1000px) and (min-height:600px)');var LCO=[];document.addEventListener('pointerdown',function(e){LCO=LC.matches&&!e.target.closest('.setpg,.cmod,.sheet')?['shop','sheet'].filter(function(i){return!$(i).hidden}):[]},true);document.addEventListener('click',function(e){var o=LCO.filter(function(i){return!$(i).hidden});LCO=[];if(!o.length||e.target.closest('.setpg,.cmod,.sheet')){return;}e.stopPropagation();e.preventDefault();$(o[0]).querySelector('.spb').click()},true);
 function isRed(n){return REDS.indexOf(n)>=0}
 function ncls(n){return n===0?'zr':isRed(n)?'rd':'bk'}
 function colName(n){return n===0?'green':isRed(n)?'red':'black'}
@@ -2898,7 +2877,7 @@ var BTYPES=[['pro','Pro (perfect)'],['avg','Casual (some mistakes)'],['bad','Hun
 for(var bi=0;bi<4;bi++)$('s_b'+bi).innerHTML=BTYPES.map(function(t){return'<option value="'+t[0]+'">'+t[1]+'</option>'}).join('');
 function syncUI(){
   $('r_dk').value=RULES.decks;$('r_pk').value=RULES.peek?1:0;$('r_17').value=RULES.h17?1:0;$('r_db').value=RULES.dbl;$('r_das').value=RULES.das?1:0;$('r_cs').value=RULES.csm?1:0;
-  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'fallback';$('s_sig').value=SET.sig||'off';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('zr').value=SET.partage?'1':'0';
+  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'fallback';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('zr').value=SET.partage?'1':'0';
   for(var i=0;i<4;i++){$('s_b'+i).value=SET.bots[i];$('bw'+i).hidden=i>=SET.nbots}
 }
 function qRes(a,p,win,hb){if(win){return'£'+a+' × '+p+' = +£'+a*p}return hb?'half back, -£'+(a/2):'loses -£'+a}
@@ -2908,13 +2887,12 @@ function rulesChanged(){if(typeof renderLookup==='function'){renderLookup();}var
   EDGE=houseEdge(RULES);BC={};chartDirty=true;
   $('edge').innerHTML='House edge with perfect play: <b>'+(EDGE*100).toFixed(2)+'%</b>, about '+(EDGE*1000).toFixed(0)+'p per £10 hand. Each mistake adds to that.';
   if(DR){drEval();if(!DR.locked)drShow()}
-  if(!$('s_bg').hidden)drawChart();
   renderPlay();srender();
 }
 ['r_dk','r_pk','r_17','r_db','r_das','r_cs'].forEach(function(i){$(i).onchange=function(){
   RULES={decks:+$('r_dk').value,peek:$('r_pk').value==='1',h17:$('r_17').value==='1',dbl:$('r_db').value,das:$('r_das').value==='1',csm:$('r_cs').value==='1'};ls('ct_r',RULES);rulesChanged()}});
-['s_nb','s_seat','s_lvl','s_det','s_exp','s_tiph','s_ride','s_anim','s_hap','s_snd','s_swp','s_sig','s_xdrop','s_xrev','s_xcol','s_b0','s_b1','s_b2','s_b3','zr'].forEach(function(i){$(i).onchange=function(){
-  SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.tiph=$('s_tiph').value;SET.ride=$('s_ride').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;hapSync();SET.snd=$('s_snd').value;SET.sig=$('s_sig').value;SET.swipe=$('s_swp').value;SET.xdrop=$('s_xdrop').value;SET.xrev=$('s_xrev').value;SET.xcol=$('s_xcol').value;if(SET.xcol==='off'&&PCOINS.length){var bank=PCOINS.reduce(function(t,c){return t+c.a},0);PCOINS=[];ls('ct_coins',PCOINS);renderCoins();reward(bank,'Coins')}SET.partage=$('zr').value==='1';
+['s_nb','s_seat','s_lvl','s_det','s_exp','s_tiph','s_ride','s_anim','s_hap','s_snd','s_swp','s_xdrop','s_xrev','s_xcol','s_b0','s_b1','s_b2','s_b3','zr'].forEach(function(i){$(i).onchange=function(){
+  SET.nbots=+$('s_nb').value;SET.seat=$('s_seat').value;SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.tiph=$('s_tiph').value;SET.ride=$('s_ride').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;hapSync();SET.snd=$('s_snd').value;SET.swipe=$('s_swp').value;SET.xdrop=$('s_xdrop').value;SET.xrev=$('s_xrev').value;SET.xcol=$('s_xcol').value;if(SET.xcol==='off'&&PCOINS.length){var bank=PCOINS.reduce(function(t,c){return t+c.a},0);PCOINS=[];ls('ct_coins',PCOINS);renderCoins();reward(bank,'Coins')}SET.partage=$('zr').value==='1';
   SET.bots=[0,1,2,3].map(function(k){return $('s_b'+k).value});saveSet();syncUI();renderR();
   if(G.phase==='bet'||G.phase==='broke'||G.phase==='done'){bhPrune();if(G.phase!=='done'){previewSeats();}render()}}});
 function runEnd(m){if(STORM){stormEnd()}else{sudEnd()}if(m!=='storm'&&m!=='sudden'&&m!=='lock'){$('mode').value=m;newDrill();drShow()}}
@@ -2926,35 +2904,121 @@ if(m==='weak'&&!weakKeys().length){$('mode').value='smart';evToast('No weak spot
 $('rqmode').onchange=newQ;
 LS.addEventListener&&LS.addEventListener('change',function(){buildLay();renderR()});
 
-function renderLvl(){setTimeout(function(){document.querySelectorAll('.dsel button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===(SET.detail||'why'))})},0);document.querySelectorAll('.lvlpop>button').forEach(function(b){b.setAttribute('aria-label','Play mode: '+{coach:'Coach',score:'Score',clean:'Clean'}[SET.level])});document.querySelectorAll('.lvlpop .menu>button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===SET.level)});document.querySelectorAll('.lvlh').forEach(function(e){e.textContent={coach:'Hints, warnings and explanations as you play',score:'No help while you play. Graded after each hand or spin',clean:'Just play. No hints, no grades'}[SET.level]})}
+function renderLvl(){document.querySelectorAll('.lvlh').forEach(function(e){e.textContent={coach:'Hints, warnings and explanations as you play',score:'No help while you play. Graded after each hand or spin',clean:'Just play. No hints, no grades'}[SET.level]})}
 // ---------- navigation & clicks
 var NAV=Object.assign({g:'bj',v:'play'},ls('ct_nav')||{});
+/* ---- chip bar: one position P (0 Play, 1 Practice, 2 History, fractions while moving) draws everything ---- */
+var PGS=['play','prac','hist'],CP=0,CRAF=0,CW=0;
+var ICO=(function(){function s(p){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}return{
+ bj:s('<rect class="f" x="4" y="5" width="10" height="14" rx="1.8" transform="rotate(-12 9 12)"/><rect x="10" y="5" width="10" height="14" rx="1.8" transform="rotate(10 15 12)"/><path d="M15 9.3l2 2.9-2 2.9-2-2.9z" transform="rotate(10 15 12)" fill="currentColor"/>'),
+ rl:s('<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3v5.4M12 15.6V21M3 12h5.4M15.6 12H21M5.6 5.6l3.8 3.8M14.600 14.600l3.800 3.800M18.400 5.600l-3.800 3.800M9.400 14.600l-3.800 3.800"/>'),
+ prac:s('<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>'),
+ hist:s('<path d="M3.5 12a8.500 8.500 0 1 0 2.800-6.300L3.500 8.200"/><path d="M3.500 3.800v4.400h4.400M12 7.500V12l3.200 2"/>')}})();
+var CCOL=[[168,35,44],[36,86,184],[31,122,70]];/* red Play, blue Practice, green History */
+function chipCol(p){p=Math.max(0,Math.min(2,p));var i=Math.min(1,Math.floor(p)),f=p-i;return'rgb('+CCOL[i].map(function(c,n){return Math.round(c+(CCOL[i+1][n]-c)*f)}).join()+')'}
+function navBtn(i){return $('v_'+PGS[i])}
+function navIcons(){var a=[ICO[NAV.g],ICO.prac,ICO.hist];a.forEach(function(h,i){navBtn(i).querySelector('i').innerHTML=h});$('cchip').innerHTML='<span id="cedge"></span>'+a.join('');chipDraw(CP)}
+function chipDraw(p){CP=p;var R=p%1?Number:Math.round;/* whole pixels at rest keep the text sharp */
+  var w=CW||(CW=$('cbar').parentNode.clientWidth),u=w/3.5,ic=$('cchip').querySelectorAll('svg'),nm=$('cbar').querySelectorAll('b'),x=0,r=$('cchip').offsetWidth/2||21;
+  for(var i=0;i<3;i++){var t=Math.max(0,1-Math.abs(i-p)),bw=u*(1+.5*t),b=navBtn(i);b.style.width=Math.round(u)+'px';b.style.transform='translateX('+R(x+bw/2-u/2)+'px)';b.style.opacity=Math.max(0,1-1.7*t);x+=bw;ic[i].style.opacity=nm[i].style.opacity=Math.max(0,2*t-1)}
+  $('cbar').style.width=Math.round(1.5*u)+'px';$('cbar').style.transform='translateX('+R(p*u)+'px)';$('cchip').style.backgroundColor=chipCol(p);$('cedge').style.transform='rotate('+(p*u/r)+'rad)'}
+function chipTo(i,v){cancelAnimationFrame(CRAF);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){chipDraw(i);return}
+  var x=CP,vel=v||0,k=SET.anim==='fast'?520:260,c=2*Math.sqrt(k)*.78,last=performance.now();if(Math.abs(x-i)<.001&&!vel){chipDraw(i);return}
+  (function step(n){var dt=Math.min(.032,Math.max(0,(n-last)/1000));last=n;for(var q=0;q<4;q++){vel+=(-k*(x-i)-c*vel)*dt/4;x+=vel*dt/4}
+    if(Math.abs(x-i)<.002&&Math.abs(vel)<.02){chipDraw(i);return}chipDraw(x);CRAF=requestAnimationFrame(step)})(last)}
+function pgIdx(){return Math.max(0,PGS.indexOf(NAV.v))}
+function pgEl(){return NAV.v==='hist'?$('histin'):curPanel()}
+var PGT=-1;
+function pgGo(j,v){var i=pgIdx();chipTo(j,v);if(PGT>=0){PGT=j;return}if(j===i){snapBack(pgEl());return}PGT=j;swapAnim(pgEl,j>i?1:-1,function(){NAV.v=PGS[PGT];PGT=-1;show()})}
+/* a sideways swipe changes page anywhere between the header and the bar, except where a thumb is busy: the roulette board, the answer buttons and card, and Hit or Stand in a live hand */
+function pgFree(e){if(RSPIN||PGT>=0||e.target.closest('#lay,#track,#s_bd .acts,#qopts,#fbw,#qfbw,select')){return false}return!(NAV.g==='bj'&&NAV.v==='play'&&!['bet','done','broke'].includes(G.phase)&&e.target.closest('#ctl'))}
+function histTab(on){if(!on){$('hist').hidden=true;return}histOpen();histFit()}
+function histFit(){var h=$('hist'),z=+getComputedStyle(h).zoom||1,n=document.querySelector('.nav').getBoundingClientRect();
+  h.style.top=(document.querySelector('.top').getBoundingClientRect().bottom)/z+'px';h.style.bottom=(LZ.matches?0:innerHeight-n.top)/z+'px'}
+function gameGo(g){NAV.g=g;show();if(NAV.v==='hist'){HF=g==='bj'?'b':'r';histRender()}}
+/* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it */
+function segDraw(p,drag){var s=document.querySelector('.seg');s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5)}
+/* drag the chip along the bar: always on, it is a slider */
+(function(){var n=document.querySelector('.nav'),on=null,mv=false,sx=0,p0=0,lx=0,lt=0,v=0;
+  function u(){return $('cbar').parentNode.getBoundingClientRect().width/3.5}
+  n.addEventListener('pointerdown',function(e){if(on!==null||RSPIN){return}on=e.pointerId;mv=false;sx=lx=e.clientX;lt=e.timeStamp;v=0;p0=CP});
+  addEventListener('pointermove',function(e){if(on===null||e.pointerId!==on){return}var dx=e.clientX-sx;if(!mv){if(Math.abs(dx)<7){return}mv=true;cancelAnimationFrame(CRAF);p0=CP;sx=e.clientX;dx=0;try{n.setPointerCapture(e.pointerId)}catch(x){}}
+    var p=p0+dx/u(),o=Math.round(CP);if(p<0){p*=.2}if(p>2){p=2+(p-2)*.2}if(e.timeStamp>lt){v=.6*v+.4*(e.clientX-lx)/u()/((e.timeStamp-lt)/1000)}lx=e.clientX;lt=e.timeStamp;chipDraw(p);if(Math.round(p)!==o){haptic('tick')}});
+  function up(e){if(on===null||e.pointerId!==on){return}on=null;if(!mv){return}SWIPED=Date.now();if(e.timeStamp-lt>80){v=0}var i=pgIdx(),j=Math.max(0,Math.min(2,Math.round(CP)));if(e.type==='pointercancel'){j=i}else if(j===i&&Math.abs(v)>1.2){j=Math.max(0,Math.min(2,i+(v>0?1:-1)))}/* a flick counts, but never skips a page */
+    pgGo(j,v)}
+  addEventListener('pointerup',up);addEventListener('pointercancel',up)})();
+/* swipe the page: the page follows the finger and the chip rolls with it */
+function pageSwipe(el){var t0=0,x0=0;addSwipe(el,{axis:'x',slop:22,ok:function(e){t0=e.timeStamp;return pgFree(e)&&e.clientX>22&&e.clientX<innerWidth-22},
+  move:function(d){var i=pgIdx(),j=i+(d<0?1:-1),can=j>=0&&j<3;follow(pgEl(),d,can);cancelAnimationFrame(CRAF);chipDraw(i-Math.max(-1,Math.min(1,d/Math.min(innerWidth,600)))*(can?1:.12))},
+  end:function(d,e){var i=pgIdx(),j=i+(d<0?1:-1),fast=Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45;
+    if((Math.abs(d)<70&&!fast)||j<0||j>2){snapBack(pgEl());chipTo(i);return}haptic('tap');pgGo(j)}})}
+addEventListener('resize',function(){CW=0;setTimeout(function(){CW=0;chipDraw(pgIdx());if(NAV.v==='hist'){histFit()}},60)});
+/* ---- the two cards: tap one, or pull it down; swipe up, tap outside or Escape puts it back ---- */
+function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
+  /* it hangs from the top right: the further up it is, the more it leans out to that side */
+  c.draw=function(y,w){c.y=y;var u=Math.max(0,y);sheet.style.visibility=y>=1?'hidden':'visible';sheet.style.transform='translate('+(u*22)+'%,calc('+(-y*104)+'% - '+(u*70)+'px)) rotate('+(9*u+(w||0))+'deg)';var d=$('cdim');d.style.opacity=.6*(1-Math.min(1,u));d.style.pointerEvents=y<.5?'auto':'none';btn.style.opacity=y<.97?0:1};
+  c.to=function(t){cancelAnimationFrame(c.raf);sheet.toggleAttribute('inert',!!t);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){c.draw(t);return}var a=c.y,s=performance.now(),d=(t?220:420)*(SET.anim==='fast'?.6:1);
+    (function f(n){var k=Math.max(0,Math.min(1,(n-s)/d)),e=1-Math.pow(1-k,3);c.draw(a+(t-a)*e,t?0:-2.4*Math.sin(Math.PI*k)*k*Math.min(1,a*2));if(k<1){c.raf=requestAnimationFrame(f)}})(s)};
+  c.open=function(){CARDS.forEach(function(o){if(o!==c&&o.y<1){o.to(1)}});c.at=Date.now();fill();c.to(0)};
+  function start(o){return function(e){if(m||(e.pointerType==='mouse'&&e.button)||(!o&&!grab(e))){return}m={id:e.pointerId,o:o,y:e.clientY,x:e.clientX,t:e.timeStamp,mv:false,a:o?1:0};cancelAnimationFrame(c.raf)}}
+  btn.addEventListener('pointerdown',start(true));sheet.addEventListener('pointerdown',start(false));
+  addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var d=e.clientY-m.y;if(!m.mv){if(Math.abs(d)<8||Math.abs(e.clientX-m.x)>Math.abs(d)){return}m.mv=true;if(m.o){fill()}}
+    var y=m.a-d/sheet.offsetHeight;c.draw(y<0?y*.12:Math.min(1,y))});
+  function up(e){if(!m||e.pointerId!==m.id){return}var q=m;m=null;if(!q.mv){if(q.o&&e.type!=='pointercancel'&&Math.abs(e.clientX-q.x)<12){c.open()}else if(!q.o){c.to(0)}return}SWIPED=Date.now();var d=e.clientY-q.y,f=Math.abs(d)/Math.max(1,e.timeStamp-q.t)>.4;
+    c.to(q.o?(d>90||(f&&d>20)?0:1):(d<-90||(f&&d<-20)?1:0))}
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  btn.addEventListener('click',function(){if(Date.now()-c.at>700){c.open()}});/* keyboard and VoiceOver: a finger has already opened it */
+  c.draw(1);sheet.inert=true;CARDS.push(c);return c}
+var CARDS=[];
+$('cdim').addEventListener('click',function(){cardsShut()});
+function cardsShut(){CARDS.forEach(function(c){if(c.y<1){c.to(1)}})}
+var RCSEC='pay';
+function csSeg(k,l,cur){return'<div class="cs">'+l.map(function(x){return'<button data-k="'+k+'" data-v="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}
+function csHand(){if(NAV.v==='play'&&G.phase==='act'&&G.cur){return{c:G.cur.h.cards,u:G.cur.up,b:G.best}}
+  if(NAV.v==='prac'&&DR&&PQ.amt===null&&!PTW){PQ.lk=true;return{c:DR.p,u:rv(DR.d.r),b:DR.best}}return null}
+function csMark(h){var v=h.c.map(function(c){return rv(c.r)}),t=v.reduce(function(a,b){return a+b},0),ace=v.includes(1)&&t+10<=21;
+  if(v.length===2&&v[0]===v[1]){CHSEC='P'}else{CHSEC=ace?'S':'H'}
+  return CHSEC==='P'?(v[0]===1?'A,A':v[0]+','+v[0]):ace?'A,'+(t-1):t<=8?'5-8':t>=17?'17+':String(t)}
+function csRender(open){var b=$('csbody'),H=null,lab='';
+  if(NAV.g==='bj'){H=csHand();if(open){CHCOL=0;if(H){csMark(H)}else if(CHSEC==='R'){CHSEC='H'}}$('csch').hidden=false;$('cspay').hidden=true;chartDirty=true;drawChart();var ru=CHSEC==='R';$('chart').style.visibility=ru?'hidden':'';$('csrul').hidden=!ru;document.querySelectorAll('#chsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===CHSEC)});
+    if(H&&!ru){lab=csMark2(H);document.querySelectorAll('#chart td').forEach(function(d){if(d.dataset.v.indexOf(lab+'|'+(H.u===11?1:H.u)+'|')===0){d.classList.add('me')}})}
+    b.innerHTML=H?'<h4>Your hand: '+NAME[H.b].toLowerCase()+'</h4><p>'+why(H.c,H.u,H.b)+'</p>':'<h4>Strategy card</h4><p>Tap a square to see why.</p>'}
+  else{if(NAV.v==='prac'&&Q&&PQ.amt===null){PQ.lk=true}$('csch').hidden=true;$('cspay').hidden=false;if(open){RCSEC='pay'}b.innerHTML='<h4>Roulette card</h4><p>Tap a bet to work out its payout. '+(SET.partage?'Zero gives half back on 1 to 1 bets.':'Zero loses every 1 to 1 bet.')+'</p>';
+    $('rpay').innerHTML='<tr><th>Bet</th><th>Pays</th><th>Numbers of 37</th></tr>'+RBETS.slice(0,10).map(function(x){return'<tr data-k="rlkp" data-v="'+x[0]+'"><td>'+x[1]+'</td><td>'+x[3]+' to 1</td><td>'+x[2]+'</td></tr>'}).join('');
+    $('rpay').style.visibility=RCSEC==='pay'?'':'hidden';$('rrul').hidden=RCSEC!=='rules';if(RCSEC==='plan'&&$('rplan').hidden){renderPlan()}$('rplan').hidden=RCSEC!=='plan';document.querySelectorAll('#rcsec button').forEach(function(x){x.classList.toggle('on',x.dataset.v===RCSEC)})}
+  csModes()}
+function csMark2(h){var k=CHSEC,l=csMark(h),s=CHSEC;CHSEC=k;return s===k?l:'none'}
+function csModes(){$('csmode').innerHTML='<div class="csg">'+csSeg('lvl',[['coach','Coach'],['score','Score'],['clean','Clean']],SET.level)+csSeg('det',[['short','Short'],['why','Why'],['maths','Maths']],SET.detail||'why')+'</div>'}
+var CSC=hangCard($('scard'),$('csheet'),function(){csRender(true)},function(e){return!e.target.closest('.csr')});
+document.addEventListener('click',function(e){if(CSC.y<.5&&e.target.closest('#csheet')){setTimeout(function(){csRender(false)},0)}});
+/* player card: the frame you equip in the Shop is the colour of the card */
+function psFace(){var f=SHOPI.frame.it.find(function(x){return x[0]===(SHOP.eq.frame||'none')}),t=SHOPI.title.it.find(function(x){return x[0]===SHOP.eq.title}),s=curStreak();
+  $('pstier').textContent=(f&&f[0]!=='none'?f[1]:'House')+' card';$('psname').textContent=t?t[1]:'Rookie';$('pspot').textContent=gbp(WALLET);$('psst').textContent=s+(s===1?' day':' days');$('psbest').textContent=DAY.best;$('pscoin').textContent='×'+coinMult();$('psboost').textContent=Date.now()<DAY.dbl||s>=3?boostLbl(s):'coins';$('psshop').textContent=saleGet()?'Shop · sale':'Shop'}
+var PSC=hangCard($('wal'),$('psheet'),function(){PMON=0;BCT=0;badgeCheck();profRender();psFace();$('profbody').scrollTop=0},function(e){return!e.target.closest('#profbody')});
+function clubName(){var t=SHOPI.title.it.find(function(x){return x[0]===SHOP.eq.title});$('walt').textContent='♠ '+(t?t[1]:'Rookie')}
 function rPot(){var sp=$('rspin');if(!sp||!window.RB){return}var low=!RSPIN&&!rTotal()&&WALLET<2;if((sp.dataset.k==='earn')!==low){renderR()}}
 function bjPot(){if(G.phase==='broke'&&WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render();return}if((G.phase==='bet'||G.phase==='done')&&WALLET<10){G.phase='broke';G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];previewSeats();render()}}
 function showPre(){if(window.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}var zl=document.getElementById('zrlim');if(zl&&window.SET){zl.textContent=SET.partage?'Zero: half back on red/black, odd/even and high/low.':'Zero: even-money bets lose everything at this table.'}}
 function show(){setTimeout(function(){fitBars();fitMine()},0);showPre();
-  if(NAV.v==='visit')NAV.v='play';evTab();var id={bj:{play:'s_bp',prac:'s_bd',guide:'s_bg'},rl:{play:'s_rp',prac:'s_rq',guide:'s_rg'}}[NAV.g][NAV.v];
+  if(!PGS.includes(NAV.v)){NAV.v='play'}evTab();var id={bj:{play:'s_bp',prac:'s_bd'},rl:{play:'s_rp',prac:'s_rq'}}[NAV.g][NAV.v];
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
   tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_rp'){rPot()}if(id==='s_bp'){bjPot();renderCoach()}else{$('bdrop').hidden=true}
-  $('g_bj').setAttribute('aria-pressed',NAV.g==='bj');$('g_rl').setAttribute('aria-pressed',NAV.g==='rl');
-  ['play','prac','guide'].forEach(function(v){$('v_'+v).setAttribute('aria-selected',NAV.v===v)});
-  if(id==='s_bg'||id==='s_rg')gtabs();if(id==='s_bg')drawChart();if(id==='s_rq'&&!Q&&PTLAST==='rlprac')newQ();
+  segDraw(NAV.g==='rl'?1:0);
+  PGS.forEach(function(v){$('v_'+v).setAttribute('aria-selected',NAV.v===v)});
+  if(id==='s_rq'&&!Q&&PTLAST==='rlprac')newQ();
   var pk=NAV.g+NAV.v;if(NAV.v==='prac'&&PTLAST!==pk){ptGate()}PTLAST=pk;
-  ls('ct_nav',NAV);window.scrollTo(0,0);
+  ls('ct_nav',NAV);window.scrollTo(0,0);histTab(NAV.v==='hist');navIcons();if(Math.abs(CP-pgIdx())>.001){chipTo(pgIdx())}
 }
 var resetArm=false;
 document.addEventListener('click',function(e){
   if(HSW&&HSW.contains(e.target)){return}
   if(e.target.classList&&e.target.classList.contains('hpi'))return;
   var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(/^(spot|behind|bchip|rb|rch)$/.test(b.dataset.k)?'chip':'tap');
-  if(!e.target.closest('.lvlpop'))document.querySelectorAll('.lvlpop.open').forEach(function(x){x.classList.remove('open')});
   if(!b){
     if(e.target.closest('#coach')){if(G.phase==='pause')give('c');else if(G.coach&&!G.coach.btns){G.coach=null;renderCoach()}return}
     if(e.target.closest('#tnote,#bdrop')){if(G.coach&&!G.coach.btns){G.coach=null;renderCoach()}return}
     if(e.target.closest('#tbl')&&G.phase==='busy'){SKIP=true;document.body.classList.add('skipping');if(WAITR)WAITR()}
     if(e.target.id==='lkpop'){$('lkpop').hidden=true;return}
-    if(SET.sig==='on'&&NAV.v==='prac'&&e.target.closest('#dr_p')&&DR&&!DR.locked){var dh=document.querySelector('#s_bd [data-k=dr][data-v=H]:not([disabled])');if(dh)dh.click();return}
-    if(SET.sig==='on'&&G.phase==='act'&&e.target.closest('#mine .cards')){var hb=document.querySelector('[data-k=in][data-v=H]:not([disabled])');if(hb)hb.click();return}
     if(FXSK&&e.target.closest('.mwh,.slm')){haptic('tap');FXSK();return}
     if(e.target.closest('#wov')){if(DROPGO){var dg=DROPGO;DROPGO=null;haptic('tap');dg()}else if(DROPARM){DROPARM=false;DROPEARLY=true;haptic('tap');$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop')}else skipSpin()}
     if(e.target.id==='sheet'&&window.LC&&LC.matches)$('sheet').hidden=true;
@@ -2965,12 +3029,12 @@ document.addEventListener('click',function(e){
   if(b.disabled)return;
   var k=b.dataset.k,v=b.dataset.v;
   switch(k){
-    case'game':NAV.g=v;show();break;
-    case'view':NAV.v=v;show();break;
+    case'game':gameGo(v);break;
+    case'view':pgGo(PGS.indexOf(v));break;
     case'open':if(GEARHELD){gearOpen();break}syncUI();renderSet();$('sheet').hidden=false;break;
     case'close':$('sheet').hidden=true;break;
-    case'gtab':GT=v;gtabs();break;
-    case'rgtab':RGT=v;gtabs();break;
+    case'rcsec':RCSEC=v;break;
+    case'rlkp':rlkOpen(v);break;
     case'rlk':var rp=v.split('|');if(rp[0]==='b')RLK.b=rp[1];else RLK.st=+rp[1];renderRLookup();break;
     case'lk':var lp=v.split('|');if(lp[0]==='t'){LK.t=lp[1];LK.v=LK.t==='hard'?16:LK.t==='soft'?7:8}else LK[lp[0]]=+lp[1];renderLookup();break;
     case'stab':STAB=v;renderSet();$('spbody').scrollTop=0;break;
@@ -3047,14 +3111,13 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rclose':$('rmsg').hidden=true;break;
     case'qa':qAnswer(v,b);break;
     case'det':SET.detail=v;saveSet();syncUI();renderLvl();break;
-    case'lvlt':var lp=b.parentNode,op=!lp.classList.contains('open');document.querySelectorAll('.lvlpop').forEach(function(x){x.classList.remove('open')});if(op)lp.classList.add('open');break;
-    case'coachoff':xclose();lvlSet('score');evToast('Coach off. Switch back from 📖');break;
-    case'lvl':document.querySelectorAll('.lvlpop').forEach(function(x){x.classList.remove('open')});lvlSet(v);break;
+    case'coachoff':xclose();lvlSet('score');evToast('Coach off. Switch back on the strategy card');break;
+    case'lvl':lvlSet(v);break;
     case'qnx':newQ();if(WARM&&WARM.i>=13)warmDone();break;
     case'warm':warmAsk(true);break;
     case'path':pathSheet();break;
     case'shop':shopRender();$('shop').hidden=false;break;
-    case'shopx':$('shop').hidden=true;if(!$('prof').hidden)profRender();break;
+    case'shopx':$('shop').hidden=true;if(PSC.y<1){profRender();psFace()}break;
     case'scat':SCAT=v;shopRender();break;
     case'shsee':xclose();SCAT=v;shopRender();$('shop').hidden=false;break;
     case'fmshop':xclose();SCAT='fm';shopRender();$('shop').hidden=false;break;
@@ -3071,10 +3134,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rain':if(RAIN)RAIN.add(b);break;
     case'srgo':if(DAY.last<today()-1){DAY.streak=0;saveDay();dayUI()}xclose();break;
     case'riskgo':b.remove();if(DAY.wu<today()&&!WARM&&$('xmod').hidden){warmStart()}else{NAV.v='prac';show()}break;
-    case'prof':PMON=0;BCT=0;badgeCheck();profRender();$('prof').hidden=false;break;
-    case'profx':$('prof').hidden=true;break;
-    case'hist':histOpen();break;
-    case'histx':$('hist').hidden=true;break;
+    case'hsec':HSEC=v;histSec();break;
     case'hf':HF=v;HD=HO=null;histRender();break;
     case'hwk':HW+=+v;HD=HO=null;histRender();break;
     case'hday':HD=HD===+v?null:+v;HO=null;histRender();if(HD!==null){histFirst()}break;
@@ -3113,6 +3173,7 @@ function msPending(){var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===
 var BDAY=today();document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||today()===BDAY){return}BDAY=today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
 function bootRest(){if(DAY.wu>=today()){msPending()}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}
 if(!ls('ct_srmig')){Object.keys(WK).forEach(function(k){var w=WK[k];if(!SR[k])SR[k]=w[1]>0&&w[2]<3?{b:0,d:today(),n:w[0],m:w[1]}:{b:1,d:today()+1,n:w[0],m:w[1]}});ls('ct_sr',SR);ls('ct_srmig',1)}
+if(!ls('ct_swmig')){SET.swipe='on';saveSet();ls('ct_swmig',1)}
 if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}Object.assign(DAY,ls('ct_day')||{});Object.assign(EVP,ls('ct_ev')||{});Object.assign(PATH,ls('ct_path')||{});Object.assign(SHOP,ls('ct_shop')||{});setTimeout(function(){pushSync(true)},2500);SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',fm:'a',...SHOP.eq};shopApply();if(ls('ct_career')){careerLoad()}window.PB=ls('ct_pb')||{};applyAnim();initSwipes();dayUI();setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);$('walv').textContent=walFmt(WALLET);window.PCOINS=ls('ct_coins')||[];var stk=ls('ct_stake');if(stk&&stk.a>0){WALLET+=stk.a;saveW();ls('ct_stake',0);setTimeout(function(){evToast('↩️ '+gbp(stk.a)+' back: the last '+(stk.g==='rl'?'spin':'hand')+' never finished')},1500)}var op=Number(ls('ct_pend')||0);var odd=PCOINS.filter(function(c){return!PIECES.includes(c.a)});if(odd.length){PCOINS=PCOINS.filter(function(c){return !odd.includes(c)})}PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});ls('ct_coins',PCOINS);if(op>0){ls('ct_pend',0)}odd.forEach(function(c){if(c.a>0)addCoin(c.a)});if(op>0){addCoin(op)}renderCoins();syncUI();
 G.bet=0;previewSeats();if(WALLET<10)G.phase='broke';
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();

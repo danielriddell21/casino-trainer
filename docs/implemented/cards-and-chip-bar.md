@@ -1,0 +1,15 @@
+# Strategy card, player card and chip bar
+
+Shipped: v1.9.0.
+
+- The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and it swings in at an angle. Swipe up, tap outside or press Escape to put it back.
+- Strategy card: the chart, rules, roulette payouts and bet plan, play mode and hint detail. Mid-hand it marks your square.
+- Player card: the old Profile, in the colour of the frame you equip (House, Silver, Gold, Diamond, Platinum).
+- The cards sit side by side. Overlapped, a thumb hit the wrong one too easily.
+- Chip bar: a casino chip rolls to the page you're on and opens into a gold bar with its name. Red for Play, blue for Practice, green for History. It can be dragged.
+- The game switch slides with your finger, on every page.
+- Swiping is on by default, and switched on once for existing players. The sideways swipe between the roulette board and the wheel track was removed, because it sat where you bet. So were the casino hand signals (tap your cards to hit, swipe across to stand), so that a swipe on the table always changes page. Every gesture is listed in `AGENTS.md`.
+
+## Options considered
+
+For the guide button: the floor manager's face, a brass plaque on the table, tapping your score, and a chip that fans out. For the bar: a playing card standing up, line icons and a brass plate.
