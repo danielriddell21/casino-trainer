@@ -405,7 +405,7 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .dtoast{position:fixed;left:50%;top:calc(var(--hb,70px) / var(--z,1));zoom:var(--z,1);transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:999px;background:rgba(8,20,14,.95);border:1px solid #ffb547;color:#ffd38a;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:dtin .3s ease-out,dtout .4s 2.2s ease-in forwards;white-space:nowrap}
 @keyframes dtin{from{opacity:0;transform:translate(-50%,-14px)}}@keyframes dtout{to{opacity:0;transform:translate(-50%,-14px)}}
 #xmod .xb{text-align:left}.xh{font-size:19px;font-weight:900;margin:0 0 6px}.fmsay{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px}.fmsay>.fm{flex:none;transform-origin:50% 100%;animation:fmbob 2.6s ease-in-out infinite}.noanim .fmsay>.fm{animation:none}@keyframes fmbob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-2px)}}.fmb{flex:1;min-width:0;position:relative;background:rgba(255,255,255,.07);border:1px solid rgba(224,191,99,.45);border-radius:14px 14px 14px 4px;padding:9px 12px}.fmb::before{content:'';position:absolute;left:-7px;bottom:8px;border:6px solid transparent;border-right-color:rgba(224,191,99,.45);border-left:0}.fmb .xh{font-size:17px;margin:0 0 3px}.fmb p{margin:0}.cmod .fmb h3{font-size:17px;margin:0 0 3px}.cmod .fmb p{margin:0}.fmt{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px!important}.fmt .fm{flex:none;margin:0!important}.fmtip{display:flex;gap:10px;align-items:center}.fmtip>.fm{flex:none;margin:-12px 0 -8px -4px}.fmtip .thd{display:block;margin-bottom:2px}.rbn .fm{float:left;margin:-8px 10px -10px -2px}#tpan .fmsay,#coach .fmsay{margin-bottom:10px}#tpan .fmb .thd,#coach .fmb .thd{display:block;margin:0 0 2px;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}#xmod p{margin:0 0 10px;font-size:14px}
-.intro{text-align:center}.intro .ib{font-size:44px;margin:4px 0 6px}.intro p{color:var(--mut)}.dots{display:flex;justify-content:center;gap:6px;margin:6px 0 14px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--gold)}
+.intro{text-align:center}.intro .ib{font-size:44px;margin:4px 0 6px}.intro p{color:var(--mut)}
 .scr{position:relative;height:96px;border-radius:12px;overflow:hidden;background:#123d29;border:2px dashed var(--gold)}
 .scr .sv{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;font-weight:900;font-size:22px;color:var(--gold)}
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
@@ -451,6 +451,26 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .hsr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;height:56px;padding:0 12px;border:0;border-top:1px solid rgba(255,255,255,.1);background:none;text-align:left}.hsr small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap}.hsr>span:nth-child(2) small{overflow:hidden;text-overflow:ellipsis}.hsr>span:nth-child(3){text-align:right}.hsr em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--red);background:rgba(255,139,130,.16);border-radius:999px;padding:2px 7px;margin-left:6px}.hsr .cards{--cw:27px;min-height:0}.hsr .cs{display:none}.hsr .card .cr{font-size:11px;left:2px;top:2px}
 .hsn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 auto;border-radius:50%;border:2px solid var(--gold);color:#fff;font-weight:800;font-size:15px}.hsn.big{width:84px;height:84px;font-size:36px}
 .hsv{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 8px}.hsv .cards{--cw:50px}.hsv>div{text-align:center}.hsv .hds{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px}.hsv.many .cards{--cw:40px}
+/* welcome: the invitation (in #xmod) and the hands-on tour */
+#xmod.inv{padding:14px}#xmod.inv>div{width:min(350px,100%);max-height:100%;padding:0;overflow:hidden;border-color:rgba(224,191,99,.5);display:flex;flex-direction:column;box-sizing:border-box}#xmod.inv .xb{display:flex;flex-direction:column;min-height:0;flex:1}
+.stage{position:relative;height:196px;flex:none;overflow:hidden;background:radial-gradient(70% 90% at 50% 100%,#f0b44c 0,#a8322c 42%,#5a0f16 100%)}
+.stage::before,.stage::after{content:'';position:absolute;top:0;bottom:0;width:30%;background:repeating-linear-gradient(90deg,#7d141d 0 9px,#a51f29 9px 17px,#5e0c14 17px 24px);box-shadow:0 0 18px rgba(0,0,0,.5);animation:curt calc(.9s*var(--spd)) .15s both cubic-bezier(.3,.7,.3,1)}
+.stage::before{left:0;border-radius:0 0 100% 0;transform-origin:0 0}.stage::after{right:0;border-radius:0 0 0 100%;transform-origin:100% 0}@keyframes curt{from{transform:scaleX(1.75)}}
+.sign{position:absolute;z-index:2;top:14px;left:50%;transform:translateX(-50%);padding:9px 18px 10px;border-radius:14px;background:#13231b;border:3px dotted #ffdf8a;box-shadow:0 0 0 4px #7a4a12,0 0 26px rgba(255,205,100,.6);text-align:center;white-space:nowrap;color:#fff3cf;font-size:21px;line-height:1.1;font-weight:900}.sign small{display:block;font-size:13px;font-weight:700;color:#f0cf7c;margin-bottom:2px}
+.stage .fm{position:absolute;z-index:2;left:50%;bottom:-8px;margin-left:-43px}
+.wab{padding:12px 16px 16px;min-height:0;overflow-y:auto;flex:1}.wab .btn{min-height:48px;font-size:16px}
+.wr{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.wr>span{flex:none;width:46px;display:grid;place-items:center}.wr b{display:block;font-size:15.5px;line-height:1.25}.wr small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.ichip{width:40px;height:40px;border-radius:50%;border:4px dashed #fff;display:grid;place-items:center;color:#fff;box-sizing:border-box}.ichip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ichip .f{fill:currentColor;fill-opacity:.28}
+.iblk{min-width:44px;height:30px;padding:0 4px;border-radius:5px;background:linear-gradient(135deg,#3a3a3a,#111);color:#f0cf7c;font-size:12px;font-weight:800;display:grid;place-items:center;transform:rotate(-4deg);box-shadow:0 2px 6px rgba(0,0,0,.5);box-sizing:border-box}
+.iwht{width:32px;height:42px;border-radius:4px;background:#fffdf6;display:grid;place-items:center;transform:rotate(4deg);box-shadow:0 2px 6px rgba(0,0,0,.5)}.iwht>span{display:grid;grid-template-columns:repeat(5,4.5px);gap:1px}.iwht i{height:6px}
+#wdim,#wblk{position:fixed;inset:0;z-index:70;touch-action:none}#wdim{background:rgba(0,0,0,.72)}#wdim.off{pointer-events:none}#wblk{z-index:71}
+#wring{position:fixed;z-index:71;border:2.5px solid var(--gold);border-radius:16px;pointer-events:none;box-sizing:border-box;animation:wring 1.3s infinite}@keyframes wring{50%{box-shadow:0 0 0 7px rgba(224,191,99,.28)}}
+#wsay{zoom:var(--zt,1);position:fixed;z-index:72;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 24px));pointer-events:none}#wsay .fmsay{margin:0}#wsay .fmb{background:#0d2219}#wsay .fmb b{font-size:17px}#wsay .fmb p{margin:2px 0 8px;color:var(--mut);font-size:14px;line-height:1.35}
+.wft{display:flex;align-items:center;gap:5px}.wft i{flex:none;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.wft i.on{background:var(--gold)}.wft button{pointer-events:auto;margin:-6px 0 -6px auto;min-width:44px;height:44px;padding:0;border:0;background:none;color:var(--gold);font-weight:800;font-size:14px}.wft button+button{margin:0 -2px 0 0;background:var(--gold);color:#2a1f05;border-radius:10px;padding:0 12px}
+#wgho{position:fixed;z-index:73;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid #fff;box-sizing:border-box;pointer-events:none;animation:wgho 1.9s infinite}@keyframes wgho{0%{opacity:0}20%{opacity:1;transform:none}70%{opacity:1;transform:var(--to)}90%,100%{opacity:0;transform:var(--to)}}
+#wback{position:fixed;z-index:72;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 18px;border-radius:99px;background:var(--gold);color:#2a1f05;font-weight:800;font-size:15px;white-space:nowrap;pointer-events:none}
+@media (orientation:portrait) and (max-height:620px){.stage{height:124px}.stage .fm{width:44px!important;height:66px!important;margin-left:-22px;bottom:-6px}.sign{top:7px;padding:3px 14px 4px}.wr{min-height:50px}}
+@media (prefers-reduced-motion:reduce){.stage::before,.stage::after,#wring,#wgho{animation:none}}
 @media (max-width:350px){.hst{grid-template-columns:minmax(0,1fr) auto 10px}.hst svg{display:none}}
 .hsm{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:14px}.hsm small{margin-left:auto;color:var(--mut);font-size:12.5px;text-align:right}.hsm strong{margin-left:auto;white-space:nowrap}
 .sadm{font-size:46px;text-align:center}.crack{position:relative;text-align:center;font-size:64px;filter:grayscale(.6);margin:-4px 0 2px}.crack b{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-size:22px;color:#fff;text-shadow:0 2px 4px #000}.crack::after{content:'';position:absolute;left:50%;top:8%;width:3px;height:80%;background:linear-gradient(#000,transparent);transform:rotate(18deg);opacity:.7}
@@ -788,6 +808,8 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 .hstk{position:static;background:none}.hsc{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}.hsc section+section{border:0;margin:0;padding:0}
 .slt{display:none}.slr{height:102px}.sls>i{height:34px;font-size:24px}.sls .fm{width:28px!important;height:28px!important}.slv{top:8px;height:86px}.slm{padding-top:8px}
 :root{--r:clamp(170px,21vw,240px)}
+#xmod.inv{padding:10px}#xmod.inv>div{width:min(690px,100%);max-height:calc((100dvh - 20px) / var(--zt,1))}#xmod.inv .xb{flex-direction:row}#xmod.inv .stage{width:270px;height:auto}.stage .fm{width:128px!important;height:192px!important;margin-left:-64px}#xmod.inv .wab{padding:8px 16px 14px}.wr{min-height:52px}
+@media (max-height:365px){#xmod.inv .wr{min-height:45px}#xmod.inv .wab{padding:4px 14px 10px}}
 .cmod{padding:8px}.cmod>div,.cmod>dialog{max-height:calc((100dvh - 16px) / var(--zt,1));overflow-y:auto}.mwh{width:min(210px,calc(100dvh - 210px));height:min(210px,calc(100dvh - 210px))}.crack{font-size:40px;line-height:1.1}.sadm{line-height:0}.sadm svg{width:32px!important;height:48px!important}.cmod .xh{font-size:17px}
 .nav{top:calc(8px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:40px;padding:3px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px}
 .nav div{gap:2px;height:100%}
@@ -1075,7 +1097,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='1.8.0';
+var APPV='2.0.0';
 /* the £2 chip as the equipped set draws it */
 function c2Set(){var h=document.documentElement,on=h.hasAttribute('data-c2'),e=document.createElement('span');h.removeAttribute('data-c2');e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b=SHOP.eq.chips&&SHOP.eq.chips!=='classic'?(c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor):C2S[0][0];e.remove();h.toggleAttribute('data-c2',on);return b}
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
@@ -1202,7 +1224,7 @@ function dtStack(e){var n=0;document.querySelectorAll('.dtoast').forEach(functio
 function toastDay(why){var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fm('wow',36)+(why==='goal'?'Daily goal hit!':'Warm-up done!')+' 🔥 '+DAY.streak+(DAY.streak===1?' day':' days');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},2600)}
 function dayUI(){pracUI();badgeCheck()}
 setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2000)dayUI()},1000);
-function xmod(html){var m=$('xmod');m.querySelector('.xb').innerHTML=fmPop(html);m.hidden=false}
+function xmod(html){var m=$('xmod');m.classList.remove('inv');m.querySelector('.xb').innerHTML=fmPop(html);m.hidden=false}
 var FMLEAD=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u;
 function fmMood(t){t=t.slice(0,240);if(/💀|😬|Almost|Not enough|Rough|lost|Reset/.test(t)){return'sad'}return/🎉|🎡|🎟|✨|🏅|passed|Jackpot|Coin rain|Golden/.test(t)?'wow':'happy'}
 function fmPop(h){if(h.includes('class="fm"')||h.includes('class="intro"')||h.includes('data-fm')){return h}var md=fmMood(h),i=h.indexOf('<div class="xh"');if(i<0){return'<div class="fmhd">'+fm(md,44)+'</div>'+h}var j=h.indexOf('>',i)+1,e=h.indexOf('</div>',j)+6,k=e;if(h.slice(e,e+2)==='<p'){k=h.indexOf('</p>',e)+4}return h.slice(0,i)+'<div class="fmsay">'+fm(md,76)+'<div class="fmb">'+h.slice(i,j)+h.slice(j,k).replace(FMLEAD,'')+'</div></div>'+h.slice(k)}
@@ -1211,7 +1233,7 @@ function tipMood(l,h){if(/class="b"|⚠|✗|var\(--red\)/.test(h)){return'sad'}r
 function fmTip(l,h){var md=tipMood(l,h);return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+'</div></div>'}
 function fmPan(l,h,md){return'<div class="fmsay">'+fm(md||'happy',48)+'<div class="fmb"><b class="thd">'+l+'</b>'+h+'</div></div>'}
 function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
-var XQ=[];function xq(f){if($('xmod').hidden)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
+var XQ=[];function xq(f){if($('xmod').hidden&&!WEL)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
 function warmAsk(force){if(DAY.wu>=today()||WARM||WARMASK||(!force&&DAY.ask===today())){return}WARMASK=true;xq(function(){WARMASK=false;if(DAY.wu>=today()||WARM){return}DAY.ask=today();saveDay();xmod('<div class="xh">☀️ Daily warm-up</div><p>10 quick hands and 3 roulette payouts. About 2 minutes.</p><p class="note" style="margin:0 0 14px">Finish it to '+(curStreak()>0?'keep your streak going (🔥 '+curStreak()+'), ':'')+'earn £10 and get <b>2× coins for 15 minutes</b>.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="warmgo">Start</button></div>')})}
 var WARMASK=false;
 function warmStart(){xclose();runClear();WARM={i:0,day:today(),p:[]};NAV.g='bj';NAV.v='prac';show();newDrill();drShow();ptWaitSet(false);dayUI()}
@@ -1221,12 +1243,43 @@ function warmDone(){var wd=WARM.day||today();WARM=null;DAY.wu=Math.max(DAY.wu||0
   if(!(cr&&mk))xmod('<div class="xh">✅ Warm-up done</div><p>🔥 '+s+'-day streak'+(cr?'':'')+'</p><p class="note" style="margin:0 0 14px">+£10 now, and <b>2× coins</b> on practice for the next 15 minutes.</p><button class="btn pri" data-k="xclose" style="width:100%">Nice</button>');
   var q=WARMQ;WARMQ=[];q.forEach(function(f){xq(f)});if(!q.length){msPending()}
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
-/* first-ever intro */
-var INTRO=[['📖','Learn','Pull down the strategy card at the top for the right play for any hand.'],['🎯','Drill','Practice deals you decisions and tells you why. Right answers earn coins for your pot.'],['♠','Play','Play full hands at a casino table. The coach steps in before mistakes.']];
-var INOTE=['fm','Stay in the game','The floor manager will give you a nudge when your streak is on the line.'];
+/* welcome: shown once (ct_v2) to everyone opening v2, and to new players in place of an intro. The invitation, then a tour on the real controls. WEL: 0 off, 1 invitation, 2 tour */
+var WEL=0,WELN=false,WT=[];
+function welShow(){WEL=1;WELN=!ls('ct_intro');var c=function(k,i){return'<div class="ichip" style="background:'+chipCol(i)+'">'+ICO[k]+'</div>'},sc='<div class="iwht"><span>'+'HHSDHSSDHDSSHHD'.replace(/./g,'<i class="k$&"></i>')+'</span></div>',pc='<div class="iblk">'+walFmt(WALLET)+'</div>',
+  R=WELN?[[c('bj',0),'Play','Full tables, practice chips only'],[c('prac',1),'Practice','Right answers earn chips'],[sc,'Strategy card','The right move for any hand'],[pc,'Player card','Your streak, badges and shop'],[c('hist',2),'History','Every round you play']]:
+  [[c('bj',0),'Drag the chip','It moves you between pages'],[sc,'Strategy card','Pull it down for the right move'],[pc,'Player card','Pull it down for the shop'],[c('prac',1),'A new Practice page','Every drill is one tap away'],[c('hist',2),'Play history','Your last 30 days of rounds']];
+  xmod('<div class="stage"><div class="sign"><small>'+(WELN?'Welcome to':'Grand reopening')+'</small>Casino Trainer'+(WELN?'':' v2')+'</div>'+fm('proud',128)+'</div><div class="wab">'+R.map(function(x){return'<div class="wr"><span>'+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join('')+'<div class="row2"><button class="btn" data-k="welskip">Skip</button><button class="btn pri" data-k="welgo" data-v="0">Show me</button></div></div>');$('xmod').classList.add('inv')}
+var WST=[{el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag the chip',p:'Slide it across to Practice.'},
+  {el:function(){return document.querySelector('.ishub .drl')},h:'The new Practice page',n:'This is Practice',p:'Tap any drill to start. Right answers earn chips for your pot.'},
+  {pg:'hist',el:function(){return $('hsec')},h:'The new History page',n:'This is History',p:'Every round you play lands here. Over time shows if you\'re improving.'},
+  {el:function(){return $('scard')},to:'translateY(110px)',h:'Pull down the strategy card',p:'It shows the right move for any hand.',c:function(){return CSC}},
+  {el:function(){return $('wal')},to:'translateY(110px)',h:'Pull down your player card',p:'Your streak, badges, shop and settings.',c:function(){return PSC}}];
+function welClear(){WT.forEach(function(x){x.remove()});WT=[]}
+function welAdd(h){document.body.insertAdjacentHTML('beforeend',h);var e=document.body.lastElementChild;WT.push(e);return e}
+function welStep(i){welClear();$('xmod').hidden=true;WEL=2;var pg=!i||!WST[i]?'play':WST[i].pg;if(pg&&NAV.v!==pg){NAV.v=pg;show()}
+  if(i>=WST.length){xmod('<div class="xh">'+(WELN?"That's the tour":"You've got it")+'</div><p>'+(WELN?'Now a quick warm-up: 10 hands and 3 payouts.':'Your table is ready.')+'</p><button class="btn pri" data-k="welend" style="width:100%">'+(WELN?'Start warm-up':"Let's play")+'</button>');return}
+  var s=WST[i],el=s.el(),k=s.c&&s.c(),was=false;if(!el||!el.offsetWidth){welStep(i+1);return}
+  var D=welAdd('<div id="wdim"></div>'),B=s.to?null:welAdd('<div id="wblk"></div>'),R=welAdd('<div id="wring"></div>'),H=s.to?welAdd('<div id="wgho" style="--to:'+s.to+'"></div>'):null,P=k?welAdd('<div id="wback" hidden>Now push it back up</div>'):null,
+    S=welAdd('<div id="wsay" role="status"><div class="fmsay">'+fm('happy',76)+'<div class="fmb"><b>'+(WELN&&s.n||s.h)+'</b><p>'+s.p+'</p><div class="wft">'+WST.map(function(_,j){return'<i'+(j===i?' class="on"':'')+'></i>'}).join('')+'<button data-k="welskip">Skip</button>'+(s.to?'':'<button data-k="welgo" data-v="'+(i+1)+'">Next</button>')+'</div></div></div></div>');
+  var r=el.getBoundingClientRect(),x=Math.max(2,r.left-5),y=Math.max(2,r.top-5),X=Math.min(innerWidth-2,r.right+5),Y=Math.min(innerHeight-2,r.bottom+5);D.dataset.i=i;
+  D.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+[[x,y],[X,y],[X,Y],[x,Y],[x,y]].map(function(a){return a[0]+'px '+a[1]+'px'}).join()+')';
+  R.style.cssText='left:'+x+'px;top:'+y+'px;width:'+(X-x)+'px;height:'+(Y-y)+'px';
+  if(H){var q=(s.at?s.at():el).getBoundingClientRect();H.style.left=(q.left+q.width/2-19)+'px';H.style.top=(q.top+q.height/2-(k?8:19))+'px'}
+  var z=+getComputedStyle(S).zoom||1;if(B&&x>200){S.style.left=(x/2/z)+'px';S.style.width='min(350px,'+((x-16)/z)+'px)';S.style.top='50%';S.style.transform='translate(-50%,-50%)'}else if(y>S.offsetHeight*z+26){S.style.bottom=((innerHeight-y+18)/z)+'px'}else{S.style.top=((Y+(innerHeight<500?18:90))/z)+'px'}
+  if(!B){(function t(){if(!D.isConnected){return}var mv=k?k.y<.98:CP>.02,end;
+    if(k){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(k.y<.02){was=true}P.hidden=!was||k.y>.5;end=was&&k.y>=1}else{H.style.visibility=mv?'hidden':'';end=NAV.v==='prac'&&CP===1}
+    if(end){haptic('good');setTimeout(function(){if(D.isConnected){welStep(i+1)}},k?120:400);return}requestAnimationFrame(t)})()}}
+/* a finger that starts in the gap keeps going over the dimmed part */
+addEventListener('pointerdown',function(e){if(WEL===2&&$('wdim')&&!e.target.closest('#wdim')){$('wdim').classList.add('off')}},true);
+['pointerup','pointercancel'].forEach(function(n){addEventListener(n,function(){if($('wdim')){$('wdim').classList.remove('off')}},true)});
+document.addEventListener('click',function(e){if(WEL===2&&e.target.closest('.hcard [data-k]')){e.stopImmediatePropagation();e.preventDefault()}},true);/* the cards only open and close on the tour */
+addEventListener('resize',function(){setTimeout(function(){if(WEL===2&&$('wdim')){welStep(+$('wdim').dataset.i)}},150)});
+function welEnd(skip){welClear();cardsShut();WEL=0;$('xmod').hidden=true;ls('ct_v2',1);ls('ct_intro',1);
+  if(WELN&&!skip){if(pnAsk()){introShow('new')}else{warmStart()}return}
+  setTimeout(function(){if(WELN){warmAsk()}else if(pnAsk()){introShow('solo')}else{bootRest()}if($('xmod').hidden&&XQ.length){XQ.shift()()}},250)}
 function pnAsk(){return pushOK()&&!ls('ct_pnask')&&Notification.permission==='default'}
-function introShow(i,solo){var L=solo?[INOTE]:INTRO,it=L[i],pn=it===INOTE,lbl='Next';if(pn){lbl='Continue'}else if(i===L.length-1){lbl='Start warm-up'}
-  xmod('<div class="intro"><div class="ib">'+(pn?fm('happy',84):it[0])+'</div><div class="xh">'+it[1]+'</div><p>'+it[2]+'</p>'+(solo?'':'<div class="dots">'+L.map(function(_,j){return'<i'+(j===i?' class="on"':'')+'></i>'}).join('')+'</div>')+'<div class="row2"><button class="btn" data-k="introskip" data-v="'+(solo||'')+'">Skip</button><button class="btn pri" data-k="'+(pn?'introon':'intronx')+'" data-v="'+(solo||i+1)+'">'+lbl+'</button></div></div>')}
+/* asks once about notifications: v is 'new' straight after the welcome, 'solo' on a later open */
+function introShow(v){xmod('<div class="intro"><div class="ib">'+fm('happy',84)+'</div><div class="xh">Stay in the game</div><p>The floor manager will give you a nudge when your streak is on the line.</p><div class="row2"><button class="btn" data-k="introskip" data-v="'+v+'">Skip</button><button class="btn pri" data-k="introon" data-v="'+v+'">Continue</button></div></div>')}
 /* milestones */
 var MSP={3:20,7:50,14:0,30:200};
 function msType(s){return s===3?'scratch':s===7?'chip':s===14?'wheel':s===30?'env':['scratch','chip','wheel','env'][(s/30)%4]}
@@ -1764,7 +1817,7 @@ function fm(m,px,who){px=px||22;return'<svg class="fm" viewBox="-50 -92 100 150"
 function fmEq(){var e=SHOP.eq.fm||'a';return fmOpen(e)?e:'a'}
 function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='push'){return PSUB===true}if(d[2]==='unit'){return PATH.done.includes(d[3])}if(d[2]==='streak'){return(DAY.best||0)>=d[3]}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.includes(d[3])}
 var FMPOP=false;
-function fmCheck(){if(FMPOP||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){shCheck();return}
+function fmCheck(){if(FMPOP||WEL||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){shCheck();return}
   seen.push(id);ls('ct_fmu',seen);FMPOP=true;var d=FMD[id];haptic('win');
   xmod('<div style="text-align:center">'+fm('happy',110,id)+'</div><div class="xh" style="text-align:center">New face: '+d[0]+'</div><p style="text-align:center">“'+d[15]+'”</p><p class="note" style="text-align:center;margin:0 0 12px">Now in the shop under Floor manager.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="fmshop" data-v="'+id+'">See shop</button></div>')}
 SHOPI.fm={n:'Floor manager',it:Object.keys(FMD).map(function(k){return[k,FMD[k][0],FMD[k][1],'#1f5e3b']})};
@@ -3145,8 +3198,10 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'plcgo':plcStart();break;
     case'warmgo':warmStart();break;
     case'xclose':xclose();break;
-    case'introskip':if(v){ls('ct_pnask',1)}if(v==='new'){warmStart();break}xclose();if(v==='solo'){setTimeout(bootRest,250);break}ls('ct_intro',1);setTimeout(warmAsk,250);break;
-    case'intronx':if(+v>=INTRO.length){ls('ct_intro',1);if(pnAsk())introShow(0,'new');else warmStart()}else introShow(+v);break;
+    case'welgo':welStep(+v);break;
+    case'welskip':welEnd(true);break;
+    case'welend':welEnd();break;
+    case'introskip':ls('ct_pnask',1);if(v==='new'){warmStart();break}xclose();setTimeout(bootRest,250);break;
     case'introon':ls('ct_pnask',1);pushOn();if(v==='new'){warmStart()}else{xclose();setTimeout(bootRest,250)}break;
     case'gflip':if(b.classList.contains('gflp'))break;b.classList.add('gflp');haptic('tap');setTimeout(function(){b.innerHTML='<b>'+dwLbl(+v)+'</b>';b.setAttribute('aria-label','Gold chip: '+dwLbl(+v)+', tap to cash in');b.dataset.k='mscol';if($('gnote')){$('gnote').textContent='Tap again to cash in'}},wspd(250));break;
     case'mscol':if(fxHold())break;if(MSLAB==='Streak bonus'&&MSS){DAY.ms[MSS]=1;MSS=0;saveDay()}reward(+v,MSLAB,b);xclose();if(MSLAB!=='Streak bonus'&&+v>=25){GS.lucky=1;saveGS()}break;
@@ -3160,7 +3215,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
 });
 
 // ---------- start
-function bootPops(){if(ls('ct_noask')){ls('ct_noask',null);return}if(!ls('ct_intro')){introShow(0);return}if(pnAsk()){introShow(0,'solo');return}bootRest()}
+function bootPops(){if(ls('ct_noask')){ls('ct_noask',null);return}if(!ls('ct_v2')){welShow();return}if(pnAsk()){introShow('solo');return}bootRest()}
 function msPending(){var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===0);if(mk&&DAY.last>=today()-1&&!DAY.ms[s]&&MSS!==s){xq(function(){milestone(s)})}}
 var BDAY=today();document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||today()===BDAY){return}BDAY=today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
 function bootRest(){if(DAY.wu>=today()){msPending()}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}

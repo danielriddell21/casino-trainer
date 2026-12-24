@@ -1,0 +1,130 @@
+// Welcome: the invitation and hands-on tour shown on the first open of v2, for returning and new players.
+// Run: node --test tests/welcome.mjs   (SHOTS=dir saves a picture of every step)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+// served over http: Chromium can drop a file:// page's localStorage on a quick reload, and these tests reload to check it stays seen
+const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
+const server = http.createServer((q, a) => { if (q.url === '/') a.setHeader('content-type', 'text/html'); else a.statusCode = 404; a.end(q.url === '/' ? html : ''); });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const page = `http://127.0.0.1:${server.address().port}/`;
+test.after(() => server.close());
+const SHOTS = process.env.SHOTS;
+
+async function app(size, seed, fn) {
+  const browser = await pw.chromium.launch();
+  try {
+    const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, isMobile: true});
+    const p = await ctx.newPage(), errs = [], cdp = await ctx.newCDPSession(p);
+    p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(seed => {
+      if (localStorage.getItem('seeded')) return;
+      localStorage.setItem('seeded', '1');
+      for (const k in seed) localStorage.setItem(k, JSON.stringify(seed[k]));
+    }, seed);
+    const load = async () => { await p.goto(page); await p.waitForTimeout(1900); };
+    await load();
+    const ev = (f, a) => p.evaluate(f, a), tap = s => p.locator(s + ':visible').first().tap({timeout: 3000});
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+    const drag = async (sel, dx, dy) => {
+      const b = await p.locator(sel).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14;
+      await touch('touchStart', x, y);
+      for (let i = 1; i <= 12; i++) { await touch('touchMove', x + dx * i / 12, y + dy * i / 12); await p.waitForTimeout(12); }
+      await p.waitForTimeout(120); await touch('touchEnd'); await p.waitForTimeout(1100);
+    };
+    const says = () => ev(() => { const e = document.querySelector('#wsay b') || document.querySelector('#xmod:not([hidden]) .xh') || document.querySelector('#xmod:not([hidden]) .sign'); return e ? e.textContent : ''; });
+    let n = 0;
+    const shot = async () => { if (SHOTS) await p.screenshot({path: `${SHOTS}/${size[0]}-${seed.ct_intro ? 'old' : 'new'}-${++n}.png`}); };
+    // every part of the welcome on screen, inside it, and nothing cut off
+    const fits = async () => {
+      await shot();
+      assert.deepEqual(await ev(() => [...document.querySelectorAll('#xmod.inv:not([hidden])>div,#xmod.inv:not([hidden]) .btn,#wsay .fmsay,#wring')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(e => e.id || e.className)), []);
+      assert.ok(await ev(() => { const w = document.querySelector('#xmod.inv:not([hidden]) .wab'); return !w || w.scrollHeight <= w.clientHeight + 1; }), 'the invitation scrolls');
+      assert.ok(await ev(() => { const a = document.querySelector('#wsay .fmb'), b = $('wring'); if (!a) return true; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom; }), 'the words cover what they point at');
+    };
+    await fn({p, ev, tap, drag, says, fits, load});
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+}
+
+const DAY = (() => { const d = new Date(), t = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); return {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]}; })();
+const OLD = {ct_intro: 1, ct_w: 1245, ct_day: DAY};
+const SIZES = [[393, 737], [320, 568], [852, 393], [568, 320], [1366, 1024]];
+
+async function tour({p, ev, tap, drag, says, fits}, isNew) {
+  await fits();
+  await tap('[data-k=welgo]'); await p.waitForTimeout(300);
+  assert.equal(await says(), 'Drag the chip'); await fits();
+  const u = await ev(() => $('cbar').parentNode.getBoundingClientRect().width / 3.5);
+  await drag('#cchip', u + 7, 0);
+  assert.equal(await says(), isNew ? 'This is Practice' : 'The new Practice page'); await fits();
+  const b = await p.locator('.ishub .ptl:visible').first().boundingBox();
+  await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await p.waitForTimeout(200);
+  assert.ok(await ev(() => !SETS[NAV.g] && !!document.querySelector('.ishub')), 'a drill started during the tour');
+  await tap('[data-k=welgo]'); await p.waitForTimeout(200);
+  assert.equal(await says(), isNew ? 'This is History' : 'The new History page');
+  assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await p.waitForTimeout(500); await fits();
+  await tap('[data-k=welgo]'); await p.waitForTimeout(200);
+  for (const [btn, card, h] of [['#scard', '#csheet', 'Pull down the strategy card'], ['#wal', '#psheet', 'Pull down your player card']]) {
+    assert.equal(await says(), h); await fits();
+    await drag(btn, 0, 170);
+    assert.ok(await p.locator('#wback').isVisible(), h);
+    if (btn === '#wal') { await tap('#psshop'); assert.ok(await ev(() => $('shop').hidden), 'the shop opened during the tour'); }
+    const c = await p.locator(card + ' .cpull').boundingBox();
+    await drag(card + ' .cpull', 0, -Math.min(200, c.y - 10));
+  }
+  assert.equal(await says(), isNew ? "That's the tour" : "You've got it");
+  assert.equal(await ev(() => NAV.v), 'play');
+  await tap('[data-k=welend]'); await p.waitForTimeout(700);
+  assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay,#wring,#wgho,#wback,#wblk').length), 0);
+}
+
+for (const size of SIZES) test(`returning player, ${size.join('x')}: the whole tour, then never again`, {timeout: 60000}, () => app(size, OLD, async a => {
+  assert.match(await a.says(), /Grand reopening/);
+  await tour(a, false);
+  assert.ok(await a.ev(() => $('xmod').hidden));
+  await a.load();
+  assert.equal(await a.says(), '');
+}));
+
+test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app([393, 737], {}, async a => {
+  assert.match(await a.says(), /Welcome to/);
+  assert.doesNotMatch(await a.p.locator('#xmod').textContent(), /v2|reopening/i);
+  await tour(a, true);
+  assert.ok(await a.ev(() => !!WARM && NAV.v === 'prac'));
+  await a.load();
+  assert.doesNotMatch(await a.says(), /Welcome to/);
+}));
+
+test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
+  for (const step of [-1, 0, 1, 2, 3, 4]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
+    if (step >= 0) await ev(i => { if (i) { NAV.v = 'prac'; show(); } welStep(i); }, step);
+    await tap('[data-k=welskip]'); await p.waitForTimeout(600);
+    assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay').length), 0);
+    await load(); assert.equal(await says(), '');
+  });
+});
+
+test('starts from any page and either game, and waits for today\'s other popups', {timeout: 60000}, () => app([393, 737], {...OLD, ct_nav: {g: 'rl', v: 'hist'}, ct_day: {...DAY, wu: DAY.wu - 1, ask: 0}}, async ({p, ev, tap, drag, says}) => {
+  assert.match(await says(), /Grand reopening/);
+  await ev(() => warmAsk()); assert.match(await says(), /Grand reopening/);
+  await tap('[data-k=welgo]'); await p.waitForTimeout(400);
+  assert.deepEqual(await ev(() => [NAV.g, NAV.v]), ['rl', 'play']);
+  await drag('#cchip', await ev(() => $('cbar').parentNode.getBoundingClientRect().width / 3.5) + 7, 0);
+  assert.equal(await says(), 'The new Practice page');
+  await tap('[data-k=welskip]'); await p.waitForTimeout(700);
+  assert.match(await says(), /[Ww]arm-up/);
+}));
+
+test('turning the phone mid-tour keeps the step', {timeout: 60000}, () => app([393, 737], OLD, async ({p, tap, says, fits}) => {
+  await tap('[data-k=welgo]'); await p.setViewportSize({width: 852, height: 393}); await p.waitForTimeout(700);
+  assert.equal(await says(), 'Drag the chip'); await fits();
+}));
