@@ -97,6 +97,47 @@ test.describe('shop', {concurrency: 4}, () => {
     await done();
   });
 
+  test('Clear view is free for everyone; designs and looks are tried on, then worn', async () => {
+    const {p, go, pick, btn, done} = await open({ct_w: 1000, ct_bdg: ['First steps'], ct_day: {best: 3}});
+    const css = (s, k, q) => p.evaluate(([s, k, q]) => getComputedStyle(document.querySelector(s), q)[k], [s, k, q]);
+    await go('look.clear');
+    assert.match(await p.locator('#shinf').innerText(), /Colour-blind friendly/);
+    assert.equal(await btn(), 'Use it');
+    await p.click('[data-k=shuse]');
+    assert.deepEqual(await p.evaluate(() => [WALLET, SHOP.eq.look]), [1000, 'clear']);
+    assert.equal(await css('#cskey .aP', 'backgroundColor'), 'rgb(29, 95, 168)');
+    await pick('look.vintage');
+    assert.equal(await btn(), 'Buy · £250');
+    assert.equal(await css('#shstg .lkc .aS', 'backgroundColor'), 'rgb(168, 69, 47)', 'the window wears it');
+    assert.equal(await css('#cskey .aS', 'backgroundColor'), 'rgb(229, 127, 60)', 'the real card does not');
+    await go('art.suits');
+    assert.ok(!await p.evaluate(() => document.body.classList.contains('artx')));
+    assert.match(await css('#shstg .shm', 'maskImage', '::before'), /svg/);
+    await p.click('[data-k=shbuy]');
+    assert.match(await css('#psheet', 'maskImage', '::before'), /svg/);
+    await p.click('[data-k=shundo]');
+    assert.deepEqual(await p.evaluate(() => [WALLET, SHOP.eq.art, document.body.classList.contains('artx')]), [1000, 'plain', false]);
+    await done();
+  });
+
+  test('every strategy card look stays readable', async () => {
+    const {p, done} = await open();
+    const bad = await p.evaluate(() => {
+      const out = [], rgb = c => c.match(/[\d.]+/g).map(Number), lum = c => rgb(c).slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+      const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+      for (const [id] of SHOPI.look.it) {
+        SHOP.eq.look = id; shopApply(); CSC.open(); csRender(true);
+        for (const s of ['#cskey .aH', '#cskey .aS', '#cskey .aD', '#cskey .aP', '#chsec button.on', '#csmode .on']) {
+          const e = document.querySelector(s), c = getComputedStyle(e), b = s === '#csmode .on' ? getComputedStyle(e.parentNode, '::before').backgroundColor : c.backgroundColor;
+          if (con(c.color, b) < 4.5) out.push(`${id} ${s} ${con(c.color, b).toFixed(1)}`);
+        }
+      }
+      return out;
+    });
+    assert.deepEqual(bad, []);
+    await done();
+  });
+
   test('the bar and the game switch leave the shop', async () => {
     const {p, go, done} = await open();
     for (const f of [() => pgGo(0), () => pgGo(2), () => gameGo('rl')]) {

@@ -40,6 +40,8 @@ const SALE_ITEMS = {
   'ball.gold': 'Gold ball', 'ball.crystal': 'Crystal ball', 'ball.ruby': 'Ruby ball',
   'cel.confetti': 'Confetti', 'cel.sparks': 'Gold sparks', 'cel.fireworks': 'Fireworks', 'cel.flames': 'Flames', 'cel.goldrain': 'Golden rain',
   'frame.silver': 'Silver frame', 'frame.gold': 'Gold frame', 'frame.diamond': 'Diamond frame', 'frame.platinum': 'Platinum frame',
+  'art.suits': 'Suits card design', 'art.deco': 'Deco fans card design', 'art.banknote': 'Banknote card design', 'art.wheel': 'Wheel card design', 'art.royal': 'Royal flush card design', 'art.skyline': 'Skyline card design',
+  'look.vintage': 'Vintage strategy card', 'look.midnight': 'Midnight strategy card', 'look.blueprint': 'Blueprint strategy card', 'look.neon': 'Neon strategy card',
   'title.shark': 'Card Shark title', 'title.roller': 'High Roller title', 'title.whale': 'Whale title', 'title.prof': 'The Professor title', 'title.ice': 'Ice cold title',
   'cf.four': 'Four-colour cards', 'cf.jumbo': 'Jumbo cards', 'cf.vintage': 'Vintage cards', 'cf.minimal': 'Minimal cards', 'cf.ivory': 'Ivory classic cards',
   'fd.logo': 'Printed logo felt', 'fd.goldleaf': 'Gold leaf felt', 'fd.velvet': 'Velvet felt',

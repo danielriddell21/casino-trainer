@@ -20,9 +20,15 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 - Tiles and the window use the app's own item styles: `shRules` makes every `body[data-s…]` rule also work on a `.pv` element. New items need no extra picture unless they are a wheel, ball or celebration (`SHWC`, `SHBC`, `SHC`).
 - Career items carry their city as the sixth value in `SHOPI`. Nothing about career mode shows before the first win.
 
+## Card designs and looks (v2.0.0)
+
+- Player card designs (`art`) are printed on the card in its own ink, so every design works with every card colour. The drawings are SVGs made at start-up (style sheet `#arts`) and used as a mask. They don't print on the Settings side.
+- Strategy card looks (`look`) set the paper, the ink and the four plays (`body[data-slook]`), in both games. H, S, D and Sp are always printed. Outside Classic, weak spots get a solid ring and mastered ones a dashed ring, in the square's own ink.
+- Clear view is the colour-blind-friendly look. Everyone owns it from the start, with nothing to buy or unlock: any item with no price and no rule works this way (`shFree`). A new look must keep the four plays easy to tell apart for red-, green- and blue-blind players.
+
 ## Unlocks (v1.4.0)
 
-Every item except the first in its category (the free default) must be unlocked before it can be bought, as floor managers already were. Rules are in `SHOPU` in `index.html`; floor managers keep theirs in `FMD`.
+Every item except the first in its category (the free default) and Clear view must be unlocked before it can be bought, as floor managers already were. Rules are in `SHOPU` in `index.html`; floor managers keep theirs in `FMD`.
 
 - Locked items show their name with a dimmed swatch, a 🔒 and the rule ("🔒 Pass Soft hands"). Tapping one shows it in the window with what unlocks it. Floor managers still show as `???`.
 - Items already owned stay owned. Items already unlockable when v1.4.0 first opens are marked as seen (`ct_shmig`, `ct_shu`), so existing players aren't hit with a wall of popups.
@@ -39,6 +45,8 @@ Every item except the first in its category (the free default) must be unlocked 
 | Ball | Gold (250) 3-day streak; Crystal (800) Storm 20 badge; Ruby (1200) Bullseye badge (v1.5.7) |
 | Celebrations | Confetti (150) First steps badge; Gold sparks (400) Pass Low totals & doubles; Fireworks (1000) Storm 40 badge; Flames (900) Hot hand badge; Golden rain (2000) Lucky dip badge (v1.5.7) |
 | Profile frames | Silver (200) 3-day streak; Gold (1000) 7-day streak; Diamond (3000) Month streak badge; Platinum (4000) High roller badge (v1.5.7) |
+| Player card designs | Suits (150) First steps badge; Deco fans (400) Pass Twelves; Banknote (600) 7-day streak; Wheel (800) Payout pro badge; Royal flush (1200) Pair master badge; Skyline (2000) Month streak badge (v2.0.0) |
+| Strategy card looks | Clear view free for everyone; Vintage (250) 3-day streak; Midnight (500) Pass Pairs; Blueprint (900) Chart 50% badge; Neon (1500) Chart master badge (v2.0.0) |
 | Titles | Card Shark (500) Pair master badge; High Roller (2000) Survivor badge; Whale (5000) Path complete badge; The Professor (1500) Sharp badge; Ice cold (1500) Cool head badge (v1.5.7) |
 | Card faces | Four-colour (150) First steps badge; Jumbo (250) Pass Stiff hands; Vintage (400) Pass Low totals & doubles; Minimal (700) Chart 25% badge; Ivory classic (600) Scholar badge (v1.5.7) |
 | Felt designs | Printed logo (200) 3-day streak; Gold leaf 3:2 (500) Pass Pairs; Velvet (800) Week streak badge |
