@@ -70,9 +70,14 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await p.waitForTimeout(200);
   assert.ok(await ev(() => !SETS[NAV.g] && !!document.querySelector('.ishub')), 'a drill started during the tour');
   await tap('[data-k=welgo]'); await p.waitForTimeout(200);
+  assert.equal(await says(), 'Drag it once more'); assert.equal(await ev(() => NAV.v), 'prac'); await fits();
+  const saved = await ev(() => JSON.stringify([HS, ls('ct_hist')]));
+  await drag('#cchip', u + 7, 0);
   assert.equal(await says(), isNew ? 'This is History' : 'The new History page');
   assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await p.waitForTimeout(500); await fits();
+  assert.ok(await ev(() => document.querySelectorAll('#hlist .hs, #hlist [data-k=hses]').length > 2), 'no example rounds on the tour');
   await tap('[data-k=welgo]'); await p.waitForTimeout(200);
+  assert.equal(await ev(() => NAV.v), 'play');
   for (const [btn, card, h] of [['#scard', '#csheet', 'Pull down the strategy card'], ['#wal', '#psheet', 'Pull down your player card']]) {
     assert.equal(await says(), h); await fits();
     await drag(btn, 0, 170);
@@ -85,6 +90,7 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   assert.equal(await ev(() => NAV.v), 'play');
   await tap('[data-k=welend]'); await p.waitForTimeout(700);
   assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay,#wring,#wgho,#wback,#wblk').length), 0);
+  assert.deepEqual(await ev(() => [HX, JSON.stringify([HS, ls('ct_hist')])]), [null, saved], 'the examples reached the real history');
 }
 
 for (const size of SIZES) test(`returning player, ${size.join('x')}: the whole tour, then never again`, {timeout: 60000}, () => app(size, OLD, async a => {

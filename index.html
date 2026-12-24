@@ -1309,12 +1309,13 @@ function welShow(){WEL=1;WELN=!ls('ct_intro');var c=function(k,i){return'<div cl
   xmod('<div class="stage"><div class="sign"><small>'+(WELN?'Welcome to':'Grand reopening')+'</small>Casino Trainer'+(WELN?'':' v2')+'</div>'+fm('proud',128)+'</div><div class="wab">'+R.map(function(x){return'<div class="wr"><span>'+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join('')+'<div class="row2"><button class="btn" data-k="welskip">Skip</button><button class="btn pri" data-k="welgo" data-v="0">Show me</button></div></div>');$('xmod').classList.add('inv')}
 var WST=[{el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag the chip',p:'Slide it across to Practice.'},
   {el:function(){return document.querySelector('.ishub .drl')},h:'The new Practice page',n:'This is Practice',p:'Tap any drill to start. Right answers earn chips for your pot.'},
-  {pg:'hist',el:function(){return $('hsec')},h:'The new History page',n:'This is History',p:'Every round you play lands here. Over time shows if you\'re improving.'},
-  {el:function(){return $('scard')},to:'translateY(110px)',h:'Pull down the strategy card',p:'It shows the right move for any hand.',c:function(){return CSC}},
-  {el:function(){return $('wal')},to:'translateY(110px)',h:'Pull down your player card',p:'Your streak, badges, shop and settings.',c:function(){return PSC}}];
+  {pg:'prac',go:'hist',el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag it once more',p:'Slide it across to History.'},
+  {pg:'hist',el:function(){return innerHeight<350?$('hsec'):document.querySelector('#histbody .hscard')},h:'The new History page',n:'This is History',p:'Every round you play lands here. These ones are examples.'},
+  {pg:'play',el:function(){return $('scard')},to:'translateY(110px)',h:'Pull down the strategy card',p:'It shows the right move for any hand.',c:function(){return CSC}},
+  {pg:'play',el:function(){return $('wal')},to:'translateY(110px)',h:'Pull down your player card',p:'Your streak, badges, shop and settings.',c:function(){return PSC}}];
 function welClear(){WT.forEach(function(x){x.remove()});WT=[]}
 function welAdd(h){document.body.insertAdjacentHTML('beforeend',h);var e=document.body.lastElementChild;WT.push(e);return e}
-function welStep(i){welClear();$('xmod').hidden=true;WEL=2;var pg=!i||!WST[i]?'play':WST[i].pg;if(pg&&NAV.v!==pg){NAV.v=pg;show()}
+function welStep(i){welClear();$('xmod').hidden=true;WEL=2;HX=HX||hDemo();var pg=!i||!WST[i]?'play':WST[i].pg;if(pg&&NAV.v!==pg){NAV.v=pg;show()}
   if(i>=WST.length){xmod('<div class="xh">'+(WELN?"That's the tour":"You've got it")+'</div><p>'+(WELN?'Now a quick warm-up: 10 hands and 3 payouts.':'Your table is ready.')+'</p><button class="btn pri" data-k="welend" style="width:100%">'+(WELN?'Start warm-up':"Let's play")+'</button>');return}
   var s=WST[i],el=s.el(),k=s.c&&s.c(),was=false;if(!el||!el.offsetWidth){welStep(i+1);return}
   var D=welAdd('<div id="wdim"></div>'),B=s.to?null:welAdd('<div id="wblk"></div>'),R=welAdd('<div id="wring"></div>'),H=s.to?welAdd('<div id="wgho" style="--to:'+s.to+'"></div>'):null,P=k?welAdd('<div id="wback" hidden>Now push it back up</div>'):null,
@@ -1323,16 +1324,16 @@ function welStep(i){welClear();$('xmod').hidden=true;WEL=2;var pg=!i||!WST[i]?'p
   D.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+[[x,y],[X,y],[X,Y],[x,Y],[x,y]].map(function(a){return a[0]+'px '+a[1]+'px'}).join()+')';
   R.style.cssText='left:'+x+'px;top:'+y+'px;width:'+(X-x)+'px;height:'+(Y-y)+'px';
   if(H){var q=(s.at?s.at():el).getBoundingClientRect();H.style.left=(q.left+q.width/2-19)+'px';H.style.top=(q.top+q.height/2-(k?8:19))+'px'}
-  var z=+getComputedStyle(S).zoom||1;if(B&&x>200){S.style.left=(x/2/z)+'px';S.style.width='min(350px,'+((x-16)/z)+'px)';S.style.top='50%';S.style.transform='translate(-50%,-50%)'}else if(y>S.offsetHeight*z+26){S.style.bottom=((innerHeight-y+18)/z)+'px'}else{S.style.top=((Y+(innerHeight<500?18:90))/z)+'px'}
-  if(!B){(function t(){if(!D.isConnected){return}var mv=k?k.y<.98:CP>.02,end;
-    if(k){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(k.y<.02){was=true}P.hidden=!was||k.y>.5;end=was&&k.y>=1}else{H.style.visibility=mv?'hidden':'';end=NAV.v==='prac'&&CP===1}
+  var z=+getComputedStyle(S).zoom||1;if(B&&x>200){S.style.left=(x/2/z)+'px';S.style.width='min(350px,'+((x-16)/z)+'px)';S.style.top='50%';S.style.transform='translate(-50%,-50%)'}else if(y>S.offsetHeight*z+26){S.style.bottom=((innerHeight-y+18)/z)+'px'}else{S.style.top=(Math.min(Y+(B||innerHeight<500?18:90),innerHeight-S.offsetHeight*z-8)/z)+'px'}
+  if(!B){(function t(){if(!D.isConnected){return}var g=s.go?2:1,mv=k?k.y<.98:CP>g-.98,end;
+    if(k){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(k.y<.02){was=true}P.hidden=!was||k.y>.5;end=was&&k.y>=1}else{H.style.visibility=mv?'hidden':'';end=NAV.v===(s.go||'prac')&&CP===g}
     if(end){haptic('good');setTimeout(function(){if(D.isConnected){welStep(i+1)}},k?120:400);return}requestAnimationFrame(t)})()}}
 /* a finger that starts in the gap keeps going over the dimmed part */
 addEventListener('pointerdown',function(e){if(WEL===2&&$('wdim')&&!e.target.closest('#wdim')){$('wdim').classList.add('off')}},true);
 ['pointerup','pointercancel'].forEach(function(n){addEventListener(n,function(){if($('wdim')){$('wdim').classList.remove('off')}},true)});
 document.addEventListener('click',function(e){if(WEL===2&&e.target.closest('.hcard [data-k]')){e.stopImmediatePropagation();e.preventDefault()}},true);/* the cards only open and close on the tour */
 addEventListener('resize',function(){setTimeout(function(){if(WEL===2&&$('wdim')){welStep(+$('wdim').dataset.i)}},150)});
-function welEnd(skip){welClear();cardsShut();WEL=0;$('xmod').hidden=true;ls('ct_v2',1);ls('ct_intro',1);
+function welEnd(skip){welClear();cardsShut();WEL=0;HX=null;if(NAV.v==='hist'){histRender()}$('xmod').hidden=true;ls('ct_v2',1);ls('ct_intro',1);
   if(WELN&&!skip){if(pnAsk()){introShow('new')}else{warmStart()}return}
   setTimeout(function(){if(WELN){warmAsk()}else if(pnAsk()){introShow('solo')}else{bootRest()}if($('xmod').hidden&&XQ.length){XQ.shift()()}},250)}
 function pnAsk(){return pushOK()&&!ls('ct_pnask')&&Notification.permission==='default'}
@@ -2488,7 +2489,10 @@ function finish(){
 /* play history: every hand and spin in Play for 30 days (HMAX at most), newest first, in ct_hist. Practice and career mode are not saved.
    Hand: ['b',seconds,net,[[cards,bet,result,doubled]],dealer cards,[[move,your hand,dealer up,best move or 0,cost]],side and behind results,insurance net or 0]
    Spin: ['r',seconds,net,number,{bet:stake},half back on zero (1/0),edge cost] */
-var HS=(ls('ct_hist')||[]).filter(function(r){return Array.isArray(r)&&r.length>6&&Number.isFinite(r[1])&&Number.isFinite(r[2])}),HMAX=3000,HGAP=1800,HW=0,HD=null,HO=null,HSEC='rounds';
+var HS=(ls('ct_hist')||[]).filter(function(r){return Array.isArray(r)&&r.length>6&&Number.isFinite(r[1])&&Number.isFinite(r[2])}),HMAX=3000,HGAP=1800,HW=0,HD=null,HO=null,HSEC='rounds',HX=null;
+/* HX: made-up rounds shown on the welcome tour instead of HS. Never saved or counted */
+function hDemo(){var n=Math.floor(Date.now()/1000),o=[];[[0,300,'WLWWP'],[1,4e3,'LWLL'],[2,9e3,'WWLWLW'],[4,2e3,'LLWL'],[5,7e3,'WWPW'],[6,5e3,'LWWLW']].forEach(function(s){s[2].split('').forEach(function(c,i){var t=n-s[0]*86400-s[1]-i*70,v=c==='W'?10:c==='L'?-10:0;
+  o.push(['b',t,v,[['T♣8♦',10,c==='W'?'Win':v?'Lose':'Push',0]],c==='W'?'7♥T♠':v?'T♠9♥':'9♥9♠',[['S','18',c==='P'?9:v>0?7:10,0,0]],'',0],['r',t,v||-10,v>0?32:17,{red:10},0,.14])})});return o}
 function hDay(t){var d=new Date(t*1000);return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
 function hDate(n){return new Date(n*86400000)}
 function hTime(t){return new Date(t*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
@@ -2507,7 +2511,7 @@ function histBj(y,dbj,net){
     G.log.filter(function(d){return d.a}).map(function(d){return[d.a,d.cards,d.up,d.ok?0:d.bst,Math.round(d.loss*100)/100]}),(G.sideMsg||'').replace(/<[^<>]*>/g,''),ins])}
 function histRl(n,net,ex){hAdd(['r',Math.floor(Date.now()/1000),net,n,Object.assign({},RB),SET.partage?1:0,Math.round(ex*100)/100])}
 /* sessions: a new one starts after a 30-minute gap or at midnight. Each is {id,day,r:[rounds, newest first]}; id is the time of its first round */
-function hSes(){var out=[],cur=null,last=0;HS.forEach(function(r){var d=hDay(r[1]);if(!cur||cur.day!==d||last-r[1]>HGAP){cur={day:d,r:[]};out.push(cur)}cur.r.push(r);cur.id=r[1];last=r[1]});return out}
+function hSes(){var out=[],cur=null,last=0;(HX||HS).forEach(function(r){var d=hDay(r[1]);if(!cur||cur.day!==d||last-r[1]>HGAP){cur={day:d,r:[]};out.push(cur)}cur.r.push(r);cur.id=r[1];last=r[1]});return out}
 function hPick(){var g=NAV.g==='bj'?'b':'r',lo=today()-29;return hSes().filter(function(s){return s.day>=lo}).map(function(s){return{id:s.id,day:s.day,r:s.r.filter(function(r){return r[0]===g})}}).filter(function(s){return s.r.length})}
 function hCount(a){var h=a.filter(function(r){return r[0]==='b'}).length,s=a.length-h,o=[];if(h){o.push(h+' hand'+(h>1?'s':''))}if(s){o.push(s+' spin'+(s>1?'s':''))}return o.join(', ')||'No rounds'}
 function hBad(r){return r[0]==='b'&&SET.level!=='clean'?r[5].filter(function(m){return m[3]}):[]}
