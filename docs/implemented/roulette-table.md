@@ -7,7 +7,7 @@ Shipped: v0.1.0, refined through v1.5.1.
 - European single zero, half back on zero for even-money bets by default.
 - The layout fills the page inside a felt border (v0.2.0).
 - Tap a number for a straight bet; long-press for the bet ring: slide to Split, Street, Corner or Six line and let go. Split then asks for the neighbouring number. Short taps go back to straight bets (v1.1.0).
-- Drop the ball (Lab setting): the ball keeps its speed until you tap; an early tap still drops it (v1.1.2). Smoother landing since v0.5.0.
+- Drop the ball (a Feel setting): the ball keeps its speed until you tap; an early tap still drops it (v1.1.2). Smoother landing since v0.5.0.
 - Spin button greys out until the bets are valid (v1.0.1). Longer spin history once the coach switch moved to the header (v1.1.0).
 - Minimums £2 a number, £10 outside.
 - Your bets stay on the layout after a spin: Spin plays them again, Undo and Clear take them back (v1.5.1).

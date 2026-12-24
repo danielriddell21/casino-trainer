@@ -66,8 +66,11 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await tap('#wal'); assert.equal(await open(), 'PSC');
   await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling inside keeps it open');
   assert.ok(await ev(() => $('profbody').scrollTop > 50));
-  await tap('[data-k=open]'); await drag(300, 500, 120, 500); assert.equal(await ev(() => STAB), 'coach');
-  await drag(8, 500, 260, 500); assert.ok(await ev(() => $('sheet').hidden)); assert.equal(await open(), 'PSC', 'Settings closes back to the card');
+  await tap('[data-k=open]', 700); assert.ok(await ev(() => PBACK), 'the card turns over to Settings');
+  await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling the settings keeps it open'); assert.ok(await ev(() => $('profbody').scrollTop > 50));
+  await drag(300, 500, 120, 500); assert.equal(await at(), 'bj play', 'sideways on the settings does nothing'); assert.ok(await ev(() => PBACK));
+  await tap('[data-k=setrow][data-v=bots]', 200); const [nx, ny] = await mid('[data-v="s_nb|2"]'); await drag(nx, ny, nx + 42, ny); assert.equal(await ev(() => SET.nbots), 3, 'the player count slides');
+  await tap('[data-k=setback]', 700); assert.ok(await ev(() => !PBACK)); assert.equal(await open(), 'PSC', 'Settings turns back to the player card');
   await tap('#psshop'); assert.ok(await ev(() => !$('shop').hidden));
   await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), '', 'the shop is a page: Escape goes back to the table');
   await tap('#wal');
@@ -282,7 +285,7 @@ test('swiping is switched on once, and can be turned off', async () => {
   await drag(60, 705, 200, 705); assert.equal(await at(), 'bj prac', 'the chip is a slider, so it always drags');
   await drag(200, 705, 225, 705, {steps: 3, wait: 900}); assert.equal(await at(), 'bj hist', 'a flick moves one page');
   await tap('#scard'); await drag(200, 400, 200, 200); assert.equal(await ev(() => CSC.y), 1, 'the cards always pull');
-  await tap('#wal'); await tap('[data-k=open]'); await tap('[data-k=stab][data-v=feel]'); await tap('#spbody [data-v*=s_swp]');
+  await tap('#wal'); await tap('[data-k=open]', 700); await tap('[data-k=setjump][data-v=feel]', 900); await tap('#profbody [data-v*=s_swp]');
   assert.equal(await ev(() => ls('ct_set').swipe), 'on', 'the switch is in Feel');
   await done();
 });
