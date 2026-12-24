@@ -339,10 +339,15 @@ test('a drag that is cut short, flicked or lost never leaves a slider stuck', as
   await done();
 });
 
+// both cards hang from the casino chip, which must cover their tops: no top corner may show
+const bare = () => { const h = $('hold').getBoundingClientRect(), z = h.width / 240, cx = h.left + h.width / 2, cy = h.top + h.height / 2;
+  return ['wal', 'scard'].flatMap(i => { const e = $(i), r = e.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(e).transform), x = e.offsetWidth / 2, y = -e.offsetHeight / 2;
+    return [-x, x].map(q => Math.hypot((r.left + r.right) / 2 + (m.a * q + m.c * y) * z - cx, (r.top + r.bottom) / 2 + (m.b * q + m.d * y) * z - cy) / z).map((d, k) => [i + (k ? ' right' : ' left'), Math.round(d), Math.round(r.top)]); }).filter(c => c[1] > 119 && c[2] > 0); };
+
 test('in the Home Screen app the two cards sit under the status bar at their usual size', async () => {
   for (const [w, h, top] of [[393, 852, 59], [375, 667, 20]]) {
-    const {p, ev, tap, done} = await phone({ct_v2: 1}, [w, h]);
-    const box = () => ev(() => ['wal', 'scard'].map(i => { const r = $(i).getBoundingClientRect(); return [Math.max(0, r.top), r.bottom, r.bottom - Math.max(0, r.top)]; }));
+    const {p, ev, tap, drag, done} = await phone({ct_v2: 1}, [w, h]);
+    const box = () => ev(() => [['wal', 'walt'], ['scard', 'scard .mini']].map(([i, q]) => { const r = $(i).getBoundingClientRect(); return [document.querySelector('#' + q).getBoundingClientRect().top, r.bottom, r.height]; }));
     const plain = await box(), cdp = await p.context().newCDPSession(p);
     await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {top, topMax: top, bottom: 34, bottomMax: 34, left: 0, leftMax: 0, right: 0, rightMax: 0}});
     await p.waitForTimeout(300);
@@ -351,6 +356,13 @@ test('in the Home Screen app the two cards sit under the status bar at their usu
       assert.ok(tall <= plain[i][2] + 4, `${w}: card ${i} is stretched (${tall}, was ${plain[i][2]})`);
       assert.ok(Math.abs(b - plain[i][1] - top) < 3, `${w}: card ${i} moved`);
     });
+    assert.deepEqual(await ev(bare), [], `${w}: a card's top shows`);
+    // the chip is a handle too: a tap or a pull on it moves the nearer card
+    for (const [x, sheet] of [[70, 'psheet'], [120, 'psheet']]) {
+      const [cx, cy] = await ev(q => { const r = $('hold').getBoundingClientRect(); return [r.left + q, r.top + r.height / 2 + Math.sqrt(119 ** 2 - (q - 120) ** 2) - 9]; }, x), on = () => ev(i => !$(i).inert, sheet);
+      await drag(cx, cy, cx, cy + 180); await p.waitForTimeout(500); assert.ok(await on(), `${w}: pulling the chip at ${x}`); await ev(() => cardsShut()); await p.waitForTimeout(400);
+      await p.touchscreen.tap(cx, cy); await p.waitForTimeout(500); assert.ok(await on(), `${w}: tapping the chip at ${x}`); await ev(() => cardsShut()); await p.waitForTimeout(800);
+    }
     await tap('#scard', 800); assert.ok(await ev(t => $('csbody').getBoundingClientRect().top >= t, top), 'the open card starts under the status bar');
     assert.ok(await ev(() => $('csheet').getBoundingClientRect().bottom <= innerHeight));
     await done();
@@ -377,11 +389,11 @@ test('landscape: History has a side menu that slides up and down, beside content
   await done();
 });
 
-test('landscape: the two cards keep clear of the top edge and open with a pull down, a pull left or a tap', async () => {
+test('landscape: the two cards hang low from the chip and open with a pull down, a pull left or a tap', async () => {
   for (const size of [[852, 393], [667, 375], [568, 320]]) {
     const {drag, tap, mid, ev, p, done} = await phone({ct_v2: 1}, size);
     const b = await ev(() => ['wal', 'scard'].map(i => $(i).getBoundingClientRect().top).concat(document.querySelector('.stats:not([hidden]) b, .stat b')?.getBoundingClientRect().top || 99, $('scard').getBoundingClientRect().bottom, $('wal').getBoundingClientRect().left - document.querySelector('.nav').getBoundingClientRect().right));
-    assert.ok(b[0] > 4 && b[1] > 4, 'whole cards, off the edge: ' + b); assert.ok(b[4] > 0, size + ': the player card is clear of the tabs: ' + b);
+    assert.deepEqual(await ev(bare), [], size + ': a card\'s top shows'); assert.ok(b[3] > 55, 'low enough to pull clear of the edge: ' + b); assert.ok(b[4] > 0, size + ': the player card is clear of the tabs: ' + b);
     for (const [card, sheet] of [['#scard', 'csheet'], ['#wal', 'psheet']]) {
       const [x, y] = await mid(card), open = () => ev(s => getComputedStyle($(s)).visibility === 'visible' && !$(s).inert, sheet), shut = () => ev(() => cardsShut());
       for (const how of ['down', 'left', 'tap']) {

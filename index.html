@@ -154,6 +154,7 @@ body.ptwait #qopts .kpd{grid-template-columns:1fr 1fr;gap:10px}body.ptwait #qopt
 <div class="top">
   <div class="seg" role="group" aria-label="Game"><button id="g_bj" data-k="game" data-v="bj" aria-pressed="true">♠ Blackjack</button><button id="g_rl" data-k="game" data-v="rl" aria-pressed="false">◎ Roulette</button></div>
   <button class="wal" id="wal" data-k="prof" aria-label="Your player card"><small id="walt">♠ Rookie</small><b id="walv">£200</b></button><button id="scard" data-k="scard" aria-label="Strategy card"><span class="mini"><i class="kH"></i><i class="kH"></i><i class="kS"></i><i class="kD"></i><i class="kH"></i><i class="kS"></i><i class="kS"></i><i class="kD"></i><i class="kH"></i><i class="kD"></i><i class="kS"></i><i class="kS"></i><i class="kH"></i><i class="kH"></i><i class="kD"></i></span>?</button>
+  <svg id="hold" viewBox="-120 -120 240 240" aria-hidden="true"><defs><radialGradient id="holdg" cx=".44" cy=".56" r=".575"><stop stop-color="#a5343b"/><stop offset=".7" stop-color="#7f1f28"/><stop offset="1" stop-color="#571119"/></radialGradient></defs><circle r="120" fill="url(#holdg)"/><path fill="#efe6d2" d="M117.8 16.6A119 119 0 0 1 110.5 44.1L95.7 38.2A103 103 0 0 0 102.0 14.3ZM93.8 73.3A119 119 0 0 1 73.7 93.5L63.8 80.9A103 103 0 0 0 81.2 63.4ZM44.6 110.3A119 119 0 0 1 17.1 117.8L14.8 101.9A103 103 0 0 0 38.6 95.5ZM-16.6 117.8A119 119 0 0 1 -44.1 110.5L-38.2 95.7A103 103 0 0 0 -14.3 102.0ZM-73.3 93.8A119 119 0 0 1 -93.5 73.7L-80.9 63.8A103 103 0 0 0 -63.4 81.2ZM-110.3 44.6A119 119 0 0 1 -117.8 17.1L-101.9 14.8A103 103 0 0 0 -95.5 38.6Z"/><circle r="119.2" fill="none" stroke="#ffb9ad" stroke-opacity=".55" stroke-width="1.2"/><circle r="102" fill="#6d1a22" stroke="#000" stroke-opacity=".4" stroke-width="2.4"/><circle r="100" fill="none" stroke="#e2bd6a" stroke-width="1.2"/><g fill="#e2bd6a" font-family="Georgia,serif" font-size="14" text-anchor="middle"><text y="94">♠</text><text y="94" transform="rotate(45)">♥</text><text y="94" transform="rotate(-45)">♦</text></g></svg>
 </div>
 
 <section id="s_bp" class="panel">
@@ -740,13 +741,15 @@ body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=p
 /* the two cards */
 .top{overflow:visible}
 .top .seg button{padding:8px 0;font-size:13px;letter-spacing:-.02em}
-#wal{position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;--in:min(14px,env(safe-area-inset-top));margin:calc(var(--in) - 22px) 0 -6px auto;padding:calc(24px - var(--in)) 8px 6px;width:92px;border:0;border-radius:min(10px,var(--in)) min(10px,var(--in)) 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(-1deg);cursor:pointer}
+#wal{position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;z-index:1;margin:-14px 0 -11px auto;padding:32px 8px 6px;width:92px;border:0;border-radius:0 0 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(3deg);cursor:pointer}
 #wal small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
-#wal.bump,#wal.win{transform:rotate(-1deg) scale(1.08)}#wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
-#scard{position:relative;flex:none;align-self:stretch;width:42px;--in:min(14px,env(safe-area-inset-top));margin:calc(var(--in) - 22px) 2px -10px 0;border:0;border-radius:min(7px,var(--in)) min(7px,var(--in)) 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(3deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0 0 6px;font-weight:900;font-size:19px;line-height:1;touch-action:none;cursor:pointer;z-index:2;transition:opacity .15s}
+#wal.bump,#wal.win{transform:rotate(3deg) scale(1.08)}#wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
+#scard{position:relative;flex:none;align-self:stretch;width:42px;margin:-19px 2px -2px 0;border:0;border-radius:0 0 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(-5deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0 0 4px;font-weight:900;font-size:17px;line-height:1;touch-action:none;cursor:pointer;z-index:2;transition:opacity .15s}
 #scard .mini{display:grid;grid-template-columns:repeat(5,5px);gap:1px}#scard .mini i{height:4px}
 .kH{background:#8fcf9d}.kS{background:#ee8f82}.kD{background:#f2cf66}
-#scard::after,#wal::after{content:'';position:absolute;inset:0 -4px -10px -4px;border-radius:8px}#scard::after{right:-10px}
+#scard::after,#wal::after{content:'';position:absolute;inset:0 -4px -2px -4px;border-radius:8px}#scard::after{right:-10px;bottom:-9px}@media (orientation:portrait){body:has(#hist[hidden]) #scard::after{bottom:-19px}}
+/* the casino chip both cards hang from: it hides their tops, and a touch on it goes to the nearer card */
+#hold{position:absolute;z-index:6;width:240px;height:240px;right:-34px;top:calc(env(safe-area-inset-top) - 222px);border-radius:50%;box-shadow:0 6px 9px rgba(0,0,0,.65),0 3px 0 -1px #3a0a10;pointer-events:none;touch-action:none}#hold circle{pointer-events:auto;cursor:pointer}
 #cdim{position:fixed;inset:0;z-index:44;background:#000;opacity:0;pointer-events:none}
 #hang{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none}.hcard{pointer-events:auto}
 #csheet{position:absolute;top:-30px;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));padding:calc(44px + env(safe-area-inset-top)) 14px 8px;border-radius:0 0 18px 18px;background:#fffdf6;color:#1b1b1b;box-shadow:0 18px 50px rgba(0,0,0,.6);touch-action:none;transform-origin:100% 0;visibility:hidden;max-height:calc(100dvh / var(--zt,1) + 10px);overflow:hidden;--ink:#1b1b1b;--mut:#666;--line:#d9d2be;--f2:#fffdf6}
@@ -884,7 +887,7 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 #s_bp:not([hidden]),#s_rp:not([hidden]),#s_bd:not([hidden]),#s_rq:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) var(--r);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 10px}
 #s_bp .two,#s_rp .two,#s_rp .two>div,#s_rp .two>div:last-child,#s_bd .two,#s_rq .two,#s_bp .two>div:last-child,#s_bp .ctl{display:contents}
 #s_bp .two>div:first-child,#s_rp .laywrap{grid-column:1;grid-row:1/4;min-height:0}
-#s_bp .sbar,#s_rp .sbar{grid-column:2;grid-row:1;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+#s_bp .sbar,#s_rp .sbar{grid-column:2;grid-row:1;grid-template-columns:1fr 1fr;gap:6px;margin:0;padding-top:16px}
 .sbar div{white-space:nowrap}.sbar div:nth-child(3){grid-column:1/-1}
 #s_bp #tbl{display:grid;grid-template-columns:1fr minmax(0,1.4fr) 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:8px;align-items:center}
 #s_bp:has(.bchips) #tbl,#s_rp .laywrap{padding-bottom:64px}
@@ -919,8 +922,8 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 @media (max-width:760px){.nav button{padding:0 9px;font-size:12.5px;gap:4px}.seg{max-width:180px}#s_bp .bchips .note>b+br+span{display:none}#s_rp .rbar .t{font-size:0}#s_rp .rbar .t::before{content:'On table ';font-size:13px}#s_rp .rbar .t b{font-size:13px}#s_rp .rbar .t b::after{content:none}}
 .nav{width:292px;padding:3px;margin-left:-4px}.nav>div{height:32px}.nav>div>button{height:32px;font-size:12.5px;padding:0;gap:4px;background:none!important}.nav svg{width:18px;height:18px}
 #cbar{top:0;height:32px}#cchip{left:1px;top:1px;width:30px;height:30px}#cedge{border-width:4px}#cchip svg{inset:7px;width:16px;height:16px}#cbar b{left:36px;line-height:32px;font-size:13.5px}
-/* clear of the top edge, where a pull down belongs to iOS (Control Centre), with a longer reach below */
-#wal{margin:3px 0 -14px auto;padding-top:7px;border-radius:10px}#scard{margin:2px 2px -10px 0;padding-top:5px;padding-bottom:2px;height:50px;box-sizing:border-box;border-radius:7px}#wal::after,#scard::after{bottom:-20px}@media (max-width:600px){#wal{width:58px;padding-inline:5px}#wal small{display:none}}
+/* the cards hang low, clear of the top edge, where a pull down belongs to iOS (Control Centre) */
+.top{position:relative;z-index:20}#hold{right:-42px;top:-214px}#wal,#scard{align-self:flex-start}#wal{margin:-1px 0 -39px auto;padding-top:32px}#scard{margin:-7px 2px -19px 0;height:68px;box-sizing:border-box}@media (max-width:600px){#wal{width:58px;padding-inline:5px}#wal small{display:none}}
 #csheet{padding-top:38px}#csheet .ch td{padding:0!important;font-size:11px}#csheet p{margin-bottom:5px}#csmode .cs{margin-top:5px}#csmode .cs button{padding:6px 2px;font-size:12.5px}.cpull{margin:6px auto 0}#rpay td{padding:3px 4px;font-size:13px}#csheet .pls{margin-bottom:4px}#csheet .pls button{padding:5px}
 /* what is a sheet from the bottom edge in portrait is a floating box here */
 .sheet{align-items:center;padding:10px}.sh{max-width:420px;max-height:100%;border-radius:18px;padding-bottom:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);box-sizing:border-box}#hround .sh{padding-bottom:14px}#hround .hsv{flex-direction:row;justify-content:space-evenly;align-items:center;min-height:0;padding:8px}
@@ -1164,7 +1167,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.0.1';
+var APPV='2.0.2';
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
@@ -1266,7 +1269,7 @@ function tabSwipe(el,target,list,get,set,ok){addSwipe(el,{axis:'x',ok:ok,
   end:function(d){var a=list(),j=a.indexOf(get())+(d<0?1:-1);if(Math.abs(d)<60||j<0||j>=a.length){snapBack(target());return}swapAnim(target,d<0?1:-1,function(){set(a[j])});haptic('tap')}})}
 function initSwipes(){
   ['section.panel','#hist','.tdrop'].forEach(function(q){document.querySelectorAll(q).forEach(pageSwipe)});
-  addSwipe(document.querySelector('.top'),{axis:'x',ok:function(e){return!RSPIN&&PGT<0&&!e.target.closest('#wal,#scard')},
+  addSwipe(document.querySelector('.top'),{axis:'x',ok:function(e){return!RSPIN&&PGT<0&&!e.target.closest('#wal,#scard,#hold')},
     move:function(d){var bj=NAV.g==='bj',can=bj?d>0:d<0,p=d/(document.querySelector('.seg').offsetWidth/2);segDraw(bj?Math.max(-.04,Math.min(1,p)):Math.min(1.04,Math.max(0,1+p)),true);follow(pgEl(),-d*.6,can)},
     end:function(d){var to=d>45&&NAV.g==='bj'?'rl':d<-45&&NAV.g==='rl'?'bj':null;segDraw((to||NAV.g)==='rl'?1:0);if(!to){snapBack(pgEl());return}haptic('tap');swapAnim(pgEl,to==='rl'?1:-1,function(){gameGo(to)})}});
   var csPg=function(){return $(NAV.g==='bj'?'chart':RCSEC==='pay'?'rpay':'rplan')};
@@ -3176,7 +3179,7 @@ function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
     (function f(n){var k=Math.max(0,Math.min(1,(n-s)/d)),e=1-Math.pow(1-k,3);c.draw(a+(t-a)*e,t?0:-2.4*Math.sin(Math.PI*k)*k*Math.min(1,a*2));if(k<1){c.raf=requestAnimationFrame(f)}})(s)};
   c.open=function(){CARDS.forEach(function(o){if(o!==c&&o.y<1){o.to(1)}});c.at=Date.now();fill();c.to(0)};
   function start(o){return function(e){if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button)||(!o&&!grab(e))){return}m={id:e.pointerId,o:o,y:e.clientY,x:e.clientX,ly:e.clientY,t:e.timeStamp,mv:false,a:o?1:0};cancelAnimationFrame(c.raf)}}
-  btn.addEventListener('pointerdown',start(true));sheet.addEventListener('pointerdown',start(false));
+  btn.addEventListener('pointerdown',start(true));$('hold').addEventListener('pointerdown',function(e){if((e.clientX>$('scard').getBoundingClientRect().left)===(btn.id==='scard')){start(true)(e)}});sheet.addEventListener('pointerdown',start(false));
   addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}m.ly=e.clientY;var d=pull(e.clientX,e.clientY,m);if(!m.mv){if(document.querySelector('.cs.drag')||PSWP||Math.abs(d)<8||Math.abs(e.clientX-m.x)>Math.abs(d)+1){return}m.mv=true;if(m.o){fill()}}
     var y=m.a-d/sheet.offsetHeight;c.draw(y<0?y*.12:Math.min(1,y))});
   function up(e){if(!m||e.pointerId!==m.id){return}var q=m;m=null;if(!q.mv){if(q.o&&e.type!=='pointercancel'&&Math.abs(e.clientX-q.x)<12){c.open()}else if(!q.o){c.to(0)}return}SWIPED=Date.now();var ok=e.type==='pointerup',d=ok?pull(e.clientX,e.clientY,q):q.ly-q.y,f=ok&&Math.abs(d)/Math.max(1,e.timeStamp-q.t)>.4;

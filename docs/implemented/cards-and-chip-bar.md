@@ -7,7 +7,9 @@ Shipped: v2.0.0.
 ![Which swipe works where](../images/swipe-map.png)
 
 - The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and it swings in at an angle. Swipe up, tap outside or press Escape to put it back.
-- Closed, the cards sit just under the iPhone's status bar at their usual size (v2.0.1; in 2.0.0 the status bar's height was added to them). In landscape they sit whole, clear of the top edge, and a pull to the left opens them as well: a pull down that starts at the top edge opens Control Centre, which a web page can't stop.
+- Closed, both cards hang from a big casino chip that drops in from the corner (`#hold`, v2.0.2). It hides their tops, so they never look stretched or cut off, whatever the height of the status bar. The player card hangs a little lower than the strategy card on purpose. The chip stays still, and tapping or pulling it moves the nearer card.
+- In landscape a pull to the left opens the cards as well: a pull down that starts at the top edge opens Control Centre, which a web page can't stop.
+- The cards' touch areas reach a little past what shows, but never over the controls below (in History, Rounds / Over time).
 - A drag that is cut short or lost (a call, Control Centre, a finger off the edge) settles where it got to, and the next touch always starts afresh.
 - Strategy card: the chart with its key, roulette payouts and bet plan, play mode and hint detail. Mid-hand it marks your square.
 - Player card: see [player-card.md](player-card.md). Swipe it sideways to turn it over to Settings and back. With the streak, badges or trophies open, swipe right to go back to its front.
@@ -19,4 +21,4 @@ Shipped: v2.0.0.
 
 ## Options considered
 
-For the guide button: the floor manager's face, a brass plaque on the table, tapping your score, and a chip that fans out. For the bar: a playing card standing up, line icons and a brass plate.
+For what the cards hang from (v2.0.2): a wallet, a wooden table rail, a fade, a brass slot, a brass clip and a velvet rope. For the guide button: the floor manager's face, a brass plaque on the table, tapping your score, and a chip that fans out. For the bar: a playing card standing up, line icons and a brass plate.
