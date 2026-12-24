@@ -5,7 +5,7 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 ![Everything in the shop](../images/shop-items.png)
 
 - Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, coin skins. Nothing changes odds or payouts.
-- Coin skins change the finish (Silver brighter, Rose warmer, Ancient worn), not the coin's colour (v1.2.1).
+- Coin skins change the finish (Silver brighter, Rose warmer, Ancient worn), not the coin's colour (v1.2.1). The shop shows the same 25p, 50p, £1 and £2 coins as Practice, with the skin as a tint (`shCoin`, v2.0.3).
 - Items and prices are in `SHOPI`.
 - Floor managers (v1.3.0) are under You: they unlock through lesson units, streaks and badges before they can be bought; see `floor-manager.md`. Locked managers never go on sale.
 - Flash sales: once a session has warmed up (15 Practice answers or Play hands and 5 minutes), a 35% chance of one unowned item 30%, 40% or 50% off for 1 to 3 hours (`saleMaybe`). Uncollected coins expire after 7 days (`coinExpire`).

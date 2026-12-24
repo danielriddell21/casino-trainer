@@ -156,6 +156,25 @@ test.describe('shop', {concurrency: 4}, () => {
     }
   });
 
+  test('coins in the shop are the ones from Practice, tinted by the coin style', async () => {
+    const {p, done} = await open({ct_shop: {own: {'coin.silver': 1}, eq: {coin: 'silver'}}});
+    const look = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => [e.textContent, getComputedStyle(e, '::before').backgroundImage, getComputedStyle(e).filter]), sel);
+    await p.evaluate(() => { ls('ct_coins', []); [.25, .5, 1, 2].forEach(addCoin); });
+    const table = await look('#s_bd .pcoin');
+    assert.equal(table.length, 4);
+    await p.evaluate(() => shOpen('coin.silver'));
+    assert.deepEqual(await look('#shstg .pcoin'), table, 'same coins and tint as the table');
+    assert.equal(new Set(table.map(c => c[1])).size, 3, 'bronze, silver and gold stay apart');
+    for (const id of ['gold', 'rose', 'ancient', 'blackgold']) {
+      await p.evaluate(k => shOpen(k), 'coin.' + id);
+      const c = await look('#shstg .pcoin'), tile = await look(`#shbody [data-v="coin.${id}"] .pcoin`);
+      assert.deepEqual(c.map(x => x[1]), table.map(x => x[1]), id + ' keeps each coin its colour');
+      assert.notEqual(c[0][2], table[0][2], id + ' has its own tint');
+      assert.equal(tile[0][2], c[0][2], id + ' tile matches the window');
+    }
+    assert.deepEqual(await look('#s_bd .pcoin'), table, 'trying on leaves the table alone');
+    await done();
+  });
   test('every ball shows on every wheel, in any pocket', async () => {
     const {p, done} = await open();
     const bad = await p.evaluate(() => {
