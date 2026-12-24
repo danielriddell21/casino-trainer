@@ -64,8 +64,7 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   const {drag, tap, mid, ev, at, p, done} = await phone();
   const open = () => ev(() => ['CSC', 'PSC'].filter(k => window[k].y === 0).join());
   await tap('#wal'); assert.equal(await open(), 'PSC');
-  await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling inside keeps it open');
-  assert.ok(await ev(() => $('profbody').scrollTop > 50));
+  await drag(200, 600, 200, 350); assert.equal(await open(), '', 'the front has nothing to scroll: a swipe up puts it back'); await tap('#wal');
   await tap('[data-k=open]', 700); assert.ok(await ev(() => PBACK), 'the card turns over to Settings');
   await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling the settings keeps it open'); assert.ok(await ev(() => $('profbody').scrollTop > 50));
   await drag(300, 500, 120, 500); assert.equal(await at(), 'bj play', 'sideways on the settings does nothing'); assert.ok(await ev(() => PBACK));

@@ -4,7 +4,7 @@ Shipped: v2.0.0.
 
 - The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and it swings in at an angle. Swipe up, tap outside or press Escape to put it back.
 - Strategy card: the chart with its key, roulette payouts and bet plan, play mode and hint detail. Mid-hand it marks your square.
-- Player card: the old Profile, in the colour of the frame you equip (House, Silver, Gold, Diamond, Platinum).
+- Player card: see [player-card.md](player-card.md).
 - The cards sit side by side. Overlapped, a thumb hit the wrong one too easily.
 - Chip bar: a casino chip rolls to the page you're on and opens into a gold bar with its name. Red for Play, blue for Practice, green for History. It can be dragged.
 - The game switch slides with your finger, on every page.

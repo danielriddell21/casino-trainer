@@ -6,7 +6,7 @@ Shipped: v1.8.0. A secret story. Code: `career.js`. Tests: `tests/career.mjs`.
 
 ## Getting in
 
-After a blackjack hand, a player with 90% right moves over 200 hands who is £10,000 net up at that moment gets a sealed letter over the table. "Not tonight" keeps it in the profile, where a gold card opens career mode from then on. Nothing mentions it before that.
+After a blackjack hand, a player with 90% right moves over 200 hands who is £10,000 net up at that moment gets a sealed letter over the table. "Not tonight" keeps it on the player card, where a black and gold panel opens career mode from then on. Nothing mentions it before that.
 
 ## Act 1: the player
 
@@ -31,7 +31,7 @@ The Legend offers a job. Four timed shifts: draw to 16, stand on 17, settle thre
 
 ## Rewards
 
-Paid once; replays only earn stars. Each boss gives a badge, a trophy for the profile shelf, themselves as floor manager, a felt design, a card back or chips, and one existing shop item. See the [shop](../images/shop-items.png), [badges](../images/badges.png), [felt designs](../images/felt-designs.png) and [floor managers](../images/floor-managers.png).
+Paid once; replays only earn stars. Each boss gives a badge, a trophy for the shelf on the player card, themselves as floor manager, a felt design, a card back or chips, and one existing shop item. See the [shop](../images/shop-items.png), [badges](../images/badges.png), [felt designs](../images/felt-designs.png) and [floor managers](../images/floor-managers.png).
 
 ## Credits
 

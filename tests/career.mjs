@@ -196,7 +196,7 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
     assert.equal(await p.evaluate(() => WALLET), 2000);
     assert.ok(await p.evaluate(() => window.CAUGHT > 0), 'late chips were spotted');
     await tap(p, '#pop [data-a=exit]');
-    assert.equal(await p.locator('.tsh button').count(), 8, 'eight trophies');
+    assert.equal(await p.locator('.tsh i').count(), 8, 'eight trophies');
     // everything won stays after a reload, and can be worn
     await p.evaluate(() => { Object.assign(SHOP.eq, {fm: 'ruby', fd: 'munro', cb: 'legend', chips: 'ashby', title: 'house', frame: 'marquee'}); ls('ct_shop', SHOP); });
     await reload(p);

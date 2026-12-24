@@ -103,7 +103,7 @@ test('the section names jump and follow the scroll', async () => {
 
 test('the card turns over, and always opens on its front', async () => {
   const {p, ev, open, done} = await settings();
-  const side = () => ev(() => [PBACK, !!document.querySelector('#profbody .cal'), $('psheet').getAttribute('aria-label')]);
+  const side = () => ev(() => [PBACK, !!document.querySelector('#pfront').offsetHeight, $('psheet').getAttribute('aria-label')]);
   assert.deepEqual(await side(), [true, false, 'Settings']);
   await p.keyboard.press('Escape'); assert.deepEqual(await side(), [false, true, 'Player card'], 'Escape turns it back first');
   await p.keyboard.press('Escape'); assert.equal(await ev(() => PSC.y), 1);

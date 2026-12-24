@@ -1,0 +1,114 @@
+// The front of the player card: streak stamps, badges, trophies, career mode staying secret, and every size fitting. Run: node --test tests/card.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const server = http.createServer((q, r) => {
+  const f = {'/': 'index.html', '/career.js': 'career.js'}[q.url];
+  if (!f) { r.writeHead(404).end(); return; }
+  r.writeHead(200, {'content-type': (f.endsWith('js') ? 'text/javascript' : 'text/html') + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f)));
+});
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const browser = await pw.chromium.launch();
+test.after(async () => { await browser.close(); server.close(); server.closeAllConnections(); });
+
+const DAY0 = 864e5, today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / DAY0); };
+const streak = (n, x = {}) => ({last: today(), streak: n, best: Math.max(n, 9), goal: 20, cnt: 12, cd: today(), wu: today(), ask: today(), dw: today(), dbl: 0, ms: {3: 1}, hist: Array.from({length: n}, (_, i) => today() - i), ...x});
+const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: n}, (_, i) => i)});
+const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_day: streak(5), ct_bdg: ['First steps', 'Bankroll', 'Week streak'], ct_set: {anim: 'off'}, ct_shop: {own: {'frame.diamond': 1}, eq: {frame: 'diamond'}}};
+async function open(store = {}, size = [393, 737]) {
+  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
+  const p = await ctx.newPage(), errs = [];
+  p.setDefaultTimeout(5000);
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ...store});
+  await p.goto(`http://127.0.0.1:${server.address().port}/`);
+  if (store.ct_career) await p.waitForFunction(() => window.Career);
+  await p.waitForTimeout(500);
+  await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; document.querySelectorAll('.dtoast').forEach(x => x.remove()); });
+  const wal = async () => { await p.click('#wal'); await p.waitForTimeout(100); };
+  await wal();
+  const text = q => p.locator('#pfront ' + q).innerText();
+  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
+  return {p, wal, text, done};
+}
+
+test.describe('player card', {concurrency: 4}, () => {
+  test('the front shows the pot, title, streak and badges, and each opens on the card', async () => {
+    const {p, wal, text, done} = await open();
+    assert.match(await text('.pch'), /Diamond card/); assert.equal(await text('.pcf b'), '£1,245'); assert.equal(await text('.pcf>span'), 'Rookie');
+    assert.match(await text('[data-v=s]'), /5 days in a row\s*gift in 2 days/);
+    assert.equal(await p.locator('#pfront .stp .on').count(), 5);
+    assert.match(await text('[data-v=p]'), /3 of 30/); assert.equal(await p.locator('#pfront .row .pin.got').count(), 3);
+    await p.click('#pfront [data-v=s]');
+    assert.equal(await p.locator('#pfront .pcg button').count(), 30); assert.match(await text('.pct'), /Day 7: a surprise\s*2 days to go/);
+    await p.click('#pfront [data-k=pcp][data-v="3"]'); assert.match(await text('.pct'), /Day 3: Scratch card/);
+    await p.click('#pfront [data-k=pcp][data-v="2"]'); assert.match(await text('.pct'), /best streak is 9 days/);
+    await p.click('.pcbk'); await p.click('#pfront [data-v=p]');
+    assert.equal(await p.locator('#pfront .pcg button').count(), 30);
+    await p.click('#pfront [aria-label="High roller"]'); assert.match(await text('.pct'), /£1,245\sof\s£5,000/);
+    await p.click('#pfront [aria-label="Bankroll, earned"]'); assert.match(await text('.pct'), /Bankroll ✓/);
+    await p.evaluate(() => cardsShut()); await wal(); assert.equal(await p.locator('.pcf').count(), 1, 'it opens on its front again');
+    await done();
+  });
+
+  test('stamps start a new card after 30 days, and start again after a missed one', async () => {
+    let c = await open({ct_day: streak(34, {ms: {3: 1, 7: 1, 14: 1, 30: 1}})});
+    assert.match(await c.text('[data-v=s]'), /gift in 26 days/);
+    await c.p.click('#pfront [data-v=s]'); assert.equal(await c.p.locator('.pcg button').first().getAttribute('data-v'), '31'); assert.match(await c.text('.pct'), /Day 60: a surprise/); await c.done();
+    c = await open({ct_day: streak(5, {last: today() - 3})});
+    assert.match(await c.text('[data-v=s]'), /Start a streak\s*gift in 3 days/); assert.equal(await c.p.locator('.stp .on').count(), 0); await c.done();
+  });
+
+  test('career mode shows only once unlocked, and never what is still to come', async () => {
+    let c = await open();
+    assert.equal(await c.p.locator('.pcar').count(), 0); assert.doesNotMatch(await c.text('.pfc'), /career|troph/i); await c.done();
+    c = await open({ct_career: career(0)});
+    assert.match(await c.text('.pcar'), /Your invitation/); assert.equal(await c.p.locator('.tsh').count(), 0, 'no empty shelf'); await c.done();
+    c = await open({ct_career: career(2)});
+    assert.equal(await c.p.locator('.tsh i').count(), 2); assert.equal(await c.text('.tsh span'), '?');
+    await c.p.click('.tsh'); assert.match(await c.text('.pct'), /Stage microphone\s*Won from Sonny Mills in Manchester/);
+    await c.p.click('.tcase [data-v="0"]'); assert.match(await c.text('.pct'), /Stick of rock/);
+    assert.doesNotMatch(await c.p.locator('#pfront').innerHTML(), /Thistle brooch|Pocket watch|Ashby/);
+    await c.p.click('.cgc'); await c.p.waitForTimeout(200); assert.equal(await c.p.evaluate(() => PSC.y), 1); await c.done();
+    c = await open({ct_career: career(8)}); assert.equal(await c.p.locator('.tsh i').count(), 8); assert.equal(await c.p.locator('.tsh span').count(), 0); await c.done();
+  });
+
+  test('History marks practice days', async () => {
+    const {p, done} = await open();
+    await p.evaluate(() => { cardsShut(); NAV.v = 'hist'; show(); });
+    assert.equal(await p.locator('#hwks .p').count(), 5); await done();
+  });
+
+  test('nothing scrolls or spills at any size', async () => {
+    const SIZES = [[320, 568], [375, 548], [375, 667], [393, 737], [430, 932], [568, 320], [667, 375], [852, 393], [1180, 820], [1920, 1080]], bad = [];
+    const SHOTS = process.env.SHOTS;
+    await Promise.all(SIZES.map(async size => {
+      for (const [name, n, pot] of [['locked', -1, 1245], ['two', 2, 1245], ['all', 8, 1234567.5]]) {
+        const {p, done} = await open({ct_w: pot, ...(n < 0 ? {} : {ct_career: career(n)})}, size);
+        for (const part of ['', 's', 'p', ...(n > 0 ? ['t'] : [])]) {
+          await p.evaluate(v => { PCS = v; PCP = null; pcDraw(); }, part);
+          const r = await p.evaluate(() => {
+            const F = $('pfront').getBoundingClientRect(), out = [];
+            document.querySelectorAll('#pfront :is(button,.pcf b,.pcf>span,.pct p,.pcar,.pcbar,.nx,.pch b)').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < F.left - 1 || b.right > F.right + 1 || b.top < F.top - 1 || b.bottom > F.bottom + 1)) out.push('out:' + e.className + e.tagName); });
+            const K = [...document.querySelectorAll('#pfront :is(.pch,.pcf b,.pcar,.pbx,.pcg,.tcase,.pct)')].map(e => [e.className || e.tagName, e.getBoundingClientRect()]);
+            K.forEach(([a, x], i) => K.slice(i + 1).forEach(([c, y]) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(a + ' over ' + c); }));
+            return [...new Set(out)];
+          });
+          if (r.length) bad.push([size.join('x'), name, part || 'front', ...r].join(' '));
+          if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${part || 'front'}.png`});
+        }
+        await done();
+      }
+    }));
+    assert.deepEqual(bad, []);
+  });
+});
