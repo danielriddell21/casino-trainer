@@ -2,11 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {execSync} from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 let pw;
-try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const url = f => new URL('../' + f, import.meta.url).href;
 
 test('chip sets, edges and the £2 colour', async () => {
