@@ -133,6 +133,9 @@ test('the week bar in Rounds turns by itself', async () => {
   const y = (await mid('#hwks'))[1];
   for (let w = -1; w >= -4; w--) { await drag(100, y, 310, y); await p.waitForTimeout(700); assert.equal(await ev(() => HW), Math.max(-3, w)); assert.equal(await at(), 'bj hist'); }
   await drag(310, y, 100, y); await p.waitForTimeout(700); assert.equal(await ev(() => HW), -2);
+  const hy = (await mid('#hwkh'))[1];
+  await drag(310, hy, 180, hy); await p.waitForTimeout(700); assert.equal(await ev(() => HW), -1, 'its heading swipes too');
+  await drag(120, hy, 250, hy); await p.waitForTimeout(700); assert.equal(await ev(() => HW), -2); assert.equal(await at(), 'bj hist');
   await p.setViewportSize({width: 737, height: 393}); await p.waitForTimeout(400); assert.equal(await ev(() => HW), -2, 'turning the phone keeps the week');
   await done();
 });

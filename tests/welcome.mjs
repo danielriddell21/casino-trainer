@@ -59,6 +59,8 @@ const DAY = (() => { const d = new Date(), t = Math.floor((d - d.getTimezoneOffs
 const OLD = {ct_intro: 1, ct_w: 1245, ct_day: DAY};
 const SIZES = [[393, 737], [320, 568], [852, 393], [568, 320], [1366, 1024]];
 
+const NAV_BJ = g => g === 'bj' ? /Smart mix is picked for you/ : /Mixed quiz is picked for you/;
+
 async function tour({p, ev, tap, drag, says, fits}, isNew) {
   await fits();
   await tap('[data-k=welgo]'); await p.waitForTimeout(300);
@@ -66,6 +68,8 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   const u = await ev(() => $('cbar').parentNode.getBoundingClientRect().width / 3.5);
   await drag('#cchip', u + 7, 0);
   assert.equal(await says(), isNew ? 'This is Practice' : 'The new Practice page'); await fits();
+  assert.match(await ev(() => $('wsay').innerText), NAV_BJ(await ev(() => NAV.g)));
+  await tap('[data-k=welgo]'); await p.waitForTimeout(200); assert.equal(await says(), 'Or pick a drill'); await fits();
   const b = await p.locator('.ishub .ptl:visible').first().boundingBox();
   await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await p.waitForTimeout(200);
   assert.ok(await ev(() => !SETS[NAV.g] && !!document.querySelector('.ishub')), 'a drill started during the tour');
@@ -73,16 +77,18 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   assert.equal(await says(), 'Drag it once more'); assert.equal(await ev(() => NAV.v), 'prac'); await fits();
   const saved = await ev(() => JSON.stringify([HS, ls('ct_hist')]));
   await drag('#cchip', u + 7, 0);
-  // History, all done by the player: back a month, open a round, over to Over time, the best day
-  assert.equal(await says(), 'Go back a month'); assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await fits();
-  for (let i = 0; i < 3; i++) { await tap('#hwkh button'); await p.waitForTimeout(650); }
-  await p.waitForTimeout(400); assert.equal(await says(), 'Open a round'); await fits();
-  await tap('#hlist .hst'); await p.waitForTimeout(300); await fits();
-  await tap('#hlist .hsr'); await p.waitForTimeout(300); assert.ok(await p.locator('#wback').isVisible()); await fits();
+  // History, all done by the player: back a week, open a day, tap a hand, over to Over time
+  const word = await ev(() => NAV.g === 'bj' ? 'hand' : 'spin');
+  assert.equal(await says(), 'Go back a week'); assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await fits();
+  if (isNew) await tap('#hwkh button'); else await drag('#hwkh', Math.min(200, await ev(() => innerWidth * .4)), 0); // the arrow or a swipe
+  await p.waitForTimeout(1100); assert.equal(await says(), 'Tap a day'); assert.equal(await ev(() => HW), -1); await fits();
+  await tap('#hlist .hst'); await p.waitForTimeout(700); assert.equal(await says(), 'Now tap a ' + word); await fits();
+  const row = await ev(() => { const a = $('wring').getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; });
+  await p.touchscreen.tap(...row); await p.waitForTimeout(300); assert.ok(await p.locator('#wback').isVisible()); await fits();
   await tap('[data-k=hrx]'); await p.waitForTimeout(700); assert.equal(await says(), 'Slide to Over time'); await fits();
   await drag('#hsec button', await ev(() => $('hsec').offsetWidth / 2), 0);
-  assert.equal(await says(), 'Tap your best day'); assert.equal(await ev(() => HSEC), 'time'); await fits();
-  await tap('.hsx button'); await p.waitForTimeout(800); assert.equal(await ev(() => HSEC + NAV.v), 'roundshist');
+  assert.equal(await says(), 'Your last 30 days'); assert.equal(await ev(() => HSEC + NAV.v), 'timehist'); await fits();
+  await tap('[data-k=welgo]'); await p.waitForTimeout(300);
   for (const [btn, card, h] of [['#scard', '#csheet', 'Pull down the strategy card'], ['#wal', '#psheet', 'Pull down your player card']]) {
     assert.equal(await says(), h); await fits();
     await drag(btn, 0, 170);
@@ -118,8 +124,8 @@ test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app(
 }));
 
 test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
-  for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
-    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 3 ? 'prac' : 'hist'; if (i === 6) HSEC = 'time'; HX = hDemo(); show(); } welStep(i); }, step);
+  for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
+    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8) HSEC = 'time'; HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
     await tap('[data-k=welskip]'); await p.waitForTimeout(600);
     assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay').length), 0);
     await load(); assert.equal(await says(), '');
