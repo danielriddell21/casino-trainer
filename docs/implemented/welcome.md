@@ -13,4 +13,4 @@ A one-off welcome for the v2 layout. Players coming from v1 get "Grand reopening
 
 Dan picked a mix of two mock-ups: the invitation (says what changed) and the tour (v2 mostly changes how you move around, which is quicker to learn by doing). A set of cards to swipe through was dropped.
 
-It is seen once finished or skipped (`ct_v2`). Closing the app halfway shows it again.
+Skip tour asks "Leave the tour?" first, because one stray tap used to end it for good. It is seen once finished or skipped (`ct_v2`). Closing the app halfway shows it again.

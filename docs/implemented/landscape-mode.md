@@ -12,6 +12,9 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 - Desktop (from 1000x600): the Shop opens as a centred card, 780px wide, over the dimmed table; tapping outside closes it. Phones keep the full page.
 - Reading pages (History, the two cards, Shop, popups) scale to at most 1.35x so text isn't blown up; Play and Practice scale up to 2x.
 - The "Turn your phone upright" overlay and the portrait orientation lock are gone; the manifest allows any orientation.
+- The strategy card and the player card hang on the right at about portrait width (440px at most),
+  with the table still showing beside them. A round in History and another player's details open in
+  a floating box in the middle, which scrolls inside when it is long.
 - Every landscape rule lives in one `@media (orientation:landscape)` block at the end of the nav styles in `index.html`, so it cannot reach portrait.
 
 ## Portrait lock

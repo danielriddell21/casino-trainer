@@ -60,3 +60,47 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
   } finally { await browser.close(); }
   assert.deepEqual(bad, []);
 });
+
+// Both pull-down cards hang on the right at about portrait width, with nothing on them overlapping
+// at any hint detail, and a round from History opens in a floating box.
+test('cards and popups stay narrow in landscape', {timeout: 120000}, async () => {
+  const browser = await pw.chromium.launch();
+  const bad = [];
+  try {
+    for (const [w, h] of [[568, 320], [667, 375], [852, 393], [932, 430], [1180, 820]]) {
+      const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true});
+      const p = await ctx.newPage();
+      p.on('pageerror', e => bad.push(`${w}x${h}: page error ${e.message}`));
+      await p.addInitScript(() => { for (const k of ['ct_noask', 'ct_v2', 'ct_pnask']) localStorage.setItem(k, '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
+      await p.goto(page); await p.waitForTimeout(400);
+      const at = m => bad.push(`${w}x${h}: ${m}`);
+      const side = async id => {
+        const r = await p.evaluate(id => { const b = document.getElementById(id).getBoundingClientRect(), z = b.width / document.getElementById(id).offsetWidth; return {w: b.width / z, left: b.left, right: b.right, bottom: b.bottom}; }, id);
+        if (r.w > 441 || r.left < 0 || r.right > w || r.right < w - 40) at(`${id} is not a card on the right ${JSON.stringify(r)}`);
+      };
+      await p.evaluate(() => { document.getElementById('xmod').hidden = true; NAV.g = 'bj'; NAV.v = 'play'; show(); $('scard').click(); });
+      await p.waitForTimeout(700); await side('csheet');
+      const over = await p.evaluate(() => {
+        const out = [], box = s => document.querySelector(s).getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        for (const d of ['short', 'why', 'maths']) for (const s of ['H', 'S', 'P']) {
+          SET.detail = d; CHSEC = s; CSEL = null; csRender();
+          for (const v of [...document.querySelectorAll('#chart td')].map(t => t.dataset.v)) {
+            CSEL = v; csRender();
+            const text = [...$('csbody').children].map(e => e.getBoundingClientRect());
+            if (text.some(t => hit(t, box('#cskey')) || hit(t, box('#chart')))) out.push('text on ' + d + ' ' + v);
+          }
+          for (const [a, b] of [['#chart', '#cskey'], ['#cskey', '#csmode'], ['#chart', '#csmode'], ['#chart', '#csheet .cpull']]) if (hit(box(a), box(b))) out.push(a + ' on ' + b);
+        }
+        return out.slice(0, 3);
+      });
+      over.forEach(at);
+      await p.evaluate(() => { cardsShut(); $('wal').click(); }); await p.waitForTimeout(700); await side('psheet');
+      await p.evaluate(() => setFlip(true)); await p.waitForTimeout(900); await side('psheet');
+      await p.evaluate(() => { cardsShut(); }); await p.waitForTimeout(500);
+      const m = await p.evaluate(() => { const e = $('hround'); e.hidden = false; const b = e.querySelector('.sh').getBoundingClientRect(); return {l: b.left, r: innerWidth - b.right, t: b.top, b: innerHeight - b.bottom, w: b.width}; });
+      if (m.w > 580 || Math.abs(m.l - m.r) > 2 || Math.abs(m.t - m.b) > 2 || m.b < 5) at(`round box is not centred ${JSON.stringify(m)}`);
+      await ctx.close();
+    }
+  } finally { await browser.close(); }
+  assert.deepEqual(bad, []);
+});

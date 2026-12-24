@@ -140,7 +140,16 @@ test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app(
 test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
   for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
     if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8 || i === 9) HSEC = 'time'; HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
-    await tap('[data-k=welskip]'); await p.waitForTimeout(600);
+    if (step < 0) await tap('[data-k=welskip]');
+    else { // Skip asks first, a double tap doesn't leave, and Keep going stays on the step
+      const now = await says();
+      const at = await ev(() => { const b = document.querySelector('#wsay [data-k=welskip]').getBoundingClientRect(); return [b.x + 12, b.y + b.height / 2]; });
+      await p.touchscreen.tap(...at); await p.touchscreen.tap(...at);
+      assert.equal(await says(), 'Leave the tour?', 'step ' + step);
+      await tap('[data-k=welstay]'); assert.equal(await says(), now);
+      await tap('[data-k=welskip]'); await p.waitForTimeout(550); await tap('[data-k=welquit]');
+    }
+    await p.waitForTimeout(600);
     assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay').length), 0);
     await load(); assert.equal(await says(), '');
   });
@@ -153,7 +162,7 @@ test('starts from any page and either game, and waits for today\'s other popups'
   assert.deepEqual(await ev(() => [NAV.g, NAV.v]), ['rl', 'play']);
   await drag('#cchip', await ev(() => $('cbar').parentNode.getBoundingClientRect().width / 3.5) + 7, 0);
   assert.equal(await says(), 'The new Practice page');
-  await tap('[data-k=welskip]'); await p.waitForTimeout(700);
+  await tap('[data-k=welskip]'); await p.waitForTimeout(550); await tap('[data-k=welquit]'); await p.waitForTimeout(700);
   assert.match(await says(), /[Ww]arm-up/);
 }));
 
