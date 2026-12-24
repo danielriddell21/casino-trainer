@@ -154,12 +154,12 @@ test('days before rounds were saved: old totals on the graphs, unknown net, no i
     assert.equal(await p.locator('.hwks > div:last-child .q').count(), 6, 'unknown days are marked, today is not');
     await p.click('[data-k=hsec][data-v=time]');
     const txt = () => p.locator('#histbody').innerText();
-    assert.match(await txt(), /Right moves\s*60%[^]*Before v2, practice included/); // 24 of 40: today's totals are not old
+    assert.match(await txt(), /Right moves\s*60%[^]*Estimate/); // 24 of 40: today's totals are not old
     assert.equal(await p.locator('.hsc rect.q').count(), 29); assert.equal(await p.locator('.hsx .no:disabled').count(), 2);
     await p.evaluate(() => { hAdd(['b', Math.floor(Date.now() / 1000), 10, [['T♣8♦', 10, 'Win', 0]], '7♥T♠', [['S', '18', 7, 0, 0]], '', 0]); histRender(); });
     assert.match(await txt(), /\+£10[^]*Right moves\s*61%/); // 25 of 41
     assert.equal(await p.locator('.hsc circle').count(), 3);
-    await p.click('#g_rl'); assert.match(await txt(), /House edge a spin\s*£0\.25[^]*Before v2/); assert.doesNotMatch(await txt(), /practice/);
+    await p.click('#g_rl'); assert.match(await txt(), /House edge a spin\s*£0\.25[^]*Estimate/); assert.doesNotMatch(await txt(), /practice|v2/);
     assert.deepEqual(errs, []);
   } finally { await browser.close(); }
 });

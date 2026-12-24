@@ -44,9 +44,16 @@ async function settings(store = {}, [width, height] = [393, 737]) {
 }
 
 test.describe('settings', {concurrency: 4}, () => {
+test('sounds are on by default; Off stays off and the old default moves once', async () => {
+  for (const [was, now] of [[null, 'on'], [{hap: 'on'}, 'on'], [{snd: 'fallback'}, 'on'], [{snd: 'off'}, 'off'], [{snd: 'on'}, 'on']]) {
+    const {ev, done} = await settings(was ? {ct_set: was} : {});
+    assert.equal(await ev(() => SET.snd), now, JSON.stringify(was)); await done();
+  }
+  const {ev, done} = await settings({ct_set: {snd: 'fallback'}, ct_sndmig: 1}); assert.equal(await ev(() => SET.snd), 'fallback', 'picked again later, it stays'); await done();
+});
 test('every row saves what you pick', async () => {
   const {p, ev, row, pick, done} = await settings();
-  for (const [k, v, key] of [['s_ride', 'auto', 'ride'], ['s_lvl', 'score', 'level'], ['s_det', 'maths', 'detail'], ['s_exp', 'off', 'explain'], ['s_tiph', '2', 'tiph'], ['s_snd', 'on', 'snd'], ['s_anim', 'fast', 'anim']]) {
+  for (const [k, v, key] of [['s_ride', 'auto', 'ride'], ['s_lvl', 'score', 'level'], ['s_det', 'maths', 'detail'], ['s_exp', 'off', 'explain'], ['s_tiph', '2', 'tiph'], ['s_snd', 'fallback', 'snd'], ['s_anim', 'fast', 'anim']]) {
     await row(k); await pick(k, v);
     assert.equal(await ev(key => ls('ct_set')[key], key), v, key);
     assert.equal(await ev(k => document.querySelectorAll('#profbody [data-k=setrow][aria-expanded=true]').length === 1 && document.querySelector(`#profbody [data-v="${k}"] .val`).textContent, k), await ev(([k, v]) => document.querySelector(`#profbody [data-v="${k}|${v}"]`).textContent, [k, v]), 'the row shows its value');

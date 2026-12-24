@@ -64,6 +64,7 @@ async function open(browser, [w, h], name) {
     let s = 12345;
     const next = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s; };
     Math.random = () => next() / 4294967296;
+    delete window.AudioContext; delete window.webkitAudioContext; // sounds would use up some of the fixed random numbers and change the cards
     crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = next() % (2 ** (8 * a.BYTES_PER_ELEMENT)); return a; };
     if (!intro) localStorage.setItem('ct_noask', '1');
     localStorage.setItem('ct_set', JSON.stringify({anim: 'off'}));
