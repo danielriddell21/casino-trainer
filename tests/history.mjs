@@ -137,6 +137,33 @@ test('sessions, days, the game switch and clean mode', {timeout: 60000}, async (
   } finally { await browser.close(); }
 });
 
+test('days before rounds were saved: old totals on the graphs, unknown net, no invented rounds', {timeout: 60000}, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {p, errs} = await open(browser, [393, 737]);
+    await p.evaluate(() => {
+      const T = today(), D = {};
+      D[T] = {bn: 10, bc: 0, sp: 0, sx: 0}; D[T - 1] = {bn: 10, bc: 9, sp: 4, sx: 1}; D[T - 2] = {bn: 30, bc: 15, sp: 0, sx: 0};
+      ls('ct_dh', D); localStorage.removeItem('ct_h0');
+    });
+    await p.reload(); await p.waitForTimeout(400);
+    await p.evaluate(() => { NAV.v = 'hist'; show(); });
+    assert.equal(await p.evaluate(() => ls('ct_h0') - today()), 0);
+    assert.match(await p.locator('#hlist').innerText(), /recorded from today/); assert.equal(await p.locator('.hno').count(), 3); assert.equal(await p.locator('.hss').count(), 0);
+    assert.doesNotMatch(await p.locator('#hwkh').innerText(), /Even|£/);
+    assert.equal(await p.locator('.hwks > div:last-child .q').count(), 6, 'unknown days are marked, today is not');
+    await p.click('[data-k=hsec][data-v=time]');
+    const txt = () => p.locator('#histbody').innerText();
+    assert.match(await txt(), /Right moves\s*60%[^]*Before v2, practice included/); // 24 of 40: today's totals are not old
+    assert.equal(await p.locator('.hsc rect.q').count(), 29); assert.equal(await p.locator('.hsx .no:disabled').count(), 2);
+    await p.evaluate(() => { hAdd(['b', Math.floor(Date.now() / 1000), 10, [['T♣8♦', 10, 'Win', 0]], '7♥T♠', [['S', '18', 7, 0, 0]], '', 0]); histRender(); });
+    assert.match(await txt(), /\+£10[^]*Right moves\s*61%/); // 25 of 41
+    assert.equal(await p.locator('.hsc circle').count(), 3);
+    await p.click('#g_rl'); assert.match(await txt(), /House edge a spin\s*£0\.25[^]*Before v2/); assert.doesNotMatch(await txt(), /practice/);
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+});
+
 test('history fits every screen', {timeout: 120000}, async () => {
   const browser = await pw.chromium.launch(), bad = [];
   const big = [];

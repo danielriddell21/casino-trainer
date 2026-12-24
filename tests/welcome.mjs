@@ -35,7 +35,7 @@ async function app(size, seed, fn) {
     const ev = (f, a) => p.evaluate(f, a), tap = s => p.locator(s + ':visible').first().tap({timeout: 3000});
     const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
     const drag = async (sel, dx, dy) => {
-      const b = await p.locator(sel).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14;
+      const b = await p.locator(sel).first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14;
       await touch('touchStart', x, y);
       for (let i = 1; i <= 12; i++) { await touch('touchMove', x + dx * i / 12, y + dy * i / 12); await p.waitForTimeout(12); }
       await p.waitForTimeout(120); await touch('touchEnd'); await p.waitForTimeout(1100);
@@ -48,7 +48,7 @@ async function app(size, seed, fn) {
       await shot();
       assert.deepEqual(await ev(() => [...document.querySelectorAll('#xmod.inv:not([hidden])>div,#xmod.inv:not([hidden]) .btn,#wsay .fmsay,#wring')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(e => e.id || e.className)), []);
       assert.ok(await ev(() => { const w = document.querySelector('#xmod.inv:not([hidden]) .wab'); return !w || w.scrollHeight <= w.clientHeight + 1; }), 'the invitation scrolls');
-      assert.ok(await ev(() => { const a = document.querySelector('#wsay .fmb'), b = $('wring'); if (!a) return true; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom; }), 'the words cover what they point at');
+      assert.ok(await ev(() => { const a = document.querySelector('#wsay .fmb'), b = $('wring'); if (!a || getComputedStyle(b).visibility === 'hidden') return true; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom; }), 'the words cover what they point at');
     };
     await fn({p, ev, tap, drag, says, fits, load});
     assert.deepEqual(errs, []);
@@ -73,11 +73,16 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   assert.equal(await says(), 'Drag it once more'); assert.equal(await ev(() => NAV.v), 'prac'); await fits();
   const saved = await ev(() => JSON.stringify([HS, ls('ct_hist')]));
   await drag('#cchip', u + 7, 0);
-  assert.equal(await says(), isNew ? 'This is History' : 'The new History page');
-  assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await p.waitForTimeout(500); await fits();
-  assert.ok(await ev(() => document.querySelectorAll('#hlist .hs, #hlist [data-k=hses]').length > 2), 'no example rounds on the tour');
-  await tap('[data-k=welgo]'); await p.waitForTimeout(200);
-  assert.equal(await ev(() => NAV.v), 'play');
+  // History, all done by the player: back a month, open a round, over to Over time, the best day
+  assert.equal(await says(), 'Go back a month'); assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await fits();
+  for (let i = 0; i < 3; i++) { await tap('#hwkh button'); await p.waitForTimeout(650); }
+  await p.waitForTimeout(400); assert.equal(await says(), 'Open a round'); await fits();
+  await tap('#hlist .hst'); await p.waitForTimeout(300); await fits();
+  await tap('#hlist .hsr'); await p.waitForTimeout(300); assert.ok(await p.locator('#wback').isVisible()); await fits();
+  await tap('[data-k=hrx]'); await p.waitForTimeout(700); assert.equal(await says(), 'Slide to Over time'); await fits();
+  await drag('#hsec button', await ev(() => $('hsec').offsetWidth / 2), 0);
+  assert.equal(await says(), 'Tap your best day'); assert.equal(await ev(() => HSEC), 'time'); await fits();
+  await tap('.hsx button'); await p.waitForTimeout(800); assert.equal(await ev(() => HSEC + NAV.v), 'roundshist');
   for (const [btn, card, h] of [['#scard', '#csheet', 'Pull down the strategy card'], ['#wal', '#psheet', 'Pull down your player card']]) {
     assert.equal(await says(), h); await fits();
     await drag(btn, 0, 170);
@@ -101,6 +106,8 @@ for (const size of SIZES) test(`returning player, ${size.join('x')}: the whole t
   assert.equal(await a.says(), '');
 }));
 
+test('the whole tour at roulette', {timeout: 60000}, () => app([393, 737], {...OLD, ct_nav: {g: 'rl', v: 'play'}}, a => tour(a, false)));
+
 test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app([393, 737], {}, async a => {
   assert.match(await a.says(), /Welcome to/);
   assert.doesNotMatch(await a.p.locator('#xmod').textContent(), /v2|reopening/i);
@@ -111,8 +118,8 @@ test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app(
 }));
 
 test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
-  for (const step of [-1, 0, 1, 2, 3, 4]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
-    if (step >= 0) await ev(i => { if (i) { NAV.v = 'prac'; show(); } welStep(i); }, step);
+  for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
+    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 3 ? 'prac' : 'hist'; if (i === 6) HSEC = 'time'; HX = hDemo(); show(); } welStep(i); }, step);
     await tap('[data-k=welskip]'); await p.waitForTimeout(600);
     assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay').length), 0);
     await load(); assert.equal(await says(), '');
