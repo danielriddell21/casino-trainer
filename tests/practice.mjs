@@ -2,6 +2,8 @@
 // Run: node --test tests/practice.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
@@ -9,7 +11,12 @@ import {fileURLToPath} from 'node:url';
 const require = createRequire(import.meta.url);
 let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
-const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
+// served over http: on file:// a reload can lose what localStorage has just saved
+const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
+const server = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.end(); } });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+test.after(() => server.close());
+const page = `http://127.0.0.1:${server.address().port}/`;
 
 // Opens the app with today's warm-up and wheel done, so nothing pops up over Practice.
 async function app(fn, seed = {}) {
