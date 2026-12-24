@@ -206,7 +206,7 @@ test('the roulette board only takes bets', async () => {
 
 test('practice: the table swipes, the answers do not, the answer card goes on', async () => {
   const {drag, tap, mid, at, ev, go, done} = await phone();
-  await go('bj', 'prac'); await tap('.ptgo');
+  await go('bj', 'prac'); await tap('#s_bd [data-k=prgo][data-v=smart]');
   const [ax, ay] = await mid('#s_bd .acts');
   await drag(ax + 80, ay, ax - 100, ay); assert.equal(await at(), 'bj prac'); assert.equal(await ev(() => DS.n), 0);
   await ev(() => document.querySelector('#s_bd [data-k=dr][data-v=' + (DR.best === 'H' ? 'S' : 'H') + ']').click());

@@ -71,7 +71,7 @@ test('hands and spins are saved, practice is not', {timeout: 180000}, async () =
     assert.equal(rl.sum, rl.net);
     for (const g of ['bj', 'rl']) {
       await p.evaluate(g => { NAV.g = g; NAV.v = 'prac'; show(); }, g);
-      await p.locator('.ptgo:visible').click();
+      await p.locator('.phero:visible').click();
       await p.locator('.panel:not([hidden]) :is([data-k=dr],[data-k=qa],[data-k=qkey]):visible').first().click();
     }
     assert.equal(await p.evaluate(() => HS.length), 20);

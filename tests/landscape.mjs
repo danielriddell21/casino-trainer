@@ -16,9 +16,11 @@ const SIZES = [[667, 375], [852, 393], [932, 430], [1180, 820], [1280, 800], [14
 // [page, boxes that must be on screen, [upper, lower] pairs that must not overlap]
 const PAGES = {
   'bj play': ['bj', 'play', ['#tbl', '#gst', '#ctl .bchips', '[data-k=deal]'], [['#gst', '#ctl .row3']]],
-  'bj prac': ['bj', 'prac', ['#s_bd .dtbl', '#s_bd [data-k=dr][data-v=P]', '#s_bd .dst', '#mode'], [['#s_bd .dst', '#s_bd [data-k=dr][data-v=H]']]],
+  'bj hub': ['bj', 'prac', ['#s_bd .phg', '#s_bd .phero', '#s_bd .lrn .prw', '#s_bd .ptl:last-child', '#s_bd .chl .prw:last-child'], [['#s_bd .phero', '#s_bd .lrn'], ['#s_bd .drl', '#s_bd .chl']]],
+  'bj prac': ['bj', 'prac', ['#s_bd .dtbl', '#s_bd [data-k=dr][data-v=P]', '#s_bd .drow'], [['#s_bd .drow', '#s_bd .dtbl']], 'smart'],
   'rl play': ['rl', 'play', ['#s_rp .laywrap', '#rspin', '#s_rp .rchips', '#rst'], [['#rst', '#s_rp .row3 .btn']]],
-  'rl prac': ['rl', 'prac', ['#s_rq .dtbl', '#qopts', '#s_rq .dst'], [['#s_rq .dst', '#qopts']]],
+  'rl hub': ['rl', 'prac', ['#s_rq .phg', '#s_rq .phero', '#s_rq .lrn .prw', '#s_rq .ptl:last-child', '#s_rq .chl .prw:last-child'], [['#s_rq .phero', '#s_rq .lrn'], ['#s_rq .drl', '#s_rq .chl']]],
+  'rl prac': ['rl', 'prac', ['#s_rq .dtbl', '#qopts', '#s_rq .drow'], [['#s_rq .drow', '#s_rq .dtbl']], 'croup'],
 };
 
 test('landscape pages fit the screen', {timeout: 120000}, async () => {
@@ -32,8 +34,8 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
       await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
       await p.goto(page);
       await p.waitForTimeout(400);
-      for (const [name, [g, v, sels, pairs]] of Object.entries(PAGES)) {
-        await p.evaluate(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]);
+      for (const [name, [g, v, sels, pairs, drill]] of Object.entries(PAGES)) {
+        await p.evaluate(([g, v, drill]) => { NAV.g = g; NAV.v = v; show(); if (drill) begin(g, drill); }, [g, v, drill]);
         await p.waitForTimeout(300);
         const r = await p.evaluate(([sels, pairs]) => {
           const box = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().toJSON(); };

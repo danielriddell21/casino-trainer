@@ -6,7 +6,7 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
 - Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The chip bar moves into the header.
 - Play: the table fills the left side top to bottom, with bots seated either side of you. "On table" and the chips sit on a rail inside the felt along its bottom edge, only while betting. Stats are top right, buttons stacked bottom right with Deal and Spin last, matching between games.
-- Practice: streak, daily goal, unit and drill picker in a bar above the drill table; stats and answers on the right. Feedback pops up over the table.
+- Practice: the hub in two columns (suggested set and Learn, then Drill and Challenge); in a set, the slim bar above the table and answers on the right. Feedback pops up over the table.
 - Big screens scale the whole layout up (`lzoom()`: zoom up to 2x, from 1.15x), overlays included, so desktop looks like a larger phone layout rather than a small one in an empty room. Text never shrinks below portrait sizes.
 - Settings: tabs in a column on the left, content beside it. History is up to 1000px wide. On phones the two cards put their buttons beside the chart or calendar.
 - Desktop (from 1000x600): Settings and Shop open as a centred card, 780px wide, over the dimmed table; tapping outside closes it. Phones keep the full page.

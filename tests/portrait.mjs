@@ -23,12 +23,14 @@ const SIZES = [[375, 667], [393, 737], [430, 932]];
 // Each state starts from a fresh page; steps run in order.
 const nav = (g, v) => p => p.evaluate(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]);
 const tap = sel => p => p.click(sel);
+const begin = (g, m) => tap(`[data-k=prgo][data-v=${m}]:visible`);
 const STATES = {
   'bj-play': [nav('bj', 'play')],
   'bj-play-bet': [nav('bj', 'play'), tap('#mine .spot.mn')],
   'bj-play-dealt': [nav('bj', 'play'), tap('#mine .spot.mn'), tap('[data-k=deal]')],
-  'bj-prac-gate': [nav('bj', 'prac')],
-  'bj-prac': [nav('bj', 'prac'), tap('.ptgo')],
+  'bj-prac-hub': [nav('bj', 'prac')],
+  'bj-prac-gate': [nav('bj', 'prac'), begin('bj', 'smart'), nav('bj', 'play'), nav('bj', 'prac')],
+  'bj-prac': [nav('bj', 'prac'), begin('bj', 'smart')],
   'bj-card': [nav('bj', 'play'), tap('#scard')],
   'bj-card-hand': [nav('bj', 'play'), tap('#mine .spot.mn'), tap('[data-k=deal]'), tap('#scard')],
   'bj-card-pairs': [nav('bj', 'play'), tap('#scard'), tap('[data-k=chsec][data-v=P]')],
@@ -37,8 +39,9 @@ const STATES = {
   'rl-play': [nav('rl', 'play')],
   'rl-play-bet': [nav('rl', 'play'), tap('#lay [data-k=rb][data-v=red]'), tap('#lay [data-k=rb][data-v=n17]')],
   'rl-play-track': [nav('rl', 'play'), tap('[data-k=rview][data-v=track]')],
-  'rl-prac-gate': [nav('rl', 'prac')],
-  'rl-prac': [nav('rl', 'prac'), tap('.ptgo:visible')],
+  'rl-prac-hub': [nav('rl', 'prac')],
+  'rl-prac-gate': [nav('rl', 'prac'), begin('rl', 'mix'), nav('rl', 'play'), nav('rl', 'prac')],
+  'rl-prac': [nav('rl', 'prac'), begin('rl', 'mix')],
   'rl-card': [nav('rl', 'play'), tap('#scard')],
   'rl-card-plan': [nav('rl', 'play'), tap('#scard'), tap('[data-k=rcsec][data-v=plan]')],
   'set-table': [nav('bj', 'play'), tap('#wal'), tap('[data-k=open]'), tap('[data-k=stab][data-v=table]')],
