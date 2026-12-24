@@ -369,6 +369,54 @@ test('in the Home Screen app the two cards sit under the status bar at their usu
   }
 });
 
+// v2.0.2 faded the small card out before the big one was on screen, so a pull moved nothing you could see
+test('a pulled card stays under the finger all the way down and back', async () => {
+  for (const [size, dist] of [[[393, 852], 320], [[375, 667], 320], [[852, 393], 190], [[1920, 1080], 320]]) {
+    const {touch, drag, mid, ev, p, done} = await phone({ct_v2: 1}, size);
+    for (const [card, sheet] of [['#wal', 'psheet'], ['#scard', 'csheet']]) {
+      const [x, y0] = await mid(card), y = y0 + 14, at = () => ev(s => { const r = $(s).getBoundingClientRect(); return {b: r.bottom, r: r.right, l: r.left, w: r.width, seen: getComputedStyle($(s)).visibility === 'visible'}; }, sheet);
+      const gap = await ev(q => document.querySelector(q).getBoundingClientRect().bottom, card) - y;
+      await touch('touchStart', x, y); let was = 0;
+      for (let d = 10; d <= dist; d += 10) {
+        await touch('touchMove', x, y + d); await p.waitForTimeout(20); const b = await at(), tag = `${size} ${card} pulled ${d}px`;
+        assert.ok(b.seen && Math.abs(b.b - y - d - gap) < 16, `${tag}: its edge is ${Math.round(b.b - y - d - gap)}px from the finger`);
+        assert.ok(b.l < x && b.r > x - 4, tag + ': not under the finger'); assert.ok(b.w >= was - 2, tag + ': it only grows'); was = b.w;
+      }
+      await touch('touchEnd'); await p.waitForTimeout(600);
+      assert.deepEqual(await ev(s => [$(s).style.transform, $(s).style.transformOrigin, $(s).inert, document.querySelectorAll('.hface,.hchip').length], sheet), ['', '', false, 0], 'open, it is the plain card');
+      const h = await ev(s => { const r = document.querySelector('#' + s + ' .cpull').getBoundingClientRect(); return [r.left + r.width / 2, r.top]; }, sheet), full = await at();
+      await touch('touchStart', ...h); await touch('touchMove', h[0], h[1] - 40); await p.waitForTimeout(40); await touch('touchMove', h[0], h[1] - 80); await p.waitForTimeout(40); const up = await at();
+      assert.ok(Math.abs(full.b - up.b - 80) < 16, `${size} ${card}: it follows the finger up (${full.b - up.b})`);
+      await touch('touchMove', h[0], h[1] - 150); await touch('touchEnd'); await p.waitForTimeout(600);
+      assert.deepEqual(await ev(q => [getComputedStyle($(q)).visibility, $('hold').style.visibility, $('wal').style.opacity, $('scard').style.opacity, document.querySelectorAll('.hface,.hchip').length], sheet), ['hidden', '', '1', '1', 0], 'shut, the small cards and the chip are back');
+    }
+    await done();
+  }
+});
+
+// iPhone slides the whole page, top bar and all, unless every drag that scrolls nothing is stopped
+test('a drag never slides the page, and a swipe down closes a sheet after scrolling it to the top', async () => {
+  const {p, touch, drag, tap, ev, go, done} = await phone({ct_v2: 1});
+  await ev(() => addEventListener('touchmove', e => { window.held = e.defaultPrevented; }));
+  const held = async (x, y, dx, dy) => { await ev(() => { window.held = null; }); await touch('touchStart', x, y); await touch('touchMove', x + dx, y + dy); await p.waitForTimeout(40); const h = await ev(() => window.held); await touch('touchMove', x, y); await touch('touchEnd'); await p.waitForTimeout(350); return h; };
+  for (const [g, v] of [['bj', 'play'], ['rl', 'play'], ['bj', 'prac'], ['bj', 'hist']]) { await go(g, v); assert.equal(await held(100, 80, 0, 30), true, `${g} ${v}: the page can slide`); }
+  for (const c of ['#wal', '#scard']) { await tap(c, 700); assert.equal(await held(200, 130, 0, 30), true, c + ' open: the page behind can slide'); await ev(() => cardsShut()); await p.waitForTimeout(400); }
+  const sheet = () => ev(() => { const s = document.querySelector('#hround .sh'); return {on: !$('hround').hidden, top: s.getBoundingClientRect().top, at: s.scrollTop, over: s.scrollHeight - s.clientHeight}; });
+  const round = async () => { await ev(() => histRound(0)); await p.waitForTimeout(500); return sheet(); };
+  let s = await round(); assert.ok(s.on && s.over <= 1, 'a short round has nothing to scroll');
+  const bar = () => ev(() => document.querySelector('.top').getBoundingClientRect().top), was = await bar();
+  await touch('touchStart', 200, s.top + 200); for (let d = 10; d <= 80; d += 10) await touch('touchMove', 200, s.top + 200 + d); await p.waitForTimeout(40);
+  assert.ok(Math.abs((await sheet()).top - s.top - 80) < 3, 'the sheet follows the finger'); assert.equal(await bar(), was, 'the page behind stays still');
+  await touch('touchEnd'); await p.waitForTimeout(400); assert.ok((await sheet()).on, 'a short pull lets it go back');
+  await drag(200, s.top + 200, 200, s.top + 340); assert.equal((await sheet()).on, false, 'swiped away');
+  // a long one
+  await round(); await ev(() => { document.querySelector('#hround .sh').insertAdjacentHTML('beforeend', '<div style="height:900px">more</div>'); }); s = await sheet(); assert.ok(s.over > 100);
+  await drag(200, 600, 200, 350); assert.ok((await sheet()).at > 100, 'it scrolls');
+  await drag(200, 350, 200, 690); s = await sheet(); assert.ok(s.on && s.at < 5, 'a swipe down goes back to its top first: ' + s.at);
+  await ev(() => { document.querySelector('#hround .sh').scrollTop = 0; }); await drag(200, 350, 200, 520); assert.equal((await sheet()).on, false, 'then closes it');
+  await done();
+});
+
 test('landscape: History has a side menu that slides up and down, beside content of a comfortable width', async () => {
   const {touch, drag, tap, mid, at, ev, p, go, done} = await phone({ct_v2: 1}, [852, 393]);
   await go('bj', 'hist');

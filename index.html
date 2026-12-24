@@ -20,7 +20,7 @@ html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .rtog button{position:relative}.rtog button::after{content:'';position:absolute;inset:-5px}
 @media (max-width:380px){html .top{gap:6px}html .seg button{font-size:13px;padding:8px 2px;min-width:0;overflow:hidden;text-overflow:ellipsis}html .seg{min-width:0}}
 @media (orientation:portrait) and (max-height:600px){#gst,#rst{display:none}}
-@media (max-width:340px){html #s_bp .bchips .chips [data-v="2"]{display:none}html .seg button{font-size:12px}html .wal{width:84px}}html{background:#0a2a1c}
+@media (max-width:340px){html #s_bp .bchips .chips [data-v="2"]{display:none}html .seg button{font-size:12px}html .wal{width:84px}}html{background:#0a2a1c;overscroll-behavior:none}.sh,.spbody,.wab,.cmod>div,.cmod>dialog,.tdrop,#coach{overscroll-behavior-y:contain}
 body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(130% 70% at 50% 0%,var(--f1),var(--f2) 75%);pointer-events:none}
 body{position:relative;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 .wrap{max-width:none;margin:0;padding:0 8px calc(76px + env(safe-area-inset-bottom))}
@@ -741,13 +741,15 @@ body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=p
 /* the two cards */
 .top{overflow:visible}
 .top .seg button{padding:8px 0;font-size:13px;letter-spacing:-.02em}
-#wal{position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;z-index:1;margin:-14px 0 -11px auto;padding:32px 8px 6px;width:92px;border:0;border-radius:0 0 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(3deg);cursor:pointer}
-#wal small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
-#wal.bump,#wal.win{transform:rotate(3deg) scale(1.08)}#wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
-#scard{position:relative;flex:none;align-self:stretch;width:42px;margin:-19px 2px -2px 0;border:0;border-radius:0 0 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(-5deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0 0 4px;font-weight:900;font-size:17px;line-height:1;touch-action:none;cursor:pointer;z-index:2;transition:opacity .15s}
-#scard .mini{display:grid;grid-template-columns:repeat(5,5px);gap:1px}#scard .mini i{height:4px}
+:is(#wal,.walf){position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;z-index:1;margin:-14px 0 -11px auto;padding:32px 8px 6px;width:92px;border:0;border-radius:0 0 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(3deg);cursor:pointer}
+:is(#wal,.walf) small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
+:is(#wal,.walf).bump,:is(#wal,.walf).win{transform:rotate(3deg) scale(1.08)}:is(#wal,.walf).win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
+:is(#scard,.scardf){position:relative;flex:none;align-self:stretch;width:42px;margin:-19px 2px -2px 0;border:0;border-radius:0 0 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(-5deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0 0 4px;font-weight:900;font-size:17px;line-height:1;touch-action:none;cursor:pointer;z-index:2}
+/* a card on its way down: the small one's face fades out over the big one as it grows, and the chip lifts away above them */
+#hang .hface{position:absolute!important;margin:0!important;transform-origin:100% 100%;transition:none!important;box-shadow:none!important;pointer-events:none;z-index:3}.hface::after{content:none!important}#hang .hchip{position:absolute;z-index:4;border-radius:50%;box-shadow:0 6px 9px rgba(0,0,0,.65),0 3px 0 -1px #3a0a10;pointer-events:none}
+:is(#scard,.scardf) .mini{display:grid;grid-template-columns:repeat(5,5px);gap:1px}:is(#scard,.scardf) .mini i{height:4px}
 .kH{background:#8fcf9d}.kS{background:#ee8f82}.kD{background:#f2cf66}
-#scard::after,#wal::after{content:'';position:absolute;inset:0 -4px -2px -4px;border-radius:8px}#scard::after{right:-10px;bottom:-9px}@media (orientation:portrait){body:has(#hist[hidden]) #scard::after{bottom:-19px}}
+:is(#scard,.scardf)::after,:is(#wal,.walf)::after{content:'';position:absolute;inset:0 -4px -2px -4px;border-radius:8px}:is(#scard,.scardf)::after{right:-10px;bottom:-9px}@media (orientation:portrait){body:has(#hist[hidden]) :is(#scard,.scardf)::after{bottom:-19px}}
 /* the casino chip both cards hang from: it hides their tops, and a touch on it goes to the nearer card */
 #hold{position:absolute;z-index:6;width:240px;height:240px;right:-34px;top:calc(env(safe-area-inset-top) - 222px);border-radius:50%;box-shadow:0 6px 9px rgba(0,0,0,.65),0 3px 0 -1px #3a0a10;pointer-events:none;touch-action:none}#hold circle{pointer-events:auto;cursor:pointer}
 #cdim{position:fixed;inset:0;z-index:44;background:#000;opacity:0;pointer-events:none}
@@ -769,8 +771,8 @@ body[data-sframe=diamond]{--tier:linear-gradient(135deg,#e9fbff,#7fd0ee 45%,#c9f
 body[data-sframe=platinum]{--tier:linear-gradient(135deg,#fff,#b9b3c4 40%,#f4f1f6 58%,#a39db0);--tink:#26222e}
 /* Player card design (SHOP.eq.art): printed on the card in its own ink (--tink), so it works on every card colour. The drawings are in the #arts style sheet */
 body,.pv{--art:linear-gradient(#0000,#0000);--ao:.26}body[data-sframe=silver],body[data-sframe=gold],body[data-sframe=diamond],body[data-sframe=platinum]{--ao:.15}
-:is(.artx #psheet:not(.back),.artx #wal,.pv .shm)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--tink);opacity:var(--ao);-webkit-mask:var(--art) 50% 0/cover no-repeat;mask:var(--art) 50% 0/cover no-repeat}
-.artx #wal,.pv .shm{isolation:isolate;position:relative}:is(.artx #wal,.shp .shm,.shs .shm:not(.big))::before{-webkit-mask-position:80% 30%;mask-position:80% 30%;-webkit-mask-size:190% auto;mask-size:190% auto}.shp .shm::before{opacity:calc(var(--ao)*1.7)}
+:is(.artx #psheet:not(.back),.artx :is(#wal,.walf),.pv .shm)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--tink);opacity:var(--ao);-webkit-mask:var(--art) 50% 0/cover no-repeat;mask:var(--art) 50% 0/cover no-repeat}
+.artx :is(#wal,.walf),.pv .shm{isolation:isolate;position:relative}:is(.artx :is(#wal,.walf),.shp .shm,.shs .shm:not(.big))::before{-webkit-mask-position:80% 30%;mask-position:80% 30%;-webkit-mask-size:190% auto;mask-size:190% auto}.shp .shm::before{opacity:calc(var(--ao)*1.7)}
 /* Strategy card look (SHOP.eq.look): paper, ink and the four plays. The letters are always printed; the rings take the square's own ink so they show on every colour */
 body,.pv{--lp:#fffdf6;--lb:#fffdf6;--li:#1b1b1b;--lm:#4a4a4a;--lg:#fffdf6;--h:#d6eed8;--ht:#0f4f2c;--s:#f4b5ab;--st:#6d130b;--d:#fbe5a4;--dt:#5c4300;--p:#bcd8f5;--pt:#123f70;--lf:inherit;--lgo:#8a6414;--lok:#1e6d48;--lrd:#b3261e}
 body[data-slook=clear]{--lp:#fff;--lb:#fff;--li:#0b1220;--lm:#3d4756;--ll:#c5ccd6;--lg:#0b1220;--lk:#e6ecf1;--lo:#1d5fa8;--lot:#fff;--h:#e6ecf1;--ht:#0b1220;--s:#e57f3c;--st:#141414;--d:#ffcf1f;--dt:#141414;--p:#1d5fa8;--pt:#fff}
@@ -784,7 +786,7 @@ body[data-slook=neon]{--lgo:#f0cf7a;--lok:#86e0ac;--lrd:#ffaaa3;--lp:radial-grad
 .lkx #csheet .ch :is(td.gm,td.gs)::before{border-color:currentColor}.lkx #csheet .ch td.gs::before{border-style:dashed}.lkx #csheet .ch td.miss::after{color:inherit}.lkx #cskey i.kw{outline-color:currentColor}.lkx #cskey i.km{outline:2px dashed currentColor}
 .lkx #csheet .pls,.lkx #csmode .cs{background:var(--lk)}.lkx #csheet .pls button,.lkx #csheet #csmode .cs button{color:var(--lm)}.lkx #csheet .pls button.on{background:var(--li);color:var(--lb)}.lkx #csmode .cs::before{background:var(--lo)}.lkx #csheet #csmode .cs button.on{color:var(--lot)}.lkx #csheet .cpull{background:var(--lm);opacity:.6}
 .lkx #rpay td{border-color:var(--ll)}.lkx #rpay tr.sel td{background:var(--lk)}.lkx #csheet .csr{--gold:var(--lgo);--ok:var(--lok);--red:var(--lrd)}.lkx #csheet .csr :is(.pan,.res,.rkv div),.lkx #csheet .msv{background:color-mix(in srgb,var(--li) 8%,transparent);border-color:var(--ll)}.lkx #csheet .msv [stroke="#86e0ac"]{stroke:var(--lok)}.lkx #csheet .msv [stroke="#ff8b82"]{stroke:var(--lrd)}.lkx #csheet .msv line{stroke:var(--lm)}
-.lkx #scard{background:var(--lp);color:var(--li)}.lkx #scard .kH{background:var(--h)}.lkx #scard .kS{background:var(--s)}.lkx #scard .kD{background:var(--d)}
+.lkx :is(#scard,.scardf){background:var(--lp);color:var(--li)}.lkx :is(#scard,.scardf) .kH{background:var(--h)}.lkx :is(#scard,.scardf) .kS{background:var(--s)}.lkx :is(#scard,.scardf) .kD{background:var(--d)}
 #psheet{position:absolute;top:-30px;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));height:min(calc(100dvh / var(--zt,1) - 34px),720px);padding:calc(44px + env(safe-area-inset-top)) 12px 6px;border-radius:0 0 20px 20px;background:var(--tier);color:var(--tink);box-shadow:0 18px 50px rgba(0,0,0,.6);touch-action:none;transform-origin:100% 0;visibility:hidden;display:flex;flex-direction:column}
 #psheet>*{flex:none}
 #profbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--tin);color:var(--tink);border-radius:14px;padding:0 10px 14px;--ink:var(--tink);--mut:color-mix(in srgb,var(--tink) 78%,transparent);--line:color-mix(in srgb,var(--tink) 24%,transparent)}
@@ -923,7 +925,7 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 .nav{width:292px;padding:3px;margin-left:-4px}.nav>div{height:32px}.nav>div>button{height:32px;font-size:12.5px;padding:0;gap:4px;background:none!important}.nav svg{width:18px;height:18px}
 #cbar{top:0;height:32px}#cchip{left:1px;top:1px;width:30px;height:30px}#cedge{border-width:4px}#cchip svg{inset:7px;width:16px;height:16px}#cbar b{left:36px;line-height:32px;font-size:13.5px}
 /* the cards hang low, clear of the top edge, where a pull down belongs to iOS (Control Centre) */
-.top{position:relative;z-index:20}#hold{right:-42px;top:-214px}#wal,#scard{align-self:flex-start}#wal{margin:-1px 0 -39px auto;padding-top:32px}#scard{margin:-7px 2px -19px 0;height:68px;box-sizing:border-box}@media (max-width:600px){#wal{width:58px;padding-inline:5px}#wal small{display:none}}
+.top{position:relative;z-index:20}#hold{right:-42px;top:-214px}:is(#wal,.walf),:is(#scard,.scardf){align-self:flex-start}:is(#wal,.walf){margin:-1px 0 -39px auto;padding-top:32px}:is(#scard,.scardf){margin:-7px 2px -19px 0;height:68px;box-sizing:border-box}@media (max-width:600px){:is(#wal,.walf){width:58px;padding-inline:5px}:is(#wal,.walf) small{display:none}}
 #csheet{padding-top:38px}#csheet .ch td{padding:0!important;font-size:11px}#csheet p{margin-bottom:5px}#csmode .cs{margin-top:5px}#csmode .cs button{padding:6px 2px;font-size:12.5px}.cpull{margin:6px auto 0}#rpay td{padding:3px 4px;font-size:13px}#csheet .pls{margin-bottom:4px}#csheet .pls button{padding:5px}
 /* what is a sheet from the bottom edge in portrait is a floating box here */
 .sheet{align-items:center;padding:10px}.sh{max-width:420px;max-height:100%;border-radius:18px;padding-bottom:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);box-sizing:border-box}#hround .sh{padding-bottom:14px}#hround .hsv{flex-direction:row;justify-content:space-evenly;align-items:center;min-height:0;padding:8px}
@@ -3171,25 +3173,44 @@ function pageSwipe(el){var t0=0,x0=0;addSwipe(el,{axis:'x',slop:22,ok:function(e
   end:function(d,e){var i=pgIdx(),j=i+(d<0?1:-1),fast=Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45;
     if((Math.abs(d)<70&&!fast)||j<0||j>2){snapBack(pgEl());chipTo(i);return}haptic('tap');pgGo(j)}})}
 addEventListener('resize',function(){CW=0;setTimeout(function(){CW=0;chipDraw(pgIdx());if(NAV.v==='hist'){histFit()}if(!$('shop').hidden){shAll()}},60)});
+/* the page never slides about: iPhone bounces all of it, the top bar too, when a drag starts where nothing can scroll. A list that does scroll keeps its own drags; one in a sheet or a card never hands them to the page behind. A long sheet scrolls back to its top first; from there a drag down moves the sheet itself */
+(function(){var on=false,sx=false,top=false,x=0,y=0;
+  document.addEventListener('touchstart',function(e){var a=e.composedPath(),i,q,c;on=e.touches.length===1;sx=top=false;x=e.touches[0].clientX;y=e.touches[0].clientY;
+    for(i=0;on&&i<a.length;i++){q=a[i];if(q.nodeType!==1){continue}if(q.matches('input,select')||q===document.documentElement&&q.scrollHeight>innerHeight+2){on=false;break}
+      c=getComputedStyle(q);if(/auto|scroll/.test(c.overflowY)&&q.scrollHeight>q.clientHeight+1){if(q.matches('.sheet>.sh')&&q.scrollTop<=0){top=true}else{on=false}}else if(/auto|scroll/.test(c.overflowX)&&q.scrollWidth>q.clientWidth+1){sx=true}if(c.position==='fixed'){break}}},{passive:true});
+  document.addEventListener('touchmove',function(e){if(!on||e.touches.length>1||!e.cancelable){return}if(top){if(e.touches[0].clientY<=y){on=false;return}top=false}if(sx&&Math.abs(e.touches[0].clientX-x)>=Math.abs(e.touches[0].clientY-y)){return}e.preventDefault()},{passive:false})})();
 /* ---- the two cards: tap one, or pull it down; swipe up, tap outside or Escape puts it back ---- */
 function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
-  /* it hangs from the top right: the further up it is, the more it leans out to that side */
   /* in landscape it hangs at the side as well, so pulling it to the left opens it too */
   function pull(x,y,m){var d=y-m.y;return m.o&&LZ.matches&&d>-8?Math.max(d,m.x-x):d}
-  c.draw=function(y,w){c.y=y;var u=Math.max(0,y);sheet.style.visibility=y>=1?'hidden':'visible';sheet.style.transform='translate('+(u*22)+'%,calc('+(-y*104)+'% - '+(u*70)+'px)) rotate('+(9*u+(w||0))+'deg)';var d=$('cdim');d.style.opacity=.6*(1-Math.min(1,u));d.style.pointerEvents=y<.5?'auto':'none';btn.style.opacity=y<.97?0:1};
+  /* one card: it leaves the chip at its small size, its bottom edge stays with the finger, and it grows on the way down */
+  function box(){var z=+getComputedStyle(document.documentElement).getPropertyValue('--z')||1,q=btn.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(btn).transform),w=btn.offsetWidth,h=btn.offsetHeight,k=sheet.style.transform;sheet.style.transform='none';var o=sheet.getBoundingClientRect();sheet.style.transform=k;
+    return{w:w,h:h,r:q.left+(q.width+w*z)/2,b:q.top+(q.height+h*z)/2,z:z,a:Math.atan2(m.b,m.a)*180/Math.PI,W:o.width,R:o.right,B:o.bottom,s:o.width/sheet.offsetWidth}}
+  c.draw=function(y,w){var s=sheet.style,p=1-y,d=$('cdim');if(y<1&&(!c.g||c.y>=1||c.y<=0)){c.g=box()}c.y=y;s.visibility=y>=1?'hidden':'visible';d.style.opacity=.6*Math.max(0,Math.min(1,p));d.style.pointerEvents=y<.5?'auto':'none';btn.style.opacity=y<1?0:1;holdLift();
+    if(y>=1||y===0){s.transform=s.borderRadius='';if(!PSWP&&!SFLIP){s.transformOrigin=''}}
+    else{var g=c.g,e=Math.sin(Math.min(1,p)*Math.PI/2),W=g.w*g.z+(g.W-g.w*g.z)*e,R=g.r+(g.R-g.r)*e,B=g.b+(g.B-g.b)*p,a=g.a*Math.max(0,1-p*1.15)+(w||0)*.5,k=W/g.W,q=(8+11*e)/k/g.s;
+      s.transformOrigin='100% 100%';s.transform='translate('+(R-g.R)/g.s+'px,'+(B-g.B)/g.s+'px) rotate('+a+'deg) scale('+k+')';s.borderRadius='0 0 '+q+'px '+q+'px'}
+    var f=c.f,o=1-(p-.05)/.1;if(y>=1||o<=0){if(f){f.remove();c.f=null}return}
+    if(!f){f=c.f=btn.cloneNode(true);f.className=btn.id+'f hface';f.setAttribute('aria-hidden','true');f.tabIndex=-1;[f].concat([].slice.call(f.querySelectorAll('[id]'))).forEach(function(x){x.removeAttribute('id');x.removeAttribute('data-k')});f.style.width=g.w+'px';f.style.height=g.h+'px';$('hang').appendChild(f)}
+    f.style.left=R-g.w+'px';f.style.top=B-g.h+'px';f.style.transform='rotate('+a+'deg) scale('+W/g.w+')';f.style.opacity=Math.min(1,o)};
   c.to=function(t){cancelAnimationFrame(c.raf);sheet.toggleAttribute('inert',!!t);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){c.draw(t);return}var a=c.y,s=performance.now(),d=(t?220:420)*(SET.anim==='fast'?.6:1);
     (function f(n){var k=Math.max(0,Math.min(1,(n-s)/d)),e=1-Math.pow(1-k,3);c.draw(a+(t-a)*e,t?0:-2.4*Math.sin(Math.PI*k)*k*Math.min(1,a*2));if(k<1){c.raf=requestAnimationFrame(f)}})(s)};
   c.open=function(){CARDS.forEach(function(o){if(o!==c&&o.y<1){o.to(1)}});c.at=Date.now();fill();c.to(0)};
+  function reach(){var g=c.g&&c.y>0&&c.y<1?c.g:box();return Math.max(120,g.B-g.b)}
   function start(o){return function(e){if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button)||(!o&&!grab(e))){return}m={id:e.pointerId,o:o,y:e.clientY,x:e.clientX,ly:e.clientY,t:e.timeStamp,mv:false,a:o?1:0};cancelAnimationFrame(c.raf)}}
   btn.addEventListener('pointerdown',start(true));$('hold').addEventListener('pointerdown',function(e){if((e.clientX>$('scard').getBoundingClientRect().left)===(btn.id==='scard')){start(true)(e)}});sheet.addEventListener('pointerdown',start(false));
   addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}m.ly=e.clientY;var d=pull(e.clientX,e.clientY,m);if(!m.mv){if(document.querySelector('.cs.drag')||PSWP||Math.abs(d)<8||Math.abs(e.clientX-m.x)>Math.abs(d)+1){return}m.mv=true;if(m.o){fill()}}
-    var y=m.a-d/sheet.offsetHeight;c.draw(y<0?y*.12:Math.min(1,y))});
+    var y=m.a-d/reach();c.draw(y<0?y*.12:Math.min(1,y))});
   function up(e){if(!m||e.pointerId!==m.id){return}var q=m;m=null;if(!q.mv){if(q.o&&e.type!=='pointercancel'&&Math.abs(e.clientX-q.x)<12){c.open()}else if(!q.o){c.to(0)}return}SWIPED=Date.now();var ok=e.type==='pointerup',d=ok?pull(e.clientX,e.clientY,q):q.ly-q.y,f=ok&&Math.abs(d)/Math.max(1,e.timeStamp-q.t)>.4;
     c.to(q.o?(d>90||(f&&d>20)?0:1):(d<-90||(f&&d<-20)?1:0))}
   addEventListener('pointerup',up);addEventListener('pointercancel',up);
   btn.addEventListener('click',function(){if(Date.now()-c.at>700){c.open()}});/* keyboard and VoiceOver: a finger has already opened it */
   c.draw(1);sheet.inert=true;CARDS.push(c);return c}
-var CARDS=[];
+var CARDS=[],HCHIP=null;
+/* the chip lifts out of the way of whichever card is lowest, and comes back with it. It is a copy, because the real one sits under the cards */
+function holdLift(){var p=1-Math.min.apply(null,CARDS.map(function(c){return c.y}).concat(1)),h=$('hold');if(p<=0||p>.55){if(HCHIP){HCHIP.remove();HCHIP=null}h.style.visibility=p>0?'hidden':'';return}
+  if(!HCHIP){var o=h.getBoundingClientRect();HCHIP=h.cloneNode(true);HCHIP.removeAttribute('id');HCHIP.setAttribute('class','hchip');HCHIP.style.cssText='left:'+o.left+'px;top:'+o.top+'px;width:'+o.width+'px;height:'+o.height+'px';$('hang').appendChild(HCHIP);HCHIP.up=o.bottom+16;h.style.visibility='hidden'}
+  HCHIP.style.transform='translateY('+-HCHIP.up*p/.55+'px)'}
 $('cdim').addEventListener('click',function(){cardsShut()});$('profbody').addEventListener('scroll',setSpy,{passive:true});
 function cardsShut(){CARDS.forEach(function(c){if(c.y<1){c.to(1)}})}
 var RCSEC='pay';

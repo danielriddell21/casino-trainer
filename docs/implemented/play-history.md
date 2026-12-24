@@ -15,3 +15,4 @@ Shipped: v2.0.0.
 - Rounds live in `ct_hist` (shape described above `HS` in `index.html`), newest first, 30 days or 3,000 rounds, whichever is less. Nothing from before this version can be shown: only totals were kept. Reset stats clears it; Move my progress carries it.
 - In landscape Rounds and Over time are a side menu on the left that slides up and down, and the page beside it is 680px wide at most (v2.0.1). The two graphs sit side by side when there is room (one above the other on the smallest phones), and a round opens in a floating box in the middle of the screen.
 - Dropped on the way: a 7 / 30 day switch, mistake cost over time, a days played box, and the 7-day trends, which mixed in practice.
+- Swipe a round's details down to close them (v2.0.3). If they are long enough to scroll, the first swipe goes back to the top. The page behind stays still.

@@ -52,7 +52,7 @@ h1,h2,p{margin:0}
 .dock div{flex:1}.dock b{display:block;line-height:1.25}
 /* sheet */
 #sheet{position:absolute;inset:0;z-index:10;background:#0009;display:flex;align-items:flex-end}
-#sheet>div{width:100%;max-height:100%;overflow:auto;background:#0a2d1e;border-radius:24px 24px 0 0;border-top:1px solid var(--gold);animation:up .28s ease-out}
+#sheet>div{width:100%;max-height:100%;overflow:auto;overscroll-behavior-y:contain;background:#0a2d1e;border-radius:24px 24px 0 0;border-top:1px solid var(--gold);animation:up .28s ease-out}
 @keyframes up{from{transform:translateY(60%)}}
 .art{display:block;width:100%;height:auto;border-radius:24px 24px 0 0}
 .sb{padding:12px 14px 14px;display:grid;gap:8px}
@@ -119,7 +119,7 @@ h1,h2,p{margin:0}
 :host(.inv){background:#020b07c7;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .35s ease-out}:host(.inv) #ph,:host(.inv) #invite{background:none}:host(.inv) .env{animation:drop .6s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes fade{from{opacity:0}}@keyframes drop{from{transform:translateY(-70vh) rotate(-9deg)}}
 #ph{position:relative;overflow:hidden;width:100%;height:100%;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(130% 70% at 50% 0%,var(--f1),var(--f2) 75%)}
-#pop>div{max-height:100%;overflow:auto}
+#pop>div{max-height:100%;overflow:auto;overscroll-behavior-y:contain}
 .dock .fmb{border:0;background:none;padding:0;min-width:42px;min-height:62px}
 .qm{position:absolute;z-index:1;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;border:2px dashed #e0bf63b0;background:#0a3b3ad0;color:#e0bf63;font-weight:800;font-size:17px}
 .pin.nw{animation:nw .7s .35s cubic-bezier(.2,.9,.3,1.4) both}@keyframes nw{from{transform:scale(0)}}

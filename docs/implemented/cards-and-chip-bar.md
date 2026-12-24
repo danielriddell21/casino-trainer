@@ -6,8 +6,9 @@ Shipped: v2.0.0.
 
 ![Which swipe works where](../images/swipe-map.png)
 
-- The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and it swings in at an angle. Swipe up, tap outside or press Escape to put it back.
+- The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and the small card grows into the big one. Swipe up, tap outside or press Escape to put it back.
 - Closed, both cards hang from a big casino chip that drops in from the corner (`#hold`, v2.0.2). It hides their tops, so they never look stretched or cut off, whatever the height of the status bar. The player card hangs a little lower than the strategy card on purpose. The chip stays still, and tapping or pulling it moves the nearer card.
+- The card never leaves your finger (v2.0.3): its bottom edge follows the pull exactly, from the small card to the full one, and the chip lifts out of the way. Before, the small card faded out about 100px before the big one came on screen, so it seemed to vanish. `tests/gestures.mjs` checks the edge against the finger.
 - In landscape a pull to the left opens the cards as well: a pull down that starts at the top edge opens Control Centre, which a web page can't stop.
 - The cards' touch areas reach a little past what shows, but never over the controls below (in History, Rounds / Over time).
 - A drag that is cut short or lost (a call, Control Centre, a finger off the edge) settles where it got to, and the next touch always starts afresh.
@@ -20,5 +21,7 @@ Shipped: v2.0.0.
 - A sideways swipe on the roulette board or racetrack changes page, like the rest of the table. It takes a slide of 22px, and the tap under it is dropped, so it never bets.
 
 ## Options considered
+
+For how a pulled card moves (v2.0.3): the small card as a pull tab under the big one, a short pull that drops the card by itself, and plain buttons with no chip.
 
 For what the cards hang from (v2.0.2): a wallet, a wooden table rail, a fade, a brass slot, a brass clip and a velvet rope. For the guide button: the floor manager's face, a brass plaque on the table, tapping your score, and a chip that fans out. For the bar: a playing card standing up, line icons and a brass plate.

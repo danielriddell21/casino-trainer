@@ -18,7 +18,7 @@ Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipp
 
 ## App map
 
-The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Practice are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`; History (`#hist`) serves both games. The help and the profile are two cards that hang from the top right (`hangCard`), tucked behind a casino chip in the corner (`#hold`).
+The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Practice are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`; History (`#hist`) serves both games. The help and the profile are two cards that hang from the top right (`hangCard`), tucked behind a casino chip in the corner (`#hold`). Pulled, the small card stays under the finger and grows into the big one while the chip lifts away (`c.draw`, `holdLift`).
 
 | Area | What it is | Rules to keep |
 |---|---|---|
@@ -98,9 +98,10 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Player card open, either side | Swipe sideways | Turns it over: Settings is on the back. Not in the 22px at the screen edges |
 | Streak, badges or trophies open on the player card | Swipe right | Goes back to the front of the card |
 | Settings, the back of the player card | Swipe up and down | Scrolls the list. How many other players slides sideways and never turns the card |
+| Round details and other players (the sheets) | Swipe down | The sheet follows the finger and closes. A long one scrolls back to its top first |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 
-Nothing changes page or game while the wheel spins. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page.
+Nothing changes page or game while the wheel spins. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page. A drag up or down that scrolls nothing is stopped in one place (the `touchstart` and `touchmove` pair before `hangCard`), or iPhone bounces the page and the top bar with it: a new list that scrolls needs `overflow:auto` and `overscroll-behavior-y:contain`, and nothing else.
 
 ## In-game messages
 
