@@ -67,8 +67,21 @@ test.describe('shop', {concurrency: 4}, () => {
     await p.click('[data-k=shuse]');
     s = await state(p);
     assert.deepEqual([s.pot, s.on, s.own], [440, 'green', true]);
-    await p.click('#shback');
+    assert.equal(await p.textContent('#shpot'), '£440', 'the pot in the header follows');
+    await p.click('#shx');
     assert.ok(await p.evaluate(() => $('shop').hidden && PSC.y >= 1), 'back to the table');
+    await done();
+  });
+
+  test('its own page: the header and the bar rest under it, and ✕ goes back where you were', async () => {
+    const {p, done} = await open();
+    for (const [g, v] of [['rl', 'prac'], ['bj', 'hist'], ['rl', 'play']]) {
+      await p.evaluate(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]);
+      await p.click('#wal'); await p.click('#psshop');
+      assert.deepEqual(await p.evaluate(() => ['.wrap', '.nav', '#hang'].map(q => document.querySelector(q).inert)), [true, true, true]);
+      if (v === 'hist') await p.keyboard.press('Escape'); else await p.click('#shx');
+      assert.deepEqual(await p.evaluate(() => [$('shop').hidden, NAV.g, NAV.v, PSC.y >= 1, ...['.wrap', '.nav', '#hang'].map(q => document.querySelector(q).inert)]), [true, g, v, true, false, false, false]);
+    }
     await done();
   });
 
@@ -215,14 +228,14 @@ test.describe('shop', {concurrency: 4}, () => {
     const {p, go, done} = await open({}, size);
     await go();
     const bad = await p.evaluate(([w, h]) => {
-      const out = [], box = e => e.getBoundingClientRect(), nav = box(document.querySelector('.nav')), top = box(document.querySelector('.top'));
+      const out = [], box = e => e.getBoundingClientRect(), top = box($('shhd')), page = box($('shop')), hit = document.elementFromPoint(w / 2, h - 4);
       if (document.documentElement.scrollWidth > w) out.push('page scrolls sideways');
+      if (page.top > 0 || page.left > 0 || page.right < w - 1 || page.bottom < h - 1 || !hit.closest('#shop')) out.push('not a full page');
       Object.keys(SHOPI).forEach(c => SHOPI[c].it.forEach(x => {
         SHSEL = [c, x[0]]; SHF = shGrp(c); shAll();
         const i = box($('shinf')), b = box($('shinf').querySelector('button')), v = box($('shwin'));
         for (const e of $('shinf').querySelectorAll('b,small')) if (box(e).bottom > i.bottom + 1 || box(e).top < i.top - 1 || box(e).right > b.left) out.push(`${c}.${x[0]}: "${e.textContent}" spills`);
         if (b.right > w || b.bottom > h || v.top < top.bottom - 1 || v.bottom > i.top + 1) out.push(`${c}.${x[0]}: window or button out of place`);
-        if (h > w && box($('shop')).bottom > nav.top + 1) out.push('covers the bar');
       }));
       return out;
     }, size);

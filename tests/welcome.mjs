@@ -87,16 +87,30 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   await p.touchscreen.tap(...row); await p.waitForTimeout(300); assert.ok(await p.locator('#wback').isVisible()); await fits();
   await tap('[data-k=hrx]'); await p.waitForTimeout(700); assert.equal(await says(), 'Slide to Over time'); await fits();
   await drag('#hsec button', await ev(() => $('hsec').offsetWidth / 2), 0);
-  assert.equal(await says(), 'Your last 30 days'); assert.equal(await ev(() => HSEC + NAV.v), 'timehist'); await fits();
+  assert.equal(await says(), 'Money won or lost'); assert.equal(await ev(() => HSEC + NAV.v), 'timehist'); await fits();
+  await tap('[data-k=welgo]'); await p.waitForTimeout(300); assert.equal(await says(), word === 'hand' ? 'Right moves' : 'House edge a spin'); await fits();
   await tap('[data-k=welgo]'); await p.waitForTimeout(300);
   for (const [btn, card, h] of [['#scard', '#csheet', 'Pull down the strategy card'], ['#wal', '#psheet', 'Pull down your player card']]) {
     assert.equal(await says(), h); await fits();
     await drag(btn, 0, 170);
     assert.ok(await p.locator('#wback').isVisible(), h);
     if (btn === '#wal') { await tap('#psshop'); assert.ok(await ev(() => $('shop').hidden), 'the shop opened during the tour'); }
+    if (btn === '#wal') break;
     const c = await p.locator(card + ' .cpull').boundingBox();
     await drag(card + ' .cpull', 0, -Math.min(200, c.y - 10));
   }
+  // over and back again, then into the shop, where nothing is bought or changed
+  const shop = () => ev(() => JSON.stringify([WALLET, SHOP])), before = await shop();
+  const pill = () => ev(() => $('wback').textContent);
+  assert.equal(await pill(), 'Swipe it sideways');
+  await drag('#pfront', -120, 0); await p.waitForTimeout(400); assert.ok(await ev(() => PBACK)); assert.equal(await pill(), 'Now swipe it back');
+  await tap('#profbody [data-k=setrow]'); assert.equal(await ev(() => SROW), '', 'a setting opened during the tour');
+  await drag('#cbhead', 120, 0); await p.waitForTimeout(700); assert.equal(await says(), 'Now tap Shop'); await fits();
+  await tap('#psshop'); await p.waitForTimeout(700); assert.equal(await says(), 'Tap something you like'); await fits();
+  const it = await ev(() => { const a = $('wring').getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; });
+  await p.touchscreen.tap(...it); await p.waitForTimeout(700); assert.equal(await says(), 'See it on your table'); await fits();
+  await tap('[data-k=welgo]'); await p.waitForTimeout(300); assert.equal(await says(), 'Locked ones are earned'); await fits();
+  await tap('[data-k=welgo]'); await p.waitForTimeout(300); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await shop(), before, 'the tour changed the pot or the shop');
   assert.equal(await says(), isNew ? "That's the tour" : "You've got it");
   assert.equal(await ev(() => NAV.v), 'play');
   await tap('[data-k=welend]'); await p.waitForTimeout(700);
@@ -124,8 +138,8 @@ test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app(
 }));
 
 test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
-  for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
-    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8) HSEC = 'time'; HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
+  for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
+    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8 || i === 9) HSEC = 'time'; HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
     await tap('[data-k=welskip]'); await p.waitForTimeout(600);
     assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay').length), 0);
     await load(); assert.equal(await says(), '');

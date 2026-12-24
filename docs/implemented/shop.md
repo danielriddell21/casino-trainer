@@ -13,6 +13,7 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 
 ## Layout (v2.0.0)
 
+- The shop is its own full page: its name, your pot and a ✕ on top, with no game switch, cards or bottom bar, as it sells for both games. ✕ or Escape goes back to the page and game you came from. It first sat between the header and the bar, which looked like being at a table.
 - A window on top shows the tapped item on a small table, or on your player card with the floor manager, worn with everything you already use. The line under it says what it is or what unlocks it, with one button: Buy, Use it, how far short you are (goes to Practice), or the unlock rule.
 - Floor managers, player card designs and strategy card looks have windows of their own (`shStage`). A manager's shows a big portrait, their line (`FMD[id][15]`, so every manager needs one), and how they look after a win, after a loss and engraved on your card (left out while a card design is worn, as it replaces the engraving). Small windows show only the portrait and line; a locked manager is a silhouette who says "We haven't met yet."
 - Five tabs replace the 13 categories: Table, Cards, Chips, Wheel, You. For you comes first: ready to buy (cheapest first), nearly unlocked (with progress bars), won in career mode, yours.

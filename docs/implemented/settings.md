@@ -2,7 +2,7 @@
 
 Shipped: v2.0.0. Before that, Settings was its own page with four tabs.
 
-- Tapping ⚙ turns the player card over. Settings is printed on its back, in the colours of the equipped frame, with your title as the signature.
+- Tapping ⚙, or swiping the card sideways, turns the player card over; the same swipe or Flip back turns it back. Settings is printed on its back, in the colours of the equipped frame, with your title as the signature.
 - It is one list in four sections: Table, Coach, Feel and You. A row shows its value; tapping it opens the choices under it. The section names at the top jump to a section and follow the scroll.
 - The Lab tab is gone. Practice coins, drop the ball and dealer's last card are in Feel. The daily goal, reminders, moving progress and the reset are in You.
 - Reset is a plain row, "Start again", that asks in the list. Holding the ⚙ no longer resets.

@@ -60,6 +60,27 @@ async function deal({p, ev}) {
 const STATS = [300, 85, 100, 85], BACK = [100, 85, 300, 85]; // a swipe on the stats row to the next page, and back
 
 test.describe('gestures', {concurrency: 4}, () => {
+test('the player card turns over sideways, and right goes back to its front', async () => {
+  const {drag, tap, ev, at, p, done} = await phone();
+  const is = () => ev(() => [PSC.y, PBACK, PCS, $('psheet').style.rotate].join()), turn = async (...a) => { await drag(...a); await p.waitForTimeout(600); };
+  await tap('#wal');
+  for (const [a, b] of [[300, 120], [100, 280]]) {
+    await turn(a, 450, b, 455); assert.equal(await is(), '0,true,,', 'over to Settings');
+    await turn(a, 450, b, 455); assert.equal(await is(), '0,false,,', 'and back');
+  }
+  await turn(200, 450, 240, 450); assert.equal(await is(), '0,false,,', 'a short one springs back');
+  await turn(5, 450, 200, 450); assert.equal(await is(), '0,false,,', 'the screen edge is left to the phone');
+  for (const k of ['s', 'p']) {
+    await tap(`#pfront [data-k=pcs][data-v=${k}]`); assert.equal(await is(), `0,false,${k},`);
+    await turn(300, 450, 120, 450); assert.equal(await is(), `0,false,${k},`, 'left does nothing there');
+    await turn(100, 450, 280, 450); assert.equal(await is(), '0,false,,', 'right goes back to the front, and does not turn it');
+  }
+  assert.equal(await at(), 'bj play');
+  await ev(() => { SET.swipe = 'off'; }); await turn(300, 450, 120, 450); assert.equal(await is(), '0,false,,', 'swiping off');
+  await tap('[data-k=open]', 700); assert.equal(await is(), '0,true,,', 'the button still turns it');
+  await done();
+});
+
 test('the two cards pull down, scroll inside and go back up', async () => {
   const {drag, tap, mid, ev, at, p, done} = await phone();
   const open = () => ev(() => ['CSC', 'PSC'].filter(k => window[k].y === 0).join());
@@ -67,8 +88,7 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await drag(200, 600, 200, 350); assert.equal(await open(), '', 'the front has nothing to scroll: a swipe up puts it back'); await tap('#wal');
   await tap('[data-k=open]', 700); assert.ok(await ev(() => PBACK), 'the card turns over to Settings');
   await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling the settings keeps it open'); assert.ok(await ev(() => $('profbody').scrollTop > 50));
-  await drag(300, 500, 120, 500); assert.equal(await at(), 'bj play', 'sideways on the settings does nothing'); assert.ok(await ev(() => PBACK));
-  await tap('[data-k=setrow][data-v=bots]', 200); const [nx, ny] = await mid('[data-v="s_nb|2"]'); await drag(nx, ny, nx + 42, ny); assert.equal(await ev(() => SET.nbots), 3, 'the player count slides');
+  await tap('[data-k=setrow][data-v=bots]', 200); const [nx, ny] = await mid('[data-v="s_nb|2"]'); await drag(nx, ny, nx + 90, ny); assert.equal(await ev(() => SET.nbots), 4, 'the player count slides'); assert.ok(await ev(() => PBACK), 'and never turns the card');
   await tap('[data-k=setback]', 700); assert.ok(await ev(() => !PBACK)); assert.equal(await open(), 'PSC', 'Settings turns back to the player card');
   await tap('#psshop'); assert.ok(await ev(() => !$('shop').hidden));
   await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), '', 'the shop is a page: Escape goes back to the table');
