@@ -93,7 +93,7 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Chip bar | Drag, flick | Changes page, one page a flick; works with swiping off |
 | Two cards | Pull down, swipe up | Open and close; long pages scroll inside; work with swiping off |
 | Play mode and hint detail on the strategy card, Rounds / Over time in History | Drag sideways | Slides the switch (`csSlide`); works with swiping off |
-| Week bar in History | Swipe sideways | Changes week (a native scroll strip, `#hwks`; `hwkSwipe` on its heading); works with swiping off |
+| Week bar in History | Swipe sideways | Changes week (`hwkSwipe` on the whole box, not native scrolling, which iPhone blocks under the tour's cover); works with swiping off |
 | Strategy card open (above those switches) | Swipe sideways | Changes tab |
 | Player card open, either side | Swipe sideways | Turns it over: Settings is on the back. Not in the 22px at the screen edges |
 | Streak, badges or trophies open on the player card | Swipe right | Goes back to the front of the card |

@@ -156,6 +156,9 @@ test('the week bar in Rounds turns by itself', async () => {
   const hy = (await mid('#hwkh'))[1];
   await drag(310, hy, 180, hy); await p.waitForTimeout(700); assert.equal(await ev(() => HW), -1, 'its heading swipes too');
   await drag(120, hy, 250, hy); await p.waitForTimeout(700); assert.equal(await ev(() => HW), -2); assert.equal(await at(), 'bj hist');
+  await ev(() => { document.querySelectorAll('#hwkh button').forEach(b => { b.click(); }); }); await p.waitForTimeout(500); assert.equal(await ev(() => HW), -2, 'back and forward again');
+  await ev(() => { const b = document.querySelector('#hwkh button:last-child'); b.click(); b.click(); }); await p.waitForTimeout(500); assert.equal(await ev(() => [HW, $('hwks').scrollLeft / $('hwks').clientWidth].join()), '0,3', 'two quick taps go two weeks'); await ev(() => hwkTo(-2)); await p.waitForTimeout(500);
+  await drag(200, y, 222, y); await p.waitForTimeout(400); assert.equal(await ev(() => [HW, HD].join()), '-2,', 'a short one springs back and picks no day');
   await p.setViewportSize({width: 737, height: 393}); await p.waitForTimeout(400); assert.equal(await ev(() => HW), -2, 'turning the phone keeps the week');
   await done();
 });

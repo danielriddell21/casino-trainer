@@ -80,7 +80,7 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   // History, all done by the player: back a week, open a day, tap a hand, over to Over time
   const word = await ev(() => NAV.g === 'bj' ? 'hand' : 'spin');
   assert.equal(await says(), 'Go back a week'); assert.deepEqual(await ev(() => [NAV.v, $('hist').hidden]), ['hist', false]); await fits();
-  if (isNew) await tap('#hwkh button'); else await drag('#hwkh', Math.min(200, await ev(() => innerWidth * .4)), 0); // the arrow or a swipe
+  if (isNew) await tap('#hwkh button'); else { assert.equal(await ev(() => getComputedStyle($('hwks')).overflowX), 'hidden'); await drag(await ev(() => innerHeight < 350) ? '#hwkh' : '#hwks', Math.min(160, await ev(() => innerWidth * .35)), 0); } // the arrow or a swipe on the days, which must not lean on native scrolling
   await p.waitForTimeout(1100); assert.equal(await says(), 'Tap a day'); assert.equal(await ev(() => HW), -1); await fits();
   await tap('#hlist .hst'); await p.waitForTimeout(700); assert.equal(await says(), 'Now tap a ' + word); await fits();
   const row = await ev(() => { const a = $('wring').getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; });

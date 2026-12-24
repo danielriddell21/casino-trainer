@@ -439,7 +439,7 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 #hround{z-index:53}#hround .sh{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 #histbody{padding-top:10px}.hstk{position:sticky;top:-10px;z-index:3;margin:-10px -2px 0;padding:10px 2px;background:linear-gradient(#0e3524,#0c2f20 92%,transparent)}
 .hscard{padding:8px 6px 6px}.hsh{display:flex;align-items:center;gap:8px;padding:0 2px;height:44px}.hsh>div{min-width:0}.hsh>div b{display:block;font-size:15px;line-height:1.3;white-space:nowrap}.hsh small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap}.hsh>strong{margin-left:auto;font-size:18px;white-space:nowrap}.hsh .btn{flex:none;width:44px;height:44px;min-height:0;padding:0;font-size:20px}
-.hwks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:4px}.hwks::-webkit-scrollbar{display:none}#hist .hwks,#hist .hwks *{touch-action:pan-x}.hwks>div{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.hwks{display:flex;overflow:hidden;margin-top:4px}.hwks>div{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .hwks button{position:relative;padding:6px 0;border:0;border-radius:10px;background:none;color:var(--mut);font-size:12px;line-height:1.35}.hwks button:disabled{opacity:.45}.hwks button.on{background:rgba(255,255,255,.16)}.hwks b{display:block;font-size:15px;color:var(--ink)}.hwks span{display:flex;justify-content:center;gap:3px;height:7px;margin-top:3px}.hwks i{width:7px;height:7px;border-radius:50%}.hwks i.p{background:var(--gold)}.hwks i.u{background:var(--ok)}.hwks i.d{background:var(--red)}.hwks i.e{background:var(--mut)}.hwks i.q{box-sizing:border-box;border:1.5px dotted var(--mut)}
 .hsc{padding:12px 12px 8px}.hsc h4{display:flex;align-items:baseline;margin:0 0 6px;font-size:14px;font-weight:650}.hsc h4 b{margin-left:auto;font-size:17px}.hsc section+section{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}.hsc svg{display:block;width:100%;height:auto;overflow:visible}.hsc text{font:600 10px system-ui;fill:var(--mut)}.hsc text.v{fill:var(--ink)}.hsc .q{fill:none;stroke:var(--mut);stroke-dasharray:2 2;opacity:.6}.hsc .o{stroke-dasharray:3 4;opacity:.75}.hok{display:flex;align-items:center;gap:6px;margin:4px 0 0;color:var(--mut);font-size:12.5px}.hok i{width:8px;height:8px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--gold)}
 .hsx .no{border-style:dashed;background:none;color:var(--mut)}.hnt{margin:16px 0 14px;text-align:center;color:var(--mut);font-size:14px;line-height:1.45}.hnt b{display:block;color:var(--ink);font-size:16px}
@@ -1321,7 +1321,7 @@ var WST=[{el:function(){return document.querySelector('.nav>div')},at:function()
   {el:function(){return document.querySelector('.ishub .phero')},h:'The new Practice page',n:'This is Practice',p:function(){return'Not sure where to start? '+document.querySelector('.ishub .phero b').textContent+' is picked for you.'}},
   {el:function(){return document.querySelector('.ishub .drl')},h:'Or pick a drill',p:'Each one is a set of 10. Right answers earn chips for your pot.'},
   {pg:'prac',go:'hist',el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag it once more',p:'Slide it across to History.'},
-  {pg:'hist',el:function(){return innerHeight<350?$('hwkh'):document.querySelector('#histbody .hscard')},at:function(){return document.querySelector('#hwkh button')},to:'scale(.7)',h:'Go back a week',p:'These are examples. Yours are saved from today. Tap ‹ or swipe right.',end:function(){return HW<0&&$('hwks').scrollLeft%$('hwks').clientWidth<2}},
+  {pg:'hist',el:function(){return innerHeight<350?$('hwkh'):document.querySelector('#histbody .hscard')},at:function(){return document.querySelector('#hwkh button')},to:'scale(.7)',h:'Go back a week',p:'These are examples. Yours are saved from today. Tap ‹ or swipe right.',end:function(){return HW<0&&HWT===null&&Math.abs($('hwks').scrollLeft-(HW+3)*$('hwks').clientWidth)<2}},
   {pg:'hist',el:function(){return document.querySelector('#hlist .hss')},to:'scale(.7)',h:'Tap a day',p:function(){return'It opens to show every '+hWord()+'.'},end:function(){return HO!==null}},
   {pg:'hist',el:function(){var m=document.querySelector('#hlist .hsr em');return m?m.closest('.hsr'):document.querySelector('#hlist .hsr')},to:'scale(.7)',h:function(){return'Now tap a '+hWord()},p:function(){return NAV.g==='bj'?'See the cards and your moves.':'See your bets and where it landed.'},big:function(){return!$('hround').hidden}},
   {pg:'hist',el:function(){return $('hsec')},at:function(){return $('hsec').firstElementChild},to:'translateX(120px)',h:'Slide to Over time',p:'Drag it across, like the chip.',end:function(){return HSEC==='time'}},
@@ -2603,11 +2603,18 @@ function hOver(){var D=hDays(30),bj=NAV.g==='bj',A=[].concat.apply([],D.map(func
   if(q!==null&&!(bj&&SET.level==='clean')){two='<section><h4>'+(bj?'Right moves':'House edge a spin')+'<b>'+(bj?Math.round(q)+'%':'£'+q.toFixed(2))+'</b></h4>'+hChart(D,bj?'right':'edge')+(old?'<p class="hok"><i></i>Before v2'+(bj?', practice included':'')+'</p>':'')+'</section>'}
   return'<div class="grp hsc"><section><h4>Net, last 30 days<b class="'+(P.length?netCls(hSum(A)):'')+'">'+(P.length?hNet(hSum(A)):'–')+'</b></h4>'+hChart(D,'net')+'</section>'+two+'</div><div class="hsx">'+box(P[0],'Best')+box(P[P.length-1],'Worst')+'</div>'}
 function hTurn(){var t=$('hwks');if(t){t.scrollTo({left:(HW+3)*t.clientWidth,behavior:'instant'})}}
-/* a swipe on the week bar's heading turns the strip under it */
-function hwkSwipe(b){var x=null,y=0;b.addEventListener('pointerdown',function(e){x=e.target.closest('#hwkh')?e.clientX:null;y=e.clientY});
-  b.addEventListener('pointerup',function(e){if(x===null){return}var d=e.clientX-x,t=$('hwks');x=null;if(Math.abs(d)<30||Math.abs(d)<Math.abs(e.clientY-y)){return}SWIPED=Date.now();t.scrollBy({left:d>0?-t.clientWidth:t.clientWidth,behavior:noA()?'instant':'smooth'})});
-  b.addEventListener('pointercancel',function(){x=null})}
-/* the week strip scrolls by itself, so a swipe or an arrow ends here; only what depends on the week is redrawn */
+/* the week bar follows the finger by itself, heading and days alike. It never leaves the swipe to the browser: iPhone doesn't scroll a strip that lies under the tour's cover, even through the gap */
+var HWT=null,HRAF=0;
+function hwkTo(w){var t=$('hwks');cancelAnimationFrame(HRAF);HWT=null;if(!t){return}w=Math.max(-3,Math.min(0,w));var a=t.scrollLeft,to=(w+3)*t.clientWidth,s=performance.now(),d=SET.anim==='fast'?160:260;
+  if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){t.scrollLeft=to;return}HWT=w;
+  (function f(n){if(!t.isConnected){HWT=null;return}var k=Math.max(0,Math.min(1,(n-s)/d));t.scrollLeft=a+(to-a)*(1-Math.pow(1-k,3));if(k<1){HRAF=requestAnimationFrame(f)}else{HWT=null}})(s)}
+function hwkSwipe(b){var m=null;b.addEventListener('pointerdown',function(e){if(m||e.button||!e.target.closest('.hscard')){return}m={id:e.pointerId,x:e.clientX,y:e.clientY,w:HWT===null?HW:HWT,mv:false}});
+  b.addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var dx=e.clientX-m.x,dy=e.clientY-m.y,t=$('hwks');if(!t){m=null;return}
+    if(!m.mv){if(Math.abs(dx)<14&&Math.abs(dy)<14){return}if(Math.abs(dy)>Math.abs(dx)){m=null;return}m.mv=true;cancelAnimationFrame(HRAF);HWT=null;m.l=t.scrollLeft+dx;try{e.target.closest('.hscard').setPointerCapture(e.pointerId)}catch(x){}}
+    if(!noA()){t.scrollLeft=m.l-dx}});
+  function up(e){if(!m||e.pointerId!==m.id){return}var q=m,d=e.clientX-q.x;m=null;if(!q.mv){return}SWIPED=Date.now();hwkTo(e.type==='pointercancel'||Math.abs(d)<30?q.w:q.w+(d>0?-1:1))}
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+/* a swipe or an arrow ends here once the strip is past halfway; only what depends on the week is redrawn */
 function hTurned(){var t=$('hwks'),w=t.clientWidth?Math.max(-3,Math.min(0,Math.round(t.scrollLeft/t.clientWidth)-3)):HW;if(w===HW){return}
   HW=w;HD=HO=null;haptic('tick');$('hwkh').innerHTML=hWeekH();$('hlist').innerHTML=hList();$('histbody').scrollTop=0;t.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')})}
 function histRender(){
@@ -3342,7 +3349,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'srgo':if(DAY.last<today()-1){DAY.streak=0;saveDay();dayUI()}xclose();break;
     case'riskgo':b.remove();if(DAY.wu<today()&&!WARM&&$('xmod').hidden){warmStart()}else{NAV.v='prac';show()}break;
     case'hsec':HSEC=v;histRender();$('histbody').scrollTop=0;break;
-    case'hwk':var hk=$('hwks');hk.scrollBy({left:+v*hk.clientWidth,behavior:noA()?'instant':'smooth'});break;
+    case'hwk':hwkTo((HWT===null?HW:HWT)+ +v);break;
     case'hgo':histGo(+v);break;
     case'hday':histDay(+v);break;
     case'hses':HO=HO===+v?null:+v;histRender();break;
