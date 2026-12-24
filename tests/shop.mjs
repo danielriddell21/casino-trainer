@@ -120,6 +120,50 @@ test.describe('shop', {concurrency: 4}, () => {
     await done();
   });
 
+  test('a floor manager gets a window of their own, and stays a silhouette until met', async () => {
+    for (const size of [[375, 560], [375, 667], [393, 737], [667, 375], [852, 393], [1180, 820]]) {
+      const {p, go, done} = await open({ct_career: {on: true, got: [0, 1, 2, 3, 4, 5]}}, size);
+      await go('fm.d');
+      assert.match(await p.locator('#shstg .fmb').innerText(), /simple one/);
+      await go('fm.j');
+      assert.equal(await p.locator('#shstg .shdk').count(), 1);
+      assert.equal(await p.locator('#shstg .rw').count(), 0);
+      assert.match(await p.locator('#shstg .fmb').innerText(), /haven't met/);
+      const bad = await p.evaluate(() => {
+        const out = [], w = $('shstg').getBoundingClientRect();
+        for (const [id] of SHOPI.fm.it) {
+          if (!FMD[id][15]) out.push(id + ' has nothing to say');
+          SHSEL = ['fm', id]; shWin();
+          for (const e of $('shstg').querySelectorAll('.fmb,.rw,.rw span')) { const b = e.getBoundingClientRect(); if (b.top < w.top || b.bottom > w.bottom || b.right > w.right || e.scrollWidth > e.clientWidth + 1) out.push(id + ' spills'); }
+        }
+        return out;
+      });
+      assert.deepEqual(bad, [], size.join('x'));
+      await done();
+    }
+  });
+
+  test('every ball shows on every wheel, in any pocket', async () => {
+    const {p, done} = await open();
+    const bad = await p.evaluate(() => {
+      const out = [], rgb = h => { h = h.length < 6 ? h.slice(1, 4).replace(/./g, '$&$&') : h.slice(1, 7); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+      const lum = h => rgb(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+      const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+      for (const [w] of SHOPI.wheel.it) {
+        SHOP.eq.wheel = w; shopApply();
+        const seen = [...new Set([...$('wheel').querySelectorAll('path')].slice(0, 37).map(e => e.getAttribute('fill')))];
+        if (seen.length !== 3) out.push(w + ' pockets');
+        for (const [b] of SHOPI.ball.it) for (const c of [...seen, WHL[w][0], WHL[w][1]]) {
+          const best = Math.max(con(BLS[b][1], c), con(BLS[b][3], c));
+          if (best < 3) out.push(`${b} on ${w} ${c}: ${best.toFixed(1)}`);
+        }
+      }
+      return out;
+    });
+    assert.deepEqual(bad, []);
+    await done();
+  });
+
   test('every strategy card look stays readable', async () => {
     const {p, done} = await open();
     const bad = await p.evaluate(() => {
