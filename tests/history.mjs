@@ -186,8 +186,9 @@ test('history fits every screen', {timeout: 120000}, async () => {
         await p.waitForTimeout(700); await check('rounds');
         for (const g of ['bj', 'rl']) {
           await p.click('#g_' + g); await p.click('[data-k=hsec][data-v=time]'); await p.waitForTimeout(300); await check(g + ' over time');
-          const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hsc,.hsx')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
+          const rows = await p.evaluate(() => [...document.querySelectorAll(innerWidth > innerHeight ? '.top,.hsc,.hsx' : '.top,#hsec,.hsc,.hsx')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
           rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1) bad.push(`${at}: History sits under the row above`); });
+          if (await p.evaluate(() => innerWidth > innerHeight && $('hsec').getBoundingClientRect().right > $('histbody').getBoundingClientRect().left + 1)) bad.push(`${at}: the side menu covers History`);
           if (data.length) { await p.click('.hsx button'); await p.waitForTimeout(200); await check(g + ' day'); if (!await p.locator('.hsr').count()) await p.locator('[data-k=hses]').first().click(); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check(g + ' round'); await p.click('[data-k=hrx]'); }
         }
         for (const e of errs) bad.push(`${at}: ${e}`);

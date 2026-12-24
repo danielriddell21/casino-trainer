@@ -319,3 +319,77 @@ test('swiping is switched on once, and can be turned off', async () => {
   await done();
 });
 });
+
+// The phone can take a touch away part way (a call, a notification, its own gesture), or never say it ended.
+test('a drag that is cut short, flicked or lost never leaves a slider stuck', async () => {
+  const {touch, mid, ev, p, go, done} = await phone();
+  await go('bj', 'hist');
+  const [x, y] = await mid('#hsec [data-v=rounds]');
+  const slide = async (steps, end) => { await touch('touchStart', x, y); for (const d of steps) await touch('touchMove', x + d, y); if (end) await touch(end); await p.waitForTimeout(400); };
+  const back = async () => { await ev(() => $('hsec').firstElementChild.click()); await p.waitForTimeout(300); };
+  const state = () => ev(() => [HSEC, $('hsec').classList.contains('drag'), $('hsec').style.getPropertyValue('--sp')]);
+  const cancel = () => ev(() => $('hsec').dispatchEvent(new PointerEvent('pointercancel', {bubbles: true, pointerId: window.PID})));
+  await ev(() => addEventListener('pointerdown', e => { window.PID = e.pointerId; }, true));
+  await slide([20, 50, 80]); await cancel(); await touch('touchEnd'); await p.waitForTimeout(300);
+  assert.deepEqual(await state(), ['time', false, '1'], 'taken away part way: it goes where the finger was heading'); await back();
+  await slide([60], 'touchEnd'); assert.deepEqual(await state(), ['time', false, '1'], 'a quick flick'); await back();
+  // the end of a touch never arrives: the next one still works
+  await ev(() => { const b = $('hsec').firstElementChild, r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, isPrimary: true, pointerId: 77, clientX: r.x + 40, clientY: r.y + 10})); });
+  await slide([20, 60, 120], 'touchEnd'); assert.deepEqual(await state(), ['time', false, '1'], 'after a lost touch');
+  await done();
+});
+
+test('in the Home Screen app the two cards sit under the status bar at their usual size', async () => {
+  for (const [w, h, top] of [[393, 852, 59], [375, 667, 20]]) {
+    const {p, ev, tap, done} = await phone({ct_v2: 1}, [w, h]);
+    const box = () => ev(() => ['wal', 'scard'].map(i => { const r = $(i).getBoundingClientRect(); return [Math.max(0, r.top), r.bottom, r.bottom - Math.max(0, r.top)]; }));
+    const plain = await box(), cdp = await p.context().newCDPSession(p);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {top, topMax: top, bottom: 34, bottomMax: 34, left: 0, leftMax: 0, right: 0, rightMax: 0}});
+    await p.waitForTimeout(300);
+    (await box()).forEach(([t, b, tall], i) => {
+      assert.ok(t >= top, `${w}: card ${i} is behind the status bar (${t})`);
+      assert.ok(tall <= plain[i][2] + 4, `${w}: card ${i} is stretched (${tall}, was ${plain[i][2]})`);
+      assert.ok(Math.abs(b - plain[i][1] - top) < 3, `${w}: card ${i} moved`);
+    });
+    await tap('#scard', 800); assert.ok(await ev(t => $('csbody').getBoundingClientRect().top >= t, top), 'the open card starts under the status bar');
+    assert.ok(await ev(() => $('csheet').getBoundingClientRect().bottom <= innerHeight));
+    await done();
+  }
+});
+
+test('landscape: History has a side menu that slides up and down, beside content of a comfortable width', async () => {
+  const {touch, drag, tap, mid, at, ev, p, go, done} = await phone({ct_v2: 1}, [852, 393]);
+  await go('bj', 'hist');
+  const box = s => ev(q => { const r = document.querySelector(q).getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width}; }, s);
+  const menu = await box('#hsec'), body = await box('#histbody');
+  assert.ok(menu.r <= body.l + 1 && menu.w < 140 && body.w <= 690, JSON.stringify([menu, body]));
+  assert.ok(Math.abs(menu.l - (852 - body.r)) < 3, 'the two are centred');
+  const [x, y] = await mid('#hsec [data-v=rounds]');
+  await touch('touchStart', x, y); for (let i = 1; i <= 6; i++) await touch('touchMove', x, y + i * 5);
+  const part = await ev(() => +$('hsec').style.getPropertyValue('--sp')); assert.ok(part > 0.2 && part < 1, 'it follows the finger: ' + part);
+  await touch('touchMove', x, y + 52); await touch('touchEnd'); await p.waitForTimeout(400);
+  assert.equal(await ev(() => HSEC), 'time');
+  await drag(x, y + 52, x, y); assert.equal(await ev(() => HSEC), 'rounds');
+  await drag(x, y, x + 80, y); assert.equal(await ev(() => HSEC), 'rounds', 'sideways does nothing on it'); assert.equal(await at(), 'bj hist');
+  await tap('#hsec [data-v=time]', 300); assert.equal(await ev(() => HSEC), 'time');
+  await p.setViewportSize({width: 393, height: 737}); await p.waitForTimeout(400);
+  const [px, py] = await mid('#hsec [data-v=time]'); await drag(px, py, px - 180, py); assert.equal(await ev(() => HSEC), 'rounds', 'turned upright, it slides sideways again');
+  await done();
+});
+
+test('landscape: the two cards keep clear of the top edge and open with a pull down, a pull left or a tap', async () => {
+  for (const size of [[852, 393], [667, 375], [568, 320]]) {
+    const {drag, tap, mid, ev, p, done} = await phone({ct_v2: 1}, size);
+    const b = await ev(() => ['wal', 'scard'].map(i => $(i).getBoundingClientRect().top).concat(document.querySelector('.stats:not([hidden]) b, .stat b')?.getBoundingClientRect().top || 99, $('scard').getBoundingClientRect().bottom, $('wal').getBoundingClientRect().left - document.querySelector('.nav').getBoundingClientRect().right));
+    assert.ok(b[0] > 4 && b[1] > 4, 'whole cards, off the edge: ' + b); assert.ok(b[4] > 0, size + ': the player card is clear of the tabs: ' + b);
+    for (const [card, sheet] of [['#scard', 'csheet'], ['#wal', 'psheet']]) {
+      const [x, y] = await mid(card), open = () => ev(s => getComputedStyle($(s)).visibility === 'visible' && !$(s).inert, sheet), shut = () => ev(() => cardsShut());
+      for (const how of ['down', 'left', 'tap']) {
+        if (how === 'down') await drag(x, y + 24, x, y + 190); else if (how === 'left') await drag(x, y, x - 160, y + 4); else await tap(card, 700);
+        assert.ok(await open(), `${size} ${card} ${how}`); await shut(); await p.waitForTimeout(900);
+        assert.equal(await open(), false, `${size} ${card} ${how} shut`);
+      }
+    }
+    await done();
+  }
+});

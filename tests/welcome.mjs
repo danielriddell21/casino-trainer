@@ -86,7 +86,7 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   const row = await ev(() => { const a = $('wring').getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; });
   await p.touchscreen.tap(...row); await p.waitForTimeout(300); assert.ok(await p.locator('#wback').isVisible()); await fits();
   await tap('[data-k=hrx]'); await p.waitForTimeout(700); assert.equal(await says(), 'Slide to Over time'); await fits();
-  await drag('#hsec button', await ev(() => $('hsec').offsetWidth / 2), 0);
+  const over = await ev(() => innerWidth > innerHeight ? [0, $('hsec').getBoundingClientRect().height / 2] : [$('hsec').offsetWidth / 2, 0]); await drag('#hsec button', ...over);
   assert.equal(await says(), 'Money won or lost'); assert.equal(await ev(() => HSEC + NAV.v), 'timehist'); await fits();
   await tap('[data-k=welgo]'); await p.waitForTimeout(300); assert.equal(await says(), word === 'hand' ? 'Right moves' : 'House edge a spin'); await fits();
   await tap('[data-k=welgo]'); await p.waitForTimeout(300);
@@ -170,3 +170,26 @@ test('turning the phone mid-tour keeps the step', {timeout: 60000}, () => app([3
   await tap('[data-k=welgo]'); await p.setViewportSize({width: 852, height: 393}); await p.waitForTimeout(700);
   assert.equal(await says(), 'Drag the chip'); await fits();
 }));
+
+test('turning the phone on the Over time step turns the slider and the words with it', {timeout: 60000}, () => app([393, 737], OLD, async ({p, ev, tap, drag, says, fits}) => {
+  await tap('[data-k=welgo]'); await ev(() => { const i = WST.findIndex(s => s.h === 'Slide to Over time'); pgGo(2); welStep(i); }); await p.waitForTimeout(700);
+  assert.match(await ev(() => $('wsay').textContent), /Drag it across/);
+  await p.setViewportSize({width: 852, height: 393}); await p.waitForTimeout(700);
+  assert.equal(await says(), 'Slide to Over time'); assert.match(await ev(() => $('wsay').textContent), /Drag it down/); await fits();
+  await drag('#hsec [data-v=rounds]', 0, 52); await p.waitForTimeout(900);
+  assert.notEqual(await says(), 'Slide to Over time');
+}));
+
+test('Next turns up on every step you do yourself, and gets past it', {timeout: 90000}, async () => {
+  for (const g of ['bj', 'rl']) await app([393, 737], {...OLD, ct_nav: {g, v: 'play'}}, async ({p, ev, tap, says, fits}) => {
+    await ev(() => { WAID = 600; }); const before = await ev(() => JSON.stringify([WALLET, SHOP, HS]));
+    await tap('[data-k=welgo]'); const seen = [];
+    for (let i = 0; i < 20; i++) {
+      await p.waitForTimeout(1100); const now = await says(); if (now === "You've got it") break;
+      assert.ok(!seen.includes(now), 'stuck on ' + now); seen.push(now);
+      await fits(); await tap('#wsay .go');
+    }
+    assert.equal(await says(), "You've got it"); assert.ok(seen.includes('Slide to Over time') && seen.includes('Now tap Shop'), seen.join());
+    assert.equal(await ev(() => JSON.stringify([WALLET, SHOP, HS])), before);
+  });
+});

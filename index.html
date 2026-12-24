@@ -443,7 +443,7 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .hwks button{position:relative;padding:6px 0;border:0;border-radius:10px;background:none;color:var(--mut);font-size:12px;line-height:1.35}.hwks button:disabled{opacity:.45}.hwks button.on{background:rgba(255,255,255,.16)}.hwks b{display:block;font-size:15px;color:var(--ink)}.hwks span{display:flex;justify-content:center;gap:3px;height:7px;margin-top:3px}.hwks i{width:7px;height:7px;border-radius:50%}.hwks i.p{background:var(--gold)}.hwks i.u{background:var(--ok)}.hwks i.d{background:var(--red)}.hwks i.e{background:var(--mut)}.hwks i.q{box-sizing:border-box;border:1.5px dotted var(--mut)}
 .hsc{padding:12px 12px 8px}.hsc h4{display:flex;align-items:baseline;margin:0 0 6px;font-size:14px;font-weight:650}.hsc h4 b{margin-left:auto;font-size:17px}.hsc section+section{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}.hsc svg{display:block;width:100%;height:auto;overflow:visible}.hsc text{font:600 10px system-ui;fill:var(--mut)}.hsc text.v{fill:var(--ink)}.hsc .q{fill:none;stroke:var(--mut);stroke-dasharray:2 2;opacity:.6}.hsc .o{stroke-dasharray:3 4;opacity:.75}.hok{display:flex;align-items:center;gap:6px;margin:4px 0 0;color:var(--mut);font-size:12.5px}.hok i{width:8px;height:8px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--gold)}
 .hsx .no{border-style:dashed;background:none;color:var(--mut)}.hnt{margin:16px 0 14px;text-align:center;color:var(--mut);font-size:14px;line-height:1.45}.hnt b{display:block;color:var(--ink);font-size:16px}
-.hno{display:grid;grid-template-columns:1fr 76px 44px;gap:14px;align-items:center;height:72px;margin-bottom:10px;padding:0 14px;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:14px}.hno i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.08)}.hno span i{width:62%}.hno span i+i{width:40%;margin-top:9px}.hno path{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2;stroke-dasharray:3 4}.hno+.hno{opacity:.65}.hno+.hno+.hno{opacity:.35}
+.hno{display:grid;grid-template-columns:1fr 76px 44px;gap:14px;align-items:center;height:72px;margin-bottom:10px;padding:0 14px;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:14px}.hno i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.08)}.hno span i{width:62%}.hno span i+i{width:40%;margin-top:9px}.hno svg{display:block;width:76px;height:30px}.hno path{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2;stroke-dasharray:3 4}.hno+.hno{opacity:.65}.hno+.hno+.hno{opacity:.35}
 .hsx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.hsx button{position:relative;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.26);text-align:center}.hsx strong{display:block;font-size:19px;line-height:1.25}.hsx small{color:var(--mut);font-size:12.5px}
 .hss{margin-bottom:10px;background:rgba(0,0,0,.26)}.hst{display:grid;grid-template-columns:minmax(0,1fr) 76px auto 10px;gap:10px;align-items:center;width:100%;padding:9px 12px;border:0;background:none;text-align:left}.hst small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;white-space:nowrap}.hst strong{font-size:16px;text-align:right;min-width:52px}.hst>i{font-style:normal;color:var(--gold);font-size:18px}.hst[aria-expanded=true]>i{transform:rotate(90deg)}
 .hsk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 10px;text-align:center}.hsk div{padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28)}.hsk b{display:block;font-size:15px}.hsk small{color:var(--mut);font-size:11.5px}
@@ -740,10 +740,10 @@ body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=p
 /* the two cards */
 .top{overflow:visible}
 .top .seg button{padding:8px 0;font-size:13px;letter-spacing:-.02em}
-#wal{position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;margin:calc(-22px - env(safe-area-inset-top)) 0 -6px auto;padding:calc(24px + env(safe-area-inset-top)) 8px 6px;width:92px;border:0;border-radius:0 0 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(-1deg);cursor:pointer}
+#wal{position:relative;flex:none;box-sizing:border-box;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;--in:min(14px,env(safe-area-inset-top));margin:calc(var(--in) - 22px) 0 -6px auto;padding:calc(24px - var(--in)) 8px 6px;width:92px;border:0;border-radius:min(10px,var(--in)) min(10px,var(--in)) 10px 10px;background:var(--tier);color:var(--tink);touch-action:none;font-size:15px;line-height:1.1;text-align:left;overflow:visible;box-shadow:0 4px 10px rgba(0,0,0,.45);transform:rotate(-1deg);cursor:pointer}
 #wal small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
 #wal.bump,#wal.win{transform:rotate(-1deg) scale(1.08)}#wal.win{box-shadow:0 0 0 3px rgba(134,224,172,.45),0 0 18px rgba(224,191,99,.85)}
-#scard{position:relative;flex:none;align-self:stretch;width:42px;margin:calc(-22px - env(safe-area-inset-top)) 2px -10px 0;border:0;border-radius:0 0 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(3deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0 0 6px;font-weight:900;font-size:19px;line-height:1;touch-action:none;cursor:pointer;z-index:2;transition:opacity .15s}
+#scard{position:relative;flex:none;align-self:stretch;width:42px;--in:min(14px,env(safe-area-inset-top));margin:calc(var(--in) - 22px) 2px -10px 0;border:0;border-radius:min(7px,var(--in)) min(7px,var(--in)) 7px 7px;background:#fffdf6;color:#151515;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(3deg);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0 0 6px;font-weight:900;font-size:19px;line-height:1;touch-action:none;cursor:pointer;z-index:2;transition:opacity .15s}
 #scard .mini{display:grid;grid-template-columns:repeat(5,5px);gap:1px}#scard .mini i{height:4px}
 .kH{background:#8fcf9d}.kS{background:#ee8f82}.kD{background:#f2cf66}
 #scard::after,#wal::after{content:'';position:absolute;inset:0 -4px -10px -4px;border-radius:8px}#scard::after{right:-10px}
@@ -865,7 +865,8 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 .rt th{color:var(--gold);font-size:12px}
 /* Landscape (v1.5.0): tabs in the header, table on the left with the chip rail inside it, stats and buttons on the right. Landscape only: portrait is locked by tests/portrait.mjs. Big screens zoom .wrap and .nav (lzoom); body-level tips and panels stay unzoomed so their positions still match */
 @media (orientation:landscape){
-.hstk{position:static;background:none}.hsc{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}.hsc section+section{border:0;margin:0;padding:0}
+.hstk{position:static;background:none}.hsc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+#histin{display:grid;grid-template-columns:118px minmax(0,680px);justify-content:center;gap:4px;padding:8px max(8px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));box-sizing:border-box}#histin>*{margin:0}#hist #hsec{width:auto;flex-direction:column;align-self:start;margin-top:2px}#hsec button{height:52px}#hsec::before{right:2px;bottom:auto;width:auto;height:calc(50% - 2px);transform:translateY(calc(var(--sp,0)*100%))}#histbody{padding-top:2px}.hsc section+section{border:0;margin:0;padding:0}
 .slt{display:none}.slr{height:102px}.sls>i{height:34px;font-size:24px}.sls .fm{width:28px!important;height:28px!important}.slv{top:8px;height:86px}.slm{padding-top:8px}
 :root{--r:clamp(170px,21vw,240px)}
 #xmod.inv{padding:10px}#xmod.inv>div{width:min(540px,100%);max-height:calc((100dvh - 20px) / var(--zt,1))}#xmod.inv .xb{flex-direction:row}#xmod.inv .stage{width:210px;height:auto}.stage .fm{width:128px!important;height:192px!important;margin-left:-64px}#xmod.inv .wab{padding:8px 16px 14px}.wr{min-height:52px}
@@ -918,7 +919,8 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 @media (max-width:760px){.nav button{padding:0 9px;font-size:12.5px;gap:4px}.seg{max-width:180px}#s_bp .bchips .note>b+br+span{display:none}#s_rp .rbar .t{font-size:0}#s_rp .rbar .t::before{content:'On table ';font-size:13px}#s_rp .rbar .t b{font-size:13px}#s_rp .rbar .t b::after{content:none}}
 .nav{width:292px;padding:3px;margin-left:-4px}.nav>div{height:32px}.nav>div>button{height:32px;font-size:12.5px;padding:0;gap:4px;background:none!important}.nav svg{width:18px;height:18px}
 #cbar{top:0;height:32px}#cchip{left:1px;top:1px;width:30px;height:30px}#cedge{border-width:4px}#cchip svg{inset:7px;width:16px;height:16px}#cbar b{left:36px;line-height:32px;font-size:13.5px}
-#wal{margin-top:-24px;padding-top:24px}#scard{margin-top:-24px;margin-bottom:-6px}
+/* clear of the top edge, where a pull down belongs to iOS (Control Centre), with a longer reach below */
+#wal{margin:3px 0 -14px auto;padding-top:7px;border-radius:10px}#scard{margin:2px 2px -10px 0;padding-top:5px;padding-bottom:2px;height:50px;box-sizing:border-box;border-radius:7px}#wal::after,#scard::after{bottom:-20px}@media (max-width:600px){#wal{width:58px;padding-inline:5px}#wal small{display:none}}
 #csheet{padding-top:38px}#csheet .ch td{padding:0!important;font-size:11px}#csheet p{margin-bottom:5px}#csmode .cs{margin-top:5px}#csmode .cs button{padding:6px 2px;font-size:12.5px}.cpull{margin:6px auto 0}#rpay td{padding:3px 4px;font-size:13px}#csheet .pls{margin-bottom:4px}#csheet .pls button{padding:5px}
 /* what is a sheet from the bottom edge in portrait is a floating box here */
 .sheet{align-items:center;padding:10px}.sh{max-width:420px;max-height:100%;border-radius:18px;padding-bottom:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);box-sizing:border-box}#hround .sh{padding-bottom:14px}#hround .hsv{flex-direction:row;justify-content:space-evenly;align-items:center;min-height:0;padding:8px}
@@ -1162,7 +1164,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.0.0';
+var APPV='2.0.1';
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
@@ -1325,22 +1327,23 @@ function welShow(){WEL=1;WELN=!ls('ct_intro');var c=function(k,i){return'<div cl
   R=WELN?[[c('bj',0),'Play','Full tables, practice chips only'],[c('prac',1),'Practice','Right answers earn chips'],[sc,'Strategy card','The right move for any hand'],[pc,'Player card','Your streak, badges and shop'],[c('hist',2),'History','Every round you play']]:
   [[c('bj',0),'Drag the chip','It moves you between pages'],[sc,'Strategy card','Pull it down for the right move'],[pc,'Player card','Pull it down for the shop'],[c('prac',1),'A new Practice page','Every drill is one tap away'],[c('hist',2),'Play history','Every round, kept for 30 days']];
   xmod('<div class="stage"><div class="sign"><small>'+(WELN?'Welcome to':'Grand reopening')+'</small>Casino Trainer'+(WELN?'':' v2')+'</div>'+fm('proud',128)+'</div><div class="wab">'+R.map(function(x){return'<div class="wr"><span>'+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join('')+'<div class="row2"><button class="btn" data-k="welskip">Skip</button><button class="btn pri" data-k="welgo" data-v="0">Show me</button></div></div>');$('xmod').classList.add('inv')}
-var WASK=0,WST=[{el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag the chip',p:'Slide it across to Practice.'},
+var WASK=0,WAID=8000,WST=[{el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag the chip',p:'Slide it across to Practice.',aid:function(){pgGo(1)}},
   {el:function(){return document.querySelector('.ishub .phero')},h:'The new Practice page',n:'This is Practice',p:function(){return'Not sure where to start? '+document.querySelector('.ishub .phero b').textContent+' is picked for you.'}},
   {el:function(){return document.querySelector('.ishub .drl')},h:'Or pick a drill',p:'Each one is a set of 10. Right answers earn chips for your pot.'},
-  {pg:'prac',go:'hist',el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag it once more',p:'Slide it across to History.'},
+  {pg:'prac',go:'hist',el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag it once more',p:'Slide it across to History.',aid:function(){pgGo(2)}},
   {pg:'hist',el:function(){return innerHeight<350?$('hwkh'):document.querySelector('#histbody .hscard')},at:function(){return document.querySelector('#hwkh button')},to:'scale(.7)',h:'Go back a week',p:'These are examples. Yours are saved from today. Tap ‹ or swipe right.',end:function(){return HW<0&&HWT===null&&Math.abs($('hwks').scrollLeft-(HW+3)*$('hwks').clientWidth)<2}},
   {pg:'hist',el:function(){return document.querySelector('#hlist .hss')},to:'scale(.7)',h:'Tap a day',p:function(){return'It opens to show every '+hWord()+'.'},end:function(){return HO!==null}},
   {pg:'hist',el:function(){var m=document.querySelector('#hlist .hsr em');return m?m.closest('.hsr'):document.querySelector('#hlist .hsr')},to:'scale(.7)',h:function(){return'Now tap a '+hWord()},p:function(){return NAV.g==='bj'?'See the cards and your moves.':'See your bets and where it landed.'},big:function(){return!$('hround').hidden}},
-  {pg:'hist',el:function(){return $('hsec')},at:function(){return $('hsec').firstElementChild},to:'translateX(120px)',h:'Slide to Over time',p:'Drag it across, like the chip.',end:function(){return HSEC==='time'}},
+  {pg:'hist',el:function(){return $('hsec')},at:function(){return $('hsec').firstElementChild},to:function(){return LZ.matches?'translateY(52px)':'translateX(120px)'},h:'Slide to Over time',p:function(){return'Drag it '+(LZ.matches?'down':'across')+', or tap it.'},aid:function(){$('hsec').lastElementChild.click()},end:function(){return HSEC==='time'}},
   {pg:'hist',el:function(){return document.querySelector(innerHeight<350?'.hsc h4':'.hsc section')},h:'Money won or lost',p:'One bar a day. Green is a day up, red is a day down.'},
   {pg:'hist',el:function(){return document.querySelector('.hsc section+section'+(innerHeight<350?' h4':''))},h:function(){return NAV.g==='bj'?'Right moves':'House edge a spin'},p:function(){return NAV.g==='bj'?'How often you made the best move each day. Higher is better.':'What a spin cost you on average each day. Lower is better.'}},
   {pg:'hist',el:function(){return $('scard')},to:'translateY(110px)',h:'Pull down the strategy card',p:'It shows the right move for any hand.',c:function(){return CSC}},
-  {pg:'hist',el:function(){return $('wal')},to:'translateY(110px)',h:'Pull down your player card',p:'Your streak and badges are here. Settings are on the back.',flip:1,c:function(){return PSC}},
-  {pg:'hist',el:function(){return $('psshop')},to:'scale(.7)',h:'Now tap Shop',p:'Your pot buys new looks for the table.',end:function(){return!$('shop').hidden},back:function(){return $('shop').hidden&&PSC.y>=1}},
+  {pg:'hist',el:function(){return $('wal')},to:'translateY(110px)',h:'Pull down your player card',p:'Your streak and badges are here. Settings are on the back.',flip:1,c:function(){return PSC},aid:function(){PSC.open()}},
+  {pg:'hist',el:function(){return $('psshop')},to:'scale(.7)',h:'Now tap Shop',p:'Your pot buys new looks for the table.',aid:function(){shOpen()},end:function(){return!$('shop').hidden},back:function(){return $('shop').hidden&&PSC.y>=1}},
   {pg:'hist',el:function(){if(!WSH||!WSH.isConnected){WSH=$('shbody').querySelector('.shi:not(.on):not([data-v^="cel."]):not([data-v^="fm."])')}return WSH},to:'scale(.7)',side:1,h:'Tap something you like',p:'You can try on anything, even before you own it.',end:function(){return WSH&&WSH.classList.contains('on')}},
   {pg:'hist',el:function(){return $('shwin')},h:'See it on your table',p:'Only looking. Nothing changes until you buy it or use it.'},
   {pg:'hist',el:function(){return $('shbody').querySelector('.shi.lk')},h:'Locked ones are earned',p:function(){var t=$('shbody').querySelector('.shi.lk');return t.querySelector('b').textContent+' needs: '+t.querySelector('small').textContent+'.'}}],WSH=null;
+function welAid(){var D=$('wdim'),i=+D.dataset.i,b=document.querySelector('#wsay .go');b.remove();if(WST[i].aid){WST[i].aid()}setTimeout(function(){if(D.isConnected){welStep(i+1)}},WST[i].aid?900:0)}
 function hWord(){return NAV.g==='bj'?'hand':'spin'}
 function welTxt(t){return typeof t==='function'?t():t}
 function welClear(){WT.forEach(function(x){x.remove()});WT=[]}
@@ -1349,14 +1352,14 @@ function welAdd(h){document.body.insertAdjacentHTML('beforeend',h);var e=documen
 function welStep(i,ask){welClear();$('xmod').hidden=true;WEL=2;HX=HX||hDemo();var pg=!i||!WST[i]?'play':WST[i].pg;if(pg&&NAV.v!==pg){NAV.v=pg;show()}
   if(i>=WST.length){shShut();xmod('<div class="xh">'+(WELN?"That's the tour":"You've got it")+'</div><p>'+(WELN?'Now a quick warm-up: 10 hands and 3 payouts.':'Your table is ready.')+'</p><button class="btn pri" data-k="welend" style="width:100%">'+(WELN?'Start warm-up':"Let's play")+'</button>');return}
   var s=WST[i],el=s.el(),k=s.c&&s.c(),was=false,fl=SET.swipe==='off',RK='';if(el&&s.pg==='hist'&&!k){el.scrollIntoView({block:'nearest'})}if(!el||!el.offsetWidth){welStep(i+1);return}
-  var D=welAdd('<div id="wdim"></div>'),B=s.to?null:welAdd('<div id="wblk"></div>'),R=welAdd('<div id="wring"></div>'),H=s.to?welAdd('<div id="wgho" style="--to:'+s.to+'"></div>'):null,P=k||s.big?welAdd('<div id="wback"'+(k?'':' class="up"')+' hidden>'+(k?'Now push it back up':'Now close it')+'</div>'):null,
+  var D=welAdd('<div id="wdim"></div>'),B=s.to?null:welAdd('<div id="wblk"></div>'),R=welAdd('<div id="wring"></div>'),H=s.to?welAdd('<div id="wgho" style="--to:'+welTxt(s.to)+'"></div>'):null,P=k||s.big?welAdd('<div id="wback"'+(k?'':' class="up"')+' hidden>'+(k?'Now push it back up':'Now close it')+'</div>'):null,
     S=welAdd('<div id="wsay" role="status"><div class="fmsay">'+fm('happy',76)+'<div class="fmb"><b>'+(ask?'Leave the tour?':welTxt(WELN&&s.n||s.h))+'</b><p>'+(ask?'It only shows once.':welTxt(s.p))+'</p><div class="wft">'+(ask?'<button data-k="welquit">Leave</button><button class="go" data-k="welstay">Keep going</button>':'<button data-k="welskip">Skip tour</button><small>'+(i+1)+' of '+WST.length+'</small>'+(s.to?'':'<button class="go" data-k="welgo" data-v="'+(i+1)+'">Next</button>'))+'</div></div></div></div>');
   function put(){el=s.el();if(!el){return}var r=el.getBoundingClientRect(),hb=$('hlist')&&$('hlist').contains(el)?$('histbody').getBoundingClientRect().bottom:innerHeight,q=(s.at?s.at():el).getBoundingClientRect(),K=[r.left,r.top,r.right,r.bottom,q.left,q.top,hb].join();if(K===RK){return}RK=K;var x=Math.max(2,r.left-5),y=Math.max(2,r.top-5),X=Math.min(innerWidth-2,r.right+5),Y=Math.min(innerHeight-2,hb,r.bottom+5);D.dataset.i=i;
   D.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+[[x,y],[X,y],[X,Y],[x,Y],[x,y]].map(function(a){return a[0]+'px '+a[1]+'px'}).join()+')';
   R.style.cssText='left:'+x+'px;top:'+y+'px;width:'+(X-x)+'px;height:'+(Y-y)+'px';
   if(H){H.style.left=(q.left+q.width/2-19)+'px';H.style.top=(q.top+q.height/2-(k?8:19))+'px'}
   var z=+getComputedStyle(S).zoom||1;var G=innerWidth-X;if((B||s.side)&&innerWidth>innerHeight&&(x>200||G>200)){S.style.left=((x>200?x/2:X+G/2)/z)+'px';S.style.width='min(350px,'+(((x>200?x:G)-16)/z)+'px)';S.style.top='50%';S.style.transform='translate(-50%,-50%)'}else if(y>S.offsetHeight*z+26){S.style.top='auto';S.style.bottom=((innerHeight-y+18)/z)+'px'}else{S.style.bottom='auto';S.style.top=(Math.min(Y+(k&&innerHeight>=500?90:18),innerHeight-S.offsetHeight*z-8)/z)+'px'}}
-  put();
+  put();if(s.to&&!ask){setTimeout(function(){if(D.isConnected&&!S.querySelector('.go')){S.querySelector('.wft').insertAdjacentHTML('beforeend','<button class="go" data-k="welaid">Next</button>')}},WAID)}/* stuck? Next turns up and does it for you */
   if(!B){(function t(){if(!D.isConnected){return}put();var g=s.go?2:1,mv=k?k.y<.98:s.big?s.big():s.end?false:CP>g-.98,end;
     if(k){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(k.y<.02){was=true}P.hidden=!was||k.y>.5;if(s.flip){if(PBACK){fl=true}var pt=PBACK?'Now swipe it back':'Swipe it sideways';if(P.textContent!==pt){P.textContent=pt}end=was&&fl&&!PBACK&&!SFLIP&&k.y<.02}else{end=was&&k.y>=1}}else if(s.big){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(mv){was=true}P.hidden=!mv;end=was&&!mv}else if(s.end){if(s.back&&s.back()){welStep(i-1);return}end=s.end()}else{H.style.visibility=mv?'hidden':'';end=NAV.v===(s.go||'prac')&&CP===g}
     if(end){haptic('good');setTimeout(function(){if(D.isConnected){welStep(i+1)}},k?120:400);return}requestAnimationFrame(t)})()}}
@@ -2617,12 +2620,12 @@ var HWT=null,HRAF=0;
 function hwkTo(w){var t=$('hwks');cancelAnimationFrame(HRAF);HWT=null;if(!t){return}w=Math.max(-3,Math.min(0,w));var a=t.scrollLeft,to=(w+3)*t.clientWidth,s=performance.now(),d=SET.anim==='fast'?160:260;
   if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){t.scrollLeft=to;return}HWT=w;
   (function f(n){if(!t.isConnected){HWT=null;return}var k=Math.max(0,Math.min(1,(n-s)/d));t.scrollLeft=a+(to-a)*(1-Math.pow(1-k,3));if(k<1){HRAF=requestAnimationFrame(f)}else{HWT=null}})(s)}
-function hwkSwipe(b){var m=null;b.addEventListener('pointerdown',function(e){if(m||e.button||!e.target.closest('.hscard')){return}m={id:e.pointerId,x:e.clientX,y:e.clientY,w:HWT===null?HW:HWT,mv:false}});
-  b.addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var dx=e.clientX-m.x,dy=e.clientY-m.y,t=$('hwks');if(!t){m=null;return}
+function hwkSwipe(b){var m=null;b.addEventListener('pointerdown',function(e){if(e.button||e.isPrimary===false||!e.target.closest('.hscard')){return}m={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,w:HWT===null?HW:HWT,mv:false}});
+  b.addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var dx=e.clientX-m.x,dy=e.clientY-m.y,t=$('hwks');if(!t){m=null;return}m.lx=e.clientX;
     if(!m.mv){if(Math.abs(dx)<14&&Math.abs(dy)<14){return}if(Math.abs(dy)>Math.abs(dx)){m=null;return}m.mv=true;cancelAnimationFrame(HRAF);HWT=null;m.l=t.scrollLeft+dx;try{e.target.closest('.hscard').setPointerCapture(e.pointerId)}catch(x){}}
     if(!noA()){t.scrollLeft=m.l-dx}});
-  function up(e){if(!m||e.pointerId!==m.id){return}var q=m,d=e.clientX-q.x;m=null;if(!q.mv){return}SWIPED=Date.now();hwkTo(e.type==='pointercancel'||Math.abs(d)<30?q.w:q.w+(d>0?-1:1))}
-  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
+  function up(e){if(!m||e.pointerId!==m.id){return}var q=m,d=(e.type==='pointerup'?e.clientX:q.lx)-q.x;m=null;if(!q.mv){return}SWIPED=Date.now();hwkTo(Math.abs(d)<30?q.w:q.w+(d>0?-1:1))}
+  addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 /* a swipe or an arrow ends here once the strip is past halfway; only what depends on the week is redrawn */
 function hTurned(){var t=$('hwks'),w=t.clientWidth?Math.max(-3,Math.min(0,Math.round(t.scrollLeft/t.clientWidth)-3)):HW;if(w===HW){return}
   HW=w;HD=HO=null;haptic('tick');$('hwkh').innerHTML=hWeekH();$('hlist').innerHTML=hList();$('histbody').scrollTop=0;t.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')})}
@@ -3151,10 +3154,10 @@ function segDraw(p,drag){var s=document.querySelector('.seg');s.style.setPropert
 /* drag the chip along the bar: always on, it is a slider */
 (function(){var n=document.querySelector('.nav'),on=null,mv=false,sx=0,p0=0,lx=0,lt=0,v=0;
   function u(){return $('cbar').parentNode.getBoundingClientRect().width/3.5}
-  n.addEventListener('pointerdown',function(e){if(on!==null||RSPIN){return}on=e.pointerId;mv=false;sx=lx=e.clientX;lt=e.timeStamp;v=0;p0=CP});
+  n.addEventListener('pointerdown',function(e){if(e.isPrimary===false||RSPIN){return}on=e.pointerId;mv=false;sx=lx=e.clientX;lt=e.timeStamp;v=0;p0=CP});
   addEventListener('pointermove',function(e){if(on===null||e.pointerId!==on){return}var dx=e.clientX-sx;if(!mv){if(Math.abs(dx)<7){return}mv=true;cancelAnimationFrame(CRAF);p0=CP;sx=e.clientX;dx=0;try{n.setPointerCapture(e.pointerId)}catch(x){}}
     var p=p0+dx/u(),o=Math.round(CP);if(p<0){p*=.2}if(p>2){p=2+(p-2)*.2}if(e.timeStamp>lt){v=.6*v+.4*(e.clientX-lx)/u()/((e.timeStamp-lt)/1000)}lx=e.clientX;lt=e.timeStamp;chipDraw(p);if(Math.round(p)!==o){haptic('tick')}});
-  function up(e){if(on===null||e.pointerId!==on){return}on=null;if(!mv){return}SWIPED=Date.now();if(e.timeStamp-lt>80){v=0}var i=pgIdx(),j=Math.max(0,Math.min(2,Math.round(CP)));if(e.type==='pointercancel'){j=i}else if(j===i&&Math.abs(v)>1.2){j=Math.max(0,Math.min(2,i+(v>0?1:-1)))}/* a flick counts, but never skips a page */
+  function up(e){if(on===null||e.pointerId!==on){return}on=null;if(!mv){return}SWIPED=Date.now();if(e.timeStamp-lt>80){v=0}var i=pgIdx(),j=Math.max(0,Math.min(2,Math.round(CP)));if(j===i&&Math.abs(v)>1.2){j=Math.max(0,Math.min(2,i+(v>0?1:-1)))}/* a flick counts, but never skips a page */
     pgGo(j,v)}
   addEventListener('pointerup',up);addEventListener('pointercancel',up)})();
 /* swipe the page: the page follows the finger and the chip rolls with it */
@@ -3166,15 +3169,17 @@ addEventListener('resize',function(){CW=0;setTimeout(function(){CW=0;chipDraw(pg
 /* ---- the two cards: tap one, or pull it down; swipe up, tap outside or Escape puts it back ---- */
 function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
   /* it hangs from the top right: the further up it is, the more it leans out to that side */
+  /* in landscape it hangs at the side as well, so pulling it to the left opens it too */
+  function pull(x,y,m){var d=y-m.y;return m.o&&LZ.matches&&d>-8?Math.max(d,m.x-x):d}
   c.draw=function(y,w){c.y=y;var u=Math.max(0,y);sheet.style.visibility=y>=1?'hidden':'visible';sheet.style.transform='translate('+(u*22)+'%,calc('+(-y*104)+'% - '+(u*70)+'px)) rotate('+(9*u+(w||0))+'deg)';var d=$('cdim');d.style.opacity=.6*(1-Math.min(1,u));d.style.pointerEvents=y<.5?'auto':'none';btn.style.opacity=y<.97?0:1};
   c.to=function(t){cancelAnimationFrame(c.raf);sheet.toggleAttribute('inert',!!t);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){c.draw(t);return}var a=c.y,s=performance.now(),d=(t?220:420)*(SET.anim==='fast'?.6:1);
     (function f(n){var k=Math.max(0,Math.min(1,(n-s)/d)),e=1-Math.pow(1-k,3);c.draw(a+(t-a)*e,t?0:-2.4*Math.sin(Math.PI*k)*k*Math.min(1,a*2));if(k<1){c.raf=requestAnimationFrame(f)}})(s)};
   c.open=function(){CARDS.forEach(function(o){if(o!==c&&o.y<1){o.to(1)}});c.at=Date.now();fill();c.to(0)};
-  function start(o){return function(e){if(m||(e.pointerType==='mouse'&&e.button)||(!o&&!grab(e))){return}m={id:e.pointerId,o:o,y:e.clientY,x:e.clientX,t:e.timeStamp,mv:false,a:o?1:0};cancelAnimationFrame(c.raf)}}
+  function start(o){return function(e){if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button)||(!o&&!grab(e))){return}m={id:e.pointerId,o:o,y:e.clientY,x:e.clientX,ly:e.clientY,t:e.timeStamp,mv:false,a:o?1:0};cancelAnimationFrame(c.raf)}}
   btn.addEventListener('pointerdown',start(true));sheet.addEventListener('pointerdown',start(false));
-  addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var d=e.clientY-m.y;if(!m.mv){if(document.querySelector('.cs.drag')||PSWP||Math.abs(d)<8||Math.abs(e.clientX-m.x)>Math.abs(d)){return}m.mv=true;if(m.o){fill()}}
+  addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}m.ly=e.clientY;var d=pull(e.clientX,e.clientY,m);if(!m.mv){if(document.querySelector('.cs.drag')||PSWP||Math.abs(d)<8||Math.abs(e.clientX-m.x)>Math.abs(d)+1){return}m.mv=true;if(m.o){fill()}}
     var y=m.a-d/sheet.offsetHeight;c.draw(y<0?y*.12:Math.min(1,y))});
-  function up(e){if(!m||e.pointerId!==m.id){return}var q=m;m=null;if(!q.mv){if(q.o&&e.type!=='pointercancel'&&Math.abs(e.clientX-q.x)<12){c.open()}else if(!q.o){c.to(0)}return}SWIPED=Date.now();var d=e.clientY-q.y,f=Math.abs(d)/Math.max(1,e.timeStamp-q.t)>.4;
+  function up(e){if(!m||e.pointerId!==m.id){return}var q=m;m=null;if(!q.mv){if(q.o&&e.type!=='pointercancel'&&Math.abs(e.clientX-q.x)<12){c.open()}else if(!q.o){c.to(0)}return}SWIPED=Date.now();var ok=e.type==='pointerup',d=ok?pull(e.clientX,e.clientY,q):q.ly-q.y,f=ok&&Math.abs(d)/Math.max(1,e.timeStamp-q.t)>.4;
     c.to(q.o?(d>90||(f&&d>20)?0:1):(d<-90||(f&&d<-20)?1:0))}
   addEventListener('pointerup',up);addEventListener('pointercancel',up);
   btn.addEventListener('click',function(){if(Date.now()-c.at>700){c.open()}});/* keyboard and VoiceOver: a finger has already opened it */
@@ -3214,13 +3219,14 @@ function csModes(){var m=$('csmode');if(!m.firstChild){m.innerHTML='<div class="
   m.querySelectorAll('.cs').forEach(function(c){csDraw(c,csAt(c))})}
 function csAt(c){var b=[].slice.call(c.children),v={lvl:SET.level,det:SET.detail||'why',hsec:HSEC}[b[0].dataset.k];return Math.max(0,b.findIndex(function(x){return x.dataset.v===v}))}
 function csDraw(c,p,drag){c.style.setProperty('--sp',p);c.classList.toggle('drag',!!drag);[].forEach.call(c.children,function(b,i){var on=i===Math.round(p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
-/* drag a switch: the two along the bottom of the card, and Rounds / Over time. Always on, like the chip bar */
-function csSlide(c){var m=null,n=c.children.length-1;c.addEventListener('pointerdown',function(e){if(!m&&!e.button){m={id:e.pointerId,x:e.clientX,y:e.clientY,a:csAt(c),p:csAt(c),mv:false}}});
-  c.addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var dx=e.clientX-m.x,o=Math.round(m.p);if(!m.mv){if(Math.abs(dx)<8||Math.abs(e.clientY-m.y)>Math.abs(dx)){return}m.mv=true;try{c.setPointerCapture(e.pointerId)}catch(x){}}
-    m.p=Math.max(-.04,Math.min(n+.04,m.a+dx/(c.offsetWidth/(n+1))));csDraw(c,m.p,true);if(Math.round(m.p)!==o){haptic('tick')}});
-  function up(e){if(!m||e.pointerId!==m.id){return}var q=m;m=null;if(!q.mv){return}var dx=e.clientX-q.x,j=Math.max(0,Math.min(n,Math.round(q.p)));if(e.type==='pointercancel'){j=q.a}else if(j===q.a&&Math.abs(dx)>30){j=Math.max(0,Math.min(n,j+(dx>0?1:-1)))}/* a short swipe moves one */
+/* drag a switch: the two along the bottom of the card, and Rounds / Over time, which stands up in landscape. Always on, like the chip bar */
+function csSlide(c){var m=null,n=c.children.length-1;c.addEventListener('pointerdown',function(e){if(e.button||e.isPrimary===false){return}var v=getComputedStyle(c).flexDirection==='column';m={id:e.pointerId,v:v,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,a:csAt(c),p:csAt(c),mv:false}});
+  addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}m.lx=e.clientX;m.ly=e.clientY;var dx=m.v?e.clientY-m.y:e.clientX-m.x,dy=m.v?e.clientX-m.x:e.clientY-m.y,o=Math.round(m.p);if(!m.mv){if(Math.abs(dx)<8||Math.abs(dy)>Math.abs(dx)){return}m.mv=true}
+    m.p=Math.max(-.04,Math.min(n+.04,m.a+dx/((m.v?c.offsetHeight:c.offsetWidth)/(n+1))));csDraw(c,m.p,true);if(Math.round(m.p)!==o){haptic('tick')}},true);
+  /* letting go anywhere counts, and so does the phone taking the touch away: it settles where the finger got to */
+  function up(e){if(!m||e.pointerId!==m.id){return}var q=m,ok=e.type==='pointerup';m=null;var dx=(ok?e.clientX:q.lx)-q.x,dy=(ok?e.clientY:q.ly)-q.y,x=dx;if(q.v){dx=dy;dy=x}if(!q.mv&&(Math.abs(dx)<=(q.v?18:30)||Math.abs(dy)>Math.abs(dx))){return}var j=Math.max(0,Math.min(n,Math.round(q.p)));if(j===q.a&&Math.abs(dx)>(q.v?18:30)){j=Math.max(0,Math.min(n,j+(dx>0?1:-1)))}/* a short swipe moves one */
     csDraw(c,j);if(j!==q.a){SWIPED=0;c.children[j].click()}SWIPED=Date.now()}
-  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);}
 csSlide($('hsec'));hwkSwipe($('histbody'));
 var CSC=hangCard($('scard'),$('csheet'),function(){csRender(true)},function(e){return!e.target.closest('.csr')});
 document.addEventListener('click',function(e){if(CSC.y<.5&&e.target.closest('#csheet')){setTimeout(function(){csRender(false)},0)}});
@@ -3379,6 +3385,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'warmgo':warmStart();break;
     case'xclose':xclose();break;
     case'welgo':welStep(+v);break;
+    case'welaid':welAid();break;
     case'welskip':if(WEL===2){welStep(+$('wdim').dataset.i,true);WASK=Date.now()}else{welEnd(true)}break;case'welquit':if(Date.now()-WASK>500){welEnd(true)}break;/* a double tap on Skip never leaves */case'welstay':welStep(+$('wdim').dataset.i);break;
     case'welend':welEnd();break;
     case'introskip':ls('ct_pnask',1);if(v==='new'){warmStart();break}xclose();setTimeout(bootRest,250);break;
