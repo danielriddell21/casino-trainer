@@ -1130,11 +1130,17 @@ function rollStop(){if(!ROLL||!AC)return;try{var t=AC.currentTime;ROLL.v.gain.ca
 function walFit(){var v=document.getElementById('walv');if(!v){return}var n=v.textContent.length,fs='';if(n>7){fs='14px'}if(n>8){fs='12px'}v.style.fontSize=fs}
 (function(){var v=document.getElementById('walv');if(v&&window.MutationObserver){new MutationObserver(walFit).observe(v,{childList:true,characterData:true,subtree:true});walFit()}})();
 var GSND={bounce:1,tick:1,land:1,coin:1};
-function winSnd(net,from){if(net>0){sfx('chips');chipFly(from,net)}}
-function chipFly(from,net){var w=document.getElementById('wal');if(SET.anim==='off'||!from||!w||!w.animate){return}var fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=net>=30?8:4,tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,cx=fr.left+fr.width/2,cy=fr.top+fr.height/2,spd=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
-  for(var i=0;i<n;i++){chipOne(i,cx,cy,tx,ty,spd,w)}}
-function chipOne(i,cx,cy,tx,ty,spd,w){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*30,cls=i%2?'c5':'c2';c.className='flyc '+(i%3===0?'c10':cls);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);var dx=tx-(cx+jx),dy=ty-(cy+jy);
-  c.animate([{opacity:1,transform:'translate(0,0) scale(.7)'},{opacity:1,transform:'translate('+(dx*.35)+'px,'+(dy*.35-40)+'px) scale(1.1)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:650*spd,delay:i*60*spd,easing:'ease-in'}).onfinish=function(){c.remove();sfx('chip');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120)}}
+/* FLY: money still in the air. It is in WALLET already, but the counter only adds it as each chip or coin lands */
+var FLY=0;
+function walDraw(){$('walv').textContent=walFmt(Math.max(0,WALLET-FLY))}
+function walLand(v){FLY=Math.max(0,Math.round((FLY-v)*100)/100);walDraw()}
+/* got: what this win has just added to the pot, stake included */
+function winSnd(net,from,got){if(net>0){sfx('chips');chipFly(from,net,got)}}
+function chipFly(from,net,got){var w=document.getElementById('wal');if(got<=0||SET.anim==='off'||!from||!w||!w.animate){return}var fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=net>=30?8:4,tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,cx=fr.left+fr.width/2,cy=fr.top+fr.height/2,spd=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
+  FLY+=got;walDraw();function upTo(k){return k===n?got:Math.floor(got*k/n)}
+  for(var i=0;i<n;i++){chipOne(i,cx,cy,tx,ty,spd,w,upTo(i+1)-upTo(i))}}
+function chipOne(i,cx,cy,tx,ty,spd,w,v){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*30,cls=i%2?'c5':'c2';c.className='flyc '+(i%3===0?'c10':cls);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);var dx=tx-(cx+jx),dy=ty-(cy+jy);
+  c.animate([{opacity:1,transform:'translate(0,0) scale(.7)'},{opacity:1,transform:'translate('+(dx*.35)+'px,'+(dy*.35-40)+'px) scale(1.1)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:650*spd,delay:i*60*spd,easing:'ease-in'}).onfinish=function(){c.remove();walLand(v);sfx('chip');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120)}}
 var DSND=0;function dealSnd(){if(PTW){return}var n=Date.now();if(n-DSND<70){return}DSND=n;sfx('deal')}
 function haptic(kind){
   if(GSND[kind])sfx(kind);
@@ -2051,17 +2057,17 @@ function pushGo(n){if(n==='shop'){shOpen()}else if(n==='coins'){NAV.v='prac';sho
 (function(){try{localStorage.removeItem('ct_push')}catch(e){}var sd=saveDay;saveDay=function(){sd();pushSoon()};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){pushSync(true)}});
   if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){var n=e.data&&e.data.n;if(PUSHN.has(n)){pushSync(true);xq(function(){pushGo(n)})}})}})();
 function reward(amt,lab,from){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
-  var w=$('wal'),start=WALLET;WALLET+=amt;ls('ct_w',WALLET);rPot();
+  var w=$('wal');WALLET+=amt;ls('ct_w',WALLET);rPot();
   var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
     if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
-  function count(){var t0=performance.now(),d=450*spd;w.classList.add('win');(function step(n){var k=Math.min(1,(n-t0)/d);$('walv').textContent=walFmt(Math.round((start+amt*k)*4)/4);if(k<1)requestAnimationFrame(step);else{$('walv').textContent=walFmt(WALLET);setTimeout(function(){w.classList.remove('win')},350)}})(t0);txt()}
-  if(SET.anim==='off'||!from||!w.animate){sfx('coin');$('walv').textContent=walFmt(WALLET);if(SET.anim!=='off'){txt()}return}
-  var PS=pieces(amt).slice(0,8),fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=PS.length||1,cx=fr.left+fr.width/2,cy=fr.top+Math.min(40,fr.height/2),tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,left=n;
+  if(SET.anim==='off'||!from||!w.animate){sfx('coin');walDraw();if(SET.anim!=='off'){txt()}return}
+  var PS=pieces(amt).slice(0,8),fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=PS.length||1,cx=fr.left+fr.width/2,cy=fr.top+Math.min(40,fr.height/2),tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,left=n,rest=amt;FLY+=amt;walDraw();
   for(var i=0;i<n;i++)(function(i){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*20;c.className='flyk '+pcls(PS[i]||amt);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);
     var dx=tx-(cx+jx),dy=ty-(cy+jy);
     var a=c.animate([{opacity:1,transform:'translate(0,0) scale(.6)'},{opacity:1,transform:'translate('+(dx*.35+(Math.random()-.5)*50)+'px,'+(dy*.35-40)+'px) scale(1.15)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:700*spd,delay:i*70*spd,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'});
-    a.onfinish=function(){c.remove();haptic('coin');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120);if(--left===0)count()}})(i);
+    var v=i===n-1?rest:PS[i];rest-=v;
+    a.onfinish=function(){c.remove();walLand(v);haptic('coin');w.classList.add('win');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120);if(--left===0){txt();setTimeout(function(){w.classList.remove('win')},350)}}})(i);
 }
 function bestAct(o){var b=null;for(var k in o)if(b===null||o[k]>o[b]+1e-12)b=k;return b}
 // overall player return with perfect play (fraction of initial bet)
@@ -2108,7 +2114,7 @@ var SET=Object.assign({},DEF,ls('ct_set')||{});
 var RULES=Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
 var WALLET=ls('ct_w');if(typeof WALLET!=='number')WALLET=200;
 var EDGE=0,BC={};
-function saveW(){ls('ct_w',WALLET);var w=$('wal');$('walv').textContent=walFmt(WALLET);w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200);rPot()}
+function saveW(){ls('ct_w',WALLET);var w=$('wal');walDraw();w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200);rPot()}
 function spd(){return SET.anim==='fast'?.5:1}
 function applyAnim(){document.body.classList.toggle('noanim',SET.anim==='off');document.documentElement.style.setProperty('--spd',spd())}
 function saveSet(){ls('ct_set',SET);applyAnim()}
@@ -2394,7 +2400,7 @@ async function round(){
   }
   if(RULES.peek){G.hole=draw();G.hole.back=true;render();await wait(320)}
   G.coach=null;
-  var yc=you().hands[0].cards,sm=[];
+  var yc=you().hands[0].cards,sm=[],w0=WALLET;
   if(SIDE.pp){var pr=ppResult(yc[0],yc[1]);if(pr){G.wk.pp=1;WALLET+=SIDE.pp*(pr[1]+1);G.sideNet+=SIDE.pp*pr[1];sm.push('Perfect Pairs: <b class="g">'+pr[0]+' +£'+SIDE.pp*pr[1]+'</b>')}else{G.sideNet-=SIDE.pp;sm.push('Perfect Pairs: <span class="b">lost £'+SIDE.pp+'</span>')}G.log.push({side:'Perfect Pairs',amt:SIDE.pp,edge:sideEdge('pp').e})}
   if(SIDE.t3){var tr=t3Result(yc[0],yc[1],G.dealer[0]);if(tr){G.wk.t3=1;WALLET+=SIDE.t3*(tr[1]+1);G.sideNet+=SIDE.t3*tr[1];sm.push('21+3: <b class="g">'+tr[0]+' +£'+SIDE.t3*tr[1]+'</b>')}else{G.sideNet-=SIDE.t3;sm.push('21+3: <span class="b">lost £'+SIDE.t3+'</span>')}G.log.push({side:'21+3',amt:SIDE.t3,edge:sideEdge('t3').e})}
   if(SIDE.top){var tp=t3Result(yc[0],yc[1],G.dealer[0]),tpay={'Suited trips':270,'Straight flush':180,'Three of a kind':90};if(tp&&tpay[tp[0]]){G.wk.top=1;WALLET+=SIDE.top*(tpay[tp[0]]+1);G.sideNet+=SIDE.top*tpay[tp[0]];sm.push('Top 3: <b class="g">'+tp[0]+' +£'+SIDE.top*tpay[tp[0]]+'</b>')}else{G.sideNet-=SIDE.top;sm.push('Top 3: <span class="b">lost £'+SIDE.top+'</span>')}G.log.push({side:'Top 3',amt:SIDE.top,edge:sideEdge('top').e})}
@@ -2410,7 +2416,7 @@ async function round(){
   if(sa.length&&SET.anim!=='off'){var sel=$('sanim');sa.forEach(function(x){var bx=sel.querySelector('[data-sk="'+x.k+'"]');if(!bx)return;bx.className='sa '+(x.res?'w':'l');bx.querySelector('.rs').textContent=sel.classList.contains('bes')?(x.res?'+£'+x.am*x.res[1]:'-£'+x.am):x.res?x.res[0]+' +£'+x.am*x.res[1]:'Lost £'+x.am});sel.hidden=false;await wait(900);sel.classList.add('go');await wait(1000);sel.hidden=true;sel.className='sanim'}else $('sanim').hidden=true;
   if(Object.keys(G.bsRes).length&&SET.anim!=='off'){render();await wait(1500)}G.bsDone=true;render();
   var bhx=0;for(var bk in BEHIND){bhx+=BEHIND[bk];}bjStk(G.bet+SIDE.ga+bhx);
-  if(sm.length){saveW();G.sideMsg=sm.join(' · ');G.coach={hd:'Result',html:G.sideMsg};render();await wait(1300)}
+  if(sm.length){saveW();chipFly($('mine'),WALLET-w0,WALLET-w0);G.sideMsg=sm.join(' · ');G.coach={hd:'Result',html:G.sideMsg};render();await wait(1300)}
   var up=rv(G.dealer[0].r);
   if(G.hole&&(up===1||up===10)){
     var hv=rv(G.hole.r),bj=(up===1&&hv===10)||(up===10&&hv===1);
@@ -2506,7 +2512,7 @@ function review(){
   }).join('<br>')+'</div>';
 }
 function finish(){
-  var d=info(G.dealer),dbj=G.dealer.length===2&&d.t===21,net=0,y=you(),lostExtra=false;
+  var d=info(G.dealer),dbj=G.dealer.length===2&&d.t===21,net=0,y=you(),lostExtra=false,w0=WALLET;
   G.seats.forEach(function(s){
     if(s.sit)s.hands.forEach(function(h){h.res='';h.net=0});else s.hands.forEach(function(h){
       var i=info(h.cards),nat=isNat(s,h),w;
@@ -2523,7 +2529,7 @@ function finish(){
     if(win){G.wk.ga=1;WALLET+=5+win;net+=win;G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Aces: <b class="g">'+lab+' +£'+win+'</b>'}else{net-=5;G.sideMsg=(G.sideMsg?G.sideMsg+' · ':'')+'Aces: <span class="b">lost £5</span>'}}
   net+=G.sideNet||0;
   saveW();bjStk(0);GS.hands++;GS.net+=net;saveGS();histBj(y,dbj,net);
-  winSnd(net,document.getElementById('mine'));
+  winSnd(net,document.getElementById('mine'),WALLET-w0);
   psnAdd(net);winBack();haptic(hapNet(net,30));  G.phase=WALLET<10?'broke':'done';G.active=null;G.toastClosed=false;bjSweep();
   evPlay(net,G.lastBet+extras());
   G.coach={hd:'Result',html:'Dealer '+dWord(d,dbj)+'. This hand: <b class="'+netCls(net)+'">'+(net===0?'push':sgn(net))+'</b>.'+(lostExtra?' The no-peek rule took your double/split as well.':'')+(G.sideMsg?'<div class="note" style="color:var(--ink)">'+G.sideMsg+'</div>':'')+review()};tipAsk(net,$('tbl'));
@@ -2947,7 +2953,7 @@ async function spinR(){
   var ret=retFor(RB,n,SET.partage),net=ret-tot;
   WALLET+=ret;saveW();ls('ct_stake',0);psnAdd(net);winBack();RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?['red','black','odd','even','low','high'].reduce(function(a,k){return a+(RB[k]||0)},0):0);var exn=(function(){var m=0;for(var q=0;q<=36;q++){m+=retFor(RB,q,SET.partage)}return tot-m/37})();RS.ex=(RS.ex||0)+exn;var dsx=dh();dsx.sp++;dsx.sx+=exn;dhSave();RSS++;ls('ct_rs',RS);histRl(n,net,exn);RLR={tot:tot,net:net};haptic(hapNet(net,tot*5));RLOSS=net<0?RLOSS+1:0;
   evPlay(net,tot);if(RB['n'+n]){RS.bull=(RS.bull||0)+1;ls('ct_rs',RS)}
-  winSnd(net,document.querySelector('#s_rp .laywrap'));
+  winSnd(net,document.querySelector('#s_rp .laywrap'),ret);
   RHIST.unshift(n);RHIST=RHIST.slice(0,20);ls('ct_rh',RHIST);
   $('rres').textContent=n;$('rres').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
   var cell=document.querySelector('#lay [data-v="n'+n+'"]');if(cell)cell.classList.add('hit');

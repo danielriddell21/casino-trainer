@@ -144,6 +144,7 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 - Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
 - Gestures: `node --test tests/gestures.mjs` (about 25 seconds): real touch events on every swipe, drag and hold. History: `node --test tests/history.mjs`. Shop: `node --test tests/shop.mjs`.
 - Practice: `node --test tests/practice.mjs` (about 30 seconds): every drill, unit and challenge in both games, saved sets, mistakes and the warm-up.
+- Pot counter: `node --test tests/counter.mjs` (about 30 seconds): the pot goes up as each chip or coin lands, in both games. Draw the pot with `walDraw()`, never straight from `WALLET`, so money still in the air (`FLY`) isn't counted early.
 - Chips: `node --test tests/chips.mjs` (a few seconds): every chip value in every set and edge, and the £2 colour setting.
 - Settings: `node --test tests/settings.mjs` (about 10 seconds): every row saves, the section names, reset, moving progress and both sides of the card.
 - Welcome: `node --test tests/welcome.mjs` (about a minute): the invitation and tour for returning and new players, every skip, and every screen fitting.
