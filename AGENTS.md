@@ -146,6 +146,7 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 - Practice: `node --test tests/practice.mjs` (about 30 seconds): every drill, unit and challenge in both games, saved sets, mistakes and the warm-up.
 - Pot counter: `node --test tests/counter.mjs` (about 30 seconds): the pot goes up as each chip or coin lands, in both games. Draw the pot with `walDraw()`, never straight from `WALLET`, so money still in the air (`FLY`) isn't counted early.
 - Chips: `node --test tests/chips.mjs` (a few seconds): every chip value in every set and edge, and the £2 colour setting.
+- Strategy chart: `node --test tests/chart.mjs` (about 10 seconds): mastered and weak squares stand out and every letter stays readable, in every strategy card look.
 - Settings: `node --test tests/settings.mjs` (about 10 seconds): every row saves, the section names, reset, moving progress and both sides of the card.
 - Welcome: `node --test tests/welcome.mjs` (about a minute): the invitation and tour for returning and new players, every skip, and every screen fitting.
 - Player card: `node --test tests/card.mjs`: stamps, badges, trophies, career mode staying secret, and every size fitting.

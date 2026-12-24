@@ -113,16 +113,17 @@ test.describe('shop', {concurrency: 4}, () => {
   test('Clear view is free for everyone; designs and looks are tried on, then worn', async () => {
     const {p, go, pick, btn, done} = await open({ct_w: 1000, ct_bdg: ['First steps'], ct_day: {best: 3}});
     const css = (s, k, q) => p.evaluate(([s, k, q]) => getComputedStyle(document.querySelector(s), q)[k], [s, k, q]);
+    const real = q => p.evaluate(q => getComputedStyle(document.querySelector(q)).getPropertyValue('--c'), q); // the look's own colour; the key itself shows it faded, as a square still to learn
     await go('look.clear');
     assert.match(await p.locator('#shinf').innerText(), /Colour-blind friendly/);
     assert.equal(await btn(), 'Use it');
     await p.click('[data-k=shuse]');
     assert.deepEqual(await p.evaluate(() => [WALLET, SHOP.eq.look]), [1000, 'clear']);
-    assert.equal(await css('#cskey .aP', 'backgroundColor'), 'rgb(29, 95, 168)');
+    assert.equal(await real('#cskey .aP'), '#1d5fa8');
     await pick('look.vintage');
     assert.equal(await btn(), 'Buy · £250');
     assert.equal(await css('#shstg .lkc .aS', 'backgroundColor'), 'rgb(168, 69, 47)', 'the window wears it');
-    assert.equal(await css('#cskey .aS', 'backgroundColor'), 'rgb(229, 127, 60)', 'the real card does not');
+    assert.equal(await real('#cskey .aS'), '#e57f3c', 'the real card does not');
     await go('art.suits');
     assert.ok(!await p.evaluate(() => document.body.classList.contains('artx')));
     assert.match(await css('#shstg .shm', 'maskImage', '::before'), /svg/);
@@ -199,7 +200,8 @@ test.describe('shop', {concurrency: 4}, () => {
   test('every strategy card look stays readable', async () => {
     const {p, done} = await open();
     const bad = await p.evaluate(() => {
-      const out = [], rgb = c => c.match(/[\d.]+/g).map(Number), lum = c => rgb(c).slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+      const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+      const out = [], rgb = c => { cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; }, lum = c => rgb(c).slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
       const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
       for (const [id] of SHOPI.look.it) {
         SHOP.eq.look = id; shopApply(); CSC.open(); csRender(true);

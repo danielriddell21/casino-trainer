@@ -26,7 +26,7 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 ## Card designs and looks (v2.0.0)
 
 - Player card designs (`art`) are printed on the card in its own ink, so every design works with every card colour. The drawings are SVGs made at start-up (style sheet `#arts`) and used as a mask. They don't print on the Settings side.
-- Strategy card looks (`look`) set the paper, the ink and the four plays (`body[data-slook]`), in both games. H, S, D and Sp are always printed. Outside Classic, weak spots get a solid ring and mastered ones a dashed ring, in the square's own ink.
+- Strategy card looks (`look`) set the paper, the ink and the four plays (`body[data-slook]`), in both games. H, S, D and Sp are always printed. Outside Classic, mastered squares show the look's full colours (hit has its own, `--hm`), squares still to learn are faded into the paper (`--fd`), and weak spots get a ring and a badge in the card's ink.
 - Clear view is the colour-blind-friendly look. Everyone owns it from the start, with nothing to buy or unlock: any item with no price and no rule works this way (`shFree`). A new look must keep the four plays easy to tell apart for red-, green- and blue-blind players.
 
 ## Unlocks (v1.4.0)
