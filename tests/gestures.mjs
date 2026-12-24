@@ -102,6 +102,7 @@ test('the card switches slide without changing its tab', async () => {
   await drag(x, y, x - 40, y); assert.equal(await ev(() => SET.detail), 'short', 'a short swipe moves one');
   await drag(x, y, x + 220, y); assert.equal(await ev(() => SET.detail), 'maths');
   await tap('#csmode [data-v=why]', 300); assert.equal(await ev(() => SET.detail), 'why'); assert.equal(await pill(1), 1);
+  [x, y] = await mid('#csmode [data-v=why]'); // Maths is taller, so the switch has moved
   await ev(() => { SET.swipe = 'off'; }); await drag(x, y, x + 60, y); assert.equal(await ev(() => SET.detail), 'maths', 'works with swiping off');
   assert.equal(await ev(() => CHSEC), was); assert.ok(await ev(() => CSC.y === 0), 'the card stays open');
   await drag(x, y, x, y - 200); assert.ok(await ev(() => CSC.y === 1), 'a swipe up from the switches still closes it');
@@ -183,6 +184,7 @@ test('every explanation fits its space', async () => {
       for (const d of ['short', 'why', 'maths']) {
         SET.detail = d; NAV.g = 'bj'; show(); CSC.open();
         for (const s of ['H', 'S', 'P']) { CHSEC = s; fits(null); [...document.querySelectorAll('#chart td')].map(e => e.dataset.v).forEach(fits); }
+        if (d === 'why' && $('csbody').offsetHeight > 72 && innerHeight > 600) bad.push('a gap under two lines');
         NAV.g = 'rl'; show(); CSC.open(); RBETS.slice(0, 10).forEach(x => fits(x[0]));
       }
       return bad;
