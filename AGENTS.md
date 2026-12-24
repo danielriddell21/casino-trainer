@@ -59,7 +59,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Swipe gestures (`swipe`) | On, Off | On: swipe between pages, tabs and games. Off: the chip bar still drags and the cards still pull. `ct_swmig` switched it on once for everyone (v2.0.0). |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
-| £2 chip colour (`ct_c2`) | Match the chip set, or one of 5 colours | Match: the equipped set colours it (purple on Classic). A colour: beats every set, career ones too, and keeps the set's edge. |
+| £2 chip colour (`ct_c2`) | Match the chip set, or one of 5 colours | Match: the equipped set colours it (purple on Classic). A colour: shown in the equipped set's own style, career ones too (`C2S` holds the versions, `c2Look` draws the swatches): softened on Pastel, lit up on Neon, metal on Platinum, edge and number on Noir, deep on the career sets. A new set needs its version here. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |

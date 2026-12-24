@@ -515,8 +515,10 @@ body[data-scb=deco] .card.back{background:repeating-conic-gradient(from 45deg,#1
 body[data-scb=diamond] .card.back{background:linear-gradient(135deg,#bfe8ff,#5fb3e8 40%,#e9f7ff 60%,#7cc4f0)}
 body[data-scb=royale] .card.back{background:repeating-linear-gradient(90deg,#7a1020 0 5px,#f4efe4 5px 7px,#111 7px 12px,#f4efe4 12px 14px)}
 body[data-schips=pastel] .c2{background:#c9b6f2}body[data-schips=pastel] .c5{background:#f3a6b8}body[data-schips=pastel] .c10{background:#9ec9f5}body[data-schips=pastel] .c25{background:#7d8a8f}body[data-schips=pastel] .c100{background:#f7e3c4;border-color:#e0a96d!important;color:#6b4513!important}body[data-schips=pastel] :is(.c2,.c5,.c10){color:#26203a!important}
-/* a £2 colour picked in Settings beats the chip set, but keeps its edge; the first swatch follows the set. The :not()s outrank the career sets */
-html[data-c2] body .c2:not(#x):not(#x){background:var(--chip2)!important;color:var(--chip2t)!important}html[data-c2] body[data-schips=pastel] .c2:not(#x):not(#x){background:linear-gradient(#ffffff80,#ffffff80),var(--chip2)!important;color:#26203a!important}
+/* a £2 colour picked in Settings takes each set's own style: --chip2 flat (Classic, softened on Pastel, brushed metal on Platinum), --c2n lit up on Neon, --c2l as edge and number on Noir, --c2j deep under the career sets' gold edge. The first swatch follows the set. The :not()s outrank the career sets */
+html[data-c2] body .c2:not(#x):not(#x){background:var(--chip2)!important;color:var(--chip2t)!important}html[data-c2] body[data-schips=pastel] .c2:not(#x):not(#x){background:color-mix(in srgb,var(--chip2) 50%,#fff)!important;color:#26203a!important}
+html[data-c2] body[data-schips=neon] .c2:not(#x):not(#x){background:radial-gradient(circle,color-mix(in srgb,var(--c2n) 72%,#fff),var(--c2n) 62%)!important;color:#1c1030!important}html[data-c2] body[data-schips=platinum] .c2:not(#x):not(#x){background:linear-gradient(160deg,color-mix(in srgb,var(--chip2) 30%,#f4f6f8),color-mix(in srgb,var(--chip2) 78%,#b9c0c7))!important;color:#1d2126!important}
+html[data-c2] body[data-schips=noir] .c2:not(#x):not(#x){background:#111!important;color:var(--c2l)!important}html[data-c2] body[data-schips=noir]:not([data-sce=brass],[data-sce=goldrim]) .c2:not(#x):not(#x){border-color:var(--c2l)!important}html[data-c2] body[data-schips=sonny] .c2:not(#x):not(#x),html[data-c2] body[data-schips=ashby] .c2:not(#x):not(#x){background:var(--c2j)!important;color:#fff!important}
 body[data-schips=neon] .c2{background:#b44dff}body[data-schips=neon] .c5{background:#ff2d6f}body[data-schips=neon] .c10{background:#2bd9ff;color:#032a33!important}body[data-schips=neon] .c25{background:#39ff88;color:#062}body[data-schips=neon] .c100{background:#ffe14d;border-color:#ff2d6f!important;color:#3a2a00!important}
 body[data-schips=noir] .c2,body[data-schips=noir] .c5,body[data-schips=noir] .c10,body[data-schips=noir] .c25,body[data-schips=noir] .c100{background:#111;color:#d4af37!important;border-color:#d4af37!important}
 body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=platinum] .c10,body[data-schips=platinum] .c25,body[data-schips=platinum] .c100{background:linear-gradient(160deg,#f4f6f8,#b9c0c7);color:#2a2f35!important;border-color:#fff!important}
@@ -1099,8 +1101,11 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
 
 var APPV='2.0.0';
 /* the £2 chip as the equipped set draws it */
-function c2Set(){var h=document.documentElement,on=h.hasAttribute('data-c2'),e=document.createElement('span');h.removeAttribute('data-c2');e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b=SHOP.eq.chips&&SHOP.eq.chips!=='classic'?(c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor):C2S[0][0];e.remove();h.toggleAttribute('data-c2',on);return b}
-var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
+/* how the £2 chip looks in the equipped set with colour v, for its swatch */
+function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
+/* £2 colours: flat, name, then the versions for Neon, Noir and the career sets */
+var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow','#ffb000','#ffe75e','#a87312'],['#e2701e','Orange','#ff7a1f','#ff8d3f','#a8461a'],['#1f9aa0','Teal','#00c2a8','#38d6d0','#0f6e73'],['#2f8a3c','Green','#a6f01e','#5fdc72','#23703a'],['#8a8f98','Grey','#dfe3f5','#e4e8ee','#626977']];
+function c2Put(v){var h=document.documentElement,c=C2S.find(function(x){return x[0]===v});h.toggleAttribute('data-c2',v!==C2S[0][0]);[['--chip2',v],['--chip2t',v==='#e0a019'?'#2a1c00':'#fff'],['--c2n',c[2]],['--c2l',c[3]],['--c2j',c[4]]].forEach(function(p){h.style.setProperty(p[0],p[1]||'')})}
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
   if(id==='s_snd'&&v!=='off')setTimeout(function(){sfx('land',true)},50);
@@ -1124,7 +1129,7 @@ function setRules(){return setLine('Decks','',setPills('r_dk',[['8','8'],['6','6
   '<small class="setn">Split aces get one card each. Not for Free Bet Blackjack.</small>'}
 function setBots(){var n=+$('s_nb').value,h=setLine('How many','',setPills('s_nb',[['0','0'],['1','1'],['2','2'],['3','3'],['4','4']],n))+setLine('Your seat','',setPills('s_seat',[['first','First'],['middle','Middle'],['last','Last']],$('s_seat').value));
   for(var i=0;i<n;i++){h+=setMenu('s_b'+i,'Player '+(i+1))}return h+'<small class="setn">Pro plays perfectly. Casual slips about 1 in 5. Hunch player never hits 12+.</small>'}
-function setChip(){return setLine('£2 chip',SHOP.eq.chips&&SHOP.eq.chips!=='classic'&&$('s_c2').value===C2S[0][0]?'Matches your chip set':'','<div class="sws">'+C2S.map(function(c,i){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+(i?c[1]:'Match the chip set')+'" style="background:'+(i?c[0]:c2Set())+'"'+($('s_c2').value===c[0]?' class="on"':'')+'></button>'}).join('')+'</div>')}
+function setChip(){return setLine('£2 chip',SHOP.eq.chips&&SHOP.eq.chips!=='classic'&&$('s_c2').value===C2S[0][0]?'Matches your chip set':'','<div class="sws">'+C2S.map(function(c,i){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+(i?c[1]:'Match the chip set')+'" style="'+c2Look(c[0])+'"'+($('s_c2').value===c[0]?' class="on"':'')+'></button>'}).join('')+'</div>')}
 function setProg(){
   var mv=SASK==='paste'?'<div class="ask">'+setLab('Paste your code','It replaces everything on this phone')+'<textarea id="pxt" placeholder="CT1.…" aria-label="Your code"></textarea><p id="pxe" class="note" style="color:var(--red);margin:0 0 8px" hidden>That code doesn\'t look right. Copy it again.</p><div class="row2"><button class="btn" data-k="setask">Cancel</button><button class="btn" data-k="pxload">Load it</button></div></div>':
     SASK==='copy'?'<div class="ask">'+setLab('Your code','Copy all of it, then paste it on the other phone')+'<textarea id="pxt" readonly aria-label="Your code">'+pxCode()+'</textarea><div class="row2"><button class="btn" data-k="setask">Done</button></div></div>':
@@ -3227,7 +3232,7 @@ rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
 
 
-(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}function ap(v){document.documentElement.toggleAttribute('data-c2',v!==C2S[0][0]);document.documentElement.style.setProperty('--chip2',v);document.documentElement.style.setProperty('--chip2t',v==='#e0a019'?'#2a1c00':'#fff')}ap(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);ap(el.value)}}})();
+(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}c2Put(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);c2Put(el.value)}}})();
 </script>
 </body>
 </html>
