@@ -1775,7 +1775,7 @@ function shCoin(a){return'<span class="pcoin '+pcls(a)+'"><b>'+plbl(a)+'</b></sp
 function shStage(g,eq,h){var o,f=eq.fm,cw=Math.round(h*(g==='cards'?.3:.24));
   if(g==='cards'){o='<div class="cards" style="--cw:'+cw+'px">'+shCard('9','♣')+'<div class="card back"></div></div><div class="cards" style="--cw:'+cw+'px">'+shCard('A','♠')+shCard('K','♥')+shCard('Q','♦')+'</div>'}
   else if(g==='table'){o='<div class="cards" style="--cw:'+cw+'px">'+shCard('9','♣')+'<div class="card back"></div></div><div class="bt"><div class="cards hnd" style="--cw:'+cw+'px">'+shCard('A','♠')+shCard('K','♥')+'</div><div class="spt"><div class="stk1"><span class="chip c25" style="top:8px">£25</span><span class="chip c5" style="top:3px">£5</span><span class="chip c2" style="top:-2px">£2</span></div></div></div>'}
-  else if(g==='chips'){o='<div class="shfan">'+[2,5,10,25,100].map(function(c){return'<span class="chip c'+c+'">£'+c+'</span>'}).join('')+'</div><div class="shcn">'+[.25,.5,1,2].map(shCoin).join('')+'</div>'}
+  else if(g==='chips'){o='<div class="shfan">'+[2,5,10,25,100].map(function(c){return'<span class="chip c'+c+'">£'+c+'</span>'}).join('')+'</div><div class="shcn">'+[.25,.5,1,2].map(function(a){return shCoin(a)}).join('')+'</div>'}
   else if(g==='wheel'||g==='ball'){o=shWheel(eq.wheel,eq.ball,true)+(g==='ball'?'<span class="shb shbb" style="'+blCss(eq.ball)+'">'+(eq.ball==='eight'?'<b>8</b>':'')+'</span>':'')}
   else if(g==='look'){o='<div class="lkc big">Pairs'+shChart()+'</div>'}
   else if(g==='art'){o='<div class="shm big"><small>Casino Trainer</small>'+(eq.frame==='none'?'House':shIt('frame',eq.frame)[1])+' card<b>'+gbp(WALLET)+'</b><small>'+shIt('title',eq.title)[1]+'</small></div>'}

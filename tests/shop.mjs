@@ -159,7 +159,7 @@ test.describe('shop', {concurrency: 4}, () => {
   test('coins in the shop are the ones from Practice, tinted by the coin style', async () => {
     const {p, done} = await open({ct_shop: {own: {'coin.silver': 1}, eq: {coin: 'silver'}}});
     const look = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => [e.textContent, getComputedStyle(e, '::before').backgroundImage, getComputedStyle(e).filter]), sel);
-    await p.evaluate(() => { ls('ct_coins', []); [.25, .5, 1, 2].forEach(addCoin); });
+    await p.evaluate(() => { ls('ct_coins', []); [.25, .5, 1, 2].forEach(a => addCoin(a)); });
     const table = await look('#s_bd .pcoin');
     assert.equal(table.length, 4);
     await p.evaluate(() => shOpen('coin.silver'));
