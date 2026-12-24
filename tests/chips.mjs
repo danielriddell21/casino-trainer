@@ -36,6 +36,16 @@ test('chip sets, edges and the £2 colour', async () => {
         if (seen.size !== C2S.length) out.push(`${set} ${ce}: a picked £2 colour does not show`);
         pick(C2S[0][0]); if (look(set, 'c2').fill !== match) out.push(`${set}: Match does not come back`);
       }
+      // the shop's pictures wear the same colours as the table, in every set
+      for (const set of SHOPI.chips.it.map(x => x[0])) for (const v of [C2S[0][0], C2S[1][0]]) {
+        SHOP.eq.chips = set; SHOP.eq.ce = 'dashed'; pick(v); const want = look(set, 'c2').fill;
+        for (const worn of ['classic', 'pastel']) {
+          SHOP.eq.chips = worn; shopApply(); shOpen('chips.' + set);
+          for (const q of ['#shstg .c2', `#shbody [data-v="chips.${set}"] .c2`]) { const s = getComputedStyle(document.querySelector(q)); if (s.backgroundImage + s.backgroundColor !== want) out.push(`shop: ${set} over ${worn} with ${v} in ${q}`); }
+        }
+        shShut();
+      }
+      pick(C2S[0][0]);
       return out;
     });
     assert.deepEqual(bad, []);

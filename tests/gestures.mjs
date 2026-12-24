@@ -207,10 +207,14 @@ test('every explanation fits its space', async () => {
   }
 });
 
-test('the roulette board only takes bets', async () => {
+test('the roulette board takes taps and holds, and a swipe on it changes page without betting', async () => {
   const {touch, drag, tap, mid, at, ev, p, go, done} = await phone();
   await go('rl', 'play'); const [x, y] = await mid('#lay [data-v=n17]');
-  await drag(x + 60, y, x - 140, y); assert.ok(await ev(() => !$('lay').hidden && !rTotal())); assert.equal(await at(), 'rl play');
+  await drag(x + 60, y, x - 140, y); assert.ok(await ev(() => !rTotal())); assert.equal(await at(), 'rl prac');
+  await go('rl', 'play'); await drag(x, y, x - 40, y, {steps: 20, wait: 500}); assert.ok(await ev(() => !rTotal()), 'a short slide does not bet');
+  assert.equal(await at(), 'rl play');
+  await tap('#rv_track', 300); const [tx, ty] = await mid('#track'); await drag(tx + 60, ty, tx - 140, ty);
+  assert.ok(await ev(() => !rTotal())); assert.equal(await at(), 'rl prac'); await go('rl', 'play'); await tap('#rv_grid', 300);
   await tap('#lay [data-v=n17]', 200); assert.ok(await ev(() => rTotal() > 0));
   await touch('touchStart', x, y); await p.waitForTimeout(700); assert.ok(await ev(() => RINGON), 'holding opens the bet ring');
   await touch('touchEnd'); await p.waitForTimeout(300);

@@ -87,7 +87,8 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 |---|---|---|
 | Game switch | Drag sideways | Changes game, on every page |
 | Everything between the header and the bar | Swipe sideways | Changes page. Not in the 22px at the screen edges |
-| Roulette board, answer buttons, Hit and Stand in a live hand | None | Taps only (hold a number for the bet ring) |
+| Roulette board and racetrack | Swipe sideways | Changes page and never bets; a tap bets, holding a number opens the bet ring |
+| Answer buttons, Hit and Stand in a live hand | None | Taps only |
 | Practice answer card | Swipe left | Next question |
 | Chip bar | Drag, flick | Changes page, one page a flick; works with swiping off |
 | Two cards | Pull down, swipe up | Open and close; long pages scroll inside; work with swiping off |

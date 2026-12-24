@@ -9,6 +9,7 @@ Shipped: v2.0.0.
 - Chip bar: a casino chip rolls to the page you're on and opens into a gold bar with its name. Red for Play, blue for Practice, green for History. It can be dragged.
 - The game switch slides with your finger, on every page.
 - Swiping is on by default, and switched on once for existing players. The sideways swipe between the roulette board and the wheel track was removed, because it sat where you bet. So were the casino hand signals (tap your cards to hit, swipe across to stand), so that a swipe on the table always changes page. Every gesture is listed in `AGENTS.md`.
+- A sideways swipe on the roulette board or racetrack changes page, like the rest of the table. It takes a slide of 22px, and the tap under it is dropped, so it never bets.
 
 ## Options considered
 
