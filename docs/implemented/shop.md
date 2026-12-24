@@ -1,21 +1,30 @@
 # Shop
 
-Shipped: v0.6.0, new items in v0.7.0.
+Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 
 ![Everything in the shop](../images/shop-items.png)
 
 - Cosmetics bought with chips: felt, card backs and faces, chips, wheel, ball, celebrations, frames, titles, coin skins. Nothing changes odds or payouts.
 - Coin skins change the finish (Silver brighter, Rose warmer, Ancient worn), not the coin's colour (v1.2.1).
 - Items and prices are in `SHOPI`.
-- Floor manager tab (v1.3.0): managers unlock through lesson units, streaks and badges before they can be bought; see `floor-manager.md`. Locked managers never go on sale.
+- Floor managers (v1.3.0) are under You: they unlock through lesson units, streaks and badges before they can be bought; see `floor-manager.md`. Locked managers never go on sale.
 - Flash sales: once a session has warmed up (15 Practice answers or Play hands and 5 minutes), a 35% chance of one unowned item 30%, 40% or 50% off for 1 to 3 hours (`saleMaybe`). Uncollected coins expire after 7 days (`coinExpire`).
 - Coin rain falls over the whole screen; rain and celebrations have sounds (v1.2.0).
+
+## Layout (v2.0.0)
+
+- A window on top shows the tapped item on a small table, or on your player card with the floor manager, worn with everything you already use. The line under it says what it is or what unlocks it, with one button: Buy, Use it, how far short you are (goes to Practice), or the unlock rule.
+- Five tabs replace the 13 categories: Table, Cards, Chips, Wheel, You. For you comes first: ready to buy (cheapest first), nearly unlocked (with progress bars), won in career mode, yours.
+- It opens on the flash sale when there is one, otherwise on your table.
+- Buying is one tap with no popup. Undo gives the money back until you pick something else or leave.
+- Tiles and the window use the app's own item styles: `shRules` makes every `body[data-s…]` rule also work on a `.pv` element. New items need no extra picture unless they are a wheel, ball or celebration (`SHWC`, `SHBC`, `SHC`).
+- Career items carry their city as the sixth value in `SHOPI`. Nothing about career mode shows before the first win.
 
 ## Unlocks (v1.4.0)
 
 Every item except the first in its category (the free default) must be unlocked before it can be bought, as floor managers already were. Rules are in `SHOPU` in `index.html`; floor managers keep theirs in `FMD`.
 
-- Locked items show their name with a dimmed swatch, a 🔒 and the rule ("🔒 Pass Soft hands"). Tapping one says what unlocks it and the price. Floor managers still show as `???`.
+- Locked items show their name with a dimmed swatch, a 🔒 and the rule ("🔒 Pass Soft hands"). Tapping one shows it in the window with what unlocks it. Floor managers still show as `???`.
 - Items already owned stay owned. Items already unlockable when v1.4.0 first opens are marked as seen (`ct_shmig`, `ct_shu`), so existing players aren't hit with a wall of popups.
 - A new unlock gets an "Unlocked" popup with a See shop button: at most one a session, after the day's warm-up, shared with the floor manager popup (`fmCheck`, `shCheck`).
 - Locked items never go on sale. Prices are unchanged.

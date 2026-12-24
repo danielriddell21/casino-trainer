@@ -69,7 +69,8 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await tap('[data-k=open]'); await drag(300, 500, 120, 500); assert.equal(await ev(() => STAB), 'coach');
   await drag(8, 500, 260, 500); assert.ok(await ev(() => $('sheet').hidden)); assert.equal(await open(), 'PSC', 'Settings closes back to the card');
   await tap('#psshop'); assert.ok(await ev(() => !$('shop').hidden));
-  await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), 'PSC', 'Escape closes one layer at a time');
+  await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), '', 'the shop is a page: Escape goes back to the table');
+  await tap('#wal');
   await drag(200, 130, 200, 20); assert.equal(await open(), '');
   await drag(290, 30, 280, 330); assert.equal(await open(), 'PSC', 'pull down');
   await p.keyboard.press('Escape'); await p.waitForTimeout(400); assert.equal(await open(), '');

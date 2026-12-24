@@ -11,7 +11,7 @@ Shipped: v0.7.0 as an emoji face; redrawn as eleven characters in v1.3.0. GitHub
 
 ## Unlocks
 
-Each manager must be unlocked before he can be bought in the shop's Floor manager tab. Locked ones show as a silhouette with the unlock rule.
+Each manager must be unlocked before he can be bought in the shop, under You. Locked ones show as a silhouette with the unlock rule.
 
 | Manager | Unlock | Price |
 |---|---|---|
