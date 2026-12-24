@@ -1,6 +1,6 @@
 # Play history
 
-Shipped: v1.9.0.
+Shipped: v2.0.0.
 
 - History is a page in the bottom bar. It has two tabs: Rounds lists every session kept, and Over time has the net per day a week at a time and the 7-day trends. Tapping a day opens its latest session in Rounds.
 - Over time: a bar for each of the last 7 days; the arrows go back through the 30 days kept. Right moves (or quiz accuracy) and mistake cost (or edge cost) over the last 7 days sit under it.

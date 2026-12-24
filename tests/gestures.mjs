@@ -77,14 +77,49 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await tap('#scard'); assert.equal(await open(), 'CSC');
   const [x, y] = await mid('#chart');
   await drag(x + 90, y, x - 90, y); assert.equal(await ev(() => CHSEC), 'S'); assert.equal(await open(), 'CSC');
-  await tap('#chsec [data-v=H]'); await tap('#chart td', 300); assert.ok(await ev(() => !$('lkpop').hidden));
-  await p.keyboard.press('Escape'); assert.equal(await open(), 'CSC');
+  await tap('#chsec [data-v=H]'); await tap('#chart td', 300); assert.match(await ev(() => $('csbody').textContent), /^Hard 5-8 vs 2Hit/, 'a square explains itself on the card'); assert.equal(await ev(() => document.querySelectorAll('.sheet:not([hidden])').length), 0, 'nothing opens on top');
   await drag(x, y + 100, x, y - 120); assert.equal(await open(), '');
-  await ev(() => { NAV.g = 'rl'; show(); }); await tap('#scard'); await drag(300, 300, 120, 300); assert.equal(await ev(() => RCSEC), 'plan', 'sideways anywhere on the card changes its tab');
+  await ev(() => { NAV.g = 'rl'; show(); }); await tap('#scard'); await tap('#rpay [data-v=split]', 200); assert.match(await ev(() => $('csbody').textContent), /^Split17 to 1/); await drag(300, 300, 120, 300); assert.equal(await ev(() => RCSEC), 'plan', 'sideways anywhere on the card changes its tab');
   await drag(200, 400, 200, 250); assert.equal(await open(), 'CSC', 'the bet plan scrolls'); assert.ok(await ev(() => $('rplan').scrollTop > 30)); const [hx, hy] = await mid('#csheet .cpull'); await drag(hx, hy, hx, hy - 250); assert.equal(await open(), ''); await ev(() => { NAV.g = 'bj'; show(); });
   await tap('#scard'); await p.touchscreen.tap(200, 725); await p.waitForTimeout(400); assert.equal(await open(), '', 'a tap outside closes it');
   assert.equal(await at(), 'bj play');
   await ev(() => $('wal').click()); await p.waitForTimeout(500); assert.equal(await open(), 'PSC', 'a click without a finger works too');
+  await done();
+});
+
+test('the card switches slide without changing its tab', async () => {
+  const {touch, drag, tap, mid, ev, p, done} = await phone();
+  await tap('#scard', 700);
+  const was = await ev(() => CHSEC), pill = n => ev(n => +document.querySelectorAll('#csmode .cs')[n].style.getPropertyValue('--sp'), n);
+  let [x, y] = await mid('#csmode [data-v=coach]');
+  await touch('touchStart', x, y); for (let i = 1; i <= 6; i++) await touch('touchMove', x + i * 10, y);
+  const part = await pill(0); assert.ok(part > 0.2 && part < 1, 'the green pill follows the finger: ' + part);
+  await touch('touchEnd'); await p.waitForTimeout(400);
+  assert.equal(await ev(() => SET.level), 'score'); assert.equal(await pill(0), 1);
+  await drag(x, y, x + 230, y); assert.equal(await ev(() => SET.level), 'clean');
+  await drag(x + 230, y, x - 20, y); assert.equal(await ev(() => SET.level), 'coach');
+  [x, y] = await mid('#csmode [data-v=why]');
+  await drag(x, y, x - 40, y); assert.equal(await ev(() => SET.detail), 'short', 'a short swipe moves one');
+  await drag(x, y, x + 220, y); assert.equal(await ev(() => SET.detail), 'maths');
+  await tap('#csmode [data-v=why]', 300); assert.equal(await ev(() => SET.detail), 'why'); assert.equal(await pill(1), 1);
+  await ev(() => { SET.swipe = 'off'; }); await drag(x, y, x + 60, y); assert.equal(await ev(() => SET.detail), 'maths', 'works with swiping off');
+  assert.equal(await ev(() => CHSEC), was); assert.ok(await ev(() => CSC.y === 0), 'the card stays open');
+  await drag(x, y, x, y - 200); assert.ok(await ev(() => CSC.y === 1), 'a swipe up from the switches still closes it');
+  await done();
+});
+
+test('Rounds and Over time slide, the rest of History changes page', async () => {
+  const {touch, drag, tap, mid, at, ev, p, go, done} = await phone();
+  await go('bj', 'hist');
+  const [x, y] = await mid('#hsec [data-v=rounds]');
+  await touch('touchStart', x, y); for (let i = 1; i <= 8; i++) await touch('touchMove', x + i * 10, y);
+  const part = await ev(() => +$('hsec').style.getPropertyValue('--sp')); assert.ok(part > 0.2 && part < 1, 'the gold half follows the finger: ' + part);
+  await touch('touchMove', x + 130, y); await touch('touchEnd'); await p.waitForTimeout(400);
+  assert.equal(await ev(() => HSEC), 'time'); assert.ok(await ev(() => !!document.querySelector('#histbody .hsc')));
+  await drag(x + 180, y, x + 220, y); assert.equal(await ev(() => HSEC), 'time'); assert.equal(await at(), 'bj hist', 'no page change past the end');
+  await drag(x + 180, y, x + 135, y); assert.equal(await ev(() => HSEC), 'rounds', 'a short swipe moves it');
+  await tap('#hsec [data-v=time]', 300); assert.equal(await ev(() => HSEC), 'time');
+  await drag(100, 500, 300, 500); assert.equal(await at(), 'bj prac', 'below it, a swipe still changes page');
   await done();
 });
 
@@ -121,6 +156,41 @@ test('pages swipe, and a hand in play is safe', async () => {
   await done();
 });
 
+test('the card opens on your hand, whoever is acting', async () => {
+  const {tap, ev, p, go, done} = await phone();
+  await go('bj', 'play');
+  for (const phase of ['act', 'pause', 'confirm', 'busy']) for (const [cards, sec, row, title] of [['T3', 'H', '13', 'Your 13 vs 6Stand'], ['A6', 'S', 'A,6', 'Your soft 17 vs 6Double'], ['88', 'P', '8,8', 'Your pair of 8s vs 6Split'], ['247', 'H', '13', 'Your 13 vs 6Stand']]) {
+    await ev(([phase, cards]) => {
+      const c = r => ({r: r === 'T' ? '10' : r, s: '♠'}), h = {cards: [...cards].map(c), bet: 10}; // the round itself is not running
+      previewSeats(); you().hands = [h]; you().sit = false; G.dealer = [c('6')]; G.phase = phase; G.cur = null;
+      if (phase === 'act') { G.cur = {h, up: 6}; G.opts = legal(h.cards, 6, {dbl: cards.length === 2, split: isPair(h.cards)}); G.best = bestAct(G.opts); }
+    }, [phase, cards]);
+    await tap('#scard', 600);
+    const got = await ev(() => ({sec: CHSEC, sel: [...document.querySelectorAll('#chart td.sel')].map(e => e.dataset.v.split('|').slice(0, 2).join('|')), h: $('csbody').querySelector('h4').textContent}));
+    assert.deepEqual(got, {sec, sel: [row + '|6'], h: title}, phase + ' ' + cards);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(350);
+  }
+  await ev(() => { G.phase = 'bet'; }); await tap('#scard', 600);
+  assert.equal(await ev(() => document.querySelectorAll('#chart td.sel').length), 0, 'no hand, no square');
+  await done();
+});
+
+test('every explanation fits its space', async () => {
+  for (const size of [[375, 667], [393, 737], [430, 932], [852, 393]]) {
+    const {ev, done} = await phone({ct_set: {anim: 'off'}}, size);
+    assert.deepEqual(await ev(() => {
+      const bad = [], fits = v => { CSEL = v; csRender(false); const b = $('csbody'); if (b.lastChild.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 1) bad.push(SET.detail + ' ' + v); };
+      for (const d of ['short', 'why', 'maths']) {
+        SET.detail = d; NAV.g = 'bj'; show(); CSC.open();
+        for (const s of ['H', 'S', 'P']) { CHSEC = s; fits(null); [...document.querySelectorAll('#chart td')].map(e => e.dataset.v).forEach(fits); }
+        NAV.g = 'rl'; show(); CSC.open(); RBETS.slice(0, 10).forEach(x => fits(x[0]));
+      }
+      return bad;
+    }), [], size.join('x'));
+    await done();
+  }
+});
+
 test('the roulette board only takes bets', async () => {
   const {touch, drag, tap, mid, at, ev, p, go, done} = await phone();
   await go('rl', 'play'); const [x, y] = await mid('#lay [data-v=n17]');
@@ -146,6 +216,20 @@ test('practice: the table swipes, the answers do not, the answer card goes on', 
   assert.ok(await ev(() => !$('fbw').classList.contains('on'))); assert.equal(await at(), 'bj prac');
   const [x, y] = await mid('#s_bd .dtbl');
   await drag(x + 80, y, x - 100, y); assert.equal(await at(), 'bj hist');
+  await done();
+});
+
+test('no text can be highlighted, except where you type or copy', async () => {
+  const {ev, done} = await phone();
+  const bad = await ev(() => {
+    const host = document.body.appendChild(document.createElement('div')); // career mode lives in a shadow root like this
+    host.attachShadow({mode: 'open'}).innerHTML = '<main><p>Story</p></main>';
+    const all = [...document.body.querySelectorAll('*'), host.shadowRoot.querySelector('p')].filter(e => !e.matches('input,textarea,select,option,script,style'));
+    const out = all.filter(e => getComputedStyle(e).userSelect !== 'none').map(e => e.tagName + '#' + e.id);
+    host.remove(); return out;
+  });
+  assert.deepEqual(bad, []);
+  assert.equal(await ev(() => { const t = document.body.appendChild(document.createElement('textarea')), v = getComputedStyle(t).userSelect; t.remove(); return v; }), 'text');
   await done();
 });
 

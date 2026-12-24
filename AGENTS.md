@@ -24,7 +24,7 @@ The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Pra
 |---|---|---|
 | Play | Full table with a £200 practice pot (`WALLET`). Blackjack defaults: 8 decks, 3:2, no peek, stands on soft 17; side bets (Pairs, Top 3, 21+3) and bet-behind, with bot seats (Pro, Casual, Hunch player). After each hand or spin, bets follow the After a hand or spin setting (`ride`); tapping the Bet spot after a hand adds the selected chip. Roulette: European single zero with half back on zero by default; tap a number for a straight bet, long-press for the bet ring. | Minimums: £10 a hand and £5 side bets; £2 an inside bet and £10 outside. When the pot is too low to bet, the main button becomes "Practice" and leads there. |
 | Practice | Blackjack drills (Smart mix, weak spots, Storm, Sudden death and more) and the roulette payout quiz. Right answers earn chips for the pot (as coins to tap when Practice coins is on). | Practice is the main way to earn chips. Coin value scales with the streak (`coinMult`, capped at x3). The prize drops 25% of its full value every 5 seconds and halves if you open the strategy card, never below 25p, in 25p steps; the bar at the top of the table shows it. The clock waits behind "Tap when you're ready" ("Resume" mid-set) when you open Practice or come back to it, with the answer buttons greyed; starting the warm-up from its popup skips this. Prizes are paid as money: 25p and 50p bronze coins, £1 silver, £2 gold, £5, £10, £25 and £50 notes (paper with a coloured band). Shop coin skins change the finish, not the colour. |
-| Strategy card | The white card at the top right (`#scard`, `#csheet`). Blackjack: chart (Hard, Soft, Pairs) with its key (H, S, D, Ds, Sp); roulette: Payouts and Bet plan; play mode and hint detail along the bottom. | The strategy chart and the coach must agree. Mid-hand it opens on your hand and marks its square. Opening it in Practice halves the prize. |
+| Strategy card | The white card at the top right (`#scard`, `#csheet`). Blackjack: chart (Hard, Soft, Pairs) with its key (H, S, D, Ds, Sp); roulette: Payouts and Bet plan; play mode and hint detail along the bottom. | The strategy chart and the coach must agree. The space above the chart explains one square (`CSEL`, `csTell`): the one tapped, or your hand while one is on the table. Nothing opens on top of the card. Opening it in Practice halves the prize. |
 | Daily loop | Warm-up (10 hands and 3 payouts), streak, evening risk banner, streak-lost popup, daily wheel. | One warm-up a day; the streak counts days played, not wins. |
 | Player card | The wallet (`#wal`, `#psheet`): pot, streak, Shop, the ⚙ for Settings (hold it to reset), calendar, streak rewards and badges. | It takes the colour of the equipped frame (`--tier`, `--tink`). Badges are earned, never bought. |
 | History | Two tabs for the game picked in the header. Rounds: every session, then every hand and spin; tap one for its cards, moves or bets. Over time: net per day a week at a time, and the 7-day trends; tap a day to open it in Rounds. | Rounds come from Play only: practice and career mode are never saved. They are kept 30 days (`HMAX`, 3,000 at most) in `ct_hist`. Clean mode hides the grades. |
@@ -55,7 +55,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
 | Sounds (`snd`) | If no haptics, Always, Off | Game sounds only: cards dealt, ball spin and landing, chips for a win in Play, coins in Practice. If no haptics: they play only when the phone can't vibrate or haptics are off. |
-| Swipe gestures (`swipe`) | On, Off | On: swipe between pages, tabs and games. Off: the chip bar still drags and the cards still pull. Lives in Feel; `ct_swmig` switched it on once for everyone (v1.9.0). |
+| Swipe gestures (`swipe`) | On, Off | On: swipe between pages, tabs and games. Off: the chip bar still drags and the cards still pull. Lives in Feel; `ct_swmig` switched it on once for everyone (v2.0.0). |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
@@ -89,7 +89,8 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Practice answer card | Swipe left | Next question |
 | Chip bar | Drag, flick | Changes page, one page a flick; works with swiping off |
 | Two cards | Pull down, swipe up | Open and close; long pages scroll inside; work with swiping off |
-| Strategy card open, Settings | Swipe sideways | Changes tab |
+| Play mode and hint detail on the strategy card, Rounds / Over time in History | Drag sideways | Slides the switch (`csSlide`); works with swiping off |
+| Strategy card open (above those switches), Settings | Swipe sideways | Changes tab |
 | Settings, Shop | Swipe from the left edge | Goes back |
 
 Nothing changes page or game while the wheel spins. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page.

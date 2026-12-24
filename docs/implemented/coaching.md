@@ -2,7 +2,7 @@
 
 Shipped: v0.2.0 (hint levels), extended through v1.7.6.
 
-- Play modes: Coach (hints and mistake checks), Score (silent grade), Clean (nothing). Random events only happen in Score and Clean (v1.7.7); the floor manager offers the switch after 25 hands or spins in Coach, then every 100, three times at most. The switch is on the strategy card (v1.9.0; before that, the 📖 icon in the header).
+- Play modes: Coach (hints and mistake checks), Score (silent grade), Clean (nothing). Random events only happen in Score and Clean (v1.7.7); the floor manager offers the switch after 25 hands or spins in Coach, then every 100, three times at most. The switch is on the strategy card (v2.0.0; before that, the 📖 icon in the header).
 - Hint detail Short, Why or Maths, in both games and the payout quiz (roulette since v1.1.0).
 - Mistake check panel: "Keep stand / Use hit".
 - Big-bet panel in Coach mode when the table holds more than 10% of the pot: "Keep bet / Lower it" (v1.1.0). Stake advice is about 5% a hand or spin. Blackjack asks before the deal too, and its panels sit over the table like roulette's.
