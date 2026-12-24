@@ -58,6 +58,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Swipe gestures (`swipe`) | On, Off | On: swipe between pages, tabs and games. Off: the chip bar still drags and the cards still pull. Lives in Feel; `ct_swmig` switched it on once for everyone (v2.0.0). |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
+| £2 chip colour (`ct_c2`) | Match the chip set, or one of 5 colours | Match: the equipped set colours it (purple on Classic). A colour: beats every set, career ones too, and keeps the set's edge. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
@@ -136,6 +137,7 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 - Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
 - Gestures: `node --test tests/gestures.mjs` (about 25 seconds): real touch events on every swipe, drag and hold. History: `node --test tests/history.mjs`.
 - Practice: `node --test tests/practice.mjs` (about 30 seconds): every drill, unit and challenge in both games, saved sets, mistakes and the warm-up.
+- Chips: `node --test tests/chips.mjs` (a few seconds): every chip value in every set and edge, and the £2 colour setting.
 - Career mode: `node --test tests/career.mjs` (about 40 seconds): the unlock, a bot playing every venue and shift, prizes paid once, and every screen fitting.
 - Page: drive it with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
 - After a push, check SonarCloud has no new issues and the live site serves the new commit.

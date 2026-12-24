@@ -86,7 +86,7 @@ body[data-scoin=silver] .pcoin,body[data-scoin=silver] .flyk{filter:saturate(.55
 .tipk i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 7px/1 system-ui;font-style:normal;color:#3b1d08;background:radial-gradient(circle at 35% 30%,#f2c49a,#c07a45 55%,#7c4320);box-shadow:inset 0 0 0 2px #0003,0 1px 3px #0009;margin-left:-6px}
 .tipk i:first-child{margin-left:0}.tipk i.m50{width:26px;height:26px;font-size:8px}
 body[data-scoin=silver] .tipk i{filter:saturate(.55) brightness(1.1)}body[data-scoin=rose] .tipk i{filter:sepia(.3) saturate(1.4) hue-rotate(-18deg)}body[data-scoin=ancient] .tipk i{filter:sepia(.6) brightness(.82) contrast(.92)}
-body[data-sce=dotted] :is(.chip,.rch,.chips button){border-style:dotted!important}body[data-sce=dotted] .c100,body[data-sce=double] .c100{border-color:#fff!important}
+body[data-sce=dotted] :is(.chip,.rch,.chips button){border-style:dotted!important}
 body[data-sce=brass] :is(.chip,.rch,.chips button){border:3px solid #b5893a!important}
 body[data-scoin=blackgold] .rcoin{filter:brightness(.55) contrast(1.3)}body[data-scoin=blackgold] .pcoin,body[data-scoin=blackgold] .flyk,body[data-scoin=blackgold] .tipk i{filter:brightness(.55) contrast(1.3)}
 body[data-scf=ivory] .card:not(.back){background:#f7f0dc;color:#2a2a2a;font-family:Georgia,'Times New Roman',serif;box-shadow:inset 0 0 0 2px #d4af37,0 2px 6px rgba(0,0,0,.35)}body[data-scf=ivory] .card.red{color:#a3201c}
@@ -478,6 +478,8 @@ body[data-scb=deco] .card.back{background:repeating-conic-gradient(from 45deg,#1
 body[data-scb=diamond] .card.back{background:linear-gradient(135deg,#bfe8ff,#5fb3e8 40%,#e9f7ff 60%,#7cc4f0)}
 body[data-scb=royale] .card.back{background:repeating-linear-gradient(90deg,#7a1020 0 5px,#f4efe4 5px 7px,#111 7px 12px,#f4efe4 12px 14px)}
 body[data-schips=pastel] .c2{background:#c9b6f2}body[data-schips=pastel] .c5{background:#f3a6b8}body[data-schips=pastel] .c10{background:#9ec9f5}body[data-schips=pastel] .c25{background:#7d8a8f}body[data-schips=pastel] .c100{background:#f7e3c4;border-color:#e0a96d!important;color:#6b4513!important}body[data-schips=pastel] :is(.c2,.c5,.c10){color:#26203a!important}
+/* a £2 colour picked in Settings beats the chip set, but keeps its edge; the first swatch follows the set. The :not()s outrank the career sets */
+html[data-c2] body .c2:not(#x):not(#x){background:var(--chip2)!important;color:var(--chip2t)!important}html[data-c2] body[data-schips=pastel] .c2:not(#x):not(#x){background:linear-gradient(#ffffff80,#ffffff80),var(--chip2)!important;color:#26203a!important}
 body[data-schips=neon] .c2{background:#b44dff}body[data-schips=neon] .c5{background:#ff2d6f}body[data-schips=neon] .c10{background:#2bd9ff;color:#032a33!important}body[data-schips=neon] .c25{background:#39ff88;color:#062}body[data-schips=neon] .c100{background:#ffe14d;border-color:#ff2d6f!important;color:#3a2a00!important}
 body[data-schips=noir] .c2,body[data-schips=noir] .c5,body[data-schips=noir] .c10,body[data-schips=noir] .c25,body[data-schips=noir] .c100{background:#111;color:#d4af37!important;border-color:#d4af37!important}
 body[data-schips=platinum] .c2,body[data-schips=platinum] .c5,body[data-schips=platinum] .c10,body[data-schips=platinum] .c25,body[data-schips=platinum] .c100{background:linear-gradient(160deg,#f4f6f8,#b9c0c7);color:#2a2f35!important;border-color:#fff!important}
@@ -1048,6 +1050,8 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
 
 var STAB='table',SROPEN=false;
 var APPV='1.8.0';
+/* the £2 chip as the equipped set draws it */
+function c2Set(){var h=document.documentElement,on=h.hasAttribute('data-c2'),e=document.createElement('span');h.removeAttribute('data-c2');e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b=SHOP.eq.chips&&SHOP.eq.chips!=='classic'?(c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor):C2S[0][0];e.remove();h.toggleAttribute('data-c2',on);return b}
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow'],['#e2701e','Orange'],['#1f9aa0','Teal'],['#2f8a3c','Green'],['#8a8f98','Grey']];
 function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
@@ -1071,7 +1075,7 @@ function renderSet(){
       pills('r_dk',[['8','8'],['6','6']],'Decks')+pills('r_pk',[['0','After players'],['1','Peeks']],'Dealer 2nd card','No peek: dealer blackjack also takes doubles and splits',1)+pills('r_17',[['0','Stands'],['1','Hits']],'Soft 17')+menu('r_db','Double on')+sw('r_das','Double after split','Not on split aces','1','0')+pills('r_cs',[['1','Continuous'],['0','Shoe']],'Shuffling')+'</details>'],
       'Split aces get one card each. Not for Free Bet Blackjack.');
     h+=grp('Roulette',[pills('zr',[['1','Half back'],['0','Lose all']],'Zero on even-money bets','Red/black, odd/even, high/low',1),
-      '<div class="srw"><div class="l"><b>£2 chip colour</b><small>'+(SHOP.eq.chips&&SHOP.eq.chips!=='classic'?'Your chip set colours it':(C2S.find(function(c){return c[0]===val('s_c2')})||['',''])[1])+'</small></div><div class="sws">'+C2S.map(function(c){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+c[1]+'" style="background:'+c[0]+'"'+(val('s_c2')===c[0]?' class="on"':'')+'></button>'}).join('')+'</div></div>'].map(function(x,i){return i===1?x.replace('<div class="srw">','<div class="srw stk">'):x}));
+      '<div class="srw"><div class="l"><b>£2 chip colour</b><small>'+(SHOP.eq.chips&&SHOP.eq.chips!=='classic'&&val('s_c2')===C2S[0][0]?'Matches your chip set':(C2S.find(function(c){return c[0]===val('s_c2')})||['',''])[1])+'</small></div><div class="sws">'+C2S.map(function(c,i){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+(i?c[1]:'Match the chip set')+'" style="background:'+(i?c[0]:c2Set())+'"'+(val('s_c2')===c[0]?' class="on"':'')+'></button>'}).join('')+'</div></div>'].map(function(x,i){return i===1?x.replace('<div class="srw">','<div class="srw stk">'):x}));
     var nb=+val('s_nb'),bots=[pills('s_nb',[['0','0'],['1','1'],['2','2'],['3','3'],['4','4']],'How many'),pills('s_seat',[['first','First'],['middle','Middle'],['last','Last']],'Your seat','Order you play in')];
     for(var i=0;i<nb;i++)bots.push(menu('s_b'+i,'Player '+(i+1)));
     h+=grp('Other players',bots,'Pro plays perfectly. Casual slips about 1 in 5. Hunch player never hits 12+.');
@@ -3070,7 +3074,7 @@ rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
 
 
-(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}function ap(v){document.documentElement.style.setProperty('--chip2',v);document.documentElement.style.setProperty('--chip2t',v==='#e0a019'?'#2a1c00':'#fff')}ap(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);ap(el.value)}}})();
+(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}function ap(v){document.documentElement.toggleAttribute('data-c2',v!==C2S[0][0]);document.documentElement.style.setProperty('--chip2',v);document.documentElement.style.setProperty('--chip2t',v==='#e0a019'?'#2a1c00':'#fff')}ap(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);ap(el.value)}}})();
 </script>
 </body>
 </html>
