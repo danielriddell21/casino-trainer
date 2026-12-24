@@ -96,22 +96,39 @@ test('sessions, days, the game switch and clean mode', {timeout: 60000}, async (
   try {
     const {p, errs} = await open(browser, [393, 737], SEED);
     await p.evaluate(() => { NAV.v = 'hist'; show(); });
-    assert.equal(await p.locator('.hss').count(), 4, 'a 30-minute gap starts a new session; 30 days are listed');
-    await p.click('[data-k=hsec][data-v=time]');
-    assert.match(await p.locator('.hsh small').innerText(), /^2 hands$/);
-    await p.click('[data-k=hwk][data-v="-1"]');
-    assert.match(await p.locator('.hsh small').innerText(), /^1 hand$/);
-    await p.click('[data-k=hwk][data-v="1"]');
-    await p.click('.hsb button:nth-of-type(6)');
-    assert.equal(await p.locator('.hss').count(), 4, 'a day opens its latest session in Rounds');
+    const head = () => p.locator('.hsh div').innerText(), turn = async v => { await p.click(`[data-k=hwk][data-v="${v}"]`); await p.waitForTimeout(200); };
+    assert.match(await head(), /^Last 7 days\s+2 hands$/);
+    assert.equal(await p.locator('.hss').count(), 2, 'a 30-minute gap starts a new session; the last 7 days are listed');
+    await turn(-1);
+    assert.match(await head(), /1 hand$/);
+    await turn(-1); await turn(-1);
+    assert.ok(await p.locator('[data-k=hwk][data-v="-1"]').isDisabled(), 'four weeks back is the end');
+    assert.equal(await p.locator('.hss').count(), 1, 'the oldest week also lists days 29 and 30');
+    await turn(1); assert.match(await p.locator('#hlist').innerText(), /Nothing played this week/);
+    await turn(1); await turn(1);
+    const day = p.locator('.hwks > div:last-child button:nth-child(6)');
+    await day.click();
+    assert.equal(await p.locator('.hss').count(), 2, 'yesterday had two sessions');
+    await p.locator('[data-k=hses]').first().click();
     assert.equal(await p.locator('.hsr').count(), 1);
     assert.equal(await p.locator('.hsr em').count(), 1);
+    await day.click(); assert.equal(await p.locator('.hwks .on').count(), 0, 'tapped again, the week is back');
+    await p.click('[data-k=hsec][data-v=time]');
+    assert.equal(await p.locator('.hsc section').count(), 2);
+    assert.match(await p.locator('.hsc').innerText(), /Net, last 30 days\s*\+£20[^]*Right moves\s*0%/);
+    assert.equal(await p.locator('.hsx button').count(), 2);
+    await p.click('.hsx button:nth-child(1)');
+    assert.equal(await p.evaluate(() => HSEC), 'rounds', 'Best day opens in Rounds');
+    assert.equal(await p.locator('.hss').count(), 1); assert.equal(await p.locator('.hsr').count(), 1);
+    await p.evaluate(() => histGo(today() - 29));
+    assert.equal(await p.evaluate(() => HW), -3); assert.equal(await p.locator('.hsr').count(), 1, 'so does the oldest day');
     await p.click('#g_rl');
     assert.equal(await p.locator('.hss').count(), 2, 'the header picks the game');
     await p.click('#g_bj');
     await p.evaluate(() => { SET.level = 'clean'; show(); });
     await p.locator('[data-k=hses]').first().click();
     assert.equal(await p.locator('.hsr em').count(), 0, 'Clean shows no grades');
+    await p.click('[data-k=hsec][data-v=time]'); assert.equal(await p.locator('.hsc section').count(), 1, 'nor right moves over time');
     await p.evaluate(() => hAdd(['r', Math.floor(Date.now() / 1000), 10, 1, {red: 10}, 1, 0.14]));
     assert.equal(await p.evaluate(() => HS.length), 7, 'rounds past 30 days drop off');
     const bad = await open(browser, [393, 737], [null, 'x', ['b'], {}]);
@@ -130,7 +147,7 @@ test('history fits every screen', {timeout: 120000}, async () => {
         const {ctx, p, errs} = await open(browser, size, data), at = `${size.join('x')} ${name}`;
         const shot = async n => { if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${n}.png`}); };
         const check = async n => {
-          const over = await p.evaluate(() => [...document.querySelectorAll('.hscard,.hsh>*,.hst>*,.hsk div,.hsr>*,#hround .sh>*,#hround .hsm>*')].filter(e => {
+          const over = await p.evaluate(() => [...document.querySelectorAll('.hscard,.hsh>*,.hwks,.hsc svg,.hsx>*,.hst>*,.hsk div,.hsr>*,#hround .sh>*,#hround .hsm>*')].filter(e => {
             const box = (e.closest('.hsh,.hst,.hsk,.hsr,.hsm') || e.closest('.hsc,.sh') || e).getBoundingClientRect(), r = e.getBoundingClientRect();
             return r.width && (r.right > box.right + 1 || r.left < box.left - 1 || r.right > innerWidth + 1);
           }).map(e => e.outerHTML.slice(0, 90)));
@@ -142,9 +159,9 @@ test('history fits every screen', {timeout: 120000}, async () => {
         await p.waitForTimeout(700); await check('rounds');
         for (const g of ['bj', 'rl']) {
           await p.click('#g_' + g); await p.click('[data-k=hsec][data-v=time]'); await p.waitForTimeout(300); await check(g + ' over time');
-          const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hscard,.hstr')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
-          rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1 && !(i === 3 && r[0] === rows[2][0])) bad.push(`${at}: History sits under the row above`); });
-          if (data.length) { await p.locator('.hsb button:not([disabled])').last().click(); await check(g + ' day'); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check(g + ' round'); await p.click('[data-k=hrx]'); }
+          const rows = await p.evaluate(() => [...document.querySelectorAll('.top,#hsec,.hsc,.hsx')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
+          rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1) bad.push(`${at}: History sits under the row above`); });
+          if (data.length) { await p.click('.hsx button'); await p.waitForTimeout(200); await check(g + ' day'); if (!await p.locator('.hsr').count()) await p.locator('[data-k=hses]').first().click(); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check(g + ' round'); await p.click('[data-k=hrx]'); }
         }
         for (const e of errs) bad.push(`${at}: ${e}`);
         await ctx.close();

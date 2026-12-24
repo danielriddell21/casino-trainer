@@ -116,11 +116,21 @@ test('Rounds and Over time slide, the rest of History changes page', async () =>
   await touch('touchStart', x, y); for (let i = 1; i <= 8; i++) await touch('touchMove', x + i * 10, y);
   const part = await ev(() => +$('hsec').style.getPropertyValue('--sp')); assert.ok(part > 0.2 && part < 1, 'the gold half follows the finger: ' + part);
   await touch('touchMove', x + 130, y); await touch('touchEnd'); await p.waitForTimeout(400);
-  assert.equal(await ev(() => HSEC), 'time'); assert.ok(await ev(() => !!document.querySelector('#histbody .hsc')));
+  assert.equal(await ev(() => HSEC), 'time'); assert.ok(await ev(() => !!document.querySelector('#histbody [data-k=hses],#histbody .hsc,#histbody .note')));
   await drag(x + 180, y, x + 220, y); assert.equal(await ev(() => HSEC), 'time'); assert.equal(await at(), 'bj hist', 'no page change past the end');
   await drag(x + 180, y, x + 135, y); assert.equal(await ev(() => HSEC), 'rounds', 'a short swipe moves it');
   await tap('#hsec [data-v=time]', 300); assert.equal(await ev(() => HSEC), 'time');
   await drag(100, 500, 300, 500); assert.equal(await at(), 'bj prac', 'below it, a swipe still changes page');
+  await done();
+});
+
+test('the week bar in Rounds turns by itself', async () => {
+  const {drag, mid, at, ev, p, go, done} = await phone();
+  await go('bj', 'hist');
+  const y = (await mid('#hwks'))[1];
+  for (let w = -1; w >= -4; w--) { await drag(100, y, 310, y); await p.waitForTimeout(700); assert.equal(await ev(() => HW), Math.max(-3, w)); assert.equal(await at(), 'bj hist'); }
+  await drag(310, y, 100, y); await p.waitForTimeout(700); assert.equal(await ev(() => HW), -2);
+  await p.setViewportSize({width: 737, height: 393}); await p.waitForTimeout(400); assert.equal(await ev(() => HW), -2, 'turning the phone keeps the week');
   await done();
 });
 
