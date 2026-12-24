@@ -2,6 +2,8 @@
 
 Shipped: v2.0.0.
 
+![The invitation and the tour](../images/welcome-tour.png)
+
 A one-off welcome for the v2 layout. Players coming from v1 get "Grand reopening" with what's new; new players get "Welcome to Casino Trainer" with what's there. It replaces the three intro cards.
 
 - **Invitation**: the floor manager on a curtained stage above a short list, with Skip and Show me.

@@ -2,6 +2,10 @@
 
 Shipped: v2.0.0.
 
+![The two cards that hang from the top right](../images/pull-down-cards.png)
+
+![Which swipe works where](../images/swipe-map.png)
+
 - The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and it swings in at an angle. Swipe up, tap outside or press Escape to put it back.
 - Strategy card: the chart with its key, roulette payouts and bet plan, play mode and hint detail. Mid-hand it marks your square.
 - Player card: see [player-card.md](player-card.md).

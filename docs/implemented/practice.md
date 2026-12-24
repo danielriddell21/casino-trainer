@@ -2,6 +2,8 @@
 
 Shipped: v0.1.0, reworked in v1.2.0 to v1.2.4 and v2.0.0.
 
+![The Practice hub in both games](../images/practice-hub.png)
+
 - Hub (v2.0.0): Practice opens on a menu, not the table. One suggested set on top, then Learn, Drill and Challenge. In a set the hub gives way to the table with a slim bar: name, one mark an answer, daily goal and ✕. Before this, a dropdown of 12, four stats boxes and a small Unit button sat above the table.
 - Blackjack drills: Smart mix, Real mix, Hard, Soft, Pairs, No peek (hidden while the table peeks), Dealer card (every hand against one card) and Mistakes. Spaced repetition brings weak hands back.
 - Roulette drills: Mixed quiz, Payouts, Odds, Croupier, Call bets and Mistakes.

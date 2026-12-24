@@ -2,6 +2,8 @@
 
 Shipped: v2.0.0.
 
+![Rounds and Over time](../images/history.png)
+
 - History is a page in the bottom bar with two tabs, Rounds and Over time. Both count Play only.
 - Rounds: a week bar stays at the top. Swipe it or use its arrows to go back 4 weeks; a dot shows if each day was up or down, and a gold dot marks days that counted for your practice streak. Tap a day to see only that day, and again for the week. The oldest week also lists the 2 days before it, so all 30 days can be reached.
 - Over time: always 30 days. Net as a bar a day, then right moves (house edge a spin at roulette, which has no right moves), then the best and worst day. Tap either to open it in Rounds. Clean mode hides right moves.

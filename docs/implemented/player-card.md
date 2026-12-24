@@ -2,6 +2,8 @@
 
 Shipped: v2.0.0. Tests: `tests/card.mjs`.
 
+![The player card in every colour](../images/player-card-colours.png)
+
 A membership card in the colour of the frame you equip. It replaced the old Profile page, which had only been moved inside the card.
 
 - Front: pot, title, the equipped floor manager as a faint engraved portrait, the streak and the badges. Nothing scrolls.
