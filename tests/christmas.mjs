@@ -60,6 +60,23 @@ test('it runs from 1 December to 5 January, and outside it nothing is loaded', a
   }
 });
 
+test('a chip makes a gap its own size, more on the pile leave it be, and the header is under the same snow', async () => {
+  const {p, ev, done} = await open('2026-12-25', {...GOT, ct_bdg: ['Merry Christmas']});
+  await ev(fill);
+  assert.ok(await ev(() => { const S = xPage(), n = Math.floor(document.querySelector('.top').getBoundingClientRect().bottom / S.X) * S.W; return S.c.getBoundingClientRect().top === 0 && S.d.slice(0, n).filter(v => v > 0.42).length / n; }) > 0.08, 'snow in the header');
+  // the corners of the bet spot, well clear of the chip, keep what they had
+  const corners = () => { const S = xPage(), q = S.box(document.querySelector('#mine .spot.mn').getBoundingClientRect()), n = 9, o = []; for (const x of [q[0] + 1, q[2] - n - 1]) for (const y of [q[1] + 1, q[3] - n - 1]) { let a = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a += S.d[(y + j | 0) * S.W + (x + i | 0)]; o.push(a); } return o; };
+  await ev(() => { const S = xPage(); S.cap.fill(1); S.d.fill(1); S.zones = () => {}; });
+  const was = await ev(corners);
+  await p.tap('#mine .spot.mn'); await p.waitForTimeout(500);
+  const now = await ev(corners);
+  now.forEach((v, i) => assert.ok(v > was[i] * 0.8, 'corner ' + i + ': ' + v + ' of ' + was[i]));
+  await ev(() => { const S = xPage(); window.DUG = 0; const d = S.dig, j = S.jolt; S.dig = function (...a) { DUG++; return d.apply(S, a); }; S.jolt = function (...a) { DUG++; return j.apply(S, a); }; });
+  await p.tap('#mine .spot.mn'); await p.waitForTimeout(500);
+  assert.equal(await ev(() => DUG), 0, 'the pile is already dug in');
+  await done();
+});
+
 test('opening the app gives the snowman, coins, win effect and badge once, and they stay all year', async () => {
   let c = await open('2026-12-25');
   await c.title('Merry Christmas'); await c.tapx('dwear');

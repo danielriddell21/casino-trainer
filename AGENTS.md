@@ -154,5 +154,6 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 - Player card: `node --test tests/card.mjs`: stamps, badges, trophies, career mode staying secret, and every size fitting.
 - Career mode: `node --test tests/career.mjs` (about 40 seconds): the unlock, a bot playing every venue and shift, prizes paid once, and every screen fitting.
 - Christmas: `node --test tests/christmas.mjs` (about 30 seconds): the dates, prizes, setting, and snow staying off words. The other tests run out of season (`tests/season.mjs`: seed dates with its `now()`); `XMAS=1` in front of one runs it with Christmas on.
+- Table clearing: `node --test tests/sweep.mjs` (a few seconds): cleared like a real dealer, on copies (`offTake` before the redraw), so the next hand never waits. Hands are scooped into one stack in dealing order, turned face down and off to the left (`offCards`); lost bets go to the dealer's tray (`offLost`); losing roulette chips gather into a pile past the zero (`offSweep`).
 - Page: drive it with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
 - After a push, check SonarCloud has no new issues and the live site serves the new commit.

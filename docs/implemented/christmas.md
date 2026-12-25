@@ -3,8 +3,8 @@
 Shipped: v2.1.0. Runs by itself from 1 December to 5 January, and one switch turns it off: Settings, Feel, Seasonal effects.
 
 - **Files:** `christmas.js` (snow, crackers, the presents popup) is loaded only in season with the setting on, so the rest of the year costs nothing. `index.html` keeps what is needed all year: the dates (`xmDate`, `xmOn`), the hat (`fmHat`), the prizes and the rules for winning them (`xRule`).
-- **Snow:** settles on all three pages, the header, the bar and the two pull-down cards, seen from above. Each page has a small depth map (`Snow`), drawn with WebGL. Words, numbers and icons are kept clear (`warm`); buttons, cards and chips let it creep a little over any edge (`skins`). The pattern is random each time.
-- **What moves it:** a finger, a page swipe, a tap, a card or chip landing, the table being cleared, a pull-down card, a scroll, a sliding switch, and the wheel, which flings its own off. Undo only disturbs the snow by its chip. It grows back.
+- **Snow:** settles on all three pages, the bar and the two pull-down cards, seen from above. A page's snow is one layer from the top of the screen, so the header lies under it too. Each page has a small depth map (`Snow`), drawn with WebGL. Words, numbers and icons are kept clear (`warm`); buttons, cards and chips let it creep a little over any edge (`skins`). The pattern is random each time.
+- **What moves it:** a finger, a page swipe, a tap, a card or chip landing, the dealer's stack or pile leaving the table (`Xmas.haul`), a pull-down card, a scroll, a sliding switch, and the wheel, which flings its own off. Undo only disturbs the snow by its chip. It grows back.
 - **Look:** settled with Dan on a slider: `XLN` .45 (lines inside the snow), `XAM` .7 (amount). Realistic, smooth and flat styles were tried and dropped.
 - **Hat:** the equipped floor manager wears a Santa hat; the Shop shows everyone in their own. The snowman keeps his top hat.
 - **Crackers:** a blackjack, or a winning straight-up number, earns one: a paper hat until the next hand or spin, a joke, and 25p to £1 (47.5p on average, about 2p a hand, inside the 75% limit on Play prizes).

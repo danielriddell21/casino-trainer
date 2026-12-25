@@ -149,6 +149,7 @@ body.ptwait #qopts .kpd{grid-template-columns:1fr 1fr;gap:10px}body.ptwait #qopt
 .pcoin.nw{animation:cdrop .35s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes cdrop{from{transform:translateY(-14px);opacity:0}}
 .flyk{position:fixed;z-index:60;width:20px;height:20px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 28%,#fff6cf 0,#f1cf6a 25%,#c99a2e 60%,#9a7418 100%);box-shadow:inset 0 0 0 1.5px #b8922e,0 2px 4px rgba(0,0,0,.5)}
+.offl{position:fixed;inset:0;z-index:31;pointer-events:none}.offl>*{position:absolute!important;margin:0!important;animation:none!important;transition:none!important}.offl .card{box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .flyc{position:fixed;z-index:60;width:22px;height:22px;border-radius:50%;border:2px dashed rgba(255,255,255,.85);box-shadow:0 2px 5px rgba(0,0,0,.5);pointer-events:none}
 .ftx{position:fixed;z-index:61;font-weight:800;color:var(--ok);font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000;white-space:nowrap}
 .rwd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(134,224,172,.15);color:var(--ok);font-size:12px;font-weight:800}
@@ -1184,7 +1185,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.1.0';
+var APPV='2.1.1';
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
@@ -2399,7 +2400,46 @@ function renderCtl(){
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
   $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+netCls(GS.net)+'">'+pmSign(GS.net)+stm(GS.net)+'</b>net</div><div><b class="'+rmCls(gp)+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div>';
 }
-function render(){renderPlay();fitMine();renderCoach();renderCtl()}
+/* the table is cleared the way a dealer does it, on copies above the page, so the next hand or spin never waits. Any snow follows the same path (Xmas.haul).
+   offTake copies what is there before the redraw; then offCards scoops the hands into one stack, offLost pulls lost bets to the dealer's tray and offSweep gathers losing chips into a pile */
+var OFFL=null,HADC=0,WASD=false;
+function offClear(){if(OFFL){OFFL.remove();OFFL=null}}
+function offBox(e){var r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]}
+function offKey(e){var b=offBox(e);return e.nodeName+Math.round((b[0]+b[2])/8)+','+Math.round(b[3]/4)}
+function offWho(e){var s=e.closest('[data-k=seatv]');return s?s.dataset.v:e.closest('#mine')?'you':''}
+/* a chip on the racetrack is a circle and its label in the drawing: copy both into a small drawing of their own */
+function offCopy(e){if(e.nodeName!=='circle'){var c=e.cloneNode(true);c.classList.remove('in','flip');c.style.setProperty('--cw',getComputedStyle(e).getPropertyValue('--cw'));return c}
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg'),b=e.getBBox(),w=b.width+2;s.setAttribute('viewBox',(b.x-1)+' '+(b.y-1)+' '+w+' '+w);s.style.width=s.style.height=offBox(e)[2]-offBox(e)[0]+'px';s.append(e.cloneNode(),e.nextSibling.cloneNode(true));return s}
+function offTake(root,sel){if(SET.anim==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){return null}
+  return[].filter.call(root.querySelectorAll(sel),function(e){return e.getBoundingClientRect().width&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})}).map(function(e){var b=offBox(e);return{k:offKey(e),who:offWho(e),hand:e.parentNode,x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,w:b[2]-b[0],c:offCopy(e),z:e.offsetWidth?(b[2]-b[0])/e.offsetWidth:1}})}
+function offIn(t,a,b){var u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
+/* a hand's way through [time, x, y] points: one smooth curve, a little slower at each */
+function offPath(P){return function(t){var i=1;while(i<P.length-1&&t>P[i][0]){i++}var a=P[i-1],b=P[i],o=P[i-2]||a,n=P[i+1]||b,v=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),u=v*.45+offIn(v,0,1)*.55,u2=u*u,u3=u2*u;
+  return[1,2].map(function(k){return(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*(b[k]-o[k])/2+(3*u2-2*u3)*b[k]+(u3-u2)*(n[k]-a[k])/2})}}
+/* L: the copies, each with at(ms) giving [x, y, turn, size, width of the face, shown]. Everything goes under the table's rail on its way out */
+function offPlay(L,root,ms,path,r){offClear();var T=root.getBoundingClientRect(),e=root.clientLeft,W=OFFL=document.createElement('div'),n=Math.ceil(ms/22);W.className='offl';W.setAttribute('aria-hidden','true');W.style.clipPath='inset('+(T.top+e)+'px '+(innerWidth-T.right+e)+'px '+(innerHeight-T.bottom+e)+'px '+(T.left+e)+'px round 14px)';document.body.appendChild(W);
+  L.forEach(function(o,i){var c=o.c,K=[];W.appendChild(c);c.style.left=o.x-(c.offsetWidth||o.w)/2+'px';c.style.top=o.y-(c.offsetHeight||o.w)/2+'px';for(var j=0;j<=n;j++){var q=o.at(ms*j/n);K.push({transform:'translate('+(q[0]-o.x).toFixed(1)+'px,'+(q[1]-o.y).toFixed(1)+'px) rotate('+q[2].toFixed(1)+'deg) scale('+(o.z*q[3]*q[4]).toFixed(3)+','+(o.z*q[3]).toFixed(3)+')',opacity:q[5]})}
+    var a=c.animate(K,{duration:ms*spd(),fill:'both'});if(!i){a.onfinish=function(){W.remove();if(OFFL===W){OFFL=null}}}});
+  if(window.Xmas){Xmas.haul(function(u){return path(u*ms)},ms*spd()/1000,r)}}
+/* hand by hand in the order they were dealt, the dealer's own last, each squared onto the stack. Then it is turned face down and goes to the discard tray, on the dealer's right */
+function offCards(L,root){if(!L||!L.length){return}var H=[],T=root.getBoundingClientRect(),ord=G.seats.map(function(s){return s.you?'you':s.name});L.forEach(function(o){var h=H.find(function(q){return q.el===o.hand});if(!h){H.push(h={el:o.hand,n:o.who?ord.indexOf(o.who):99,L:[]})}h.L.push(o)});H.sort(function(a,b){return a.n-b.n});
+  var S=Math.max.apply(null,L.map(function(o){return o.w}))*.8,step=Math.min(230,760/Math.max(1,H.length-1)),P=[],all=[];H.forEach(function(h,i){var x=0,y=0;h.t=130+i*step;h.L.forEach(function(o){x+=o.x/h.L.length;y+=o.y/h.L.length;o.t=h.t;all.push(o)});if(!i){P.push([0,x,y])}P.push([h.t,x,y])});
+  var e=P[P.length-1],end=e[0]+470,back=document.createElement('div');P.push([e[0]+150,e[1]-S*.35,e[2]+S*.12],[end,T.left-S*.9,T.top+S*1.1]);var path=offPath(P),f0=e[0]+30,f1=e[0]+210;
+  function stack(t){var p=path(t),q=path(t-30);return[p[0],p[1],Math.max(-9,Math.min(9,(p[0]-q[0])*.45))]}
+  all.forEach(function(o,i){var jx=(Math.random()-.5)*3,jy=(Math.random()-.5)*3-i*.25,jr=(Math.random()-.5)*5,k=S/o.w;o.at=function(t){var p=stack(t),w=offIn(t,o.t-130,o.t),u=offIn(t,f0,f1);return[o.x+(p[0]+jx-o.x)*w,o.y+(p[1]+jy-o.y)*w,(p[2]+jr)*w,1+(k-1)*w,Math.max(.02,1-2*u),u<.5?1:0]}});
+  back.className='card back';back.style.setProperty('--cw',S+'px');all.push({c:back,x:e[1],y:e[2],w:S,z:1,at:function(t){var p=stack(t),u=offIn(t,f0,f1);return[p[0],p[1]-all.length*.25,p[2],1,Math.max(.02,2*u-1),u<.5?0:1]}});
+  offPlay(all,root,end,path,S*.5)}
+/* a bet that lost is pulled in to the dealer's chip tray, at the top of the table */
+function offLost(L,root){if(!L){return}var k=G.wk||{};L=L.filter(function(o){if(o.who==='you'){return k.m<0&&!$('mine').querySelector('.stk')}return o.who&&!k['b:'+o.who]&&![].some.call(root.querySelectorAll('.sbst>.stk'),function(e){return offWho(e)===o.who})});if(!L.length){return}
+  var T=root.getBoundingClientRect(),P=[],end;L.sort(function(a,b){return b.y-a.y}).forEach(function(o,i){o.t=60+i*150;if(!i){P.push([0,o.x,o.y])}P.push([o.t,o.x,o.y])});end=P[P.length-1][0]+520;P.push([end,T.left+T.width/2,T.top-L[0].w]);var path=offPath(P);
+  L.forEach(function(o,i){o.at=function(t){var p=path(t),w=offIn(t,o.t-110,o.t);return[o.x+(p[0]+(i%2?9:-9)*(i?1:0)-o.x)*w,o.y+(p[1]+i*4-o.y)*w,0,1,1,1]}});offPlay(L,root,end,path,L[0].w*.5)}
+/* the losing chips are swept up from the far end of the board into one growing pile, off past the zero to the wheel. Winners stay */
+function offSweep(L,root,sel){if(!L){return}var left=[].map.call(root.querySelectorAll(sel),offKey);L=L.filter(function(o){return!left.includes(o.k)});if(!L.length){return}
+  var T=root.getBoundingClientRect(),X=!$('lay').hidden&&$('lay').classList.contains('hz'),a=X?'x':'y',b=X?'y':'x',end=1050,N=60,far=Math.max.apply(null,L.map(function(o){return o[a]})),out=(X?T.left:T.top)-34,M=[],n=0,sum=0,c;L.sort(function(p,q){return q[a]-p[a]});c=L[0][b];
+  for(var i=0;i<=N;i++){var u=i/N,v=u*.35+offIn(u,0,1)*.65,at=far+(out-far)*v;while(n<L.length&&L[n][a]>=at-6){sum+=L[n][b];L[n].t=Math.max(90,u*end);n++}c+=(sum/Math.max(1,n)-c)*.16;M.push(X?[at,c]:[c,at])}
+  function path(t){var q=Math.max(0,Math.min(N-.001,t/end*N)),j=Math.floor(q),f=q-j;return[0,1].map(function(k){return M[j][k]+(M[j+1][k]-M[j][k])*f})}
+  L.forEach(function(o,i){var g=Math.random()*6.3,d=Math.min(24,3.4*Math.sqrt(i))*(.75+Math.random()*.4),dx=Math.cos(g)*d,dy=Math.sin(g)*d,tw=(Math.random()-.5)*70;o.at=function(t){var p=path(t),w=offIn(t,o.t-90,o.t+110);return[o.x+(p[0]+dx-o.x)*w,o.y+(p[1]+dy-o.y)*w,tw*w,1,1,1]}});offPlay(L,root,end,path,Math.min(26,9+2.6*Math.sqrt(L.length)))}
+function render(){var n=G.dealer.length,t=$('tbl'),d=G.phase==='done'||G.phase==='broke',C=HADC&&!n?offTake(t,'.card'):null,B=n&&d&&!WASD?offTake(t,'#mine .stk,.sbst>.stk'):null;HADC=n;WASD=d;renderPlay();fitMine();renderCoach();renderCtl();offCards(C,t);offLost(B,t)}
 
 async function pause(html,hd){
   var ph=G.phase;G.phase='pause';
@@ -2986,7 +3026,7 @@ async function spinR(){
     else if(net>=50)pre+='<div class="note">Nice win. Wins don\'t make the next spin any luckier, so don\'t raise your stake.</div>';
     if(n===0&&!SET.partage&&Object.keys(RB).some(function(b){return EVEN[b]}))pre+='<div class="note">Zero is how the house wins. Some tables give half back on even-money bets. Ask.</div>';
   }
-  rSweep(n);if(rTotal(RB)>WALLET){RB={};RCALL={}}RLASTSTK=stk0;RSTK=stkKeep(stk0);RSPIN=false;RSPT=Date.now();renderR();rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
+  var lw=document.querySelector('#s_rp .laywrap'),of=offTake(lw,'.stk,#tchips circle');rSweep(n);if(rTotal(RB)>WALLET){RB={};RCALL={}}RLASTSTK=stk0;RSTK=stkKeep(stk0);RSPIN=false;RSPT=Date.now();renderR();offSweep(of,lw,'.stk,#tchips circle');rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
 }
 function showSideBoxes(){
   var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return SIDE[k]});
@@ -3291,7 +3331,7 @@ function clubName(){$('walt').textContent='♠ '+shTitle()}
 function rPot(){var sp=$('rspin');if(!sp||!window.RB){return}var low=!RSPIN&&!rTotal()&&WALLET<2;if((sp.dataset.k==='earn')!==low){renderR()}}
 function bjPot(){if(G.phase==='broke'&&WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render();return}if((G.phase==='bet'||G.phase==='done')&&WALLET<10){G.phase='broke';G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];previewSeats();render()}}
 function showPre(){if(window.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}}
-function show(){pracUI();setTimeout(function(){fitBars();fitMine()},0);showPre();
+function show(){offClear();pracUI();setTimeout(function(){fitBars();fitMine()},0);showPre();
   if(!PGS.includes(NAV.v)){NAV.v='play'}evTab();var id={bj:{play:'s_bp',prac:'s_bd'},rl:{play:'s_rp',prac:'s_rq'}}[NAV.g][NAV.v];
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
   tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_rp'){rPot()}if(id==='s_bp'){bjPot();renderCoach()}else{$('bdrop').hidden=true}
