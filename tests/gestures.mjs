@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -20,6 +21,7 @@ async function phone(store = {}, [width, height] = [393, 737]) {
   const p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(5000);
   p.on('pageerror', e => errs.push(e.message));
+  await offSeason(p);
   await p.addInitScript(store => {
     localStorage.setItem('ct_noask', '1'); // the app clears it, so every load needs it
     if (localStorage.getItem('seeded')) return;

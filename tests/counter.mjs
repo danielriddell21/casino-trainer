@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -13,6 +14,7 @@ test('the pot counter follows the chips and coins', async () => {
   try {
     const p = await browser.newPage({viewport: {width: 393, height: 737}}), errs = [];
     p.on('pageerror', e => errs.push(e.message));
+    await offSeason(p);
     await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_v2', '1'); localStorage.setItem('ct_intro', '1'); });
     await p.goto(page);
     await p.waitForTimeout(1000);

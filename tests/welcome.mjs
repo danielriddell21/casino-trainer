@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {now, offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -25,6 +26,7 @@ async function app(size, seed, fn) {
     const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, isMobile: true});
     const p = await ctx.newPage(), errs = [], cdp = await ctx.newCDPSession(p);
     p.on('pageerror', e => errs.push(e.message));
+    await offSeason(p);
     await p.addInitScript(seed => {
       if (localStorage.getItem('seeded')) return;
       localStorage.setItem('seeded', '1');
@@ -55,7 +57,7 @@ async function app(size, seed, fn) {
   } finally { await browser.close(); }
 }
 
-const DAY = (() => { const d = new Date(), t = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); return {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]}; })();
+const DAY = (() => { const d = new Date(now()), t = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); return {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]}; })();
 const OLD = {ct_intro: 1, ct_w: 1245, ct_day: DAY};
 const SIZES = [[393, 737], [320, 568], [852, 393], [568, 320], [1366, 1024]];
 

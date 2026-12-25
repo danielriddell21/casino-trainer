@@ -12,6 +12,7 @@
 // ---------- schedule (phone's local time, edit freely) ----------
 // Listed most important first: if the daily cap is reached, the first one wins.
 const SCHEDULE = {
+  xmas:      { from: '10:00', to: '21:00' }, // Christmas Day only
   streak:    { from: '19:00', to: '21:00' }, // streak alive, not practised today
   lost:      { from: '09:00', to: '11:00' }, // streak lost yesterday, still repairable
   milestone: { from: '19:00', to: '21:00' }, // practised today, tomorrow is a milestone day
@@ -161,6 +162,11 @@ function salePick(rec, day, now) {
 
 // Each returns { key, msg } when the type applies to this phone today, else null.
 const TYPES = {
+  xmas(rec, day) {
+    const d = new Date(day * DAY_MS);
+    if (d.getUTCMonth() !== 11 || d.getUTCDate() !== 25 || rec.sent.xmas === day) return null;
+    return { key: day, msg: { title: 'Merry Christmas from the house! 🎄', body: 'The floor manager\'s had three sherries. Play nice.' } };
+  },
   streak(rec, day) {
     if (rec.last !== day - 1 || rec.streak < 1 || rec.sent.streak === day) return null;
     return { key: day, msg: { title: 'Midnight\'s coming', body: `Your ${streakText(rec.streak)} is on the line. One warm-up and it's safe.` } };
@@ -209,6 +215,7 @@ const GUILT = [
   { title: 'I\'ll stop for now', body: 'I\'ll keep your seat. The table\'s yours whenever you\'re ready.' },
 ];
 function voice(rec, type, msg) {
+  if (type === 'xmas') return { type, msg: { ...msg, tag: type, n: type } }; // no guilt at Christmas
   const n = (rec.miss || 0) + 1;
   if (n >= IGNORED_LIMIT) return { type: 'guilt', msg: { ...GUILT[Math.min(rec.paused || 0, GUILT.length - 1)], tag: 'guilt', n: 'warmup' } };
   const body = n === 2 ? `${msg.body} Haven't seen you in a bit.` : msg.body;
@@ -243,6 +250,7 @@ function plan(rec, now) {
 
 function after(rec, type, hit, day, now, sentToday) {
   const next = { ...rec, sent: { ...rec.sent, [type]: hit.key, day, n: sentToday + 1 }, miss: (rec.miss || 0) + 1 };
+  if (type === 'xmas') return { ...next, miss: rec.miss || 0 }; // and ignoring it doesn't count
   if (hit.sale) {
     const [c, id] = hit.sale.k.split('.');
     next.sale = { c, id, pct: hit.sale.pct, until: now + hit.sale.hours * 3600000 };

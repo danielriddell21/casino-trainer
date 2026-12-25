@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {now, offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -25,6 +26,7 @@ async function app(fn, seed = {}) {
     const ctx = await browser.newContext({viewport: {width: 393, height: 737}, hasTouch: true, isMobile: true});
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message));
+    await offSeason(p);
     await p.addInitScript(seed => {
       localStorage.setItem('ct_noask', '1');
       if (localStorage.getItem('ct_set')) return;
@@ -170,4 +172,4 @@ test('a set saved by an older version carries on, and coins left on the table ca
   await tap('[data-k=bank]');
   assert.equal(await ev(() => WALLET), w + 12.5);
   assert.equal(await p.locator('[data-k=bank]').count(), 0);
-}, {ct_setc: {n: 3, c: 2, coins: 4}, ct_coins: [{id: '1', a: 10, x: 9, y: 20, ts: Date.now()}, {id: '2', a: 2.5, x: 9, y: 60, ts: Date.now()}]}));
+}, {ct_setc: {n: 3, c: 2, coins: 4}, ct_coins: [{id: '1', a: 10, x: 9, y: 20, ts: now()}, {id: '2', a: 2.5, x: 9, y: 60, ts: now()}]}));

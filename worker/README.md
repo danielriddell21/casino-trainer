@@ -2,7 +2,7 @@
 
 A small Cloudflare Worker that sends the app's push notifications. It runs on Cloudflare's free tier.
 
-The app has one on/off switch; the Worker chooses the times. Every 15 minutes it looks at each phone and may send one of seven types, in the floor manager's voice and signed 🎩: streak at risk (19:00–21:00), streak lost (09:00–11:00), milestone tomorrow (19:00–21:00), flash sale (12:00–19:00), coins expiring (17:00–20:00), warm-up (08:00–10:30) and comeback (11:00–13:00). At most two a day, never in quiet hours (21:30–08:00). Pushes ignored three times in a row are replaced by a guilt push and pause everything for 7 days, then 14. The windows and limits are at the top of `worker.js`.
+The app has one on/off switch; the Worker chooses the times. Every 15 minutes it looks at each phone and may send one of eight types, in the floor manager's voice and signed 🎩: streak at risk (19:00–21:00), streak lost (09:00–11:00), milestone tomorrow (19:00–21:00), flash sale (12:00–19:00), coins expiring (17:00–20:00), warm-up (08:00–10:30) and comeback (11:00–13:00), plus one on Christmas Day (10:00–21:00). At most two a day, never in quiet hours (21:30–08:00). Pushes ignored three times in a row are replaced by a guilt push and pause everything for 7 days, then 14. The windows and limits are at the top of `worker.js`.
 
 It stores one record per phone: the push address, timezone, streak, last day practised, streak repairs used, the next coin expiry, owned shop items and the items the phone can buy now (for flash sales). It holds no other progress and no personal details.
 

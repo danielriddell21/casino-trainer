@@ -6,6 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {now, offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -27,6 +28,7 @@ async function open(store = {}, size = [393, 737]) {
   const p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(5000);
   p.on('pageerror', e => errs.push(e.message));
+  await offSeason(p);
   await p.addInitScript(s => {
     if (localStorage.getItem('seeded')) { localStorage.setItem('ct_noask', '1'); return; }
     localStorage.setItem('seeded', '1');
@@ -99,7 +101,7 @@ test.describe('shop', {concurrency: 4}, () => {
   });
 
   test('the flash sale opens in the window at its price', async () => {
-    const {p, go, btn, done} = await open({ct_sale: {c: 'felt', id: 'blue', pct: 50, until: Date.now() + 36e5}});
+    const {p, go, btn, done} = await open({ct_sale: {c: 'felt', id: 'blue', pct: 50, until: now() + 36e5}});
     await go();
     assert.equal(await btn(), 'Buy · £30');
     assert.ok(await p.locator('#shsale').isVisible());

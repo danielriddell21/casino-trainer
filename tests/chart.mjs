@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -20,6 +21,7 @@ test('mastered and weak squares stand out in every look', {timeout: 120000}, asy
       const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true, isMobile: true, deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'});
       const p = await ctx.newPage();
       p.on('pageerror', e => bad.push('page error ' + e.message));
+      await offSeason(p);
       await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
       await p.goto(page);
       await p.waitForTimeout(900);

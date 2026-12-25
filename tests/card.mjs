@@ -6,6 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {now, offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -20,7 +21,7 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await pw.chromium.launch();
 test.after(async () => { await browser.close(); server.close(); server.closeAllConnections(); });
 
-const DAY0 = 864e5, today = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 60000) / DAY0); };
+const DAY0 = 864e5, today = () => { const d = new Date(now()); return Math.floor((d - d.getTimezoneOffset() * 60000) / DAY0); };
 const streak = (n, x = {}) => ({last: today(), streak: n, best: Math.max(n, 9), goal: 20, cnt: 12, cd: today(), wu: today(), ask: today(), dw: today(), dbl: 0, ms: {3: 1}, hist: Array.from({length: n}, (_, i) => today() - i), ...x});
 const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: n}, (_, i) => i)});
 const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_day: streak(5), ct_bdg: ['First steps', 'Bankroll', 'Week streak'], ct_set: {anim: 'off'}, ct_shop: {own: {'frame.diamond': 1}, eq: {frame: 'diamond'}}};
@@ -29,6 +30,7 @@ async function open(store = {}, size = [393, 737]) {
   const p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(5000);
   p.on('pageerror', e => errs.push(e.message));
+  await offSeason(p);
   await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ...store});
   await p.goto(`http://127.0.0.1:${server.address().port}/`);
   if (store.ct_career) await p.waitForFunction(() => window.Career);
@@ -47,13 +49,13 @@ test.describe('player card', {concurrency: 4}, () => {
     assert.match(await text('.pch'), /Diamond card/); assert.equal(await text('.pcf b'), '£1,245'); assert.equal(await text('.pcf>span'), 'Rookie');
     assert.match(await text('[data-v=s]'), /5 days in a row\s*gift in 2 days/);
     assert.equal(await p.locator('#pfront .stp .on').count(), 5);
-    assert.match(await text('[data-v=p]'), /3 of 30/); assert.equal(await p.locator('#pfront .row .pin.got').count(), 3);
+    assert.match(await text('[data-v=p]'), /3 of 33/); assert.equal(await p.locator('#pfront .row .pin.got').count(), 3);
     await p.click('#pfront [data-v=s]');
     assert.equal(await p.locator('#pfront .pcg button').count(), 30); assert.match(await text('.pct'), /Day 7: a surprise\s*2 days to go/);
     await p.click('#pfront [data-k=pcp][data-v="3"]'); assert.match(await text('.pct'), /Day 3: Scratch card/);
     await p.click('#pfront [data-k=pcp][data-v="2"]'); assert.match(await text('.pct'), /best streak is 9 days/);
     await p.click('.pcbk'); await p.click('#pfront [data-v=p]');
-    assert.equal(await p.locator('#pfront .pcg button').count(), 30);
+    assert.equal(await p.locator('#pfront .pcg button').count(), 33);
     await p.click('#pfront [aria-label="High roller"]'); assert.match(await text('.pct'), /£1,245\sof\s£5,000/);
     await p.click('#pfront [aria-label="Bankroll, earned"]'); assert.match(await text('.pct'), /Bankroll ✓/);
     await p.evaluate(() => cardsShut()); await wal(); assert.equal(await p.locator('.pcf').count(), 1, 'it opens on its front again');

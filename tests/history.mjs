@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {now, offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -23,6 +24,7 @@ async function open(browser, [w, h], hist) {
   const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true, deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'});
   const p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
+  await offSeason(p);
   await p.addInitScript(hist => {
     if (localStorage.getItem('ct_noask')) return;
     localStorage.setItem('ct_noask', '1');
@@ -37,7 +39,7 @@ async function open(browser, [w, h], hist) {
 
 const DAY = 86400;
 // Noon, so sessions never straddle midnight
-const at = (days, min) => { const d = new Date(); d.setHours(12, 0, 0, 0); return Math.floor(d / 1000) - days * DAY + min * 60; };
+const at = (days, min) => { const d = new Date(now()); d.setHours(12, 0, 0, 0); return Math.floor(d / 1000) - days * DAY + min * 60; };
 const hand = (t, net) => ['b', t, net, [['T♣5♦', 10, net > 0 ? 'Win' : 'Lose', 0]], '7♥T♠', [['S', '15', 7, 'H', 1.06]], '', 0];
 const spin = (t, net) => ['r', t, net, net > 0 ? 32 : 17, {red: 10}, 1, 0.14];
 const SEED = [spin(0 + at(1, 50), 10), hand(at(1, 48), -10), hand(at(1, 5), 10), spin(at(3, 0), -10), hand(at(9, 0), 10), hand(at(29, 0), 10), hand(at(40, 0), 10)];
@@ -160,6 +162,23 @@ test('days before rounds were saved: old totals on the graphs, unknown net, no i
     assert.match(await txt(), /\+£10[^]*Right moves\s*61%/); // 25 of 41
     assert.equal(await p.locator('.hsc circle').count(), 3);
     await p.click('#g_rl'); assert.match(await txt(), /House edge a spin\s*£0\.25[^]*Estimate/); assert.doesNotMatch(await txt(), /practice|v2/);
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+});
+
+test('the graphs line up, and History follows a header that grows after a cold start', {timeout: 60000}, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {ctx, p, errs} = await open(browser, [393, 737], [hand(at(0, 0), 530), hand(at(1, 0), 482.5), hand(at(2, 0), 18122.5)]);
+    await p.evaluate(() => { NAV.v = 'hist'; show(); });
+    const xs = await p.evaluate(() => [...document.querySelectorAll('.hst svg')].map(e => e.getBoundingClientRect().left));
+    assert.equal(xs.length, 3); assert.equal(new Set(xs).size, 1, 'one column, whatever the amount: ' + xs);
+    // iPhone gives the safe areas late, with no resize event
+    await (await ctx.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', {insets: {top: 62, bottom: 34}});
+    await p.waitForTimeout(300);
+    const b = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return {top: r('.top').bottom, hist: r('#hist').top, end: r('#hist').bottom, nav: r('.nav').top}; });
+    assert.ok(b.top > 100, 'the header grew');
+    assert.ok(Math.abs(b.top - b.hist) < 1 && Math.abs(b.end - b.nav) < 1, JSON.stringify(b));
     assert.deepEqual(errs, []);
   } finally { await browser.close(); }
 });

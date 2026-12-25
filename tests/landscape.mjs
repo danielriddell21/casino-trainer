@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {offSeason} from './season.mjs';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -31,6 +32,7 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
       const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true});
       const p = await ctx.newPage();
       p.on('pageerror', e => bad.push(`${w}x${h}: page error ${e.message}`));
+      await offSeason(p);
       await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
       await p.goto(page);
       await p.waitForTimeout(400);
@@ -71,6 +73,7 @@ test('cards and popups stay narrow in landscape', {timeout: 120000}, async () =>
       const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true});
       const p = await ctx.newPage();
       p.on('pageerror', e => bad.push(`${w}x${h}: page error ${e.message}`));
+      await offSeason(p);
       await p.addInitScript(() => { for (const k of ['ct_noask', 'ct_v2', 'ct_pnask']) localStorage.setItem(k, '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
       await p.goto(page); await p.waitForTimeout(400);
       const at = m => bad.push(`${w}x${h}: ${m}`);

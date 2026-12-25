@@ -1,0 +1,142 @@
+// Christmas: the season's dates, what it gives and what is earned, snow that never covers a word, and nothing left running outside it.
+// Run: node --test tests/christmas.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import {createRequire} from 'node:module';
+import {shift} from './season.mjs';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
+
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url));
+const FILES = {'/': ['text/html; charset=utf-8', read('index.html')], '/christmas.js': ['text/javascript; charset=utf-8', read('christmas.js')]};
+const server = http.createServer((q, r) => { const f = FILES[q.url]; if (f) { r.setHeader('content-type', f[0]); r.end(f[1]); } else { r.statusCode = 404; r.end(); } });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const browser = await pw.chromium.launch();
+test.after(async () => { await browser.close(); server.close(); });
+
+const PAST = {ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_pnask: 1, ct_set: {explain: 'off'}};
+async function open(date, store = {}, [width, height] = [393, 737]) {
+  const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
+  const p = await ctx.newPage(), errs = [], asked = [];
+  p.setDefaultTimeout(6000);
+  p.on('pageerror', e => errs.push(e.message)); p.on('request', q => asked.push(new URL(q.url()).pathname));
+  await shift(p, Date.now() - new Date(date + 'T12:00:00').getTime());
+  await p.addInitScript(s => {
+    if (localStorage.getItem('seeded')) return;
+    localStorage.setItem('seeded', '1');
+    for (const [k, v] of Object.entries(s)) if (v !== null) localStorage.setItem(k, JSON.stringify(v));
+  }, {...PAST, ...store});
+  await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
+  await p.goto(`http://127.0.0.1:${server.address().port}/`);
+  await p.waitForTimeout(600);
+  const ev = (f, a) => p.evaluate(f, a);
+  const title = async t => { await p.waitForFunction(t => !$('xmod').hidden && $('xmod').querySelector('.xh')?.textContent.includes(t), t); };
+  const tapx = x => p.click(`#xmod [data-x=${x}]`);
+  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
+  return {p, ev, title, tapx, asked, done};
+}
+const GOT = {ct_xday: 2026};
+// snow on every page, given time to fill up
+const fill = () => { const S = xPage(); S.sync(); S.grow(3); xBars().forEach(B => { B.sync(); B.grow(3); }); };
+// how much of the map is covered, and how much of that lies on words
+const cover = () => { const S = xPage(), z = S.warm(), W = S.W; let on = 0, n = 0;
+  S.d.forEach(v => { if (v > 0.42) n++; });
+  z.forEach(q => { const b = S.box(q[0]); for (let y = Math.max(0, Math.ceil(b[1])); y < Math.min(S.H, Math.floor(b[3])); y++) for (let x = Math.max(0, Math.ceil(b[0])); x < Math.min(W, Math.floor(b[2])); x++) if (S.d[y * W + x] > 0.42) on++; });
+  return {on, share: n / S.d.length}; };
+
+test.describe('christmas', {concurrency: 3}, () => {
+test('it runs from 1 December to 5 January, and outside it nothing is loaded', async () => {
+  for (const [d, on] of [['2026-11-30', false], ['2026-12-01', true], ['2027-01-05', true], ['2027-01-06', false]]) {
+    const {p, ev, title, asked, done} = await open(d);
+    assert.equal(asked.includes('/christmas.js'), on, d);
+    assert.equal(await p.locator('.xsnow').count() > 0, on, d);
+    assert.equal(await ev(() => fmHat(FMD.a, true) !== FMHAT[FMD.a[5]](FMD.a[6])), on, 'the hat, ' + d);
+    if (on) { await title('Merry Christmas'); } else { await p.waitForTimeout(1600); assert.equal(await ev(() => $('xmod').hidden), true, d); assert.equal(await ev(() => ls('ct_xday')), null); }
+    await done();
+  }
+});
+
+test('opening the app gives the snowman, coins, win effect and badge once, and they stay all year', async () => {
+  let c = await open('2026-12-25');
+  await c.title('Merry Christmas'); await c.tapx('dwear');
+  const kept = await c.ev(() => ({ct_xday: ls('ct_xday'), ct_shop: ls('ct_shop'), ct_fmu: ls('ct_fmu'), ct_bdg: ls('ct_bdg'), ct_shu: ls('ct_shu')}));
+  assert.equal(kept.ct_shop.eq.fm, 'm'); assert.equal(kept.ct_shop.eq.coin, 'snow'); assert.equal(kept.ct_shop.eq.cel, 'snow'); assert.ok(kept.ct_bdg.includes('Merry Christmas'));
+  await c.p.reload(); await c.p.waitForTimeout(2600); assert.equal(await c.ev(() => $('xmod').hidden), true, 'only once');
+  await c.done();
+  c = await open('2027-06-10', kept);
+  assert.ok(await c.ev(() => owned('fm', 'm') && owned('coin', 'snow') && owned('cel', 'snow')), 'still yours in June');
+  assert.equal(await c.ev(() => fmEq()), 'm');
+  await c.done();
+});
+
+test('a new player meets the welcome first', async () => {
+  const {p, ev, done} = await open('2026-12-25', {ct_v2: null, ct_intro: null, ct_noask: null});
+  await p.waitForTimeout(2400);
+  assert.ok(await ev(() => !!WEL), 'the invitation is up'); assert.ok(!await ev(() => $('xmod').textContent.includes('Merry Christmas')), 'the presents wait');
+  await done();
+});
+
+test('three crackers win the wrapping paper; a cracker pays up to £1', async () => {
+  const {p, ev, title, tapx, done} = await open('2026-12-10', GOT);
+  for (let i = 0; i < 3; i++) {
+    const was = await ev(() => WALLET);
+    await ev(() => crackShow()); await title('Pull a cracker'); await tapx('pull');
+    await title('The hat suits me'); await tapx('joke'); assert.ok(await ev(() => $('xans').textContent.length > 3)); await tapx('crack');
+    const won = await ev(() => WALLET) - was; assert.ok([0.25, 0.5, 1].includes(won), 'paid ' + won);
+    await p.waitForTimeout(700);
+  }
+  await title('Wrapping paper'); await tapx('wear'); assert.equal(await ev(() => SHOP.eq.cb), 'wrap');
+  await done();
+});
+
+test('five days played win the gingerbread felt, across New Year, and last year does not count', async () => {
+  let c = await open('2027-01-02', {...GOT, ct_xrw: {y: 2026, day: [1220, 1224, 1231, 101]}});
+  await c.p.click('#mine .spot.mn'); await c.p.click('[data-k=deal]');
+  await c.p.waitForFunction(() => (ls('ct_xrw').got || []).includes('day')); await c.done();
+  c = await open('2027-12-02', {...GOT, ct_xrw: {y: 2026, day: [1220, 1224, 1231, 101]}});
+  assert.equal(await c.ev(() => xNum('day')), 0); await c.done();
+});
+
+test('Seasonal effects off stops everything, earns Bah humbug, and on brings it back', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  const set = v => ev(v => { $('s_xmas').value = v; $('s_xmas').dispatchEvent(new Event('change', {bubbles: true})); }, v);
+  await set('off'); await p.waitForTimeout(400);
+  assert.equal(await ev(() => SET.xmas), 'off'); assert.equal(await ev(() => XRUN), false, 'nothing runs');
+  assert.equal(await ev(() => [...document.querySelectorAll('.xsnow,.xair')].every(e => e.style.display === 'none')), true);
+  assert.ok(await ev(() => ls('ct_bdg').includes('Bah humbug')));
+  await set('on'); await p.waitForTimeout(400); assert.equal(await ev(() => XRUN), true);
+  await done();
+});
+
+test('snow covers every page but never a word, a number or an icon', async () => {
+  for (const size of [[375, 667], [393, 737], [852, 393]]) {
+    const {p, ev, done} = await open('2026-12-10', GOT, size);
+    for (const [g, v] of [['bj', 'play'], ['bj', 'prac'], ['bj', 'hist'], ['rl', 'play'], ['rl', 'prac']]) {
+      await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill);
+      const c = await ev(cover);
+      assert.ok(c.share > 0.15 && c.share < 0.8, `${size} ${g} ${v}: ${c.share}`); assert.ok(c.on < 25, `${size} ${g} ${v}: ${c.on} squares on words`);
+    }
+    await done();
+  }
+});
+
+test('a finger, a swipe and a pulled card move the snow; Undo only touches its own chip', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT), cdp = await p.context().newCDPSession(p);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+  const sum = () => ev(() => xPage().d.reduce((a, v) => a + v, 0));
+  const drag = async (x, y, dx, dy) => { await touch('touchStart', x, y); for (let i = 1; i <= 12; i++) { await touch('touchMove', x + dx * i / 12, y + dy * i / 12); await p.waitForTimeout(14); } await touch('touchEnd'); };
+  const pull = async () => { const b = await p.locator('#wal').boundingBox(); await drag(b.x + b.width / 2, b.y + b.height - 14, 0, 420); };
+  await p.click('#mine .spot.mn'); await p.waitForTimeout(500); await ev(fill); let a = await sum();
+  await ev(() => document.querySelector('[data-k=bundo]').click()); await p.waitForTimeout(150); let b = await sum();
+  assert.ok(b > a * 0.95, `undo: ${a} to ${b}`);
+  await ev(fill); a = await sum(); await drag(120, 250, 0, 160); b = await sum(); assert.ok(b < a, 'a finger leaves a trail');
+  await ev(fill); a = await sum(); await pull(); await p.waitForTimeout(500);
+  assert.ok(await ev(() => PSC.y) < 0.01, 'the card is open'); b = await sum(); assert.ok(b < a * 0.7, 'the card pushed it away');
+  await ev(() => PSC.to(1)); await p.waitForTimeout(900); assert.ok(!await ev(() => (xPage().rg || []).length), 'no ridge is left behind');
+  await done();
+});
+});

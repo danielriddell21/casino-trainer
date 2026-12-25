@@ -118,6 +118,19 @@ test('streak alive and not practised: warm-up then streak warning', () => {
   assert.equal(sends[0].msg.tag, 'warmup');
 });
 
+test('Christmas Day: one greeting, ahead of everything else, never guilt, and ignoring it does not count', () => {
+  const xmas = Math.floor(Date.UTC(2026, 11, 25) / DAY) - DAY0, last = DAY0 + xmas;
+  for (const tz of [0, 300, -330]) {
+    const { sends, rec: r } = day(rec({ last, miss: 2, tz }), xmas);
+    assert.deepEqual(sends.map(s => s.type), ['xmas']);
+    assert.match(sends[0].msg.title, /^🎩 Merry Christmas/); assert.ok(inWindow('xmas', localMin(sends[0].t, tz)));
+    assert.equal(r.miss, 2); assert.equal(r.pause, 0);
+  }
+  assert.ok(day(rec({ last: last - 1 }), xmas).sends.length <= 2, 'still inside the daily cap');
+  assert.equal(day(rec({ last: last + 1 }), xmas + 1).sends.length, 0);
+  assert.equal(day(rec({ last: last - 1 }), xmas - 1).sends.some(s => s.type === 'xmas'), false);
+});
+
 test('never nudges after practising', () => {
   const { sends } = day(rec({ last: DAY0, streak: 5 }), 0);
   assert.deepEqual(sends, []);
