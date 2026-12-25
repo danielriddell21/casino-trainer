@@ -1015,7 +1015,7 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
   <div class="sg" style="grid-template-columns:repeat(3,minmax(0,1fr))">
     <div><label for="s_xdrop">Drop the ball</label><select id="s_xdrop"><option value="off">Off</option><option value="on">On</option></select></div>
     <div><label for="s_xrev">Dealer's card</label><select id="s_xrev"><option value="off">Off</option><option value="on">On</option></select></div>
-    <div><label for="s_xmas">Seasonal effects</label><select id="s_xmas"><option value="off">Off</option><option value="on">On</option></select></div><div><label for="s_xcol">Practice coins</label><select id="s_xcol"><option value="off">Off</option><option value="on">On</option></select></div>
+    <div><label for="s_xmas">Seasonal effects</label><select id="s_xmas"><option value="off">Off</option><option value="on">On</option></select></div><div><label for="s_xshk">Shake to clear snow</label><select id="s_xshk"><option value="off">Off</option><option value="on">On</option></select></div><div><label for="s_xcol">Practice coins</label><select id="s_xcol"><option value="off">Off</option><option value="on">On</option></select></div>
   </div>
 </div></div>
 
@@ -1185,7 +1185,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.1.2';
+var APPV='2.1.3';
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
@@ -1229,7 +1229,7 @@ function setHTML(){
       setPick('zr','When zero lands',[['1','Half back'],['0','Lose all']],'Roulette: red/black, odd/even and high/low'),setChip()])+
     setGrp('coach','Coach',[setPick('s_lvl','Play mode',[['coach','Coach'],['score','Score'],['clean','Clean']],mode),setPick('s_det','Hint detail',[['short','Short'],['why','Why'],['maths','Maths']],mode),
       setPick('s_exp','Explain other players',[['all','Every move'],['mistakes','Mistakes']].concat(on),'Pause to show what they did'),setPick('s_tiph','Tips hide after',[['10','10s'],['5','5s'],['2','2s'],['off','Never']],'Tap a tip, deal or spin to clear it sooner')])+
-    setGrp('feel','Feel',[setPick('s_anim','Animations',[['on','On'],['fast','Fast']].concat(on),'Tap the table or wheel to skip'),setPick('s_snd','Sounds',[['on','On'],['fallback','If no haptics']].concat(on),'Cards, ball and winnings'),setTog('s_hap','Haptics'),setTog('s_swp','Swipe gestures'),setTog('s_xmas','Seasonal effects',false,'Snow, hats and crackers, 1 Dec to 5 Jan')])+
+    setGrp('feel','Feel',[setPick('s_anim','Animations',[['on','On'],['fast','Fast']].concat(on),'Tap the table or wheel to skip'),setPick('s_snd','Sounds',[['on','On'],['fallback','If no haptics']].concat(on),'Cards, ball and winnings'),setTog('s_hap','Haptics'),setTog('s_swp','Swipe gestures'),setTog('s_xmas','Seasonal effects',false,'Snow, hats and crackers, 1 Dec to 5 Jan')].concat(xmOn()&&window.DeviceMotionEvent?[setTog('s_xshk','Shake to clear snow')]:[]))+
     '<div class="grp exp">'+[setTog('s_xdrop','Tap to drop the ball',true),setTog('s_xrev',"Tap to turn the card",true),setTog('s_xcol','Tap to collect coins')].join('').replaceAll('</b>','</b><i class="pill">Experimental</i>')+'</div>'+
     setGrp('you','You',[setPick('dgoal','Daily goal',[['10','10'],['20','20'],['40','40']],'Right answers a day to keep your streak. The warm-up counts too.',DAY.goal),pushRow()].concat(setProg()))}
 function renderSet(){if(!PBACK){return}
@@ -1599,6 +1599,7 @@ var BADGES=[
  ['🎟️','Lucky dip','Win £25 or more from a random event',function(){return!!GS.lucky}],
  ['☃️','Merry Christmas','Open the app from 1 Dec to 5 Jan',function(){return!!ls('ct_xday')}],
  ['👼','Snow angel','Clear a whole table of snow by finger',function(){return!!xR().ang}],
+ ['🏔️','Avalanche','Shake your phone to clear the snow',function(){return!!xR().ava}],
  ['🙄','Bah humbug','Turn off Seasonal effects in Settings',function(){return!!xR().hum}]];
 var BGOT=null,BCT=0;
 function badgeCheck(){if(!BGOT)BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-BCT<800)return;BCT=now;
@@ -3172,7 +3173,7 @@ var BTYPES=[['pro','Pro (perfect)'],['avg','Casual (some mistakes)'],['bad','Hun
 for(var bi=0;bi<4;bi++)$('s_b'+bi).innerHTML=BTYPES.map(function(t){return'<option value="'+t[0]+'">'+t[1]+'</option>'}).join('');
 function syncUI(){
   $('r_dk').value=RULES.decks;$('r_pk').value=RULES.peek?1:0;$('r_17').value=RULES.h17?1:0;$('r_db').value=RULES.dbl;$('r_das').value=RULES.das?1:0;$('r_cs').value=RULES.csm?1:0;
-  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'on';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('s_xmas').value=SET.xmas||'on';$('zr').value=SET.partage?'1':'0';
+  $('s_nb').value=SET.nbots;$('s_seat').value=SET.seat;$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'on';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('s_xmas').value=SET.xmas||'on';$('s_xshk').value=shkOn()?'on':'off';$('zr').value=SET.partage?'1':'0';
   for(var i=0;i<4;i++){$('s_b'+i).value=SET.bots[i];$('bw'+i).hidden=i>=SET.nbots}
 }
 function qRes(a,p,win,hb){if(win){return'£'+a+' × '+p+' = +£'+a*p}return hb?'half back, -£'+(a/2):'loses -£'+a}
@@ -3517,6 +3518,10 @@ shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
 
 // ---------- Christmas, 1 December to 5 January. Snow, crackers and presents are in christmas.js, fetched only in season; what is won there is kept all year
 function xmDate(d){return d.getMonth()===11||d.getMonth()===0&&d.getDate()<6}
+/* shaking the phone clears the snow. iPhone only allows it after a tap, so there it stays off until it has been asked for (SET.xshk) */
+function shkAsk(){return!!window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'}
+function shkOn(){return SET.xshk==='on'||(!SET.xshk&&!shkAsk())}
+$('s_xshk').onchange=function(){SET.xshk=$('s_xshk').value;saveSet();if(SET.xshk==='on'&&window.Xmas){Xmas.motion()}};
 function xmOn(){return SET.xmas!=='off'&&xmDate(new Date())}
 /* ---- earned through the season. ct_xrw: crack (crackers pulled), day (dates played this season, month*100+date), y (the year it began), got (won for good), ang and hum (the two badges) */
 /* the Shop asks before this script has run, so both are read through functions */

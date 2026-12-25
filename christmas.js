@@ -180,7 +180,7 @@ var XL=0,XG=0,XY=0,XCP=0;
 (function(){XFC=xCv('xair',21);XPAR=xCv('xair',78);var od=0;
   function loop(n){if(!xmOn()){XRUN=false;return}requestAnimationFrame(loop);if(document.hidden||n-XL<12){return}var dt=Math.min(.1,(n-XL)/1000);XL=n;xAir(dt);if(!$('shop').hidden){return}od+=dt;if(od>.03){xFall(od);od=0}var S=xPage();
     /* a phone that can't keep up gets a coarser picture, not a jerky one */
-    if(S.dirty||XP.length){XSL=XSL*.95+dt*.05;if(XSL>.036&&XRES>1){XRES=Math.max(1,XRES-.5);XSL=0;S.dirty=true}}S.ease(dt);if(!S.mv&&S.sk&&!XP.length){S.sk=Math.max(0,S.sk-dt)}if(Math.abs(CP-XCP)>.004){XCP=CP;var ch=$('cchip').getBoundingClientRect(),nv=document.querySelector('.nav'),cx=ch.left+ch.width/2;slid(nv,cx,ch.width/2+4);if(!LZ.matches&&!S.mv){S.brush(cx,nv.getBoundingClientRect().top-4,15)}}var pop=!$('xmod').hidden||!$('wov').hidden,up=null;
+    xAvaRun(dt);if(S.dirty||XP.length){XSL=XSL*.95+dt*.05;if(XSL>.036&&XRES>1){XRES=Math.max(1,XRES-.5);XSL=0;S.dirty=true}}S.ease(dt);if(!S.mv&&S.sk&&!XP.length){S.sk=Math.max(0,S.sk-dt)}if(Math.abs(CP-XCP)>.004){XCP=CP;var ch=$('cchip').getBoundingClientRect(),nv=document.querySelector('.nav'),cx=ch.left+ch.width/2;slid(nv,cx,ch.width/2+4);if(!LZ.matches&&!S.mv){S.brush(cx,nv.getBoundingClientRect().top-4,15)}}var pop=!$('xmod').hidden||!$('wov').hidden,up=null;
     CARDS.forEach(function(c){var X=c.xs;if(c.y>=1){if(c.xb){for(var u in XSN){XSN[u].unplow();XSN[u].fast=6}S.fresh()}c.xb=null;return}up=c;if(!X){X=xSheet(c)}if(!c.xb){var q=X.host.style,k=[q.transform,q.visibility];q.transform='none';q.visibility='visible';X.sync();X.ease(1);X.grow(.5);q.transform=k[0];q.visibility=k[1]}var r=X.host.getBoundingClientRect();if(c.xb===null||c.xb===undefined||Math.abs(r.bottom-c.xb)>.5){X.shake(c.xb?Math.min(.2,Math.abs(r.bottom-c.xb)/1500):0,null,.45);S.plow(r,!c.xb||r.bottom>c.xb);c.xb=r.bottom;c.rest=0}else if(++c.rest===2){S.unplow()}});
     var slow=n-XG>100,g=Math.min(1,(n-XG)/1000);if(slow){XG=n}
     xBars().forEach(function(B){if(slow&&n-(B.sy||0)>900){B.sy=n;B.sync()}if(!B.W){return}B.ease(dt);if(slow){B.grow(g/12)}B.draw()});
@@ -216,8 +216,39 @@ var XL=0,XG=0,XY=0,XCP=0;
 /* the snow win effect lays some of it on the table */
 function xGust(){if(!xmOn()){return}var S=xPage();if(S.W){for(var i=1;i<9;i++){setTimeout(function(){S.grow(.06)},i*220)}}}
 
+/* ---- shake the phone and all the snow on the page slides off the bottom, bar and open card too. It starts to settle again after a few seconds */
+var XAV=null,XAVT=0;
+function xAva(){var S=xPage();if(XAV||!S.W||!xmOn()||WEL||!$('xmod').hidden||!$('wov').hidden||!$('shop').hidden){return false}
+  var L=[S].concat(xBars(),CARDS.filter(function(c){return c.y<1&&c.xs}).map(function(c){return c.xs})).filter(function(s){return s.W});if(!L.some(function(s){return!s.bar&&s.d.reduce(function(a,v){return a+(v>.42?1:0)},0)>s.d.length*.04})){return false}
+  L.forEach(function(s){s.unplow();s.dr=[]});XHOLD=Date.now()+5000;XAVT=Date.now()+45e3;haptic('big');
+  if(xStill()){L.forEach(xBare);xAvaWon()}else{XAV={L:L,t:0,y:0,s:SET.anim==='fast'?.45:.85}}return true}
+function xBare(s){s.d.fill(0);s.dirty=true}
+/* the whole layer gathers speed, throwing up powder along its top edge as it goes */
+function xAvaRun(dt){if(!XAV){return}var A=XAV;A.t+=dt/A.s;var y=(innerHeight+40)*A.t*A.t;
+  A.L.forEach(function(s){var n=Math.min(s.H,Math.round(y/s.X)-Math.round(A.y/s.X));if(n>0){s.d.copyWithin(n*s.W,0,(s.H-n)*s.W);s.d.fill(0,0,n*s.W);s.dirty=true}});
+  XV=[0,Math.min(420,(y-A.y)/dt*.5)];for(var i=0;i<4;i++){xPuff(Math.random()*innerWidth,y+Math.random()*60,2,16,14,1)}XV=[0,0];A.y=y;
+  if(A.t>=1){A.L.forEach(xBare);XAV=null;xAvaWon()}}
+function xAvaWon(){if(!xR().ava){xSave('ava',1);badgeNow()}}
+/* a shake is four hard pushes, each against the one before. Walking, or putting the phone down, is not */
+var XSH={n:0,t:0,x:0,y:0,z:0},XSG=null;
+function xMotion(e){if(document.hidden||!xmOn()||!shkOn()){return}var a=e.acceleration,g=e.accelerationIncludingGravity;
+  if(!a||a.x===null){if(!g||g.x===null){return}if(!XSG){XSG={x:g.x,y:g.y,z:g.z}}['x','y','z'].forEach(function(k){XSG[k]+=(g[k]-XSG[k])*.1});a={x:g.x-XSG.x,y:g.y-XSG.y,z:g.z-XSG.z}}
+  if(Math.hypot(a.x,a.y,a.z)<13){return}var now=Date.now(),late=now-XSH.t>600;if(!late&&a.x*XSH.x+a.y*XSH.y+a.z*XSH.z>=0){return}
+  XSH={n:late?1:XSH.n+1,t:now,x:a.x,y:a.y,z:a.z};if(XSH.n>=4){XSH.n=0;xAva()}}
+addEventListener('devicemotion',xMotion);
+/* iPhone asks once each time the app is opened, and only from a tap */
+var XSOK=false;
+function shkGet(tell){if(XSOK||!shkAsk()){return}XSOK=true;DeviceMotionEvent.requestPermission().then(function(r){if(r!=='granted'){shkNo(tell)}},function(){XSOK=false})}
+function shkNo(tell){XSOK=false;SET.xshk='off';saveSet();syncUI();if(!tell){return}var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x=shkyes],[data-x=shkno]');
+  if(b){SET.xshk=b.dataset.x==='shkyes'?'on':'off';saveSet();syncUI();xclose()}
+  if(SET.xshk==='on'&&xmOn()){shkGet(!!b)}});
+function shkTell(){if(SET.xshk||!shkAsk()||!xmOn()){return}xq(function(){xmod('<div class="fmsay">'+fm('wink',76)+'<div class="fmb"><div class="xh">Snowed in?</div><p>Shake your phone and it all slides off. It may ask to use motion first.</p></div></div><div class="row2"><button class="btn" data-x="shkno">Not now</button><button class="btn pri" data-x="shkyes">Continue</button></div>')})}
+/* the presents come first: this waits for the next time the app is opened */
+if(ls('ct_xday')){setTimeout(shkTell,2300)}
+
 /* on or off, from the setting or the calendar */
-window.Xmas={haul:function(path,sec,r){if(xmOn()){xPage().haul(path,sec,r)}},apply:function(){var on=xmOn();if(on===XISON){return}XISON=on;document.querySelectorAll('.xsnow,.xair').forEach(function(c){c.style.display=on?'':'none'});XCUR='';pcDraw();if(on){xTurn();xSync();XSTART()}else{XP=[];XWH=null;fmCrown=''}}};
+window.Xmas={motion:function(){shkGet(true)},haul:function(path,sec,r){if(xmOn()){xPage().haul(path,sec,r)}},apply:function(){var on=xmOn();if(on===XISON){return}XISON=on;document.querySelectorAll('.xsnow,.xair').forEach(function(c){c.style.display=on?'':'none'});XCUR='';pcDraw();if(on){xTurn();xSync();XSTART()}else{XP=[];XWH=null;fmCrown=''}}};
 
 /* ---- crackers: a blackjack, or a number that comes up. Pays 25p to £1 (47.5p on average), about 2p a hand: under 75% of the house edge */
 var XJ=[['What does Santa become when he loses all his chips?','Saint Nickel-less.'],['What did the roulette ball get for Christmas?','Pocket money.'],['Why does Rudolph always bet on red?','He thinks he nose best.'],['Why was the turkey thrown out of the card room?','Fowl play.'],['How do snowmen pay at the table?','Cold, hard cash.'],['Why don\'t reindeer play blackjack?','Too many bucks at stake.'],['What do blackjack dealers send at Christmas?','Cards.'],['Why did the snowman stand on 12?','He was afraid of a meltdown.'],['What do you get if you cross a snowman with a card shark?','Frostbite.']],XJI=rnd(XJ.length),XCK=null;
@@ -256,5 +287,5 @@ function xWin(k,why){var a=k.split('.'),x=shIt(a[0],a[1]),s=ls('ct_shu')||[];if(
   function go(){if(G.phase!=='bet'&&G.phase!=='done'||RSPIN){setTimeout(go,900);return}xq(function(){haptic('win');xmod('<div style="text-align:center"><span class="xwp">'+shPic(a[0],a[1])+'</span></div><div class="xh" style="text-align:center">Unlocked: '+x[1]+'</div><p style="text-align:center">'+why+': done. It\'s yours to keep.</p><div class="row2"><button class="btn" data-x="dlater">Later</button><button class="btn pri" data-x="wear" data-v="'+k+'">Use it</button></div>')})}go()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-x=wear]');if(b){var a=b.dataset.v.split('.');SHOP.eq[a[0]]=a[1];ls('ct_shop',SHOP);shopApply();pcDraw();xclose()}});
 /* Snow angel: a finger has cleared nearly all of the snow off a table */
-function xAngel(S){if(xR().ang||NAV.v!=='play'||S!==xPage()||!S.W){return}var e=S.root().querySelector('.tbl,.laywrap');if(!e||Date.now()-(S.at0||0)<250){return}S.at0=Date.now();var b=S.box(e.getBoundingClientRect()),n=0,t=0,q=14/S.X;for(var y=Math.max(0,Math.trunc(b[1]+q));y<Math.min(S.H,b[3]-q);y++){for(var x=Math.max(0,Math.trunc(b[0]+q));x<b[2]-q;x++){var i=y*S.W+x;if(S.cap[i]>.5){t++;if(S.d[i]>.42){n++}}}}
+function xAngel(S){if(xR().ang||Date.now()<XAVT||NAV.v!=='play'||S!==xPage()||!S.W){return}var e=S.root().querySelector('.tbl,.laywrap');if(!e||Date.now()-(S.at0||0)<250){return}S.at0=Date.now();var b=S.box(e.getBoundingClientRect()),n=0,t=0,q=14/S.X;for(var y=Math.max(0,Math.trunc(b[1]+q));y<Math.min(S.H,b[3]-q);y++){for(var x=Math.max(0,Math.trunc(b[0]+q));x<b[2]-q;x++){var i=y*S.W+x;if(S.cap[i]>.5){t++;if(S.d[i]>.42){n++}}}}
   if(t>400&&n/t<.12){xSave('ang',1);haptic('big');badgeNow()}}

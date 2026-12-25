@@ -63,6 +63,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | £2 chip colour (`ct_c2`) | Match the chip set, or one of 5 colours | Match: the equipped set colours it (purple on Classic). A colour: shown in the equipped set's own style, career ones too (`C2S` holds the versions, `c2Look` draws the swatches): softened on Pastel, lit up on Neon, metal on Platinum, edge and number on Noir, deep on the career sets. A new set needs its version here. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
 | Seasonal effects (`xmas`) | On, Off | Off: no snow, hats or crackers at Christmas. Turning it off earns a badge. |
+| Shake to clear snow (`xshk`) | On, or Off until asked on iPhone | Shown in season only. Off: shaking does nothing. iPhone's motion permission can only be asked from a tap, so a popup offers it once (`shkTell`), and the first tap of each visit asks again (`shkGet`). |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
 
@@ -101,6 +102,7 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Streak, badges or trophies open on the player card | Swipe right | Goes back to the front of the card |
 | Settings, the back of the player card | Swipe up and down | Scrolls the list. How many other players slides sideways and never turns the card |
 | Round details and other players (the sheets) | Swipe down | The sheet follows the finger and closes. A long one scrolls back to its top first |
+| Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 
 Nothing changes page or game while the wheel spins. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page. A drag up or down that scrolls nothing is stopped in one place (the `touchstart` and `touchmove` pair before `hangCard`), or iPhone bounces the page and the top bar with it: a new list that scrolls needs `overflow:auto` and `overscroll-behavior-y:contain`, and nothing else.

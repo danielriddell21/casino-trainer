@@ -27,6 +27,7 @@ async function open(date, store = {}, [width, height] = [393, 737]) {
     localStorage.setItem('seeded', '1');
     for (const [k, v] of Object.entries(s)) if (v !== null) localStorage.setItem(k, JSON.stringify(v));
   }, {...PAST, ...store});
+  await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; }); // no permission to ask for, unless a test puts it back
   await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
   await p.goto(`http://127.0.0.1:${server.address().port}/`);
   await p.waitForTimeout(600);
@@ -152,5 +153,41 @@ test('a finger, a swipe and a pulled card move the snow; Undo only touches its o
   assert.ok(await ev(() => PSC.y) < 0.01, 'the card is open'); b = await sum(); assert.ok(b < a * 0.7, 'the card pushed it away');
   await ev(() => PSC.to(1)); await p.waitForTimeout(900); assert.ok(!await ev(() => (xPage().rg || []).length), 'no ridge is left behind');
   await done();
+});
+
+// a hard shake: pushes back and forth, 90 ms apart
+const shakes = (n, f = 24) => new Promise(ok => { let i = 0; const t = setInterval(() => { if (i >= n) { clearInterval(t); ok(); return; } const x = i++ % 2 ? f : -f; dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x, y: 2, z: 1}})); }, 90); });
+const deep = () => { const S = xPage(); return S.d.reduce((a, v) => a + (v > 0.42 ? 1 : 0), 0) / S.d.length; };
+
+test('shaking the phone clears the snow on every page and wins Avalanche; a nudge does nothing', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  await ev(fill); await ev(shakes, 2); await p.waitForTimeout(1200); assert.ok(await ev(deep) > 0.15, 'two pushes are not a shake');
+  await p.waitForTimeout(700); await ev(() => { window.S0 = shkOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
+  await ev(f => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x: i % 2 ? f : -f, y: 0, z: 0}})); }, 8); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.15, 'nor is walking');
+  for (const [g, v] of [['bj', 'play'], ['rl', 'play'], ['bj', 'prac'], ['bj', 'hist']]) {
+    await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill); assert.ok(await ev(deep) > 0.1);
+    await ev(shakes, 6); await p.waitForTimeout(1300); assert.ok(await ev(deep) < 0.01, `${g} ${v} is clear`);
+  }
+  assert.ok(await ev(() => ls('ct_bdg').includes('Avalanche'))); assert.ok(!await ev(() => ls('ct_bdg').includes('Snow angel')), 'that one is for fingers');
+  await ev(() => { XHOLD = 0; }); await ev(fill); assert.ok(await ev(deep) > 0.1, 'it comes back');
+  await ev(() => { SET.anim = 'off'; }); await ev(shakes, 6); assert.ok(await ev(deep) < 0.01, 'at once with animations off');
+  await ev(() => { SET.anim = 'on'; XHOLD = 0; PSC.to(0); }); await p.waitForTimeout(900);
+  const onCard = () => ev(() => PSC.xs.d.reduce((a, v) => a + (v > 0.42 ? 1 : 0), 0) / PSC.xs.d.length);
+  await ev(() => PSC.xs.grow(3)); assert.ok(await onCard() > 0.05); await ev(shakes, 6); await p.waitForTimeout(1300); assert.ok(await onCard() < 0.01, 'an open card is cleared too');
+  await ev(() => PSC.to(1)); await p.waitForTimeout(700);
+  await ev(() => { XHOLD = 0; }); await ev(fill); await ev(() => setSel('s_xshk', 'off')); await ev(shakes, 6); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.1, 'the setting turns it off');
+  await done();
+});
+
+test('iPhone is asked for motion from a tap, once a visit, and No is kept', async () => {
+  const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
+  for (const [say, tap, want, asks] of [['granted', 'shkyes', 'on', 1], ['denied', 'shkyes', 'off', 1], ['granted', 'shkno', 'off', 0]]) {
+    const {p, ev, title, tapx, done} = await open('2026-12-10', GOT); await p.addInitScript(ios, say); await p.reload();
+    await title('Snowed in?'); assert.equal(await ev(() => shkOn()), false); await tapx(tap); await p.waitForTimeout(200);
+    assert.deepEqual(await ev(() => [SET.xshk, ASKS]), [want, asks], say + ' ' + tap);
+    await p.reload(); await p.waitForTimeout(2700); assert.equal(await ev(() => $('xmod').hidden), true, 'asked only once');
+    await p.click('#mine .spot.mn'); await p.click('#mine .spot.mn'); assert.equal(await ev(() => ASKS), want === 'on' ? 1 : 0, 'the next visit asks iPhone again only if it is on');
+    await done();
+  }
 });
 });

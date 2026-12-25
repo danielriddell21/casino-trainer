@@ -46,13 +46,13 @@ test.describe('player card', {concurrency: 4}, () => {
     assert.match(await text('.pch'), /Diamond card/); assert.equal(await text('.pcf b'), '£1,245'); assert.equal(await text('.pcf>span'), 'Rookie');
     assert.match(await text('[data-v=s]'), /5 days in a row\s*gift in 2 days/);
     assert.equal(await p.locator('#pfront .stp .on').count(), 5);
-    assert.match(await text('[data-v=p]'), /3 of 33/); assert.equal(await p.locator('#pfront .row .pin.got').count(), 3);
+    assert.match(await text('[data-v=p]'), /3 of 34/); assert.equal(await p.locator('#pfront .row .pin.got').count(), 3);
     await p.click('#pfront [data-v=s]');
     assert.equal(await p.locator('#pfront .pcg button').count(), 30); assert.match(await text('.pct'), /Day 7: a surprise\s*2 days to go/);
     await p.click('#pfront [data-k=pcp][data-v="3"]'); assert.match(await text('.pct'), /Day 3: Scratch card/);
     await p.click('#pfront [data-k=pcp][data-v="2"]'); assert.match(await text('.pct'), /best streak is 9 days/);
     await p.click('.pcbk'); await p.click('#pfront [data-v=p]');
-    assert.equal(await p.locator('#pfront .pcg button').count(), 33);
+    assert.equal(await p.locator('#pfront .pcg button').count(), 34);
     await p.click('#pfront [aria-label="High roller"]'); assert.match(await text('.pct'), /£1,245\sof\s£5,000/);
     await p.click('#pfront [aria-label="Bankroll, earned"]'); assert.match(await text('.pct'), /Bankroll ✓/);
     await p.evaluate(() => cardsShut()); await wal(); assert.equal(await p.locator('.pcf').count(), 1, 'it opens on its front again');
