@@ -1,0 +1,41 @@
+name: Deploy Worker
+
+# Uploads worker/worker.js to Cloudflare and nothing else: bindings, variables,
+# secrets and the cron trigger stay as they are. Only runs when started by hand.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/trunk'
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test worker/test.mjs
+      - name: Upload worker.js
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API: https://api.cloudflare.com/client/v4
+          NAME: casino-trainer-push
+        run: |
+          set -euo pipefail
+          url="$API/accounts/$ACCOUNT/workers/scripts/$NAME"
+          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+          kept() {
+            call "$url/settings" | jq -Sc '[.result.bindings[] | [.type, .name]] | sort'
+            call "$url/schedules" | jq -Sc '[.result.schedules[].cron] | sort'
+          }
+          before=$(kept)
+          call -X PUT "$url/content" \
+            -F 'metadata={"main_module":"worker.js"};type=application/json' \
+            -F 'worker.js=@worker/worker.js;filename=worker.js;type=application/javascript+module' \
+            | jq -e '.success' > /dev/null
+          after=$(kept)
+          if [ "$before" != "$after" ]; then
+            echo "::error::Bindings or cron changed: check the Worker in Cloudflare"
+            echo "before: $before"; echo "after: $after"; exit 1
+          fi
+          echo "Worker updated. Bindings, secrets and cron are unchanged."

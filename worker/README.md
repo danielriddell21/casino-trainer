@@ -31,3 +31,7 @@ It stores one record per phone: the push address, timezone, streak, last day pra
 - To send a test notification, add `"test":true` to a phone's entry in KV. The next cron run sends it and clears the flag.
 - Tests: `node --test worker/test.mjs` (Node 22+).
 - iPhone only allows notifications for apps added to the Home Screen (iOS 16.4 or later).
+
+## Updating it later
+
+On GitHub, open Actions → Deploy Worker → Run workflow. It runs the Worker's tests, then uploads only `worker.js`: bindings, variables, secrets and the cron trigger stay as they are. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Account → Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID`.
