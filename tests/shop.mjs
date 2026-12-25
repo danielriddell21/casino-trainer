@@ -4,13 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = http.createServer((q, r) => {
   const f = {'/': 'index.html', '/career.js': 'career.js'}[q.url];
@@ -181,7 +178,7 @@ test.describe('shop', {concurrency: 4}, () => {
   test('every ball shows on every wheel, in any pocket', async () => {
     const {p, done} = await open();
     const bad = await p.evaluate(() => {
-      const out = [], rgb = h => { h = h.length < 6 ? h.slice(1, 4).replace(/./g, '$&$&') : h.slice(1, 7); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+      const out = [], rgb = h => { h = h.length < 6 ? h.slice(1, 4).replace(/./g, '$&$&') : h.slice(1, 7); return [0, 2, 4].map(i => Number.parseInt(h.slice(i, i + 2), 16)); };
       const lum = h => rgb(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
       const con = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
       for (const [w] of SHOPI.wheel.it) {

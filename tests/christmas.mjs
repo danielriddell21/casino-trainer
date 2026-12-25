@@ -4,12 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
-import {createRequire} from 'node:module';
 import {shift} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url));
 const FILES = {'/': ['text/html; charset=utf-8', read('index.html')], '/christmas.js': ['text/javascript; charset=utf-8', read('christmas.js')]};
@@ -65,7 +62,7 @@ test('a chip makes a gap its own size, more on the pile leave it be, and the hea
   await ev(fill);
   assert.ok(await ev(() => { const S = xPage(), n = Math.floor(document.querySelector('.top').getBoundingClientRect().bottom / S.X) * S.W; return S.c.getBoundingClientRect().top === 0 && S.d.slice(0, n).filter(v => v > 0.42).length / n; }) > 0.08, 'snow in the header');
   // the corners of the bet spot, well clear of the chip, keep what they had
-  const corners = () => { const S = xPage(), q = S.box(document.querySelector('#mine .spot.mn').getBoundingClientRect()), n = 9, o = []; for (const x of [q[0] + 1, q[2] - n - 1]) for (const y of [q[1] + 1, q[3] - n - 1]) { let a = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a += S.d[(y + j | 0) * S.W + (x + i | 0)]; o.push(a); } return o; };
+  const corners = () => { const S = xPage(), q = S.box(document.querySelector('#mine .spot.mn').getBoundingClientRect()), n = 9, o = []; for (const x of [q[0] + 1, q[2] - n - 1]) for (const y of [q[1] + 1, q[3] - n - 1]) { let a = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a += S.d[Math.trunc(y + j) * S.W + Math.trunc(x + i)]; o.push(a); } return o; };
   await ev(() => { const S = xPage(); S.cap.fill(1); S.d.fill(1); S.zones = () => {}; });
   const was = await ev(corners);
   await p.tap('#mine .spot.mn'); await p.waitForTimeout(500);

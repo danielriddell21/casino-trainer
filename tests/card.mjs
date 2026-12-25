@@ -4,13 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = http.createServer((q, r) => {
   const f = {'/': 'index.html', '/career.js': 'career.js'}[q.url];
@@ -23,7 +20,7 @@ test.after(async () => { await browser.close(); server.close(); server.closeAllC
 
 const DAY0 = 864e5, today = () => { const d = new Date(now()); return Math.floor((d - d.getTimezoneOffset() * 60000) / DAY0); };
 const streak = (n, x = {}) => ({last: today(), streak: n, best: Math.max(n, 9), goal: 20, cnt: 12, cd: today(), wu: today(), ask: today(), dw: today(), dbl: 0, ms: {3: 1}, hist: Array.from({length: n}, (_, i) => today() - i), ...x});
-const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: n}, (_, i) => i)});
+const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: new Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: n}, (_, i) => i)});
 const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_day: streak(5), ct_bdg: ['First steps', 'Bankroll', 'Week streak'], ct_set: {anim: 'off'}, ct_shop: {own: {'frame.diamond': 1}, eq: {frame: 'diamond'}}};
 async function open(store = {}, size = [393, 737]) {
   const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});

@@ -3,13 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
 
 // iPhone SE, 15 and Pro Max sideways, iPad, laptops, 1080p

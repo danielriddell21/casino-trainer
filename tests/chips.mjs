@@ -1,12 +1,9 @@
 // Every chip value takes the equipped set and edge, career sets included, and a picked £2 colour beats them all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {offSeason} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const url = f => new URL('../' + f, import.meta.url).href;
 
 test('chip sets, edges and the £2 colour', async () => {

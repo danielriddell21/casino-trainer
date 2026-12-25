@@ -5,12 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // served over http, because Chromium can lose a file:// page's localStorage on reload
 const FILES = {'/': ['index.html', 'text/html'], '/career.js': ['career.js', 'text/javascript']};
@@ -153,7 +150,7 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
   // each venue is played for real on its own page, from the point a player would reach it
   const venue = async i => {
     const P = Array.from({length: 7}, (_, n) => n < i ? [1, 1, 1, 1] : [0, 0, 0, 0]);
-    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P, let: i, seen: i, job: false, sh: [0, 0, 0, 0], got: [...Array(i).keys()]}}});
+    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P, let: i, seen: i, job: false, sh: [0, 0, 0, 0], got: [...new Array(i).keys()]}}});
     await profile(p, '.cgc');
     for (let k = 0; k < 4; k++) {
       for (let tries = 0; ; tries++) {
@@ -179,7 +176,7 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
     return splits;
   };
   const shifts = async () => {
-    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: Array(7).fill([3, 3, 3, 3]), let: 6, seen: 7, job: false, sh: [0, 0, 0, 0], got: [0, 1, 2, 3, 4, 5, 6]}}});
+    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: new Array(7).fill([3, 3, 3, 3]), let: 6, seen: 7, job: false, sh: [0, 0, 0, 0], got: [0, 1, 2, 3, 4, 5, 6]}}});
     await profile(p, '.cgc');
     await tap(p, '[data-a=offer]');
     for (let n = 0; n < 3; n++) await tap(p, '.sc [data-a=offer]');
@@ -212,7 +209,7 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
 }));
 
 test('replaying a beaten boss does not pay again', {timeout: 90000}, () => withBrowser(async b => {
-  const {p} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[1, 1, 1, 1], ...Array(6).fill([0, 0, 0, 0])], let: 1, seen: 1, job: false, sh: [0, 0, 0, 0], got: [0]}}});
+  const {p} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[1, 1, 1, 1], ...new Array(6).fill([0, 0, 0, 0])], let: 1, seen: 1, job: false, sh: [0, 0, 0, 0], got: [0]}}});
   await profile(p, '.cgc');
   await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '[data-a=play][data-v="0,3"]');
   for (let n = 0; n < 60 && !/beaten/.test(await play(p)); n++) await tap(p, '#pop [data-a=play]');

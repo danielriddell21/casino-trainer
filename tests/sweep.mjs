@@ -1,10 +1,8 @@
 // The table is cleared like a dealer does it: old hands into one stack, lost bets to the tray, losing roulette chips into a pile. node --test tests/sweep.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { offSeason } from './season.mjs';
-const require = createRequire(import.meta.url);
-let pw; try { pw = require('playwright') } catch { pw = require('/opt/node-tools/node_modules/playwright') }
+import pw from './pw.mjs';
 const URL = new globalThis.URL('../index.html', import.meta.url).href;
 
 test('old cards, lost bets and losing chips are gathered up, once, without holding up play', async t => {

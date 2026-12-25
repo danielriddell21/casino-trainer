@@ -3,13 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
 const LOOKS = ['classic', 'clear', 'vintage', 'midnight', 'blueprint', 'neon'];
 const SHOTS = process.env.SHOTS; // a folder to save a picture of each look in
@@ -59,7 +56,7 @@ test('mastered and weak squares stand out in every look', {timeout: 120000}, asy
               const a = getComputedStyle(td, '::after');
               if (a.content !== `"${td.dataset.m}"`) say('badge shows ' + a.content);
               if (con(a.color, a.backgroundColor) < 4.5) say('badge contrast');
-              if (parseFloat(a.top) > -4) say('badge sits over the letter');
+              if (Number.parseFloat(a.top) > -4) say('badge sits over the letter');
             }
             return [...new Set(out)];
           }, [look, sec]));

@@ -1,12 +1,9 @@
 // The pot in the header goes up as each flying chip or coin lands, and ends on the exact pot.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {offSeason} from './season.mjs';
+import pw from './pw.mjs';
 
-const require = createRequire(import.meta.url);
-let pw;
-try { pw = require('playwright'); } catch { pw = require('/opt/node-tools/node_modules/playwright'); }
 const page = new URL('../index.html', import.meta.url).href;
 
 test('the pot counter follows the chips and coins', async () => {
