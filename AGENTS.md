@@ -63,7 +63,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | £2 chip colour (`ct_c2`) | Match the chip set, or one of 5 colours | Match: the equipped set colours it (purple on Classic). A colour: shown in the equipped set's own style, career ones too (`C2S` holds the versions, `c2Look` draws the swatches): softened on Pastel, lit up on Neon, metal on Platinum, edge and number on Noir, deep on the career sets. A new set needs its version here. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
 | Seasonal effects (`xmas`) | On, Off | Off: no snow, hats or crackers at Christmas. Turning it off earns a badge. |
-| Shake to clear snow (`xshk`) | On, or Off until asked on iPhone | Shown in season only. Off: shaking does nothing. iPhone's motion permission can only be asked from a tap, so a popup offers it once (`shkTell`), and the first tap of each visit asks again (`shkGet`). |
+| Shake gestures (`xshk`) | On, or Off until asked on iPhone | Shown in season only, as clearing the snow is all it does so far. Off: shaking does nothing. iPhone's motion permission can only be asked from a tap, so a popup offers it once (`shkTell`), and the first tap of each visit asks again (`shkGet`). |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
 
