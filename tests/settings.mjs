@@ -78,10 +78,10 @@ test('table rules and other players open in the list', async () => {
   await p.selectOption('#r_db', '911'); await p.click('#profbody .sw[data-v^="r_das|"]');
   assert.deepEqual(await ev(() => ls('ct_r')), {decks: 6, peek: true, h17: true, dbl: '911', das: false, csm: false});
   assert.notEqual(await edge(), was, 'the house edge follows');
-  await row('bots'); await pick('s_nb', '4'); await p.selectOption('#s_b3', 'pro');
-  assert.deepEqual(await ev(() => SET.bots), ['pro', 'bad', 'avg', 'pro']);
+  await row('bots'); await pick('s_nb', '4');
+  assert.deepEqual(await ev(() => SET.bots), ['pro', 'bad', 'avg', 'avg'], 'only how many is set here');
   await p.click('[data-k=setback]');
-  assert.equal(await ev(() => ['r_db', 's_b3'].filter(i => $(i).closest('#oldset')).length), 2, 'the menus go back to their store');
+  assert.ok(await ev(() => !!$('r_db').closest('#oldset')), 'the menu goes back to its store');
   await done();
 });
 

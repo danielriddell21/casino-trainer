@@ -1003,10 +1003,6 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
   <h3>Other players</h3>
   <div class="sg">
     <div><label for="s_nb">How many</label><select id="s_nb"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
-    <div id="bw0"><label for="s_b0">Seat 1</label><select id="s_b0"></select></div>
-    <div id="bw1"><label for="s_b1">Seat 2</label><select id="s_b1"></select></div>
-    <div id="bw2"><label for="s_b2">Seat 3</label><select id="s_b2"></select></div>
-    <div id="bw3"><label for="s_b3">Seat 4</label><select id="s_b3"></select></div>
   </div>
   <p class="note">Pro plays perfectly. Casual makes a mistake about 1 in 5 moves. Hunch player never risks busting on 12+ and splits 10s.</p>
   <h3>Coach</h3>
@@ -1148,8 +1144,8 @@ function setPick(id,b,opts,sub,cur){cur=cur===undefined?$(id).value:String(cur);
 function setRules(){return setLine('Decks','',setPills('r_dk',[['8','8'],['6','6']],$('r_dk').value))+setLine("Dealer's 2nd card",'No peek: dealer blackjack also takes doubles and splits',setPills('r_pk',[['0','After players'],['1','Peeks']],$('r_pk').value),true)+
   setLine('Soft 17','',setPills('r_17',[['0','Stands'],['1','Hits']],$('r_17').value))+setMenu('r_db','Double on')+setTog('r_das','Double after split',false,'Not on split aces')+setLine('Shuffling','',setPills('r_cs',[['1','Continuous'],['0','Shoe']],$('r_cs').value))+
   '<small class="setn">Split aces get one card each. Not for Free Bet Blackjack.</small>'}
-function setBots(){var n=botN(),C=c2All(),h=setLine('How many','',setPills('s_nb',[['0','0'],['1','1'],['2','2'],['3','3'],['4','4']],n));
-  SET.bots.forEach(function(t,i){if(t){h+=setMenu('s_b'+i,c2Dot(C[i+1])+BOTN[t][i])}});return h+'<small class="setn">Pro plays perfectly. Casual slips about 1 in 5. Hunch player never hits 12+.</small>'}
+/* only how many: who sits where, and how well they play, is picked at the blackjack table */
+function setBots(){return setLine('How many','',setPills('s_nb',[['0','0'],['1','1'],['2','2'],['3','3'],['4','4']],botN()))+'<small class="setn">Tap a seat at the blackjack table to choose who plays.</small>'}
 /* everyone at a table has their own £2 colour. P: the colours people would like, in order: the host, guests as they joined, then '' for each bot. The first to ask for a colour keeps it; the rest get one nobody has or asked for. near: a colour to leave until last; Match goes after it, as each set draws it differently */
 function c2Deal(P,near){var got=P.map(function(v,i){return v&&P.indexOf(v)===i?v:''}),L=C2S.slice(1).map(function(c){return c[0]}).sort(function(a,b){return Number(a===near)-Number(b===near)}).concat(C2S[0][0]).filter(function(v){return!got.includes(v)});return got.map(function(v){return v||L.shift()})}
 /* you, then the four seats. The set's own £2 is gold on Noir, so there yellow is left until last; grey, the other lookalike (Platinum), is last anyway */
@@ -2711,13 +2707,16 @@ function bhSum(n){return BHK.reduce(function(t,k){return t+bhOf(n,k[0])},0)}
 function bhAdd(n,k,a){var v=bhOf(n,k)+a;if(k==='main'){if(v>0){BEHIND[n]=v}else{delete BEHIND[n]}return}var b=BEHSIDE[n]=BEHSIDE[n]||{};if(v>0){b[k]=v}else{delete b[k]}if(!Object.keys(b).length){delete BEHSIDE[n]}}
 function bhMine(u){return(u[0]==='behind'||u[0]==='bside')&&u[1]===SPN}
 function bhCost(t){var d=RULES.decks===8&&!RULES.peek&&!RULES.h17&&RULES.dbl==='any'&&RULES.das;return'about '+(BHC[t]<.1?Math.round(BHC[t]*1000)+'p':'£'+(BHC[t]*10).toFixed(2))+(d?'':' at the default rules')}
+/* what the bots wear: the same card as anyone, put together to show their experience. art and fm go by seat, as names do. The Shop's own items and badges only */
+var BOTW={pro:{look:{frame:'platinum',title:'prof'},art:['deco','royal','skyline','banknote'],pins:['bChart master','bSharp','bHigh mileage']},avg:{look:{frame:'silver',title:'shark'},art:['suits','plain','plain','suits'],fm:['c','d','h','f'],pins:['bRegular','bChart 25%']},bad:{look:{frame:'none',title:'rookie'},art:['plain','wheel','plain','wheel'],fm:['j','i','e','b'],pins:['bBullseye']}};
+function botP(s){var w=BOTW[s.type];return{look:Object.assign({art:w.art[s.at],fm:w.fm&&w.fm[s.at]},w.look),pins:w.pins}}
 /* a friend's pin as this phone knows it: a badge or trophy it hasn't met is left out, so career mode stays a secret */
 function pinOf(id){var v=id.slice(1),b=id[0]==='b'&&BADGES.find(function(x){return x[1]===v});if(b){return['<span>'+b[0]+'</span>',b[1],b[2],'']}var t=id[0]==='t'&&PCAR?PCAR.trophy(+v):null;return t?[t[1],t[0],'A career trophy',' tr']:null}
-function seatCard(s,free){var p=s.p||{},bot=!s.p||!!p.bot,L=p.look||{},it=function(c){return SHOPI[c].it.find(function(x){return x[0]===L[c]})||SHOPI[c].it[0]},f=it('frame')[0],art=it('art')[0],P=(p.pins||[]).map(pinOf).filter(Boolean),o=P[SPP];
-  return'<div class="pv pcv'+(f==='none'?' dk':'')+(art==='plain'?'':' artd')+'" data-sframe="'+f+'" data-sart="'+art+'">'+(bot||art!=='plain'?'':fm('happy',190,FMD[L.fm]?L.fm:'a'))+
+function seatCard(s,free){var bot=!s.p||!!s.p.bot,p=bot?botP(s):s.p,L=p.look||{},it=function(c){return SHOPI[c].it.find(function(x){return x[0]===L[c]})||SHOPI[c].it[0]},f=it('frame')[0],art=it('art')[0],P=(p.pins||[]).map(pinOf).filter(Boolean),o=P[SPP];
+  return'<div class="pv pcv'+(f==='none'?' dk':'')+(art==='plain'?'':' artd')+'" data-sframe="'+f+'" data-sart="'+art+'">'+(art!=='plain'?'':fm('happy',190,FMD[L.fm]?L.fm:'a'))+
     '<div class="pvt"><span>'+c2Dot(s.c2||'')+(bot?'House player':Friends.hosts(p.n)?'Host':'Friend')+'</span>'+(free?'<button data-k="seatset" data-v="'+s.at+'|">Remove</button>':'')+'</div>'+
     (P.length?'<div class="pnr">'+P.map(function(x,i){return'<button class="pin got'+x[3]+'" data-k="spin" data-v="'+i+'" aria-label="'+x[1]+'" aria-pressed="'+(i===SPP)+'">'+x[0]+'</button>'}).join('')+'</div>':'')+
-    '<b class="pvn">'+s.name+'</b><div class="pvs">'+(o?o[1]+'<i>'+o[2]+'</i>':bot?BOTT[s.type]+'<i>'+BOTD[s.type]+'</i>':it('title')[1])+'</div></div>'}
+    '<b class="pvn">'+s.name+'</b><div class="pvs">'+(o?o[1]+'<i>'+o[2]+'</i>':it('title')[1]+(bot?' · '+BOTT[s.type]+'<i>'+BOTD[s.type]+'</i>':''))+'</div></div>'}
 function seatBet(s){var n=s.name,t=bhSum(n),bot=!s.p||s.p.bot;
   return'<div class="bhf">'+BHK.map(function(k){var a=bhOf(n,k[0]),m=k[0]==='main';return'<button class="spot '+(m?'mn':'sm')+'" data-k="bhspot" data-v="'+k[0]+'" aria-label="'+k[1]+', £'+a+'"><span class="sl">'+k[1]+'</span>'+(a?stackHTML(m?chipsOf('behind',n,a):greedyChips(a),m?38:30):'')+'</button>'}).join('')+'</div>'+
     '<p class="bhn'+(SPE?' b':'')+'">'+(SPE||'<b>'+n+' plays, you win or lose with them.</b> '+(bot?SET.level==='clean'?'':'Each £10 behind costs '+bhCost(s.type)+' on average.':'If they sit out, your chips come back.'))+'</p>'+
@@ -3188,11 +3187,9 @@ document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dat
 setInterval(function(){if(!$('s_v').hidden)srender()},30000);
 
 // ---------- settings UI
-var BTYPES=[['pro','Pro (perfect)'],['avg','Casual (some mistakes)'],['bad','Hunch player (bad)']];
-for(var bi=0;bi<4;bi++)$('s_b'+bi).innerHTML=BTYPES.map(function(t){return'<option value="'+t[0]+'">'+t[1]+'</option>'}).join('');
 function syncUI(){
   $('r_dk').value=RULES.decks;$('r_pk').value=RULES.peek?1:0;$('r_17').value=RULES.h17?1:0;$('r_db').value=RULES.dbl;$('r_das').value=RULES.das?1:0;$('r_cs').value=RULES.csm?1:0;
-  $('s_nb').value=botN();SET.bots.forEach(function(t,i){if(t){$('s_b'+i).value=t}$('bw'+i).hidden=!t});$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'on';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('s_xmas').value=SET.xmas||'on';$('s_xshk').value=shkOn()?'on':'off';$('zr').value=SET.partage?'1':'0';
+  $('s_nb').value=botN();$('s_lvl').value=SET.level;$('s_det').value=SET.detail||'why';$('s_exp').value=SET.explain;$('s_tiph').value=SET.tiph||'10';$('s_ride').value=SET.ride||'ride';$('s_anim').value=SET.anim;$('s_hap').value=SET.hap||'on';$('s_snd').value=SET.snd||'on';$('s_swp').value=SET.swipe||'off';$('s_xdrop').value=SET.xdrop||'off';$('s_xrev').value=SET.xrev||'off';$('s_xcol').value=SET.xcol||'on';$('s_xmas').value=SET.xmas||'on';$('s_xshk').value=shkOn()?'on':'off';$('zr').value=SET.partage?'1':'0';
 }
 function qRes(a,p,win,hb){if(win){return'£'+a+' × '+p+' = +£'+a*p}return hb?'half back, -£'+(a/2):'loses -£'+a}
 function qZero(n){if(n!==0){return''}return SET.partage?'<br>Zero: even-money bets get half back; other outside bets lose.':'<br>Zero: every outside bet loses.'}
@@ -3211,7 +3208,7 @@ function frLoad(){var s=document.createElement('script');s.id='frjs';s.src='frie
 ['s_lvl','s_det','s_exp','s_tiph','s_ride','s_anim','s_hap','s_snd','s_swp','s_xdrop','s_xrev','s_xcol','s_xmas','zr'].forEach(function(i){$(i).onchange=function(){
   SET.level=$('s_lvl').value;SET.detail=$('s_det').value;renderLvl();SET.explain=$('s_exp').value;SET.tiph=$('s_tiph').value;SET.ride=$('s_ride').value;SET.anim=$('s_anim').value;SET.hap=$('s_hap').value;hapSync();SET.snd=$('s_snd').value;SET.swipe=$('s_swp').value;SET.xdrop=$('s_xdrop').value;SET.xrev=$('s_xrev').value;SET.xcol=$('s_xcol').value;var xo=SET.xmas;SET.xmas=$('s_xmas').value;if(xo!=='off'&&SET.xmas==='off'&&!xR().hum){xSave('hum',1);setTimeout(badgeNow,0)}setTimeout(xmApply,0);if(SET.xcol==='off'){bankCoins()}if(frOn()&&$('zr').value==='0'){$('zr').value='1';evToast('🎩 A shared table has its own rules')}SET.partage=$('zr').value==='1';
   saveSet();syncUI();renderR();if(seatOpen()){render()}}});
-$('s_nb').onchange=function(){seatCount(+$('s_nb').value)};[0,1,2,3].forEach(function(i){$('s_b'+i).onchange=function(){SET.bots[i]=$('s_b'+i).value;seatSync()}});
+$('s_nb').onchange=function(){seatCount(+$('s_nb').value)};
 LS.addEventListener&&LS.addEventListener('change',function(){buildLay();renderR()});
 
 function renderLvl(){document.querySelectorAll('.lvlh').forEach(function(e){e.textContent={coach:'Hints, warnings and explanations as you play',score:'No help while you play. Graded after each hand or spin',clean:'Just play. No hints, no grades'}[SET.level]})}

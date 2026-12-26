@@ -64,9 +64,9 @@ test('Settings and the table always agree', async () => {
   await p.click('#profbody [data-k=setrow][data-v=bots]');
   assert.equal(await ev(() => document.querySelector('#profbody [data-v=bots] .val').textContent), '2');
   await p.click('#profbody [data-v="s_nb|3"]'); assert.deepEqual(await ev(() => SET.bots), ['pro', 'pro', '', 'bad'], 'fills the first empty seat');
-  await p.selectOption('#s_b1', 'avg');
-  await p.click('#profbody [data-v="s_nb|2"]'); assert.deepEqual(await names(), ['+', 'Priya', 'Sophie', '+'], 'empties the highest number');
-  assert.deepEqual(await ev(() => G.seats.map(s => s.name)), ['You', 'Priya', 'Sophie']);
+  assert.equal(await p.locator('#profbody .setx select,#profbody [id^=s_b]').count(), 0, 'no names or types in Settings');
+  await p.click('#profbody [data-v="s_nb|2"]'); assert.deepEqual(await names(), ['+', 'Priya', 'Marcus', '+'], 'empties the highest number');
+  assert.deepEqual(await ev(() => G.seats.map(s => s.name)), ['You', 'Priya', 'Marcus']);
   await done();
 });
 
@@ -88,8 +88,23 @@ test('betting behind from the player sheet: chips, Undo, Clear, the minimum, and
     await on('bhundo'); assert.equal(await ev(() => BEHIND.Priya), 5); await on('bhundo'); assert.deepEqual(await ev(() => BEHSIDE), {}); await on('bhundo'); assert.equal(await ev(() => tbT()), 0); assert.ok(await p.isDisabled('#seatpop [data-k=bhundo]'));
     await p.tap('[data-k=bhchip][data-v="25"]'); await put('main'); await put('t3'); await on('bhclr'); assert.equal(await ev(() => tbT()), 0); await put('main'); await on('bhdone');
     assert.ok(await ev(() => $('seatpop').hidden && document.querySelector('#seats [data-v=Priya] .bhs.has .chip') && document.querySelector('#seats [data-v=Tina] .bhs').textContent === 'Behind'));
-    await p.tap('[data-k=deal]'); await p.waitForFunction(() => G.phase === 'done'); await p.tap('#seats [data-v=Priya]');
+    await p.tap('[data-k=deal]'); await p.waitForFunction(() => G.phase === 'done'); await ev(() => tipClose()); await p.tap('#seats [data-v=Priya]');
     assert.match(await p.textContent('#seatpop'), /Dealer.*Behind Priya|Dealer.*Behind: /s); await on('bhnew'); assert.equal(await ev(() => G.phase), 'bet'); assert.equal(await p.locator('#seatpop [data-k=bhspot]').count(), 4);
+    await done();
+  }
+});
+
+test('all twelve bots wear a player card that fits, with items and badges that exist', async () => {
+  for (const size of [[375, 667], [667, 375]]) {
+    const {ev, done} = await table({}, size);
+    for (const [t, pins] of [['pro', 3], ['avg', 2], ['bad', 1]]) {
+      await ev(t => { $('seatpop').hidden = true; SET.bots = [t, t, t, t]; seatSync(); }, t);
+      for (let at = 0; at < 4; at++) {
+        const r = await ev(at => { const s = G.seats.find(x => x.at === at), w = botP(s).look; showSeat(s.name); const c = document.querySelector('#seatpop .pcv'), b = c.getBoundingClientRect(), L = [...c.children].filter(e => !e.matches('.fm')).map(e => e.getBoundingClientRect());
+          return {pins: c.querySelectorAll('.pin').length, real: ['frame', 'title', 'art'].every(k => shIt(k, w[k])) && (w.art !== 'plain' || !!FMD[w.fm]), fits: L.every((e, i) => e.bottom <= b.bottom && e.right <= b.right && (!i || e.top >= L[i - 1].bottom - 1))}; }, at);
+        assert.deepEqual(r, {pins, real: true, fits: true}, t + at);
+      }
+    }
     await done();
   }
 });
