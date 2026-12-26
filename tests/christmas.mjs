@@ -139,6 +139,16 @@ test('snow covers every page but never a word, a number or an icon', async () =>
   }
 });
 
+test('opening the app paints the snow once, not over and over while the app starts', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  await p.addInitScript(() => { window.PAINTS = 0; const d = WebGL2RenderingContext.prototype.drawArrays; WebGL2RenderingContext.prototype.drawArrays = function (...a) { if (a[2] === 3) PAINTS++; return d.apply(this, a); }; });
+  await p.reload(); await p.waitForFunction(() => window.XRUN && $('xclip')?.classList.contains('on'), null, {timeout: 15000}); await p.waitForTimeout(2500);
+  assert.ok(await ev(deep) > 0.1, 'it is already lying there');
+  // the page and the bar, and once more each if the table settles into place; it used to be about 10 a second
+  const n = await ev(() => PAINTS); assert.ok(n > 0 && n <= 6, n + ' paints');
+  await done();
+});
+
 test('a finger, a swipe and a pulled card move the snow; Undo only touches its own chip', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT), cdp = await p.context().newCDPSession(p);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});

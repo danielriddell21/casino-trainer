@@ -1,7 +1,7 @@
 /* Casino Trainer at Christmas: snow, crackers and presents. index.html loads this only from 1 December to 5 January, with Seasonal effects on. The rules for what is won, the Santa hat and the prizes themselves live in index.html */
 document.head.insertAdjacentHTML('beforeend',`<style>/* ---- Christmas: snow and crackers ---- */
 .xair{inset:0;width:100%;height:100%}
-#xclip{position:fixed;inset:0;overflow:hidden;z-index:21;pointer-events:none}.xair{position:fixed;pointer-events:none}.xsnow{position:absolute;pointer-events:none}
+#xclip{position:fixed;inset:0;overflow:hidden;z-index:21;pointer-events:none;opacity:0}#xclip.on{opacity:1;transition:opacity .5s}#xclip.now{transition:none}.xair{position:fixed;pointer-events:none}.xsnow{position:absolute;pointer-events:none}
 .xsnow.xin{position:absolute;inset:0;width:100%;height:100%;z-index:6;border-radius:inherit}
 @keyframes xup{from{transform:translateY(26px) scale(.5);opacity:0}}
 .xck{height:112px;display:grid;place-items:center;margin:4px -6px 8px;touch-action:none;cursor:grab;position:relative}
@@ -13,14 +13,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>/* ---- Christmas: snow and
 .xslip b{color:#8a1f28;font-size:18px;min-height:25px}
 .xdf{text-align:center;margin-bottom:2px}.xdg{display:flex;justify-content:center;gap:10px;margin:2px 0 14px}.xdg>span{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px}.xdg .shp{position:relative;display:grid;place-items:center;width:100%;height:68px;border-radius:10px;overflow:hidden}
 .xwp{display:inline-block;width:118px;height:84px}.xwp .shp{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:10px;overflow:hidden}</style>`);
-function xAsc(a,b){return a-b}
 function xStill(){return SET.anim==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches}
 
 /* ---- snow. It settles on every page and on the two pull-down cards, and everything that moves pushes it: a finger, a swipe, a tap, a card, a chip, a pulled card, a scroll, the wheel.
    Each page has its own low-resolution depth map (X px a square). Words and numbers are warm zones it can't settle on, so nothing goes unreadable; it creeps a little way over the edges of buttons, cards and chips */
+/* XRDY: everything is built and it may show. XOPEN: the app has just opened, so the snow is already lying there in full: growing it would repaint the whole screen ten times a second while the app starts */
+var XRDY=false,XOPEN=true;
 var XRUN=false,XSTART,XISON=null,XFC,XSL=0,XSN={},XBARS=[],XCUR='',XP=[],XFL=[],XPAR,XPON=false;
-function xNoise(W,H,s){var gw=Math.ceil(W/s)+2,g=[],o=new Float32Array(W*H);for(var i=0;i<gw*(Math.ceil(H/s)+2);i++){g.push(Math.random())}
-  for(var y=0;y<H;y++){for(var x=0;x<W;x++){var fx=x/s,fy=y/s,ix=Math.trunc(fx),iy=Math.trunc(fy),k=iy*gw+ix;fx-=ix;fy-=iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);o[y*W+x]=(g[k]*(1-fx)+g[k+1]*fx)*(1-fy)+(g[k+gw]*(1-fx)+g[k+gw+1]*fx)*fy}}return o}
+function xNoise(W,H,s){var gw=Math.ceil(W/s)+2,g=[],o=new Float32Array(W*H),X=[],F=[],x,y;for(var i=0;i<gw*(Math.ceil(H/s)+2);i++){g.push(Math.random())}
+  /* the same across every row, so worked out once */for(x=0;x<W;x++){var u=x/s;X.push(Math.trunc(u));u-=X[x];F.push(u*u*(3-2*u))}
+  for(y=0;y<H;y++){var fy=y/s,iy=Math.trunc(fy),k=iy*gw;fy-=iy;fy=fy*fy*(3-2*fy);for(x=0;x<W;x++){var a=k+X[x],f=F[x];o[y*W+x]=(g[a]*(1-f)+g[a+1]*f)*(1-fy)+(g[a+gw]*(1-f)+g[a+gw+1]*f)*fy}}return o}
+/* the height that a share f of the map stands above, from a count of how many squares there are at each height: far quicker than sorting them */
+function xTally(a){var n=new Uint32Array(4096);a.forEach(function(v){n[Math.min(4095,Math.trunc(v*4096))]++});return n}
+function xCut(n,f){var t=0,i=4096;n.forEach(function(v){t+=v});t*=f;while(i>0&&t>0){t-=n[--i]}return i/4096}
 function xSt(v){v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
 /* distance from a rounded box in map squares: under 0 inside it */
 function xSdf(x,y,cx,cy,hx,hy,R){var dx=Math.abs(x+.5-cx)-hx+R,dy=Math.abs(y+.5-cy)-hy+R;return Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(Math.max(dx,dy),0)-R}
@@ -47,14 +52,18 @@ c=lit<.5?mix(sh,md,lit*2.):mix(md,hi,lit*2.-1.);c=mix(c,hi,max(ud*.7,m*.5));c=mi
 c*=vec3(.93,.952,.943);float g0=lev(p),g1=lev(p-vec2(2.,4.5)),g2=lev(p-vec2(1.6,2.6)),g3=lev(p+vec2(2.2,4.));for(int i=0;i<2;i++){float h=1.34+.7*float(i),y=.22*(1.-K),up=smoothstep(h-.17-y,h+.17+y,g0),sd=smoothstep(h-.42,h+.42,g1)*(1.-up),rim=up*(1.-smoothstep(h-.2,h+.26,g2)),ft=up*(1.-smoothstep(h-.2,h+.34,g3));
 c*=1.-sd*K*vec3(.2,.14,.15);vec3 t2=lit<.5?mix(sh*1.1,md,lit*2.):mix(md,hi,lit*2.-1.);t2*=i==0?vec3(.975,.985,.98):vec3(1.);t2=mix(t2,vec3(1.),rim*.6*K);t2=mix(t2,sh*1.06,ft*.42*K);c=mix(c,min(t2,1.),up);}
 float dv=(.36+.3*(texture(N,p/300.).b*.5+texture(N,p/120.).g-.75))*smoothstep(.04,.2,e)*mix(.55,1.5,smoothstep(.1,.36,e))*(1.-a);c=mix(vec3(.93,.96,.94),c,a/max(a+dv,.001));a+=dv;s*=smoothstep(.3,.7,s);float q=a+s*S*(1.-a);o=vec4(c*a+z*s*S*(1.-a),q);}`;
-function xNoiseTex(){var Z=512,o=new Uint8Array(Z*Z*4);function lay(n,k){var g=[],i;for(i=0;i<n*n;i++){g.push(Math.random())}for(var y=0;y<Z;y++){var fy=y*n/Z,iy=Math.trunc(fy),v=xSt(fy-iy),a=iy*n,b=(iy+1)%n*n;for(var x=0;x<Z;x++){var fx=x*n/Z,ix=Math.trunc(fx),u=xSt(fx-ix),jx=(ix+1)%n;k[y*Z+x]+=(g[a+ix]*(1-u)+g[a+jx]*u)*(1-v)+(g[b+ix]*(1-u)+g[b+jx]*u)*v}}}
+var XNT=null;
+function xNoiseTex(){if(XNT){return XNT}var Z=512,o=new Uint8Array(Z*Z*4);function lay(n,k){var g=[],i;for(i=0;i<n*n;i++){g.push(Math.random())}var I=[],J=[],U=[];for(i=0;i<Z;i++){var fx=i*n/Z,ix=Math.trunc(fx);I.push(ix);J.push((ix+1)%n);U.push(xSt(fx-ix))}for(var y=0;y<Z;y++){var fy=y*n/Z,iy=Math.trunc(fy),v=xSt(fy-iy),a=iy*n,b=(iy+1)%n*n;for(var x=0;x<Z;x++){var u=U[x],p=I[x],q=J[x];k[y*Z+x]+=(g[a+p]*(1-u)+g[a+q]*u)*(1-v)+(g[b+p]*(1-u)+g[b+q]*u)*v}}}
   function mix(ns){var s=new Float32Array(Z*Z),t=0;ns.forEach(function(q){var k=new Float32Array(Z*Z);lay(q[0],k);t+=q[1];for(var i=0;i<k.length;i++){s[i]+=k[i]*q[1]}});return s.map(function(v){return v/t})}
-  var A=mix([[5,1],[11,.5],[23,.22]]),B=mix([[9,1],[21,.6],[47,.35]]);for(var i=0;i<Z*Z;i++){o[i*4]=A[i]*255;o[i*4+1]=B[i]*255;o[i*4+2]=Math.random()*255;o[i*4+3]=Math.random()<.004?120+Math.random()*135:0}return o}
-function xGl(){if(XGL!==null){return XGL}var c=document.createElement('canvas'),g=c.getContext('webgl2',{premultipliedAlpha:true,antialias:false,depth:false});if(!g){XGL=false;return false}
-  function up(){function sh(t,s){var k=g.createShader(t);g.shaderSource(k,s);g.compileShader(k);g.attachShader(P,k)}var P=g.createProgram();sh(g.VERTEX_SHADER,'#version 300 es\nuniform vec2 S;out vec2 p;void main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;p=v*S;gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0,1);}');sh(g.FRAGMENT_SHADER,XFS);g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS)){if(!g.isContextLost()){XGL=false}return}g.useProgram(P);
+  var A=mix([[5,1],[11,.5],[23,.22]]),B=mix([[9,1],[21,.6],[47,.35]]);for(var i=0;i<Z*Z;i++){o[i*4]=A[i]*255;o[i*4+1]=B[i]*255;o[i*4+2]=Math.random()*255;o[i*4+3]=Math.random()<.004?120+Math.random()*135:0}XNT=o;return o}
+/* go: called once it is ready, without holding up the page while the phone builds it */
+function xGl(go){if(XGL!==null){if(go){go()}return XGL}var c=document.createElement('canvas'),g=c.getContext('webgl2',{premultipliedAlpha:true,antialias:false,depth:false});if(!g){XGL=false;if(go){go()}return false}
+  function up(go){function sh(t,s){var k=g.createShader(t);g.shaderSource(k,s);g.compileShader(k);g.attachShader(P,k)}var P=g.createProgram();sh(g.VERTEX_SHADER,'#version 300 es\nuniform vec2 S;out vec2 p;void main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;p=v*S;gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0,1);}');sh(g.FRAGMENT_SHADER,XFS);g.linkProgram(P);if(!go){fin(P);return}var X=g.getExtension('KHR_parallel_shader_compile'),t=performance.now();
+    (function wait(){if(X&&performance.now()-t<4000&&!g.getProgramParameter(P,X.COMPLETION_STATUS_KHR)){setTimeout(wait,30);return}fin(P);go()})()}
+  function fin(P){if(!g.getProgramParameter(P,g.LINK_STATUS)){if(!g.isContextLost()){XGL=false}return}g.useProgram(P);
     var u={};['S','G','F','D','N','K'].forEach(function(k){u[k]=g.getUniformLocation(P,k)});g.uniform1i(u.N,1);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
     [1,0].forEach(function(i){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);if(!i){[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(function(w){g.texParameteri(g.TEXTURE_2D,w,g.CLAMP_TO_EDGE)})}else{g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,512,512,0,g.RGBA,g.UNSIGNED_BYTE,xNoiseTex())}});XGL={c:c,g:g,u:u}}
-  XGL=false;up();
+  XGL=false;up(go);
   /* iPhone drops it when the app goes to the background: build it again and repaint */
   c.addEventListener('webglcontextlost',function(e){e.preventDefault()});c.addEventListener('webglcontextrestored',function(){up();for(var k in XSN){XSN[k].dirty=true}CARDS.forEach(function(q){if(q.xs){q.xs.dirty=true}})});return XGL}
 function xBlur(a,o,W,H){var t=xBlur.t;if(!t||t.length!==a.length){t=xBlur.t=new Float32Array(a.length)}var x,y,i,L=W*H;for(y=0;y<H;y++){for(x=0;x<W;x++){i=y*W+x;t[i]=(6*a[i]+4*(a[x?i-1:i]+a[x<W-1?i+1:i])+a[x>1?i-2:i]+a[x<W-2?i+2:i])/16}}for(i=0;i<L;i++){o[i]=(6*t[i]+4*(t[i<W?i:i-W]+t[i+W<L?i+W:i])+t[i<2*W?i:i-2*W]+t[i+2*W<L?i+2*W:i])/16}}
@@ -68,18 +77,18 @@ function xSpr(){if(XSP){return XSP}function mk(st,x,y){var c=document.createElem
   XSP={ball:mk([[0,'#fff'],[.6,'#fffdf6'],[.86,'#d5dccd'],[.94,'rgba(190,202,186,.9)'],[1,'rgba(190,202,186,0)']],17,15),wisp:mk([[0,'rgba(255,255,255,.5)'],[.4,'rgba(248,252,255,.24)'],[1,'rgba(240,247,255,0)']],24,24),flake:mk([[0,'#fff'],[.5,'rgba(255,255,255,.85)'],[1,'rgba(255,255,255,0)']],24,24)};return XSP}
 /* o: root() the page to read, reg() where the snow lies, cov how much of it fills up in the end, host a pull-down card */
 function Snow(o){Object.assign(this,o);this.seen={};this.sk=0;this.c=document.createElement('canvas');this.c.className='xsnow'+(o.host?' xin':'');(o.host||(o.z?document.body:xClip())).appendChild(this.c);if(o.z){this.c.style.cssText='position:fixed;z-index:'+o.z}}
-function xClip(){var e=$('xclip');if(!e){e=document.createElement('div');e.id='xclip';document.body.appendChild(e)}return e}
+function xClip(){var e=$('xclip');if(!e){e=document.createElement('div');e.id='xclip';if(xStill()){e.className='now'}document.body.appendChild(e)}return e}
 Snow.prototype={
   size:function(){var r=this.reg();if(r.width<40||r.height<40){return false}var w=Math.round(r.width),h=Math.round(r.height),t=Math.round(r.top);this.top=this.host||this.bar?0:Math.max(0,Number.parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop)-10);if(!this.host&&t!==this.t){this.t=t;this.c.style.top=t+'px'}if(w===this.w&&h===this.h){return true}
     this.w=w;this.h=h;var X=this.X=Math.max(2,Math.sqrt(w*h/60000)),W=this.W=Math.ceil(w/X),H=this.H=Math.ceil(h/X);this.sig='';this.sf=0;if(!this.host){this.c.style.left=Math.round(r.left)+'px';this.c.style.width=w+'px';this.c.style.height=h+'px'}
     this.pat();
-    this.d=new Float32Array(W*H);this.zones();this.d=this.cap.map(function(v){return v*.75});this.dirty=true;return true},
+    this.d=new Float32Array(W*H);this.zones();this.d=this.cap.map(function(v){return v*(XOPEN?1:.75)});this.dirty=true;return true},
   /* where the drifts lie: different every time */
   pat:function(){var W=this.W,H=this.H,k=2/this.X;
-    this.n=xNoise(W,H,3);var b1=xNoise(W,H,24*k),b2=xNoise(W,H,13*k),me=this;this.b=b1.map(function(v,i){return v*.88+b2[i]*.12});var z=Float32Array.from(this.b).sort(xAsc);this.z=z;this.v=xNoise(W,H,30*k);this.e=xNoise(W,H,15*k);this.lims();
-    var q=xNoise(W,H,8*k),s=Float32Array.from(q).sort(xAsc);var bt=z[z.length-1];/* loose at the rim, firm in the middle, so a drift shrinks instead of getting holes */this.k=q.map(function(v,i){return .5*(v-s[0])/(s[s.length-1]-s[0])+.5*Math.max(0,Math.min(1,(me.b[i]-me.lim)/(bt-me.lim)))});},
+    this.n=xNoise(W,H,3);var b1=xNoise(W,H,24*k),b2=xNoise(W,H,13*k),me=this;this.b=b1.map(function(v,i){return v*.88+b2[i]*.12});this.z=xTally(this.b);this.v=xNoise(W,H,30*k);this.e=xNoise(W,H,15*k);this.lims();
+    var q=xNoise(W,H,8*k),lo=1,hi=0,bt=0;q.forEach(function(v){lo=Math.min(lo,v);hi=Math.max(hi,v)});this.b.forEach(function(v){bt=Math.max(bt,v)});/* loose at the rim, firm in the middle, so a drift shrinks instead of getting holes */this.k=q.map(function(v,i){return .5*(v-lo)/(hi-lo)+.5*Math.max(0,Math.min(1,(me.b[i]-me.lim)/(bt-me.lim)))});},
   /* how far the drifts reach. Two higher levels stand on the first, and between the drifts lies a dusting, thicker in some places than others */
-  lims:function(){var z=this.z,A=XAM,C=this.cov*(.16+.84*A);function at(a,f){return a[Math.max(0,Math.min(a.length-1,Math.floor(a.length*(1-f))))]}this.lim=at(z,C);this.l2=at(z,C*(.5+.2*A));this.l3=at(z,C*(.2+.18*A));},
+  lims:function(){var z=this.z,A=XAM,C=this.cov*(.16+.84*A);this.lim=xCut(z,C);this.l2=xCut(z,C*(.5+.2*A));this.l3=xCut(z,C*(.2+.18*A));},
   fresh:function(){if(this.W){this.pat();this.zones();var c=this.cap,d=this.d;for(var i=0;i<d.length;i++){if(c[i]<.1&&d[i]>c[i]){d[i]=c[i]}}this.dirty=true}},
   box:function(r){var T=this.c.getBoundingClientRect(),k=this.W/T.width,j=this.H/T.height;return[(r.left-T.left)*k,(r.top-T.top)*j,(r.right-T.left)*k,(r.bottom-T.top)*j]},
   /* back to the screen, for the bits that fly off */
@@ -142,7 +151,7 @@ Snow.prototype={
   /* a list scrolls and its snow goes with it, losing a little. What leaves at one end comes in at the other, and the drift along the bar stays put */
   shift:function(r,dy){if(!this.W){return}this.sf=(this.sf||0)+dy/this.X;var n=Math.trunc(this.sf),b=this.box(r);b[3]=Math.min(b[3],this.H-Math.ceil(24/this.X));this.sr=[b[1]*this.X,b[3]*this.X];this.dirty=true;if(!n){return}this.sf-=n;var W=this.W,H=this.H,x0=Math.max(0,Math.trunc(b[0])),x1=Math.min(W,Math.trunc(b[2])),y0=Math.max(0,Math.trunc(b[1])),y1=Math.min(H,Math.trunc(b[3])),o=this.d.slice();for(var y=y0;y<y1;y++){for(var x=x0;x<x1;x++){var q=y+n;q=y0+((q-y0)%(y1-y0)+y1-y0)%(y1-y0);this.d[y*W+x]=o[q*W+x]}}this.hot=true;this.shake(Math.min(.03,Math.abs(dy)/2400),r)},
   grow:function(dt){if(!this.W||Date.now()<XHOLD){return}if(!this.mv){this.sk=Math.max(0,this.sk-dt*20)}var d=this.d,c=this.cap,h=false;for(var i=0;i<d.length;i++){if(d[i]<c[i]){d[i]=Math.min(c[i],d[i]+dt*(.4+1.2*this.n[i])*(.6+c[i]*.8));h=true}else if(d[i]>c[i]+.001){d[i]=Math.max(c[i],d[i]-dt*3.2);h=true}}if(h){this.dirty=true}},
-  draw:function(){if(this.dirty&&this.W){this.dirty=false;xPaint(this)}},
+  draw:function(){if(this.dirty&&this.W){this.dirty=false;xPaint(this);if(!this.bar&&!this.host){xClip().classList.add('on')}}},
   mvs:function(p,v){this.c.style[p]=v},
   tick:function(dt){var me=this;this.dr=(this.dr||[]).filter(function(o){o.t+=dt/o.s;var u=Math.min(1,o.t),q=o.p(u),x=q[0],y=q[1],dx=x-o.x,dy=y-o.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/7));XV=[dx/dt*.35,dy/dt*.35];for(var i=1;i<=n;i++){me.brush(o.x+dx*i/n,o.y+dy*i/n,o.r,dx,dy)}XV=[0,0];o.x=x;o.y=y;return u<1})}
 };
@@ -174,7 +183,7 @@ function xBars(){if(!XBARS.length){XBARS=[new Snow({bar:'.nav',z:31,root:functio
 function xSheet(c){if(!c.xs){var e=c===PSC?$('psheet'):$('csheet');c.xs=new Snow({host:e,root:function(){return e},reg:function(){return{left:0,top:0,width:e.offsetWidth,height:e.offsetHeight}},dust:0,cov:.34})}return c.xs}
 function xSync(){[0,330].forEach(function(t){setTimeout(function(){if(xmOn()&&!xPage().mv){xPage().sync()}},t)})}
 /* another page or game: its own snow, a bit shaken by the move */
-function xTurn(){var k=xKey();if(k===XCUR){return}if(XSN[XCUR]){XSN[XCUR].gone=Date.now()}XCUR=k;for(var q in XSN){XSN[q].c.style.display=q===k&&xmOn()?'':'none'}var S=xPage();S.c.style.display=xmOn()?'':'none';S.mvs('transition','');S.mvs('transform','');S.mvs('opacity','');S.mv=false;if(S.gone&&S.W&&Date.now()-S.gone>3e3){S.fresh();var c0=S.cap;S.d=S.d.map(function(v,i){return Math.min(v,c0[i])})}S.sync();if(S.gone){S.grow(Math.min(1,(Date.now()-S.gone)/18e3+.35))}S.shake(.25);S.dirty=true}
+function xTurn(){var k=xKey(),was=XCUR;if(k===XCUR){return}if(was){XOPEN=false}if(XSN[XCUR]){XSN[XCUR].gone=Date.now()}XCUR=k;for(var q in XSN){XSN[q].c.style.display=q===k&&xmOn()?'':'none'}var S=xPage();S.c.style.display=xmOn()?'':'none';S.mvs('transition','');S.mvs('transform','');S.mvs('opacity','');S.mv=false;if(S.gone&&S.W&&Date.now()-S.gone>3e3){S.fresh();var c0=S.cap;S.d=S.d.map(function(v,i){return Math.min(v,c0[i])})}S.sync();if(S.gone){S.grow(Math.min(1,(Date.now()-S.gone)/18e3+.35))}if(was){S.shake(.25)}S.dirty=true}
 function xSlide(S,x){var l=S.lx||0,f=Math.abs(x-l);S.mv=true;S.lx=x;S.mvs('transition','none');S.mvs('transform','translateX('+x+'px)');XV=[Math.max(-420,Math.min(420,(x-l)*22)),0];S.shake(f/700,null,.5);XV=[0,0]}
 var XL=0,XG=0,XY=0,XCP=0;
 (function(){XFC=xCv('xair',21);XPAR=xCv('xair',78);var od=0;
@@ -246,7 +255,7 @@ function shkTell(){if(SET.xshk||!shkAsk()||!xmOn()){return}xq(function(){xmod('<
 if(ls('ct_xday')){setTimeout(shkTell,2300)}
 
 /* on or off, from the setting or the calendar */
-window.Xmas={motion:shkGet,haul:function(path,sec,r){if(xmOn()){xPage().haul(path,sec,r)}},apply:function(){var on=xmOn();if(on===XISON){return}XISON=on;document.querySelectorAll('.xsnow,.xair').forEach(function(c){c.style.display=on?'':'none'});XCUR='';pcDraw();if(on){xTurn();xSync();XSTART()}else{XP=[];XWH=null;fmCrown=''}}};
+window.Xmas={motion:shkGet,haul:function(path,sec,r){if(xmOn()){xPage().haul(path,sec,r)}},apply:function(){var on=xmOn();if(!XRDY||on===XISON){return}XISON=on;document.querySelectorAll('.xsnow,.xair').forEach(function(c){c.style.display=on?'':'none'});XCUR='';pcDraw();if(on){xTurn();xSync();XSTART()}else{XP=[];XWH=null;fmCrown=''}}};
 
 /* ---- crackers: a blackjack, or a number that comes up. Pays 25p to £1 (47.5p on average), about 2p a hand: under 75% of the house edge */
 var XJ=[['What does Santa become when he loses all his chips?','Saint Nickel-less.'],['What did the roulette ball get for Christmas?','Pocket money.'],['Why does Rudolph always bet on red?','He thinks he nose best.'],['Why was the turkey thrown out of the card room?','Fowl play.'],['How do snowmen pay at the table?','Cold, hard cash.'],['Why don\'t reindeer play blackjack?','Too many bucks at stake.'],['What do blackjack dealers send at Christmas?','Cards.'],['Why did the snowman stand on 12?','He was afraid of a meltdown.'],['What do you get if you cross a snowman with a card shark?','Frostbite.']],XJI=rnd(XJ.length),XCK=null;
@@ -264,7 +273,8 @@ function crackJoke(b){$('xans').textContent=XCK.j[1];document.querySelector('#xm
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b){return}var k=b.dataset.x;
   if(k==='pull'){crackPull()}else if(k==='joke'){crackJoke(b)}else if(k==='crack'){reward(XCK.v,'Cracker',b);xclose();xCount('crack')}});
-Xmas.apply();setTimeout(function(){fitMine();for(var k in XSN){XSN[k].w=0}xSync()},400);
+/* one heavy piece at a time, with room for the page to draw in between: the grain, the painter, then the snow itself */
+setTimeout(function(){xNoiseTex();setTimeout(function(){xGl(function(){setTimeout(function(){fitMine();XRDY=true;Xmas.apply();if(xmOn()){xBars()[0].sync()}setTimeout(function(){XOPEN=false;fitMine();xSync()},400)},0)})},0)},0);
 /* ---- Open the app on any day of the season, 1 December to 5 January, and the snowman, snow coins, the snow win effect and a badge are yours for good */
 function xDayGot(){return!!ls('ct_xday')}
 function xDay(force){var d=new Date();if(!force&&(xDayGot()||!xmOn())){return}
