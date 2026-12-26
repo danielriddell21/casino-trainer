@@ -32,6 +32,7 @@ async function phone(store = {}, [width, height] = [393, 737]) {
   await p.waitForTimeout(1200);
   const cdp = await ctx.newCDPSession(p);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+  const touch2 = (type, d) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: 196, y: 560 - d, id: 0}, {x: 196, y: 560 + d, id: 1}]});
   const drag = async (x, y, x2, y2, {steps = 10, wait = 650} = {}) => {
     await touch('touchStart', x, y);
     for (let i = 1; i <= steps; i++) { await touch('touchMove', x + (x2 - x) * i / steps, y + (y2 - y) * i / steps); await p.waitForTimeout(16); }
@@ -43,7 +44,7 @@ async function phone(store = {}, [width, height] = [393, 737]) {
   const at = () => p.evaluate(() => NAV.g + ' ' + NAV.v);
   const go = async (g, v) => { await p.evaluate(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(700); };
   const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
-  return {p, touch, drag, mid, tap, at, go, done, ev: (f, a) => p.evaluate(f, a)};
+  return {p, touch, touch2, drag, mid, tap, at, go, done, ev: (f, a) => p.evaluate(f, a)};
 }
 // deals until it is the player's turn
 async function deal({p, ev}) {
@@ -403,6 +404,35 @@ test('a pulled card stays under the finger all the way down and back', async () 
 });
 
 // iPhone slides the whole page, top bar and all, unless every drag that scrolls nothing is stopped
+test('two fingers never zoom, and no text box is small enough for iPhone to zoom in on', async () => {
+  const {p, touch2, tap, ev, go, done} = await phone({ct_v2: 1});
+  const pinch = async where => {
+    await touch2('touchStart', 20);
+    for (let d = 30; d <= 130; d += 10) { await touch2('touchMove', d); await p.waitForTimeout(16); }
+    await touch2('touchEnd');
+    await p.waitForTimeout(150);
+    assert.equal(await ev(() => visualViewport.scale), 1, where + ': it zoomed');
+  };
+  const big = async (sel, where) => assert.ok(await ev(s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), sel) >= 16, where + ': the text box is under 16px');
+  await ev(() => { SET.bots = ['', '', '', '']; seatSync(); });
+  await pinch('Play');
+  await tap('[data-k=seatadd]');
+  await pinch('a free seat');
+  await tap('[data-k=frjoin]');
+  await pinch('the code popup');
+  await big('#frc', 'the code popup');
+  await ev(() => xclose());
+  await ev(() => shOpen());
+  await pinch('Shop');
+  await ev(() => shShut());
+  for (const v of ['prac', 'hist']) { await go('bj', v); await pinch(v); }
+  await tap('#wal', 700);
+  await pinch('the player card');
+  await ev(() => { setFace(true); setAsk('paste'); });
+  await p.waitForTimeout(500);
+  await big('#pxt', 'moving progress');
+  await done();
+});
 test('a drag never slides the page, and a swipe down closes a sheet after scrolling it to the top', async () => {
   const {p, touch, drag, tap, ev, go, done} = await phone({ct_v2: 1});
   await ev(() => addEventListener('touchmove', e => { window.held = e.defaultPrevented; }));

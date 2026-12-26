@@ -119,7 +119,7 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 
-Nothing changes page or game while the wheel spins. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page. A drag up or down that scrolls nothing is stopped in one place (the `touchstart` and `touchmove` pair before `hangCard`), or iPhone bounces the page and the top bar with it: a new list that scrolls needs `overflow:auto` and `overscroll-behavior-y:contain`, and nothing else.
+Nothing changes page or game while the wheel spins. Two fingers never zoom, on any page or popup, and a text box needs a font of 16px or more, or iPhone zooms in when it is tapped. Anything that slides sideways sits in a clipped box (`.wrap`, `#hist`, `#hang`): a fixed element that leans past the screen edge lets iPhone drag the whole page. A drag up or down that scrolls nothing is stopped in one place (the `touchstart` and `touchmove` pair before `hangCard`), or iPhone bounces the page and the top bar with it: a new list that scrolls needs `overflow:auto` and `overscroll-behavior-y:contain`, and nothing else.
 
 ## In-game messages
 
