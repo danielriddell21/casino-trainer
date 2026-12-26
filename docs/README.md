@@ -7,6 +7,7 @@ One file per feature or decision. Keep each short: what it is, why, and where it
 | `ideas/` | Proposals not built yet. |
 | `implemented/` | Shipped features, with the version they arrived in. |
 | `declined/` | Things tried or proposed and then dropped, and why. |
-| `decisions/` | Standing rules and the reasons behind them. The rules themselves live in `AGENTS.md`. |
+| `decisions/` | Standing rules and the reasons behind them. The rules themselves live in `conventions/`. |
+| `conventions/` | How the app and its code work today, and the rules to keep. `AGENTS.md` says when to read each page. |
 
 When an idea ships, move its file to `implemented/` and add the version. When one is dropped, move it to `declined/` with the reason.

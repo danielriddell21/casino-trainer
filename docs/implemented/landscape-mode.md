@@ -9,7 +9,7 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 - Practice: the hub in two columns (suggested set and Learn, then Drill and Challenge); in a set, the slim bar above the table and answers on the right. Feedback pops up over the table.
 - Big screens scale the whole layout up (`lzoom()`: zoom up to 2x, from 1.15x), overlays included, so desktop looks like a larger phone layout rather than a small one in an empty room. Text never shrinks below portrait sizes.
 - Settings: on phones, the back of the player card has the section names in a column on the left and the list beside it. History has a side menu for Rounds and Over time, and its page is up to 680px wide (v2.0.1). On phones the two cards put their buttons beside the chart, and the player card uses two columns.
-- Desktop (from 1000x600): the Shop opens as a centred card, 780px wide, over the dimmed table; tapping outside closes it. Phones keep the full page.
+- The Shop is a full page in two columns, window left and shelves right, 1,100px wide at most on desktop.
 - Reading pages (History, the two cards, Shop, popups) scale to at most 1.35x so text isn't blown up; Play and Practice scale up to 2x.
 - The "Turn your phone upright" overlay and the portrait orientation lock are gone; the manifest allows any orientation.
 - The strategy card and the player card hang on the right at about portrait width (440px at most),
