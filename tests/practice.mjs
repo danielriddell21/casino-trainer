@@ -106,6 +106,18 @@ test('a wrong answer becomes a mistake to fix, and fixing it clears it', {timeou
   }
 }));
 
+test('Fix mistakes at roulette always opens on a missed question', {timeout: 60000}, () => app(async ({ev, game}) => {
+  await game('rl');
+  const [keys, bad] = await ev(() => {
+    const all = new Set(), bad = new Set();
+    for (const m of ['pay', 'odds', 'croup', 'call']) for (let i = 0; i < 1000; i++) { qMake(m); all.add(Q.key); }
+    begin('rl', 'weak');
+    for (const k of all) { RQW = {[k]: [1, 1, 0]}; for (let i = 0; i < 20; i++) { Q = null; newQ(); if (Q.key !== k) bad.add(k); } }
+    return [all.size, [...bad]];
+  });
+  assert.ok(keys > 20); assert.deepEqual(bad, []);
+}));
+
 test('units pass at 9 out of 10 in both games, and placement still works', {timeout: 60000}, () => app(async ({p, ev, tap, onHub, game, set, next}) => {
   for (const g of ['bj', 'rl']) {
     await game(g);

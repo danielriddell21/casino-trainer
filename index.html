@@ -1116,7 +1116,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.2.1',BUILD=1;
+var APPV='2.2.1',BUILD=2;
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put(c2Mine());return b}
@@ -3132,8 +3132,10 @@ function qSpin(){
 function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':qShort(Q.html.replace(/<[^<>]+>/g,''));Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
 function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
 function qMake(m){if(m==='mix'){m=qMix()}Q=m==='croup'?croupQ():m==='call'?callQ():m==='odds'?qOdds():qSpin();if(!Q.key){qKeySet(m)}}
+/* the drill a saved question comes from, so a mistake is looked for in the right place */
+function qCat(k){if(k==='Spin results'){return'pay'}if(k==='Picture bets'||k==='Check the croupier'){return'croup'}return/ stake$|^Neighbours$|^Sectors$/.test(k)?'call':'odds'}
 function newQ(){PTPEND=false;ptReset();var last=Q&&Q.key,m=WARM?'pay':UNIT&&UNIT.g==='rl'?RUNITS[UNIT.u].m:drillMode('rl');
-  if(m==='weak'){var wk=mistakes('rl').filter(function(k){return k!==last}),t=0;do{qMake('mix')}while(wk.length&&wk.indexOf(Q.key)<0&&++t<300)}else{qMake(m)}
+  if(m==='weak'){var wk=mistakes('rl').filter(function(k){return k!==last}),t=0;do{qMake(wk.length?qCat(wk[rnd(wk.length)]):'mix')}while(wk.length&&wk.indexOf(Q.key)<0&&++t<300)}else{qMake(m)}
   $('qcard').innerHTML=Q.html;renderCoins();$('qcard').classList.toggle('golden',GOLD);
   qkSet('');if(Q.kp){$('qopts').innerHTML=kpHTML()}else{$('qopts').innerHTML=Q.opts.map(function(o){return'<button class="btn" data-k="qa" data-v="'+o+'">'+o+'</button>'}).join('')}
   $('qfb').className='fb';$('qfb').textContent='Pick an answer.';$('qnx').hidden=true;fbOn('qfbw',false);Q.done=false;
