@@ -1,15 +1,20 @@
-/* Play with friends: the normal blackjack table, with friends in the bots' seats. Fetched only while the Experimental switch in Settings is on.
-   The table server (workers/tables/) runs every hand. This file turns what it says into G, the state the Play table draws, and sends taps back.
+/* Play with friends: the normal blackjack and roulette tables, with friends in the bots' seats.
+   The table server (workers/tables/) runs every hand and spin. This file turns what it says into G, or RB and RBB, the state the Play tables draw, and sends taps back.
    Your pot stays on this phone: it moves by what the server's copy of it moved (S.b), so chips won in Practice are never lost, and closing the app never undoes a hand.
    S, kept in ct_fr while you have a seat: c code, n your number there, b the server's copy of your pot when last seen, p that pot before this hand, f the last round counted */
 (function(){
 'use strict';
 const SRV=window.FRSRV||'wss://casino-trainer-tables.cloudflare-vu79m.workers.dev/t/',TABLE={decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true};
 const BACK=[400,1000,2000,4000,8000];
-let S=ls('ct_fr')||null,on=false,ws=null,up=false,V=null,due=0,Q=[],busy=false,tries=0,asked='',rd=0,cards={},bye=false,first=true,pong=0,retry=0,say='';
+let S=ls('ct_fr')||null,on=false,ws=null,up=false,V=null,due=0,Q=[],busy=false,tries=0,asked='',rd=0,cards={},bye=false,first=true,pong=0,retry=0,say='',zero=true,sent='{}',polled='',took=false;
 
 const mine=v=>v.players.find(p=>p.n===v.me);
 const sum=b=>Object.values(b).reduce((m,a)=>m+a,0);
+const GAME={bj:'blackjack',rl:'roulette'};
+const wheel=()=>V.game==='rl';
+// somebody who has walked away gets their chips back instead of losing round after round
+let touched=performance.now();const idle=()=>document.hidden||performance.now()-touched>window.Friends.away;
+document.addEventListener('pointerdown',()=>{touched=performance.now()},true);
 const keep=()=>ls('ct_fr',S);
 const toast=t=>evToast('🎩 '+t);
 const myBets=()=>Object.fromEntries([['main',G.bet],['pp',SIDE.pp],['top',SIDE.top],['t3',SIDE.t3]].filter(x=>x[1]>0));
@@ -28,7 +33,7 @@ function dial(){
     pong=0;if(e.data==='pong'){return}
     const m=JSON.parse(e.data);if(m.no){refused(m.no);return}
     if(!up){up=true;tries=0;clearTimeout(retry)}
-    due=performance.now()+m.left;Q.push(m);run()};
+    m.at=performance.now();due=m.at+m.left;Q.push(m);run()};
   w.onclose=e=>{closed(e.code,e.reason)};
 }
 function lost(){
@@ -46,7 +51,8 @@ function closed(code,why){
   lost();
 }
 function refused(why){
-  if(why==='not enough chips'){toast('The table only knows the '+gbp(S.b)+' you sat down with. Leave and join again to bring more');if(on){G.phase='bet';render()}}
+  if(why==='not enough chips'){toast('The table only knows the '+gbp(S.b)+' you sat down with. Leave and join again to bring more');if(on&&wheel()){chips(mine(V).bets);renderR()}else if(on){G.phase='bet';render()}}
+  else if(why==='they just said no'){toast('They just said no. Give it a moment')}
   // a move the table didn't take: ask for it again
   else if(V&&V.phase==='act'&&asked){asked='';Q.push(V);run()}
   else if(why==='not at this table'||why==='join first'){dial()}
@@ -60,7 +66,7 @@ document.addEventListener('visibilitychange',check);window.addEventListener('onl
 function join(c){S={c:c,n:0,b:0,p:0,f:0};bye=false;tries=0;dial()}
 function host(){
   const slow=setTimeout(()=>{toast('Opening a table…')},700);$('seatpop').hidden=true;
-  fetch(SRV.replace(/^ws/,'http')+'new',{method:'POST'}).then(r=>{clearTimeout(slow);if(!r.ok){throw new Error('no table')}return r.json()}).then(r=>{join(r.code);say='host'}).catch(()=>{clearTimeout(slow);toast("Couldn't open a table. Check your connection and try again")});
+  fetch(SRV.replace(/^ws/,'http')+'new',{method:'POST'}).then(r=>{clearTimeout(slow);if(r.status===429){throw new Error('That is a lot of tables. Try again in a minute')}if(!r.ok){throw new Error('')}return r.json()},()=>{throw new Error('')}).then(r=>{join(r.code);say='host'}).catch(e=>{clearTimeout(slow);toast(e.message||"Couldn't open a table. Check your connection and try again")});
 }
 function askCode(bad){
   const n=me().name;$('seatpop').hidden=true;
@@ -69,14 +75,15 @@ function askCode(bad){
 }
 function go(){const c=$('frc').value.toUpperCase().trim();if(!/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/.test(c)){const b=document.querySelector('.frbad');b.textContent="That code doesn't look right.";b.hidden=false;return}xclose();join(c)}
 // nothing of yours is on the table between hands, so you can only leave then
-function inHand(){return on&&V.phase==='act'&&mine(V).hands.length>0}
-function leave(){$('seatpop').hidden=true;if(!S){return}if(inHand()){bye=true;toast('You leave after this hand');return}if(up){ws.send('{"k":"leave"}')}gone('You left the table')}
+function inHand(){return on&&(V.phase==='act'&&mine(V).hands.length>0||V.phase==='spin'&&sum(mine(V).bets)>0&&S.f!==V.round)}
+const round=()=>wheel()?'spin':'hand';
+function leave(){$('seatpop').hidden=true;if(!S){return}if(inHand()){bye=true;toast('You leave after this '+round());return}if(up){ws.send('{"k":"leave"}')}gone('You left the table')}
 // the seat is gone, so a hand left unfinished can't be paid: its bet comes back
-function refund(){if(S&&S.p>S.b){const back=S.p-S.b;WALLET+=back;saveW();toast(gbp(back)+' from your unfinished hand came back')}}
+function refund(){if(S&&S.p>S.b){const back=S.p-S.b;WALLET+=back;saveW();toast(gbp(back)+' from your unfinished bet came back')}}
 function gone(why){if(!on&&S&&!S.n&&why.includes('table')&&!why.startsWith('You')){S=null;ls('ct_fr',0);stop('');askCode(why+'.');return}refund();S=null;ls('ct_fr',0);stop(why)}
 function stop(why){
-  const was=on;hang();S=null;on=false;V=null;Q=[];asked='';bye=false;cards={};PEND=null;
-  if(was){RULES=Object.assign({},TABLE,ls('ct_r')||{});G.out=false;bjKeep();rulesChanged();syncUI();shopApply();render()}
+  const was=on;hang();S=null;on=false;V=null;Q=[];asked='';bye=false;cards={};PEND=null;ballot();
+  if(was){SET.partage=zero;c2Put(c2Mine());RSPIN=false;rbSync(true);renderR();RULES=Object.assign({},TABLE,ls('ct_r')||{});G.out=false;bjKeep();rulesChanged();syncUI();shopApply();render()}
   clock();if(why){toast(why)}
 }
 
@@ -85,7 +92,7 @@ async function run(){
   if(busy){return}busy=true;
   while(Q.length){
     // a hand against the bots is finished first
-    while(!on&&S&&!seatOpen()){await new Promise(r=>{setTimeout(r,300)})}
+    while(!on&&S&&(!seatOpen()||RSPIN)){await new Promise(r=>{setTimeout(r,300)})}
     const v=Q.shift();if(!S||!v){break}
     if(Q.length>3||document.hidden){SKIP=true}
     try{await play(v)}catch(e){console.error(e)}
@@ -93,34 +100,100 @@ async function run(){
   busy=false;
 }
 function sit(){
-  on=true;SIDE.ga=0;BEHIND={};BEHSIDE={};BSTK=[];RULES=Object.assign({},TABLE);rulesChanged();syncUI();sessionStorage.removeItem('fr_re');
-  if(!S.n&&(NAV.g!=='bj'||NAV.v!=='play')){NAV.g='bj';NAV.v='play';show()}
+  on=true;SIDE.ga=0;BEHIND={};BEHSIDE={};BSTK=[];RULES=Object.assign({},TABLE);zero=SET.partage;SET.partage=true;rulesChanged();syncUI();sessionStorage.removeItem('fr_re');
+  if(!S.n){NAV.v='play'}
   if(say==='host'){say='';sheet()}else if(!S.n){toast('You joined table '+S.c)}
 }
 async function play(v){
   const m=mine(v),fresh=first,old=V;if(!m){return}
-  first=false;V=v;if(!on){sit()}look();
+  first=false;V=v;const moved=!on||!old||old.game!==v.game;if(!on){sit()}look();if(moved){move(old)}
+  if(old&&old.vote&&!old.vote.soon&&!v.vote&&!moved){toast((old.host===v.me&&!took?'Not enough said yes. ':'')+'Staying on '+GAME[v.game])}
+  if(!v.vote){took=false}ballot();
   if(S.n!==m.n){refund();S.n=m.n;S.b=S.p=m.pot;S.f=0}
   if(fresh){asked=''}
-  if(v.phase==='bet'){betting(m,fresh)}
+  if(wheel()){await spin(v,m,fresh,old)}
+  else if(v.phase==='bet'){betting(m,fresh,old)}
   else if(v.phase==='act'||v.phase==='pay'){await hand(v,m,fresh,old)}
   clock();
   if(bye&&!inHand()){leave()}
 }
 // the pot on this phone moves by what the server's copy moved
-function pot(m){const d=m.pot-S.b;S.b=m.pot;if(V.phase!=='act'){S.p=m.pot}if(d){WALLET=Math.max(0,WALLET+d);saveW()}keep()}
-function betting(m,fresh){
+function pot(m){const d=m.pot-S.b;S.b=m.pot;if(V.phase!=='act'&&V.phase!=='spin'){S.p=m.pot}if(d){WALLET=Math.max(0,WALLET+d);saveW()}keep()}
+// the table has changed game, or you have just sat down: its page, with a clean layout
+function move(old){
+  G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0,ga:0});G.phase='bet';G.out=false;G.coach=null;PEND=null;asked='';RB={};RCALL={};RSTK=[];sent='{}';tipClose();
+  if(wheel()){RHIST=V.spins.slice()}
+  seats();if(NAV.v==='play'){show()}
+  if(old&&old.game!==V.game){toast('The table moved to '+GAME[V.game])}
+}
+
+// ---------- roulette: everyone's chips on one layout, and one wheel. Your own chips go to the server as you put them down
+function chips(b){if(JSON.stringify(b)!==JSON.stringify(RB)){RB={...b};RCALL={};RSTK=Object.keys(RB).map(k=>[k,RB[k]])}sent=JSON.stringify(RB)}
+function shut(){return on&&wheel()&&(!up||V.phase!=='bet'||mine(V).ready)}
+function theirs(){RBB={};RBNEW=false;V.players.filter(p=>p.n!==V.me).forEach(p=>{RBB[p.at]={t:p.bot,b:{...p.bets}}})}
+async function spin(v,m,fresh,old){
+  if(fresh){chips(m.bets)}
+  // a new round starts with nothing down at the server, so chips that stayed on are sent again
+  if(v.phase==='bet'){if(!old||old.phase!=='bet'){sent=JSON.stringify(m.bets);if(idle()){RB={};RCALL={};RSTK=[]}}pot(m);theirs();c2Put(c2Mine());renderR();return}
+  if(S.f===v.round){if(v.phase==='pay'){pot(m);renderR()}return}
+  // the server's word on what was down when the wheel started
+  chips(m.bets);if(!old||old.phase==='bet'||fresh){theirs()}
+  if(v.phase==='spin'){pot(m)}
+  const tot=sum(m.bets),ws=tot?rWarn(RB,tot):[],stk=RSTK.map(e=>e.g?{g:e.g.slice(),cb:e.cb,tot:e.tot}:e.slice());
+  RBOK=false;tipClose();rmsgHide();RSPIN=true;if(tot){coolTick(tot);favNext();RLAST={...RB};RLASTCALL={...RCALL}}renderR();
+  // a phone that comes back late sees the number, not the spin
+  await wheelGo(v.n,false,v.phase==='pay'||document.hidden||v.at+v.left-performance.now()<3000);
+  if(!on){RSPIN=false;renderR();return}
+  // rlBook pays the bets now. The server does it a moment later, so its copy of the pot is moved on here
+  const ret=retFor(m.bets,v.n,true),end=v.phase==='spin'?m.pot+ret:m.pot;
+  RHIST=v.spins.slice(v.phase==='pay'?1:0);WALLET+=end-S.b-ret;S.b=S.p=end;S.f=v.round;rlLand(v.n,tot,ws,stk);WALLET=Math.max(0,WALLET);saveW();keep();setTimeout(badgeCheck,1200);
+}
+// renderR calls this each time the layout is drawn: the main button, and any change to your chips goes out
+function board(b,broke){
+  const no=!up?'Reconnecting…':{bet:'Waiting…',spin:'Spinning…',pay:'Next spin soon'}[V.phase];
+  if(shut()||RSPIN){b.textContent=no;b.disabled=true;b.classList.remove('pri');b.dataset.k='rspin';return}
+  const j=JSON.stringify(RB);
+  if(!broke&&j!==sent&&!document.hidden&&send({k:'bet',b:RB})){sent=j}
+}
+function rready(){if(shut()||RSPIN||!rOk()){return}RBOK=false;tipClose();if(send({k:'ready'})){mine(V).ready=true;renderR()}}
+
+// ---------- changing game: the host asks, and more than half have to say yes
+// true: the table deals with it, so the page stays where it is
+function game(g){
+  if(NAV.v!=='play'){return false}
+  if(g===V.game){return true}
+  if(V.host!==V.me){xmod('<div class="xh">Leave your table?</div><p>Only the host can move the table to '+GAME[g]+'. To play it now, leave first.</p><div class="row2"><button class="btn" data-k="xclose">Stay</button><button class="btn pri" data-k="frout" data-v="'+g+'">Leave table</button></div>');return true}
+  if(V.vote){return true}
+  if(send({k:'game',v:g})&&V.phase!=='bet'){toast(V.players.some(p=>!p.bot&&p.n!==V.me)?'Your friends are asked after this '+round():'You change game after this '+round())}
+  return true;
+}
+// the popup follows the vote. Another popup that is open is left alone until it closes
+function ballot(){
+  const t=on&&V&&V.vote,x=$('xmod'),mineOpen=!x.hidden&&!!x.querySelector('.frvote');
+  if(!t||t.soon||(t.said&&V.host!==V.me)||took){polled='';if(mineOpen){xclose()}return}
+  if(!mineOpen){if(!x.hidden){return}polled=''}
+  const boss=V.host===V.me,k=[t.v,t.yes,t.all].join();
+  if(k!==polled){polled=k;
+    xmod('<div class="xh">'+(boss?'Asking your friends':'Change to '+GAME[t.v]+'?')+'</div><p>'+(boss?'More than half have to say yes to '+GAME[t.v]+'.':'The host wants to change game. Chips you have down come back.')+'</p><div class="frvote"><b>'+t.yes+' of '+t.all+' said yes</b><i></i></div>'+
+      (boss?'<button class="btn" data-k="frstay" style="width:100%">Cancel</button>':'<div class="row2"><button class="btn" data-k="frno">No, stay</button><button class="btn pri" data-k="fryes">Yes, change</button></div>'))}
+  x.querySelector('.frvote i').textContent=Math.max(0,Math.ceil((V.at+t.left-performance.now())/1000))+'s';
+}
+function answer(yes){const t=V&&V.vote;if(t&&send({k:'vote',g:t.v,v:yes})){t.said=true;if(yes&&t.all-t.yes>1){toast('You said yes. Waiting for the others')}ballot()}}
+
+function betting(m,fresh,old){
   pot(m);PEND=null;asked='';
   if(fresh&&sum(m.bets)){G.bet=m.bets.main||0;['pp','top','t3'].forEach(k=>{SIDE[k]=m.bets[k]||0})}
   if(G.dealer.length||!['bet','busy'].includes(G.phase)){bjKeep()}
   G.out=false;G.phase=m.ready?'busy':'bet';CM='bet';seats();render();
+  // chips left down from the last hand play again, as in roulette
+  if(old&&old.phase!=='bet'&&!fresh&&tbT()){if(idle()){G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0});render()}else if(canDeal()){send({k:'bet',b:myBets()})}}
 }
 // Left to right the others sit in the order they play: the host first, then the seats
 function order(v){const m=mine(v),s=m.at<0?SEATS:[-1].concat(SEATS.filter(a=>a!==m.at));return at=>at===m.at?null:SEATS[s.indexOf(at)]}
 function tag(p){
   if(p.bot){return BOTT[p.bot]}if(!p.on){return'Away'}
   const b=sum(p.bets),bet=V.phase==='bet';
-  if(b&&(bet||p.hands.length)){return gbp(b)+(bet&&p.ready?' · Ready':'')}
+  if(b&&(bet||wheel()||p.hands.length)){return gbp(b)+(bet&&p.ready?' · Ready':'')}
   return bet&&!p.ready?'Betting':'Sitting out'}
 function chairs(v){const at=order(v),L=v.players.map(p=>{const me=p.n===v.me;return{p:p,you:me,name:me?'You':p.name,at:at(p.at),type:p.bot||'pro',tag:tag(p),ins:0,sit:!p.hands.length,hands:[{cards:[],bet:me?G.bet:p.bets.main||0}]}});return L.sort((a,b)=>Number(b.you)-Number(a.you))}
 function seats(){G.seats=chairs(V);G.seats.forEach(s=>{s.sit=false});G.dealer=[];G.hole=null;G.active=null;cards={}}
@@ -203,22 +276,29 @@ function main(){
 }
 function clock(){
   let b=$('frbar');if(!on){if(b){b.remove()}return}
-  if(!b){b=document.createElement('button');b.id='frbar';b.dataset.k='frsheet';$('tbl').appendChild(b)}
-  const s=Math.ceil((due-performance.now())/1000),run=up&&s>0&&s<60&&(V.phase==='bet'||V.phase==='act'),me=V.phase==='act'?V.turn.n===V.me:G.phase==='bet';
+  ballot();
+  if(!b){b=document.createElement('button');b.id='frbar';b.dataset.k='frsheet'}
+  if(wheel()){const a=$('rres');if(b.previousElementSibling!==a){a.after(b)}}else if(b.parentNode!==$('tbl')){$('tbl').appendChild(b)}
+  const s=Math.ceil((due-performance.now())/1000),run=up&&s>0&&s<60&&(V.phase==='bet'||V.phase==='act'),me=V.phase==='act'?V.turn.n===V.me:wheel()?!shut():G.phase==='bet';
   const h='<b>'+S.c+'</b>'+(run?'<i'+(me&&s<6?' class="low"':'')+'>'+s+'</i>':'');if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label','Table '+S.c)}
 }
 setInterval(()=>{if(on){clock()}},250);
 function rows(){return'<div class="hd" style="margin-top:14px">Or a friend</div><div class="grp seatwho"><button class="srw" data-k="frhost">'+setLab('Host a table','You get a code to share')+'<span class="val">+</span></button><button class="srw" data-k="frjoin">'+setLab('Join with a code',"Sit at a friend's table")+'<span class="val">+</span></button></div>'}
+// roulette has no seats to look at, so the sheet says who is here and which colour is theirs
+function who(){
+  const C=colours(),boss=V.host===V.me&&V.phase==='bet',row=(p,t)=>'<span class="frwho"><i class="rbd" style="'+c2Look(C[p.n])+'"></i>'+setLab(p.n===V.me?'You':p.name,p.bot?BOTT[p.bot]:p.n===V.host?'Host':'')+'</span><span class="val">'+t+'</span>';
+  return'<div class="grp seatwho" style="margin-top:14px">'+V.players.slice().sort((a,b)=>Number(b.n===V.me)-Number(a.n===V.me)).map(p=>p.bot&&boss?'<button class="srw" data-k="seatadd" data-v="'+p.at+'">'+row(p,'Change')+'</button>':'<div class="srw">'+row(p,tag(p))+'</div>').join('')+
+    (boss&&V.players.length<5?'<button class="srw" data-k="seatadd" data-v="'+SEATS.find(i=>!V.players.some(p=>p.at===i))+'">'+setLab('Add a bot','')+'<span class="val">+</span></button>':'')+'</div>'}
 // at: the seat that was tapped, when the host can change who sits there
 function sheet(at){
-  const boss=V.host===V.me&&V.phase==='bet'&&at!==undefined,p=boss?V.players.find(x=>x.at===at):null;let h='';
+  const boss=V.host===V.me&&V.phase==='bet'&&at!==undefined,p=boss?V.players.find(x=>x.at===at):null;let h=wheel()&&!boss?who():'';
   if(boss&&!p){h='<div class="hd" style="margin-top:14px">Or add a bot</div><div class="grp seatwho">'+Object.keys(BOTT).map(t=>'<button class="srw" data-k="frbot" data-v="'+at+'|'+t+'">'+setLab(BOTT[t],BOTD[t])+'<span class="val">+</span></button>').join('')+'</div>'}
   if(p&&p.bot){h='<div class="grp seatwho" style="margin-top:14px"><button class="srw" data-k="frbot" data-v="'+at+'|">'+setLab(p.name,BOTT[p.bot])+'<span class="val">Remove</span></button></div>'}
-  $('seatpop').querySelector('.spc').innerHTML='<div class="hd">Your table</div><div class="note" style="margin:0">Friends tap a + seat, then Join with a code</div><div class="frcode">'+S.c+'</div><div class="row2"><button class="btn" data-k="frleave">'+(inHand()?'Leave after this hand':'Leave table')+'</button><button class="btn pri" data-k="frshare">Share code</button></div>'+h+'<button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Close</button>';
+  $('seatpop').querySelector('.spc').innerHTML='<div class="hd">Your table</div><div class="note" style="margin:0">At blackjack, friends tap a + seat, then Join with a code</div><div class="frcode">'+S.c+'</div><div class="row2"><button class="btn" data-k="frleave">'+(inHand()?'Leave after this '+round():'Leave table')+'</button><button class="btn pri" data-k="frshare">Share code</button></div>'+h+'<button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Close</button>';
   $('seatpop').hidden=false;
 }
 function share(){
-  const t='Join my table in Casino Trainer. In Play, tap a + seat, then Join with a code: '+S.c;
+  const t='Join my table in Casino Trainer. At the blackjack table, tap a + seat, then Join with a code: '+S.c;
   if(navigator.share){navigator.share({text:t}).catch(()=>{/* closed without sharing */});return}
   navigator.clipboard.writeText(S.c).then(()=>{toast('Code copied')},()=>{toast('Your code is '+S.c)});
 }
@@ -226,22 +306,27 @@ function ready(){const b=myBets();G.coach=null;if(tbT()&&!canDeal()){return}if(s
 // taps this table answers itself. true: done, the app does nothing more
 const TAPS={
   frhost:host,frjoin(){askCode()},frgo:go,frleave:leave,frshare:share,frsheet(){sheet()},
+  fryes(){answer(true)},frno(){answer(false)},frstay(){took=send({k:'stay'});ballot()},
+  frout(v){xclose();const later=inHand();leave();if(!later){gameGo(v)}},
   frbot(v){const b=V.bots.slice();b[+v[0]]=v.slice(2);$('seatpop').hidden=true;send({k:'bots',v:b})},
 };
 const AT={
   deal(){if(G.phase==='bet'&&!bjBig()){ready()}},bbigok:ready,again(){/* the next hand comes by itself */},
   bchip(v){CHIPB=+v;render()},seatadd(v){sheet(+v)},
   seatv(v){const s=G.seats.find(x=>x.name===v);if(s){sheet(s.p.at)}},
-  rspin(){toast('Leave your table first')},
+  rspin:rready,rbigok(){RBOK=true;rready()},
 };
+// everyone's £2 colour: the host's wish first, then in the order people joined; bots take what is left
+function colours(){const L=V.players.filter(p=>!p.bot).sort((a,b)=>Number(b.n===V.host)-Number(a.n===V.host)||a.n-b.n).concat(V.players.filter(p=>p.bot)),C=c2Deal(L.map(p=>p.c2),'');return Object.fromEntries(L.map((p,i)=>[p.n,C[i]]))}
+function others(){const C=colours();return V.players.filter(p=>p.n!==V.me).map(p=>({you:false,type:p.bot||'pro',name:p.name,at:p.at,c2:C[p.n]}))}
 function tap(k,v){
   if(TAPS[k]){TAPS[k](v);return true}
   if(!on){return false}
   if(AT[k]){AT[k](v);return true}
-  if(['spot','bundo','clr','blow'].includes(k)){if(G.phase!=='bet'){return true}setTimeout(()=>{if(on&&G.phase==='bet'){send({k:'bet',b:myBets()})}},0)}
+  if(!wheel()&&['spot','bundo','clr','blow'].includes(k)){if(G.phase!=='bet'){return true}setTimeout(()=>{if(on&&G.phase==='bet'){send({k:'bet',b:myBets()})}},0)}
   return false;
 }
-document.head.insertAdjacentHTML('beforeend','<style>#frbar{position:absolute;top:8px;left:8px;z-index:3;display:flex;gap:7px;align-items:center;height:30px;padding:0 10px;border:1px solid rgba(224,191,99,.55);border-radius:15px;background:rgba(0,0,0,.35);color:var(--gold);font:800 12px/1 inherit;font-family:inherit;letter-spacing:.06em}#frbar i{font-style:normal;color:var(--ink);min-width:15px;text-align:right;font-variant-numeric:tabular-nums}#frbar i.low{color:var(--red)}.frcode{margin:12px 0;text-align:center;font-size:38px;font-weight:900;letter-spacing:.2em;text-indent:.2em;color:var(--gold);user-select:text;-webkit-user-select:text}.frc{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);font:800 26px/1.2 inherit;font-family:inherit;text-align:center;letter-spacing:.25em;text-transform:uppercase}</style>');
-window.Friends={get on(){return on},tap:tap,main:main,rows:rows,seats:seats,look:look,quit(){if(S){leave()}}};
+document.head.insertAdjacentHTML('beforeend','<style>#frbar{position:absolute;top:8px;left:8px;z-index:3;display:flex;flex:none;gap:7px;align-items:center;height:30px;padding:0 10px;border:1px solid rgba(224,191,99,.55);border-radius:15px;background:rgba(0,0,0,.35);color:var(--gold);font:800 12px/1 inherit;font-family:inherit;letter-spacing:.06em}#s_rp #frbar{position:static}.frwho{flex:1;display:flex;align-items:center;gap:10px;min-width:0}#seatpop .frwho+.val{font-size:13.5px}#seatpop .seatwho .srw+.srw{border-top:1px solid var(--line)}.frwho .rbd{flex:none;width:18px;height:18px}.frvote{display:flex;justify-content:space-between;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.3)}.frvote i{font-style:normal;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}#frbar i{font-style:normal;color:var(--ink);min-width:15px;text-align:right;font-variant-numeric:tabular-nums}#frbar i.low{color:var(--red)}.frcode{margin:12px 0;text-align:center;font-size:38px;font-weight:900;letter-spacing:.2em;text-indent:.2em;color:var(--gold);user-select:text;-webkit-user-select:text}.frc{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);font:800 26px/1.2 inherit;font-family:inherit;text-align:center;letter-spacing:.25em;text-transform:uppercase}</style>');
+window.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,rows:rows,seats:seats,look:look,quit(){if(S){leave()}}};
 if(S){dial()}
 })();

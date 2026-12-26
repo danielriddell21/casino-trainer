@@ -1,14 +1,26 @@
 # Play with friends
 
-Shipped: v2.1.7, as an experiment. Settings → Feel → Play with friends, off by default. Turning it on asks "Are you sure?" first, as Dan wanted; turning it off doesn't. It stands in for a test site.
+Shipped: blackjack in v2.1.7, as an experiment behind a switch. Roulette, the vote to change game and on for everyone in v2.2.0; the switch is gone.
 
-It is Play mode with friends in the seats bots fill, and nothing more. Blackjack only for now.
+It is Play mode with friends in the seats bots fill, and nothing more.
 
-- With the switch on, a + seat also offers Host a table (you get a 5-letter code to share) and Join with a code. The code and the turn clock sit in the corner of the felt; tapping them opens the table's sheet: share, leave.
+- At blackjack, a + seat also offers Host a table (you get a 5-letter code to share) and Join with a code. The code and the clock sit in the corner of the felt, or beside the last number at roulette; tapping them opens the table's sheet: share, leave and, at roulette, who is here and which colour is theirs.
 - The host sits first, then the seats from left to right. Everyone sees the host's card backs, table colour and pattern. The host adds and removes the bots.
 - It is the normal Play table: the coach, the mistake check, stats and History all count. Off at a shared table, so nobody is kept waiting: pauses to explain bots, betting behind, tipping, random events and the "Rough run" popup.
 - The table uses the default rules, whatever your own are. Yours come back when you leave.
-- Bets left on the table ride only once you tap Deal, so someone who has walked away sits out instead of losing hand after hand.
+- A shared table runs by itself: 25 seconds to bet, then the cards are dealt or the wheel spins, sooner if everyone is ready. No chips down means sitting that one out. Without a shared table nothing starts by itself, with bots or without.
+- Bets left on the table play again. Somebody who hasn't touched the screen for 90 seconds gets them back instead, so nobody who has walked away loses round after round.
+
+## Changing game
+
+- Only the host can move the table. Tapping the other game in Play asks everyone; more than half have to say yes. The host counts as a yes; bots and people who are away don't count. No answer in 15 seconds is a no.
+- The host can cancel while it is open. After a no they can ask again 20 seconds later.
+- It happens between rounds: asked in a hand or a spin, the vote opens when that is over. Nothing is dealt while people decide, and chips that are down come back.
+- A guest who taps the other game is asked if they want to leave the table. In Practice and History the game switch stays free.
+
+## Roulette
+
+Everyone bets on one layout and watches one wheel. Your own chips look as always; everyone else's are small, in their £2 colour. Zero gives half back, whatever your own setting is. Tap to drop the ball is off, as nobody can hold up the wheel.
 
 ## Dropping off
 

@@ -184,4 +184,4 @@ const BOTN = { pro: ['Priya', 'Marcus', 'Lena', 'Omar'], avg: ['Dave', 'Sophie',
 const NAMES = ['Ace', 'Blaze', 'Dice', 'Duke', 'Flash', 'Lucky', 'Maverick', 'Nova', 'Queenie', 'Rocket', 'Shades', 'Velvet'];
 
 // PROTO is the version of the messages between a phone and a table. Change it when an older app could no longer follow
-globalThis.Rules = { PROTO: 1, RK, SU, rv, info, isPair, natural, shoeOf, Engine, bestAct, legalMoves, botPlay, dealerStops, outcome, sideRes, EVEN, PAY, covers, betBack, retFor, botSpin, SEATS, BOTN, NAMES };
+globalThis.Rules = { PROTO: 2, RK, SU, rv, info, isPair, natural, shoeOf, Engine, bestAct, legalMoves, botPlay, dealerStops, outcome, sideRes, EVEN, PAY, covers, betBack, retFor, botSpin, SEATS, BOTN, NAMES };

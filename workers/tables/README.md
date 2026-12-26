@@ -11,8 +11,8 @@ Runs a table that several people play at: Play mode with friends in the seats bo
 - The host is always first, then the four seats from left to right (`SEATS`: 3, 1, 2, 4). A friend takes an empty seat, then a bot's; the bot comes back when they leave. If the host leaves, whoever has been there longest becomes host.
 - Everyone sees the host's card backs, table colour and felt design (`look`). Everything else someone wears stays their own.
 - Each player sends the £2 colour they would like (`c2`). Phones share the colours out with `c2Deal`: the host first, then by `n`, then bots.
-- The same seats, bots included, stay when the host changes to roulette, and bots bet there as in the app.
-- 25 seconds to bet, 20 seconds a turn. If a phone drops off, the table waits 10 seconds for it to come back, then plays on; after that its turns take 4 seconds. A dropped phone keeps its seat for 3 minutes. Alone with bots there is no hurry.
+- The host can ask for the other game. It changes between rounds if more than half of the people there say yes, the host included, within 15 seconds; no answer is a no, and the host can take it back. The same seats, bots included, stay, and bots bet as in the app.
+- 25 seconds to bet at both games (`TIME.bet`), then the cards or the wheel start by themselves; the wheel spins even if nobody bet, while somebody is there. 20 seconds a turn. If a phone drops off, the table waits 10 seconds for it to come back, then plays on; after that its turns take 4 seconds. A dropped phone keeps its seat for 3 minutes. Alone with bots there is no hurry on a turn.
 - The default table rules, whatever each player's own settings say. Side bets are in; Aces and betting behind are not yet.
 - Each phone keeps its own pot. The table only checks bets against what the phone says it has.
 
@@ -22,9 +22,13 @@ Runs a table that several people play at: Play mode with friends in the seats bo
 
 `{k: 'join', proto, id, name, pot, c2, look, bots}`: `id` and `name` from `ct_me`, `bots` only from the player who made the table.
 
-Then `bet` (`b`: all their bets, such as `{main: 10, pp: 5}`), `ready` (with no bets: sit out), `act` (`v`: H, S, D or P; `r`, `h`, `c`: the round, hand and number of cards they were looking at), `leave`, and from the host `bots` and `game`. Every change comes back as the whole table, without the shoe or anyone's `id`; a refusal as `{no: why}`. `ping` answers `pong`.
+Then `bet` (`b`: all their bets, such as `{main: 10, pp: 5}`), `ready` (with no bets: sit out), `act` (`v`: H, S, D or P; `r`, `h`, `c`: the round, hand and number of cards they were looking at), `leave`, `vote` (`g`: the game asked for, `v`: true for yes), and from the host `bots`, `game` and `stay` (cancels the vote). While a vote is open the table carries `vote`: `{v, left, yes, all, said}`, or `{v, soon: true}` until the round is over. Every change comes back as the whole table, without the shoe or anyone's `id`; a refusal as `{no: why}`. `ping` answers `pong`.
 
 The server hangs up with 4000 (opened on another screen), 4001 (refused, with why), 4002 (the app is too old: `Rules.PROTO` differs) or 4004 (no such table).
+
+## Limits
+
+One address can open 5 tables a minute (`ratelimits` in `wrangler.jsonc`), then gets a 429. Cloudflare counts it in each of its locations, so it is a brake, not an exact count.
 
 ## Deploying
 

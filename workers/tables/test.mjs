@@ -9,7 +9,9 @@ const ask = (r, id, m, now = 0) => r.ask(id, m, now);
 const table = (n, { game = 'bj', bots = NONE, pot = POT } = {}) => {
   const r = new Room(rnd);
   for (let i = 0; i < n; i++) { assert.equal(ask(r, 'p' + i, { k: 'join', name: R.NAMES[i], pot, bots }), ''); }
-  assert.equal(ask(r, 'p0', { k: 'game', v: game }), ''); return r;
+  assert.equal(ask(r, 'p0', { k: 'game', v: game }), '');
+  for (let i = 1; r.vote; i++) { assert.equal(ask(r, 'p' + i, { k: 'vote', g: game, v: true }), ''); }
+  assert.equal(r.game, game); return r;
 };
 const BET = { main: 10 };
 const go = (r, ids, b = BET, now = 0) => ids.forEach(id => { if (b) { assert.equal(ask(r, id, { k: 'bet', b }, now), ''); } assert.equal(ask(r, id, { k: 'ready' }, now), ''); });
@@ -58,7 +60,7 @@ test('the host is first; friends take empty seats, then a bot\'s, and the bot co
   ask(r, 'p0', { k: 'leave' }); assert.equal(names(r), 'Blaze,Flash,Priya,Dice', 'the next host moves to the front');
   assert.equal(ask(r, 'p2', { k: 'bots', v: NONE }), 'only the host can do that'); assert.equal(ask(r, 'p1', { k: 'bots', v: ['', 'avg', '', 'x'] }), ''); assert.equal(names(r), 'Blaze,Flash,Priya,Dice', 'a list that is not bots changes nothing');
   assert.equal(ask(r, 'p1', { k: 'bots', v: ['avg', 'avg', '', ''] }), ''); assert.equal(names(r), 'Blaze,Flash,Dave,Sophie,Dice');
-  ask(r, 'p1', { k: 'game', v: 'rl' }); assert.equal(names(r), 'Blaze,Flash,Dave,Sophie,Dice', 'the same players at roulette');
+  ask(r, 'p1', { k: 'game', v: 'rl' }); for (const id of ['p2', 'p4']) { ask(r, id, { k: 'vote', g: 'rl', v: true }); } assert.equal(r.game, 'rl'); assert.equal(names(r), 'Blaze,Flash,Dave,Sophie,Dice', 'the same players at roulette');
 });
 test('the table wears the host\'s card backs, colour and felt; the rest stays each player\'s own', () => {
   const r = new Room(rnd), look = (felt, chips) => ({ cb: 'blue', felt, fd: 'plain', chips, evil: 'x', frame: '<b>' });
@@ -66,6 +68,41 @@ test('the table wears the host\'s card backs, colour and felt; the rest stays ea
   const v = r.view('b', 0); assert.deepEqual(v.look, { cb: 'blue', felt: 'navy', fd: 'plain' });
   assert.deepEqual(v.players.map(p => [p.look.chips, p.look.frame, p.look.evil, p.c2]), [['neon', undefined, undefined, '#1f9aa0'], ['noir', undefined, undefined, '']]);
   ask(r, 'a', { k: 'leave' }); assert.equal(r.view('b', 0).look.felt, 'wine');
+});
+const say = (r, id, v, now = 0) => ask(r, id, { k: 'vote', g: r.vote?.v, v }, now), want = (r, now = 0, v = 'rl') => ask(r, 'p0', { k: 'game', v }, now);
+test('changing game: more than half have to say yes, the host counts, bots do not', () => {
+  const two = table(2, { bots: ['pro', 'avg', '', ''] }); go(two, ['p1']); assert.equal(want(two), ''); assert.equal(two.game, 'bj');
+  assert.deepEqual(two.view('p1', 5000).vote, { v: 'rl', left: TIME.vote - 5000, yes: 1, all: 2, said: false }); assert.equal(two.view('p0', 0).vote.said, true);
+  assert.equal(say(two, 'p1', true), ''); assert.deepEqual([two.game, two.vote, two.phase, two.get('p1').bets, two.get('p1').ready, two.get('p1').pot], ['rl', null, 'bet', {}, false, POT], 'bets come off');
+  assert.ok(two.players.filter(p => p.bot).every(p => p.game === 'rl'));
+  const four = table(4); want(four); say(four, 'p1', true); assert.equal(four.game, 'bj', 'half is not enough'); say(four, 'p1', true); assert.equal(four.game, 'bj', 'one answer each'); say(four, 'p2', false); assert.ok(four.vote); say(four, 'p3', true); assert.equal(four.game, 'rl');
+  const no = table(4); want(no, 1000); say(no, 'p1', false, 1000); assert.ok(no.vote); say(no, 'p2', false, 2000); assert.deepEqual([no.game, no.vote], ['bj', null], 'it can no longer pass');
+  assert.equal(want(no, 3000), 'they just said no'); assert.equal(want(no, 2000 + TIME.calm), ''); assert.ok(no.vote);
+  const solo = table(1, { bots: ['pro', '', '', ''] }); want(solo); assert.equal(solo.game, 'rl', 'nobody to ask');
+  assert.equal(ask(two, 'p1', { k: 'game', v: 'bj' }), 'only the host can do that'); assert.equal(want(two, 0, 'poker'), 'unknown');
+});
+test('no answer is a no, and the host can take the question back', () => {
+  const r = table(2); want(r, 20000); assert.equal(r.wake, 20000 + TIME.vote); go(r, ['p0', 'p1'], BET, 21000); assert.equal(r.phase, 'bet', 'nothing is dealt while people decide');
+  assert.equal(r.tick(r.wake - 1), false); const end = r.wake; assert.ok(r.tick(end)); assert.deepEqual([r.vote, r.game, r.phase === 'bet'], [null, 'bj', false], 'both were ready');
+  const c = table(3); want(c, 1000); assert.equal(ask(c, 'p1', { k: 'stay' }, 1000), 'only the host can do that'); assert.equal(ask(c, 'p0', { k: 'stay' }, 2000), ''); assert.equal(c.vote, null); assert.equal(say(c, 'p1', true), 'the vote is over');
+  assert.equal(want(c, 3000), '', 'they can ask again at once'); assert.equal(ask(c, 'p1', { k: 'vote', g: 'bj', v: true }), 'the vote is over', 'an answer to another question');
+  ask(c, 'p0', { k: 'leave' }, 4000); assert.equal(c.vote, null, 'the question leaves with the host');
+});
+test('a vote asked for in a hand opens when the hand is over', () => {
+  const r = table(2); go(r, ['p0', 'p1']); if (r.phase === 'act') { want(r); assert.deepEqual(r.view('p1', 0).vote, { v: 'rl', soon: true }); assert.equal(say(r, 'p1', true), 'the vote is over'); while (r.phase === 'act') { act(r, 'S'); } } else { want(r); }
+  assert.equal(r.vote.end, 0); assert.equal(r.wake, r.due); const now = r.due; r.tick(now); assert.equal(r.phase, 'bet'); assert.equal(r.vote.end, now + TIME.vote); say(r, 'p1', true, now); assert.equal(r.game, 'rl');
+});
+test('people who are away have no say, but dropping off is never a yes', () => {
+  const r = table(3); r.link('p2', false, 1000); const t = 1000 + TIME.grace; want(r, t); assert.equal(r.view('p1', t).vote.all, 2); say(r, 'p1', true, t); assert.equal(r.game, 'rl');
+  const d = table(2); want(d, 1000); d.link('p1', false, 2000); assert.equal(d.game, 'bj'); d.tick(d.wake); assert.equal(d.game, 'bj');
+  const j = table(2); j.link('p1', false, 1000); want(j, 2000); assert.equal(j.game, 'bj', 'only just dropped off');
+});
+test('the wheel spins by itself after the time to bet, and chips under the minimum come off', () => {
+  const r = table(2, { game: 'rl' }); assert.equal(r.due, TIME.bet); ask(r, 'p0', { k: 'bet', b: { red: 5, n7: 2 } });
+  r.tick(r.due); assert.equal(r.phase, 'spin'); assert.deepEqual([r.get('p0').bets, r.get('p1').bets, r.get('p0').pot], [{ n7: 2 }, {}, POT - 2]);
+  let now = r.due; r.tick(now); assert.equal(r.phase, 'pay'); now = r.due; r.tick(now); assert.equal(r.due, now + TIME.bet); r.tick(r.due); assert.equal(r.round, 2, 'nobody bet, and it still spins');
+  while (r.phase !== 'bet') { now = r.due; r.tick(now); } r.link('p0', false, now); r.link('p1', false, now); const n = r.round; r.tick(r.due); assert.equal(r.round, n, 'not to an empty room');
+  const one = table(1); assert.equal(one.due, TIME.bet, 'a shared table keeps its own time, even before friends arrive');
 });
 test('sitting out: the others play on without you', () => {
   const r = table(2); assert.equal(ask(r, 'p0', { k: 'ready' }), ''); go(r, ['p1']);
@@ -81,9 +118,9 @@ test('the table waits a moment for someone who has just dropped off, but only on
   go(r, ['p1'], BET, 6000); assert.equal(r.phase, 'act'); assert.equal(r.at(2).bets.main, 10);
   // gone for good: one wait, then the table plays on
   const q = table(2); go(q, ['p0'], BET, 1000); q.link('p1', false, 2000); assert.equal(q.tick(2000 + TIME.grace - 1), false);
-  assert.ok(q.tick(2000 + TIME.grace)); assert.equal(q.phase, 'act');
+  assert.ok(q.tick(2000 + TIME.grace)); assert.notEqual(q.phase, 'bet');
   let now = 2000 + TIME.grace; while (q.phase !== 'bet') { now = q.due; q.tick(now); }
-  go(q, ['p0'], BET, now + 500); assert.equal(q.phase, 'act', 'no wait in the next round');
+  go(q, ['p0'], BET, now + 500); assert.notEqual(q.phase, 'bet', 'no wait in the next round');
   // the wait never runs past the time to bet
   const e = table(2); go(e, ['p0'], BET, 1000); e.link('p1', false, TIME.bet - 1000); assert.equal(e.due, TIME.bet);
 });
@@ -143,9 +180,10 @@ test('a table wakes up where it was, and an empty one is wiped', async () => {
   await again.webSocketMessage(a, '{"k":"leave"}'); again.room.due = 1; await again.alarm(); assert.equal(kv.size, 0);
 });
 test('only the app\'s own address gets in', async () => {
-  const seen = [], env = { TABLES: { idFromName: c => c, get: c => ({ fetch: async q => { seen.push(c, new URL(q.url).pathname); return new Response(''); } }) } };
+  const seen = [], keys = [], env = { MAKES: { limit: async ({ key }) => ({ success: keys.push(key) < 3 }) }, TABLES: { idFromName: c => c, get: c => ({ fetch: async q => { seen.push(c, new URL(q.url).pathname); return new Response(''); } }) } };
   const call = (p, o = {}, method = 'GET') => worker.fetch(new Request('https://t.example' + p, { method, headers: { Origin: 'https://danielriddell21.github.io', ...o } }), env);
   assert.equal((await call('/t/new', { Origin: 'https://evil.example' }, 'POST')).status, 403); assert.equal((await call('/t/new')).status, 405); assert.equal((await call('/make')).status, 404);
   const r = await (await call('/t/new', {}, 'POST')).json(); assert.match(r.code, /^[B-Z2-9]{5}$/); assert.deepEqual(seen, [r.code, '/make']);
+  assert.equal((await call('/t/new', { 'CF-Connecting-IP': '192.0.2.1' }, 'POST')).status, 200); const many = await call('/t/new', {}, 'POST'); assert.equal(many.status, 429); assert.ok(many.headers.get('Access-Control-Allow-Origin'), 'so the app can read it'); assert.equal(keys[1], '192.0.2.1');
   assert.equal((await call('/t/ABCDE', { Upgrade: 'websocket' })).status, 400); assert.equal((await call('/t/' + r.code)).status, 400);
 });

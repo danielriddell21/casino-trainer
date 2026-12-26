@@ -13,7 +13,7 @@ function rnd(n) {
   do { crypto.getRandomValues(a); } while (a[0] >= top);
   return a[0] % n;
 }
-const no = status => new Response('no', { status });
+const no = (status, headers) => new Response('no', { status, headers });
 
 export default {
   async fetch(req, env) {
@@ -23,6 +23,9 @@ export default {
     if (origin !== ORIGIN) { return no(403); }
     if (code === 'new') {
       if (req.method !== 'POST') { return no(405); }
+      // each address can open a few tables a minute (wrangler.jsonc)
+      const { success } = await env.MAKES.limit({ key: req.headers.get('CF-Connecting-IP') || '' });
+      if (!success) { return no(429, { 'Access-Control-Allow-Origin': origin }); }
       for (let i = 0; i < 5; i++) {
         const c = Array.from({ length: 5 }, () => LETTERS[rnd(LETTERS.length)]).join('');
         if ((await table(c).fetch(new Request('https://table/make'))).ok) { return Response.json({ code: c, proto: PROTO }, { headers: { 'Access-Control-Allow-Origin': origin } }); }
@@ -95,7 +98,7 @@ export class Table {
   async push() {
     const now = Date.now(), r = this.room;
     await this.s.storage.put('room', r.save());
-    if (this.due !== r.due) { this.due = r.due; await this.s.storage.setAlarm(r.due); }
+    if (this.due !== r.wake) { this.due = r.wake; await this.s.storage.setAlarm(r.wake); }
     for (const w of this.s.getWebSockets()) {
       const id = this.who(w);
       if (!id) { continue; }

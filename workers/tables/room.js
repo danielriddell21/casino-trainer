@@ -1,13 +1,13 @@
 // Play mode at one shared table: friends sit in the seats bots fill, and bots keep the rest.
 // No screen, no network and no clock of its own, so the same file runs in the Worker and in the tests.
-// The room decides everything. A phone only asks: join, leave, bots, game, bet, ready, act.
+// The room decides everything. A phone only asks: join, leave, bots, game, vote, stay, bet, ready, act.
 // Each phone brings its own pot and stays in charge of it; the room only checks bets against it. Money is in pounds, as in the app.
 import '../../rules.js';
 const R = globalThis.Rules;
 
 export const GUESTS = 4; // the seats beside the host
-// milliseconds. grace: how long the table waits for someone who has just dropped off, as a quick look at another app cuts the line. alone: with no friend at the table there is no hurry, as in Play today
-export const TIME = { bet: 25000, turn: 20000, away: 4000, grace: 10000, bot: 1100, pay: 7000, spin: 6500, seat: 180000, alone: 1800000, empty: 3600000 };
+// milliseconds. bet: the time to put chips down, at both games; then the cards or the wheel start by themselves. grace: how long the table waits for someone who has just dropped off, as a quick look at another app cuts the line. alone: with no friend at the table a turn has no hurry. vote: the time to answer when the host wants the other game. calm: how long before they can ask again after a no. late: what is left to bet once a vote has ended
+export const TIME = { bet: 25000, turn: 20000, away: 4000, grace: 10000, bot: 1100, pay: 7000, spin: 6500, look: 4000, vote: 15000, calm: 20000, late: 10000, seat: 180000, alone: 1800000, empty: 3600000 };
 // the app's default table
 const TABLE = { decks: 8, peek: false, h17: false, dbl: 'any', das: true, partage: true };
 const SIDES = ['pp', 'top', 't3'], KINDS = new Set(['', ...Object.keys(R.BOTN)]);
@@ -32,7 +32,7 @@ const pick = (o, keys) => Object.fromEntries(keys.filter(k => typeof o?.[k] === 
 export class Room {
   constructor(rnd, saved) {
     this.rnd = rnd;
-    Object.assign(this, saved || { game: 'bj', phase: 'lobby', due: 0, end: 0, round: 0, seq: 0, host: 0, bots: ['', '', '', ''], look: {}, players: [], dealer: [], shoe: [], turn: null, spins: [], n: null });
+    Object.assign(this, saved || { game: 'bj', phase: 'lobby', due: 0, end: 0, round: 0, seq: 0, host: 0, bots: ['', '', '', ''], look: {}, players: [], dealer: [], shoe: [], turn: null, spins: [], n: null, vote: null, calm: 0 });
     this.end ||= this.due; // a table saved before this was kept
   }
   save() { const { rnd, ...s } = this; return s; }
@@ -41,6 +41,8 @@ export class Room {
   at(n) { return this.players.find(p => p.n === n); }
   people() { return this.players.filter(p => !p.bot); }
   hosting(p) { return p.n === this.host; }
+  // when tick should be called next
+  get wake() { return this.vote?.end ? Math.min(this.due, this.vote.end) : this.due; }
 
   // Answers '' when done, or why not. Then nothing has changed.
   ask(id, m, now) {
@@ -71,12 +73,12 @@ export class Room {
     this.players = this.players.filter(x => x !== p);
     if (this.hosting(p)) { this.newHost(); }
     if (!this.people().length) { this.close(now); return; }
-    if (this.phase === 'bet') { this.seat(); this.hurry(now); }
+    if (this.phase === 'bet') { this.seat(); this.count(now); this.hurry(now); }
     if (this.phase === 'act' && this.turn.n === p.n) { this.next(now); }
   }
   // whoever has been here longest. Their look and their place at the front follow between rounds
-  newHost() { const p = this.people().sort((a, b) => a.n - b.n)[0]; this.host = p ? p.n : 0; }
-  close(now) { Object.assign(this, { phase: 'lobby', players: [], host: 0, turn: null, due: now + TIME.empty }); }
+  newHost() { const p = this.people().sort((a, b) => a.n - b.n)[0]; this.host = p ? p.n : 0; this.vote = null; }
+  close(now) { Object.assign(this, { phase: 'lobby', players: [], host: 0, turn: null, vote: null, due: now + TIME.empty }); }
   // The connection dropped or came back. The seat is kept for TIME.seat.
   link(id, on, now) {
     const p = this.get(id);
@@ -102,24 +104,47 @@ export class Room {
     for (const p of this.players) { Object.assign(p, { bets: {}, hands: [], ready: false, won: 0 }); }
     this.seat();
     Object.assign(this, { phase: 'bet', dealer: [], turn: null, n: null, due: now + this.wait() }); this.end = this.due;
+    this.poll(now);
   }
-  wait() {
-    if (!this.people().some(p => p.on)) { return TIME.seat; }
-    return this.people().length > 1 ? TIME.bet : TIME.alone;
+  wait() { return this.people().some(p => p.on) ? TIME.bet : TIME.seat; }
+
+  // ---------- the host wants the other game: more than half of the people here have to say yes, the host included.
+  // vote: v the game, end when it closes (0 until this round is over), at when it opened, yes and no the numbers of who answered
+  poll(now) {
+    if (this.phase !== 'bet' || !this.vote || this.vote.end) { return; }
+    Object.assign(this.vote, { at: now, end: now + TIME.vote });
+    this.due = this.end = Math.max(this.end, this.vote.end); // nothing is dealt while people decide
+    this.count(now);
+  }
+  // Those who were away when it opened have no say. Dropping off after that is not a yes, or a bad line could decide it
+  voters() { return this.people().filter(p => p.on || p.left > this.vote.at - TIME.grace); }
+  count(now) {
+    if (!this.vote?.end) { return; }
+    const who = this.voters(), of = l => who.filter(p => l.includes(p.n)).length, yes = of(this.vote.yes);
+    if (yes * 2 > who.length) { this.game = this.vote.v; this.vote = null; this.open(now); }
+    else if ((who.length - of(this.vote.no)) * 2 <= who.length) { this.stay(now); this.calm = now + TIME.calm; }
+  }
+  // the game stays as it is, with time left to bet
+  stay(now) {
+    const open = this.vote.end; this.vote = null;
+    if (open) { this.due = this.end = Math.max(this.end, now + TIME.late); this.hurry(now); }
   }
   // Everyone here is ready: no need to wait for the clock, only for those who dropped off a moment ago
   hurry(now) {
     const who = this.people(), late = who.filter(p => !p.ready);
-    if (this.phase !== 'bet' || late.length === who.length || late.some(p => p.on)) { return; }
+    if (this.phase !== 'bet' || this.vote || late.length === who.length || late.some(p => p.on)) { return; }
     const until = Math.max(0, ...late.map(p => p.left + TIME.grace));
     if (until > now) { this.due = Math.min(this.end, until); } else { this.deal(now); }
   }
   short(p) { return Object.entries(p.bets).some(([k, a]) => a < least(k, this.game)) || (this.game === 'bj' && sum(p.bets) > 0 && !p.bets.main); }
+  // bets under the minimum come off; side bets go with the hand they were on
+  trim(p) { p.bets = this.game === 'bj' ? {} : Object.fromEntries(Object.entries(p.bets).filter(([k, a]) => a >= least(k, 'rl'))); }
   deal(now) {
     const who = this.people();
-    for (const p of who) { if (this.short(p)) { p.bets = {}; } }
-    // nobody bet: play on only if somebody chose to sit out and there is something to watch
-    if (!who.some(p => sum(p.bets)) && !who.some(p => p.ready && (this.game === 'rl' || this.players.some(x => x.bot)))) { this.open(now); return; }
+    for (const p of who) { if (this.short(p)) { this.trim(p); } }
+    // the wheel spins by itself while somebody is here. A hand that nobody bet on is dealt only if somebody chose to sit out and there is something to watch
+    const watch = this.game === 'rl' ? who.some(p => p.on) : who.some(p => p.ready) && this.players.some(x => x.bot);
+    if (!who.some(p => sum(p.bets)) && !watch) { this.open(now); return; }
     this.round++;
     for (const p of who) { p.pot -= sum(p.bets); }
     if (this.game === 'rl') { Object.assign(this, { phase: 'spin', n: this.rnd(37), due: now + TIME.spin }); return; }
@@ -186,10 +211,11 @@ export class Room {
     this.paid(now);
   }
   pay(p, back, stake) { if (!p.bot) { p.pot += back; } p.won += back - stake; }
-  paid(now) { Object.assign(this, { phase: 'pay', turn: null, due: now + TIME.pay }); }
+  paid(now) { Object.assign(this, { phase: 'pay', turn: null, due: now + (this.game === 'rl' ? TIME.look : TIME.pay) }); }
 
   // ---------- the clock: call when due has passed. It is the only timer a room needs. false: too early
   tick(now) {
+    if (this.vote?.end && now >= this.vote.end) { this.stay(now); this.calm = now + TIME.calm; return true; }
     if (now < this.due) { return false; }
     if (this.phase === 'bet') { this.deal(now); }
     else if (this.phase === 'act') { this.play(this.late(), now); }
@@ -203,10 +229,17 @@ export class Room {
   late() { const p = this.at(this.turn.n); return p.bot ? R.botPlay(p.bot, this.hand().cards, this.moves(), () => this.rnd(1000) / 1000) : 'S'; }
   over() { return this.phase === 'lobby'; }
 
+  ballot(me, now) {
+    const { v, end, yes, no } = this.vote;
+    if (!end) { return { v, soon: true }; }
+    const who = this.voters(), said = l => l.includes(me?.n);
+    return { v, left: Math.max(0, end - now), yes: who.filter(p => yes.includes(p.n)).length, all: who.length, said: said(yes) || said(no) };
+  }
+
   // What one phone may see: never the shoe or anyone's id. Times go out as time left, because phone clocks disagree.
   view(id, now) {
-    const { shoe, rnd, due, end, seq, players, ...pub } = this, me = this.get(id);
-    return { ...pub, me: me?.n, left: Math.max(0, due - now), can: me && this.turn?.n === me.n ? Object.keys(this.moves()).join('') : '', players: players.map(({ id: _, left, ...p }) => p) };
+    const { shoe, rnd, due, end, seq, players, vote, calm, ...pub } = this, me = this.get(id);
+    return { ...pub, vote: vote && this.ballot(me, now), me: me?.n, left: Math.max(0, due - now), can: me && this.turn?.n === me.n ? Object.keys(this.moves()).join('') : '', players: players.map(({ id: _, left, ...p }) => p) };
   }
 }
 
@@ -230,11 +263,26 @@ const ASKS = {
     if (r.phase !== 'bet') { return 'finish this round first'; }
     r.setBots(m.v); r.seat(); return '';
   },
-  game(r, p, m) {
+  // the host asks for the other game. It is put to everyone between rounds
+  game(r, p, m, now) {
     if (!r.hosting(p)) { return 'only the host can do that'; }
-    if (r.phase !== 'bet' || r.people().some(x => sum(x.bets))) { return 'finish this round first'; }
     if (m.v !== 'bj' && m.v !== 'rl') { return 'unknown'; }
-    r.game = m.v; r.seat(); return '';
+    if (m.v === r.game || r.vote) { return ''; }
+    if (now < r.calm) { return 'they just said no'; }
+    r.vote = { v: m.v, end: 0, at: 0, yes: [p.n], no: [] }; r.poll(now); return '';
+  },
+  // an answer to the host's question: v is true for yes. The first answer counts
+  vote(r, p, m, now) {
+    const t = r.vote;
+    if (!t?.end || m.g !== t.v) { return 'the vote is over'; }
+    if (t.yes.includes(p.n) || t.no.includes(p.n)) { return ''; }
+    t[m.v === true ? 'yes' : 'no'].push(p.n); r.count(now); return '';
+  },
+  // the host takes the question back
+  stay(r, p, m, now) {
+    if (!r.hosting(p)) { return 'only the host can do that'; }
+    if (r.vote) { r.stay(now); }
+    return '';
   },
   // b: everything this player has on the table, such as {main: 10, pp: 5} or {red: 10, n17: 2}. {} takes it all back
   bet(r, p, m) {
