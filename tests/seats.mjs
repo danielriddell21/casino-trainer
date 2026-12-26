@@ -40,19 +40,19 @@ async function table(set = {}, [width, height] = [393, 737]) {
 
 test('+ adds a player and Remove empties the seat; the others keep theirs', async () => {
   const {p, ev, add, names, done} = await table();
-  assert.deepEqual(await names(), ['Priya', 'Tina', '+', '+']);
-  await add(3, 'avg'); assert.deepEqual(await names(), ['Priya', 'Tina', '+', 'Jess']);
+  assert.deepEqual(await names(), ['+', 'Priya', 'Tina', '+'], 'the first two sit in the middle');
+  await add(3, 'avg'); assert.deepEqual(await names(), ['+', 'Priya', 'Tina', 'Jess']);
   await p.tap('[data-k=seatv][data-v=Priya]'); await p.tap('.seathd [data-k=seatset]');
-  assert.deepEqual(await names(), ['+', 'Tina', '+', 'Jess']);
+  assert.deepEqual(await names(), ['+', '+', 'Tina', 'Jess']);
   assert.deepEqual(await ev(() => ls('ct_set').bots), ['', 'bad', '', 'avg']);
-  await p.reload(); await p.waitForTimeout(400); assert.deepEqual(await ev(() => G.seats.map(s => s.name)), ['Tina', 'You', 'Jess']);
+  await p.reload(); await p.waitForTimeout(400); assert.deepEqual(await ev(() => G.seats.map(s => s.name)), ['You', 'Tina', 'Jess'], 'you act first');
   await done();
 });
 
 test('an old save keeps its players', async () => {
   for (const [nbots, want] of [[0, ['', '', '', '']], [3, ['bad', 'pro', 'avg', '']]]) {
-    const {ev, done} = await table({nbots, bots: ['bad', 'pro', 'avg', 'avg']});
-    assert.deepEqual(await ev(() => [SET.bots, ls('ct_set').bots, 'nbots' in SET]), [want, want, false]); await done();
+    const {ev, done} = await table({nbots, bots: ['bad', 'pro', 'avg', 'avg'], seat: 'last'});
+    assert.deepEqual(await ev(() => [SET.bots, ls('ct_set').bots, 'nbots' in SET || 'seat' in SET, G.seats[0].you]), [want, want, false, true]); await done();
   }
 });
 
@@ -63,8 +63,8 @@ test('Settings and the table always agree', async () => {
   await p.click('#profbody [data-k=setrow][data-v=bots]');
   assert.equal(await ev(() => document.querySelector('#profbody [data-v=bots] .val').textContent), '2');
   await p.click('#profbody [data-v="s_nb|3"]'); assert.deepEqual(await ev(() => SET.bots), ['pro', 'pro', '', 'bad'], 'fills the first empty seat');
-  await p.selectOption('#s_b1', 'avg'); await p.click('#profbody [data-v="s_seat|first"]');
-  await p.click('#profbody [data-v="s_nb|2"]'); assert.deepEqual(await names(), ['Priya', 'Sophie', '+', '+'], 'empties from the right');
+  await p.selectOption('#s_b1', 'avg');
+  await p.click('#profbody [data-v="s_nb|2"]'); assert.deepEqual(await names(), ['+', 'Priya', 'Sophie', '+'], 'empties the highest number');
   assert.deepEqual(await ev(() => G.seats.map(s => s.name)), ['You', 'Priya', 'Sophie']);
   await done();
 });
@@ -84,8 +84,8 @@ test('seats are fixed while a hand is played, and changing one after it clears t
   await ev(() => { if (G.phase === 'act') { document.querySelector('[data-k=in][data-v=S]').click(); } });
   await p.waitForFunction(() => G.phase === 'done');
   await ev(() => { G.phase = 'busy'; render(); }); assert.equal(await ev(() => document.querySelectorAll('[data-k=seatadd]').length), 0);
-  await ev(() => { seatSet(0, ''); G.phase = 'done'; render(); }); assert.equal((await names())[0], 'Priya');
-  await add(2, 'pro'); assert.deepEqual(await ev(() => [G.phase, G.dealer.length, G.seats.length]), ['bet', 0, 4]);
+  await ev(() => { seatSet(0, ''); G.phase = 'done'; render(); }); assert.equal((await names())[1], 'Priya');
+  await add(2, 'pro'); assert.deepEqual(await names(), ['Lena', 'Priya', 'Tina', '+'], 'seat 3 is on the left'); assert.deepEqual(await ev(() => [G.phase, G.dealer.length, G.seats.length]), ['bet', 0, 4]);
   await done();
 });
 
