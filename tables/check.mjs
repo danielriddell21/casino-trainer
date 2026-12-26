@@ -11,13 +11,14 @@ const other = await fetch(base + '/t/new', { method: 'POST', headers: { Origin: 
 if (other.status !== 403) { fail('another site got in: ' + other.status); }
 const made = await fetch(base + '/t/new', { method: 'POST', headers });
 if (!made.ok) { fail('no table: ' + made.status); }
-const { code, proto } = await made.json();
-if (!/^[A-Z2-9]{5}$/.test(code)) { fail('a strange table code'); }
+const { code: said, proto } = await made.json(), code = /^[A-Z2-9]{5}$/.exec(said)?.[0];
+if (!code) { fail('a strange table code'); }
 if (proto !== R.PROTO) { fail(`version ${proto}, not ${R.PROTO}`); }
+const table = new URL('/t/' + encodeURIComponent(code), base.replace('http', 'ws'));
 
 function player(id) {
   return new Promise(paid => {
-    const w = new WebSocket(base.replace('http', 'ws') + '/t/' + encodeURIComponent(code), { headers }), say = m => w.send(JSON.stringify(m));
+    const w = new WebSocket(table, { headers }), say = m => w.send(JSON.stringify(m));
     let last = '';
     w.onopen = () => say({ k: 'join', proto, id: id.repeat(32), name: 'Nova', pot: 100, bots: ['pro', '', '', ''] });
     w.onclose = e => { if (e.code !== 1000 && e.code !== 1005) { fail(`hung up: ${e.code} ${e.reason}`); } };
