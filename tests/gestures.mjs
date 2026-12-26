@@ -404,6 +404,20 @@ test('a pulled card stays under the finger all the way down and back', async () 
 });
 
 // iPhone slides the whole page, top bar and all, unless every drag that scrolls nothing is stopped
+test('a long message wraps on a small phone, and stacked ones never overlap', async () => {
+  const {p, ev, done} = await phone({ct_v2: 1});
+  for (const width of [320, 393]) {
+    await p.setViewportSize({width, height: 737});
+    const b = await ev(() => {
+      document.querySelectorAll('.dtoast').forEach(e => e.remove());
+      for (const t of ["Couldn't open a table. Check your connection and try again", 'The table only knows the £1,234.50 you sat down with. Leave and join again to bring more', 'Reconnecting…']) evToast('🎩 ' + t);
+      return [...document.querySelectorAll('.dtoast')].map(e => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, cut: e.scrollWidth > e.clientWidth}; });
+    });
+    assert.equal(b.length, 3);
+    b.forEach((x, i) => assert.ok(x.l >= 0 && x.r <= width && !x.cut && (!i || x.t >= b[i - 1].b), `${width}: message ${i} ` + JSON.stringify(x)));
+  }
+  await done();
+});
 test('two fingers never zoom, and no text box is small enough for iPhone to zoom in on', async () => {
   const {p, touch2, tap, ev, go, done} = await phone({ct_v2: 1});
   const pinch = async where => {
