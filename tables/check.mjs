@@ -1,0 +1,34 @@
+// Plays one round on a running table server with two players, then leaves. Run: node tables/check.mjs https://…
+import '../rules.js';
+const R = globalThis.Rules, base = process.argv[2], headers = { Origin: 'https://danielriddell21.github.io' };
+const fail = why => { console.error('Failed: ' + why); process.exit(1); };
+setTimeout(() => fail('no answer after 60 seconds'), 60000);
+
+const other = await fetch(base + '/t/new', { method: 'POST', headers: { Origin: 'https://example.com' } });
+if (other.status !== 403) { fail('another site got in: ' + other.status); }
+const made = await fetch(base + '/t/new', { method: 'POST', headers });
+if (!made.ok) { fail('no table: ' + made.status); }
+const { code, proto } = await made.json();
+if (proto !== R.PROTO) { fail(`version ${proto}, not ${R.PROTO}`); }
+
+function player(id) {
+  return new Promise(paid => {
+    const w = new WebSocket(base.replace('http', 'ws') + '/t/' + code, { headers }), say = m => w.send(JSON.stringify(m));
+    let last = '';
+    w.onopen = () => say({ k: 'join', proto, id: id.repeat(32), name: 'Nova', pot: 100, bots: ['pro', '', '', ''] });
+    w.onclose = e => { if (e.code !== 1000 && e.code !== 1005) { fail(`hung up: ${e.code} ${e.reason}`); } };
+    w.onmessage = e => {
+      const v = JSON.parse(e.data), p = v.players?.find(x => x.n === v.me), h = v.turn && p?.hands[v.turn.h], now = [v.phase, p?.ready, p?.bets.main, v.can, h?.cards.length].join();
+      if (v.no) { fail(v.no); }
+      if (now === last) { return; }
+      last = now;
+      if (v.phase === 'pay') { paid({ name: p.name, pot: p.pot, won: p.won, players: v.players.length }); say({ k: 'leave' }); }
+      else if (v.phase === 'bet' && v.players.length === 3 && !p.ready) { say(p.bets.main ? { k: 'ready' } : { k: 'bet', b: { main: 10 } }); }
+      else if (v.can) { say({ k: 'act', v: 'S', r: v.round, h: v.turn.h, c: h.cards.length }); }
+    };
+  });
+}
+const ends = await Promise.all(['a', 'b'].map(player));
+if (ends.some(p => p.pot !== 100 + p.won || p.players !== 3)) { fail(JSON.stringify(ends)); }
+console.log('Table', code, 'works:', JSON.stringify(ends));
+process.exit(0);

@@ -149,8 +149,8 @@ test('a finger, a swipe and a pulled card move the snow; Undo only touches its o
   await ev(() => document.querySelector('[data-k=bundo]').click()); await p.waitForTimeout(150); let b = await sum();
   assert.ok(b > a * 0.95, `undo: ${a} to ${b}`);
   await ev(fill); a = await sum(); await drag(120, 250, 0, 160); b = await sum(); assert.ok(b < a, 'a finger leaves a trail');
-  await ev(fill); a = await sum(); await pull(); await p.waitForTimeout(500);
-  assert.ok(await ev(() => PSC.y) < 0.01, 'the card is open'); b = await sum(); assert.ok(b < a * 0.7, 'the card pushed it away');
+  await ev(fill); a = await sum(); await pull(); await p.waitForFunction(() => PSC.y < 0.01); // the card is open
+  b = await sum(); assert.ok(b < a * 0.7, 'the card pushed it away');
   await ev(() => PSC.to(1)); await p.waitForTimeout(900); assert.ok(!await ev(() => (xPage().rg || []).length), 'no ridge is left behind');
   await done();
 });
@@ -161,19 +161,21 @@ const deep = () => { const S = xPage(); return S.d.reduce((a, v) => a + (v > 0.4
 
 test('shaking the phone clears the snow on every page and wins Avalanche; a nudge does nothing', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
+  // the slide takes about a second, longer on a slow computer
+  const gone = async left => { for (let i = 0; i < 40; i++) { await p.waitForTimeout(200); if (await left() < 0.01) { return true; } } return false; };
   await ev(fill); await ev(shakes, 2); await p.waitForTimeout(1200); assert.ok(await ev(deep) > 0.15, 'two pushes are not a shake');
   await p.waitForTimeout(700); await ev(() => { window.S0 = shkOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
   await ev(f => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x: i % 2 ? f : -f, y: 0, z: 0}})); }, 8); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.15, 'nor is walking');
   for (const [g, v] of [['bj', 'play'], ['rl', 'play'], ['bj', 'prac'], ['bj', 'hist']]) {
     await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill); assert.ok(await ev(deep) > 0.1);
-    await ev(shakes, 6); await p.waitForTimeout(1300); assert.ok(await ev(deep) < 0.01, `${g} ${v} is clear`);
+    await ev(shakes, 6); assert.ok(await gone(() => ev(deep)), `${g} ${v} is clear`);
   }
   assert.ok(await ev(() => ls('ct_bdg').includes('Avalanche'))); assert.ok(!await ev(() => ls('ct_bdg').includes('Snow angel')), 'that one is for fingers');
   await ev(() => { XHOLD = 0; }); await ev(fill); assert.ok(await ev(deep) > 0.1, 'it comes back');
   await ev(() => { SET.anim = 'off'; }); await ev(shakes, 6); assert.ok(await ev(deep) < 0.01, 'at once with animations off');
   await ev(() => { SET.anim = 'on'; XHOLD = 0; PSC.to(0); }); await p.waitForTimeout(900);
   const onCard = () => ev(() => PSC.xs.d.reduce((a, v) => a + (v > 0.42 ? 1 : 0), 0) / PSC.xs.d.length);
-  await ev(() => PSC.xs.grow(3)); assert.ok(await onCard() > 0.05); await ev(shakes, 6); await p.waitForTimeout(1300); assert.ok(await onCard() < 0.01, 'an open card is cleared too');
+  await ev(() => PSC.xs.grow(3)); assert.ok(await onCard() > 0.05); await ev(shakes, 6); assert.ok(await gone(onCard), 'an open card is cleared too');
   await ev(() => PSC.to(1)); await p.waitForTimeout(700);
   await ev(() => { XHOLD = 0; }); await ev(fill); await ev(() => setSel('s_xshk', 'off')); await ev(shakes, 6); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.1, 'the setting turns it off');
   await done();

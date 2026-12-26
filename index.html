@@ -1146,8 +1146,7 @@ function c2Deal(P,near){var got=P.map(function(v,i){return v&&P.indexOf(v)===i?v
 function c2All(){return c2Deal([$('s_c2').value,'','','',''],SHOP.eq.chips==='noir'?C2S[1][0]:'')}
 function c2Dot(v){return'<i class="c2dot" style="'+c2Look(v)+'"></i>'}
 function setChip(){return setLine('Your £2',SHOP.eq.chips&&SHOP.eq.chips!=='classic'&&$('s_c2').value===C2S[0][0]?'Matches your chip set':'','<div class="sws">'+C2S.map(function(c,i){return'<button data-k="sv" data-v="s_c2|'+c[0]+'" aria-label="'+(i?c[1]:'Match the chip set')+'" style="'+c2Look(c[0])+'"'+($('s_c2').value===c[0]?' class="on"':'')+'></button>'}).join('')+'</div>')}
-/* the name and ID a shared table will know this phone by. The name comes from a list, so nothing needs moderating. ct_me stays on this phone: Move my progress and Start again leave it alone, or two phones would be one player */
-var NAMES=['Ace','Blaze','Dice','Duke','Flash','Lucky','Maverick','Nova','Queenie','Rocket','Shades','Velvet'];
+/* the name and ID a shared table will know this phone by. The name comes from a list (NAMES in rules.js), so nothing needs moderating. ct_me stays on this phone: Move my progress and Start again leave it alone, or two phones would be one player */
 function me(){var m=ls('ct_me');if(!m||typeof m.id!=='string'||m.id.length!==32){m={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,'0')}).join(''),name:''}}return m}
 function meName(n){var m=me();m.name=NAMES.includes(n)?n:'';ls('ct_me',m)}
 function setName(){var n=(ls('ct_me')||{}).name||'';return setRow('name','Table name',n||'None','<div class="op"><small>What friends will see at a shared table</small><div class="pls nms">'+NAMES.map(function(x){return'<button data-k="mename" data-v="'+x+'"'+(x===n?' class="on"':'')+'>'+x+'</button>'}).join('')+'</div></div>')}
@@ -2075,9 +2074,8 @@ var NAME={H:'Hit',S:'Stand',D:'Double',P:'Split'},VERB={H:'Hits',S:'Stands',D:'D
 // ---------- settings & state
 var DEF={level:'coach',detail:'why',bots:['pro','bad','',''],coach:'warn',explain:'all',tiph:'10',ride:'ride',anim:'on',partage:true,xcol:'on',swipe:'on',snd:'on',xmas:'on'};
 var SET=Object.assign({},DEF,ls('ct_set')||{});
-/* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS), so the first two players sit in the middle.
+/* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS in rules.js), so the first two players sit in the middle.
    Before v2.1.6 the first nbots of the list played: having that number marks an old save. You always act first, so the old choice of seat goes */
-var SEATS=[2,0,1,3];
 if(SET.nbots!==undefined||SET.seat!==undefined){if(SET.nbots!==undefined){SET.bots=[0,1,2,3].map(function(i){return i<SET.nbots?(SET.bots[i]||'avg'):''})}delete SET.nbots;delete SET.seat;ls('ct_set',SET)}
 var RULES=Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
 var WALLET=ls('ct_w');if(typeof WALLET!=='number')WALLET=200;
@@ -2201,7 +2199,6 @@ function newShoe(){SHOE=shoeOf(RULES.decks,rnd);CUT=Math.floor(SHOE.length*.25);
 function draw(){if(!SHOE.length)newShoe();var c=SHOE.pop();return{r:c.r,s:c.s}}
 
 // ---------- blackjack game
-var BOTN={pro:['Priya','Marcus','Lena','Omar'],avg:['Dave','Sophie','Tom','Jess'],bad:['Gary','Tina','Rob','Kev']};
 var BOTT={pro:'Pro',avg:'Casual',bad:'Hunch player'};
 var GS=Object.assign({hands:0,net:0,dec:0,ok:0,cost:0},ls('ct_gs')||{});
 function saveGS(){ls('ct_gs',GS)}
@@ -2823,9 +2820,7 @@ var ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,
 var BNAME={red:'Red',black:'Black',odd:'Odd',even:'Even',low:'1-18',high:'19-36',d1:'1st 12',d2:'2nd 12',d3:'3rd 12',c1:'Column 1',c2:'Column 2',c3:'Column 3'};
 /* the other players' roulette bets: seat -> {t: kind, b: {bet: stake}}. They never touch your bets, pot or stats. A Pro takes one even-money bet, the cheapest on the table; Casual a dozen and a few numbers; the Hunch player chases the last number and scatters the rest */
 var RBB={},RBNEW=false;
-function rbPick(t){var b={};function nums(k){while(k-->0){b['n'+rnd(37)]=2}}
-  if(t==='pro'){b[['red','black','odd','even','low','high'][rnd(6)]]=10}else if(t==='avg'){b['d'+(1+rnd(3))]=10;nums(2)}else{if(RHIST.length){b['n'+RHIST[0]]=4}nums(5)}
-  return b}
+function rbPick(t){return botSpin(t,RHIST[0],rnd)}
 /* new: everyone bets again. Otherwise only people who just sat down do, and those who left take their chips with them */
 function rbSync(all){if(RSPIN){return}if(all){RBB={};RBNEW=false}var was=RBB;RBB={};others().forEach(function(o){var w=was[o.at];RBB[o.at]=w&&w.t===o.type?w:{t:o.type,b:rbPick(o.type)}})}
 /* the ball has landed: losing bets go, winning ones stay until the next bets are down. Returns what each one won or lost */

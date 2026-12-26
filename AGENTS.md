@@ -20,6 +20,10 @@ Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipp
 
 `rules.js` holds everything both games are decided by: the shoe, the strategy engine, which moves are open, what bots do, when the dealer stops, and what every hand, side bet and roulette bet pays. No page, no pot, no saving. The app, career mode, the tests and the table server all read it (`Rules`), so a rule lives there once. Raise `Rules.PROTO` when a change would make an older app disagree with the table server. Its loops are plain on purpose: opening the app runs thousands of hands through it.
 
+## Table server
+
+`tables/` runs a table for several players on Cloudflare: Play mode with friends in the bots' seats, nothing more. It isn't connected to the app yet; when it is, it goes behind an Experimental switch, off by default, with no separate test site. Rules to keep: the host is always first; everyone sees the host's card backs, table colour and felt design, and the rest stays each player's own; in a £2 colour clash the host wins and bots always differ; no phone is ever sent the shoe or another player's `id`. See `tables/README.md`.
+
 ## App map
 
 The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Practice are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`; History (`#hist`) serves both games. The help and the profile are two cards that hang from the top right (`hangCard`), tucked behind a casino chip in the corner (`#hold`). Pulled, the small card stays under the finger and grows into the big one while the chip lifts away (`c.draw`, `holdLift`).
@@ -154,7 +158,8 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 
 ## Testing
 
-- Worker: `node --test worker/test.mjs`.
+- Every push runs all of these on GitHub (`tests.yml`) except the portrait lock, which needs the fonts its pictures were made with. Add a new test file to its list.
+- Worker: `node --test worker/test.mjs`. Table server: `node --test tables/test.mjs`.
 - Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
 - Gestures: `node --test tests/gestures.mjs` (about 25 seconds): real touch events on every swipe, drag and hold. History: `node --test tests/history.mjs`. Shop: `node --test tests/shop.mjs`.
 - Practice: `node --test tests/practice.mjs` (about 30 seconds): every drill, unit and challenge in both games, saved sets, mistakes and the warm-up.

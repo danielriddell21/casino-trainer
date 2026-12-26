@@ -1,0 +1,31 @@
+name: Deploy tables
+
+# The table server for playing with friends (tables/). Only runs when started by hand, and only from trunk.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/trunk'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tables/test.mjs tests/rules.mjs
+      - name: Deploy
+        working-directory: tables
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4.177.0 deploy | tee /tmp/deploy.log
+      - name: Play a round on it
+        run: |
+          url=$(grep -oE 'https://casino-trainer-tables\.[a-z0-9-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          for i in 1 2 3 4 5; do node tables/check.mjs "$url" && exit 0; sleep 15; done
+          exit 1

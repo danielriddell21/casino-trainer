@@ -1,0 +1,10 @@
+// The table server is a Worker of its own, so a fault here can't stop the reminders
+{
+  "name": "casino-trainer-tables",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "TABLES", "class_name": "Table" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table"] }]
+}

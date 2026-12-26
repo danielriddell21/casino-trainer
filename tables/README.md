@@ -1,0 +1,35 @@
+# Table server
+
+Runs a table that several people play at: Play mode with friends in the seats bots fill. Not connected to the app yet.
+
+- `room.js`: the table itself. It deals, takes bets, keeps the turn clock and pays, all from `rules.js`, so it always agrees with the app. No Cloudflare in it.
+- `worker.js`: the Cloudflare side. One Durable Object a table, asleep between messages, with one timer.
+- `test.mjs`: `node --test tables/test.mjs`.
+
+## The rules of a table
+
+- The host is always first, then the four seats from left to right (`SEATS`: 3, 1, 2, 4). A friend takes an empty seat, then a bot's; the bot comes back when they leave. If the host leaves, whoever has been there longest becomes host.
+- Everyone sees the host's card backs, table colour and felt design (`look`). Everything else someone wears stays their own.
+- Each player sends the £2 colour they would like (`c2`). Phones share the colours out with `c2Deal`: the host first, then by `n`, then bots.
+- The same seats, bots included, stay when the host changes to roulette, and bots bet there as in the app.
+- 25 seconds to bet, 20 seconds a turn, 4 if the phone has dropped off. A dropped phone keeps its seat for 3 minutes. Alone with bots there is no hurry.
+- The default table rules, whatever each player's own settings say. Side bets are in; Aces and betting behind are not yet.
+- Each phone keeps its own pot. The table only checks bets against what the phone says it has.
+
+## Messages
+
+`POST /t/new` answers `{code, proto}`. Open a WebSocket to `/t/CODE` and send, first:
+
+`{k: 'join', proto, id, name, pot, c2, look, bots}`: `id` and `name` from `ct_me`, `bots` only from the player who made the table.
+
+Then `bet` (`b`: all their bets, such as `{main: 10, pp: 5}`), `ready` (with no bets: sit out), `act` (`v`: H, S, D or P; `r`, `h`, `c`: the round, hand and number of cards they were looking at), `leave`, and from the host `bots` and `game`. Every change comes back as the whole table, without the shoe or anyone's `id`; a refusal as `{no: why}`. `ping` answers `pong`.
+
+The server hangs up with 4000 (opened on another screen), 4001 (refused, with why), 4002 (the app is too old: `Rules.PROTO` differs) or 4004 (no such table).
+
+## Deploying
+
+Actions → Deploy tables → Run workflow, from `trunk` only. It puts the server at `casino-trainer-tables.<your subdomain>.workers.dev`, a Worker of its own beside the reminders one, then plays a round on it with two players (`check.mjs`). It uses the same two secrets as Deploy Worker.
+
+To run it on your own computer: `npx wrangler dev` in this folder, then `node check.mjs http://127.0.0.1:8787`.
+
+It fits the free plan: a hand with four players takes at most about 34 of its 100,000 daily storage writes, so at least 2,900 hands a day.

@@ -1,0 +1,57 @@
+name: Tests
+
+# Every test on every push, except portrait: its pictures depend on the fonts of the computer they were made on.
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/rules.mjs tables/test.mjs worker/test.mjs
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suites:
+          - gestures chart chips
+          - practice counter sweep
+          - history settings shop seats
+          - card career resume
+          - christmas landscape
+          - welcome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - name: Use the font the fit tests are measured with
+        run: |
+          sudo apt-get install -y fonts-inter fonts-dejavu-core fonts-noto-color-emoji
+          {
+            echo '<fontconfig>'
+            for f in system-ui sans-serif; do echo "<match target=\"pattern\"><test name=\"family\"><string>$f</string></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>Inter</string></edit></match>"; done
+            echo '</fontconfig>'
+          } | sudo tee /etc/fonts/local.conf > /dev/null
+          fc-cache -f && fc-match system-ui
+      - name: Run
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          failed=
+          for s in $SUITES; do node --test "tests/$s.mjs" || failed="$failed $s"; done
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi

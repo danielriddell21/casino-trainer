@@ -168,5 +168,20 @@ function betBack(k, a, n, half) {
 }
 function retFor(bets, n, half) { return Object.keys(bets).reduce((m, k) => m + betBack(k, bets[k], n, half), 0); }
 
+// what a bot puts down for a spin. pro: one even-money bet, avg: a dozen and a few numbers, bad: chases the last number and scatters the rest
+function botSpin(type, last, rnd) {
+  if (type === 'pro') { return { [Object.keys(EVEN)[rnd(6)]]: 10 }; }
+  const b = type === 'avg' ? { ['d' + (1 + rnd(3))]: 10 } : {};
+  if (type === 'bad' && last !== undefined) { b['n' + last] = 4; }
+  for (let i = type === 'avg' ? 2 : 5; i > 0; i--) { b['n' + rnd(37)] = 2; }
+  return b;
+}
+
+// ---------- who can sit at a table: the bots, named by their seat, and the names a player can pick
+// the four seats beside the host by number, from left to right, which is the order they play in
+const SEATS = [2, 0, 1, 3];
+const BOTN = { pro: ['Priya', 'Marcus', 'Lena', 'Omar'], avg: ['Dave', 'Sophie', 'Tom', 'Jess'], bad: ['Gary', 'Tina', 'Rob', 'Kev'] };
+const NAMES = ['Ace', 'Blaze', 'Dice', 'Duke', 'Flash', 'Lucky', 'Maverick', 'Nova', 'Queenie', 'Rocket', 'Shades', 'Velvet'];
+
 // PROTO is the version of the messages between a phone and a table. Change it when an older app could no longer follow
-globalThis.Rules = { PROTO: 1, RK, SU, rv, info, isPair, natural, shoeOf, Engine, bestAct, legalMoves, botPlay, dealerStops, outcome, sideRes, EVEN, PAY, covers, betBack, retFor };
+globalThis.Rules = { PROTO: 1, RK, SU, rv, info, isPair, natural, shoeOf, Engine, bestAct, legalMoves, botPlay, dealerStops, outcome, sideRes, EVEN, PAY, covers, betBack, retFor, botSpin, SEATS, BOTN, NAMES };

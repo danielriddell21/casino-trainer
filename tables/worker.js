@@ -1,0 +1,105 @@
+// The table server: one Durable Object for each table, asleep between messages. The rules of the game are in room.js.
+import { Room } from './room.js';
+
+const { PROTO } = globalThis.Rules;
+const ORIGIN = 'https://danielriddell21.github.io';
+const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789', CODE = /^[BCDFGHJ-NP-TV-XZ2-9]{5}$/; // no vowels, Y, 0 or 1: no words and no mix-ups
+const PHONES = 12; // connections to one table, counting those that have not joined yet
+// why the server hung up
+const BYE = { elsewhere: 4000, refused: 4001, update: 4002, gone: 4004 };
+
+function rnd(n) {
+  const a = new Uint32Array(1), top = 2 ** 32 - (2 ** 32 % n);
+  do { crypto.getRandomValues(a); } while (a[0] >= top);
+  return a[0] % n;
+}
+const no = status => new Response('no', { status });
+
+export default {
+  async fetch(req, env) {
+    // /t/new makes a table and answers with its code; /t/CODE joins it
+    const path = new URL(req.url).pathname, origin = req.headers.get('Origin'), code = path.slice(3), table = c => env.TABLES.get(env.TABLES.idFromName(c));
+    if (!path.startsWith('/t/')) { return no(404); }
+    if (origin !== ORIGIN) { return no(403); }
+    if (code === 'new') {
+      if (req.method !== 'POST') { return no(405); }
+      for (let i = 0; i < 5; i++) {
+        const c = Array.from({ length: 5 }, () => LETTERS[rnd(LETTERS.length)]).join('');
+        if ((await table(c).fetch(new Request('https://table/make'))).ok) { return Response.json({ code: c, proto: PROTO }, { headers: { 'Access-Control-Allow-Origin': origin } }); }
+      }
+      return no(503);
+    }
+    if (!CODE.test(code) || req.headers.get('Upgrade') !== 'websocket') { return no(400); }
+    return table(code).fetch(req);
+  },
+};
+
+export class Table {
+  constructor(state) {
+    this.s = state;
+    state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // answered without waking
+    state.blockConcurrencyWhile(async () => { const r = await state.storage.get('room'); if (r) { this.room = new Room(rnd, r); } });
+  }
+  async fetch(req) {
+    if (new URL(req.url).pathname === '/make') {
+      if (this.room) { return no(409); }
+      this.room = new Room(rnd); this.room.close(Date.now()); await this.push();
+      return no(200);
+    }
+    if (this.s.getWebSockets().length >= PHONES) { return no(429); }
+    const [client, server] = Object.values(new WebSocketPair());
+    this.s.acceptWebSocket(server);
+    if (!this.room) { server.close(BYE.gone, 'no such table'); }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  // the phone's secret ID, once it has joined. It is never sent to anyone, and never in an address
+  who(ws) { return ws.deserializeAttachment()?.id; }
+  async webSocketMessage(ws, text) {
+    let m = null;
+    try { m = text.length < 2000 ? JSON.parse(text) : null; } catch { /* not a message */ }
+    if (!this.room) { ws.close(BYE.gone, 'no such table'); return; }
+    if (m?.k === 'join') { await this.join(ws, m); return; }
+    const id = this.who(ws), why = id ? this.room.ask(id, m, Date.now()) : 'join first';
+    if (why) { ws.send(JSON.stringify({ no: why })); return; }
+    await this.push();
+    if (m.k === 'leave') { ws.close(1000, 'left'); }
+  }
+  async join(ws, m) {
+    if (m.proto !== PROTO) { ws.close(BYE.update, 'update the app'); return; }
+    if (this.who(ws) || !/^[0-9a-f]{32}$/.test(m.id)) { ws.close(BYE.refused, 'not a player'); return; }
+    const why = this.room.ask(m.id, m, Date.now());
+    if (why) { ws.close(BYE.refused, why); return; }
+    // the same player on another screen: the newest one stays
+    for (const w of this.s.getWebSockets().filter(x => this.who(x) === m.id)) { w.serializeAttachment(null); w.close(BYE.elsewhere, 'opened elsewhere'); }
+    ws.serializeAttachment({ id: m.id });
+    await this.push();
+  }
+  async webSocketClose(ws) {
+    const id = this.who(ws);
+    if (!id || !this.room) { return; }
+    this.room.link(id, false, Date.now()); await this.push();
+  }
+  async webSocketError(ws) { await this.webSocketClose(ws); }
+  async alarm() {
+    this.due = 0;
+    const r = this.room, now = Date.now();
+    if (!r) { return; }
+    if (r.over() && now >= r.due) {
+      this.room = null; await this.s.storage.deleteAll();
+      for (const w of this.s.getWebSockets()) { w.close(BYE.gone, 'the table has closed'); }
+      return;
+    }
+    r.tick(now); await this.push();
+  }
+  // Save, set the one timer if it moved, then tell every phone what it may see
+  async push() {
+    const now = Date.now(), r = this.room;
+    await this.s.storage.put('room', r.save());
+    if (this.due !== r.due) { this.due = r.due; await this.s.storage.setAlarm(r.due); }
+    for (const w of this.s.getWebSockets()) {
+      const id = this.who(w);
+      if (!id) { continue; }
+      try { w.send(JSON.stringify(r.view(id, now))); } catch { /* closing */ }
+    }
+  }
+}
