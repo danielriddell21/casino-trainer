@@ -10,5 +10,6 @@ Shipped: v0.1.0, refined through v1.5.1.
 - Drop the ball (a Feel setting): the ball keeps its speed until you tap; an early tap still drops it (v1.1.2). Smoother landing since v0.5.0.
 - Spin button greys out until the bets are valid (v1.0.1). Longer spin history once the coach switch moved to the header (v1.1.0).
 - Minimums £2 a number, £10 outside.
+- Other players (the setting shared with blackjack) bet here too, each in their own £2 colour with no amount on the chip: a Pro one even-money bet, Casual a dozen and two numbers, the Hunch player the last number and five more. Losing chips are swept with yours, winning ones stay until the next bets go down, and the result says what each won or lost (v2.1.6).
 - Your bets stay on the layout after a spin: Spin plays them again, Undo and Clear take them back (v1.5.1).
 - Follows the After a hand or spin setting: Let it ride keeps only winning bets, Clear takes all off, Auto rebet keeps the whole layout (v1.5.5).

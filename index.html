@@ -188,6 +188,7 @@ body.ptwait #qopts .kpd{grid-template-columns:1fr 1fr;gap:10px}body.ptwait #qopt
 .seats{display:flex;gap:5px;justify-content:center;margin:12px 0 6px}
 .seat{flex:1;min-width:0;max-width:118px;min-height:98px;align-self:flex-start;overflow:visible;padding:6px 3px 5px;border-radius:12px;background:rgba(0,0,0,.22);border:1.5px solid transparent;text-align:center;position:relative}
 .seat.on{border-color:var(--gold)}
+.rbs{position:absolute;left:3px;bottom:2px;display:flex;pointer-events:none;z-index:1}.rbd{width:12px;height:12px;box-sizing:border-box;border:2px dashed;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.6);flex:none}.rbd+.rbd{margin-left:-4px}#tbots .rbs{position:static;justify-content:center}#tbots .rbd{width:9px;height:9px;border-width:1px;box-shadow:none}
 .c2dot{display:inline-block;width:14px;height:14px;box-sizing:border-box;border-width:2px;border-style:dashed;border-radius:50%;margin-right:7px;vertical-align:-2px}
 .seat.free{display:flex;align-items:center;justify-content:center;background:none;color:inherit;font:inherit}
 .seat.free i{display:flex;align-items:center;justify-content:center;width:min(52px,66%);max-height:86%;aspect-ratio:5/7;border:1.5px dashed rgba(224,191,99,.6);border-radius:8px;color:var(--gold);font-style:normal;font-size:26px;font-weight:600}
@@ -917,7 +918,7 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 #s_bp #seats{display:contents}
 #s_bp #seats .seat{grid-row:2;width:100%;justify-self:center;align-self:center}#s_bp #seats .seat:nth-child(3){grid-column:4}
 #s_bp #mine{grid-column:3;grid-row:2;height:100%;max-height:230px;align-self:center}
-#s_rp .lay{grid-auto-rows:minmax(0,64px);align-content:center}
+#s_rp .lay{grid-auto-rows:minmax(0,64px);align-content:center}#lay .rbs{left:1px;bottom:1px}#lay .rbd{width:10px;height:10px}
 #s_bp .bchips,#s_rp .rbar{grid-column:1;grid-row:3;z-index:5;align-self:end;margin:0 12px 12px!important;padding:0 6px 0 14px;height:48px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
 #s_bp .bchips .note br,#s_rp .rbar .t br{display:none}
 #s_bp .bchips .note,#s_rp .rbar .t{font-size:13px;white-space:nowrap}
@@ -2231,7 +2232,7 @@ function triRow(k,D,cs,i,j,A){var w2=D*(D-(i===j?1:0));for(var l=0;l<52;l++){var
 function triEdge(k,D,cs){var A={ev:0,win:0,tot:0};for(var i=0;i<52;i++){for(var j=0;j<52;j++){triRow(k,D,cs,i,j,A)}}return{e:-A.ev/A.tot,w:A.win/A.tot}}
 function sideEdge(k){var D=RULES.decks,key=k+D;if(!SEC[key]){SEC[key]=k==='pp'?ppEdge(D,sideDeck()):triEdge(k,D,sideDeck())}return SEC[key]}
 function pct(x){return(Math.round(x*1000)/10)+'%'}
-/* the other players from left to right, the same at both games (roulette has the list but draws nobody yet). at: their place in SET.bots; the name and £2 colour go with the seat, so nobody changes when someone else sits down or leaves */
+/* the other players from left to right, the same at both games (at roulette only their chips show). at: their place in SET.bots; the name and £2 colour go with the seat, so nobody changes when someone else sits down or leaves */
 function others(){var C=c2All();return SEATS.filter(function(i){return SET.bots[i]}).map(function(i){var t=SET.bots[i];return{you:false,type:t,name:BOTN[t][i],at:i,c2:C[i+1]}})}
 /* you are dealt first and act first, then the others from left to right */
 function buildSeats(){return[{you:true,name:'You',hands:[{cards:[],bet:G.bet}],ins:0}].concat(others().map(function(o){return Object.assign(o,{hands:[{cards:[],bet:10}],ins:0})}))}
@@ -2239,7 +2240,7 @@ function you(){for(var i=0;i<G.seats.length;i++)if(G.seats[i].you)return G.seats
 function bhPrune(){var nm={},back=0;buildSeats().forEach(function(x){nm[x.name]=1});Object.keys(BEHIND).forEach(function(n){if(!nm[n]){back+=BEHIND[n];delete BEHIND[n]}});Object.keys(BEHSIDE).forEach(function(n){if(!nm[n]){for(var kd in BEHSIDE[n]){back+=BEHSIDE[n][kd];}delete BEHSIDE[n]}});if(back){BSTK=BSTK.filter(function(u){return u[0]!=='behind'&&u[0]!=='bside'||nm[u[1]]});evToast('↩️ '+gbp(back)+' behind a player who left came off the table')}return back}
 function seatOpen(){return['bet','done','broke'].includes(G.phase)}
 /* a change of players or order clears a finished hand off the table first */
-function seatSync(){saveSet();syncUI();if(!seatOpen()){return}if(G.phase==='done'){bjKeep()}else{bhPrune();previewSeats()}render()}
+function seatSync(){saveSet();syncUI();rbSync();renderR();if(!seatOpen()){return}if(G.phase==='done'){bjKeep()}else{bhPrune();previewSeats()}render()}
 function botN(){return SET.bots.filter(Boolean).length}
 /* from Settings, a number: fills the lowest empty seats, empties the highest */
 function seatCount(n){while(botN()<n){var i=SET.bots.indexOf('');SET.bots[i]=['pro','bad','avg','avg'][i]}while(botN()>n){SET.bots[SET.bots.findLastIndex(Boolean)]=''}seatSync()}
@@ -2820,6 +2821,20 @@ function money(v){return(v>0?'+':v<0?'-':'')+'£'+Math.abs(v).toFixed(2)}
 // ---------- roulette play
 var ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 var BNAME={red:'Red',black:'Black',odd:'Odd',even:'Even',low:'1-18',high:'19-36',d1:'1st 12',d2:'2nd 12',d3:'3rd 12',c1:'Column 1',c2:'Column 2',c3:'Column 3'};
+/* the other players' roulette bets: seat -> {t: kind, b: {bet: stake}}. They never touch your bets, pot or stats. A Pro takes one even-money bet, the cheapest on the table; Casual a dozen and a few numbers; the Hunch player chases the last number and scatters the rest */
+var RBB={},RBNEW=false;
+function rbPick(t){var b={};function nums(k){while(k-->0){b['n'+rnd(37)]=2}}
+  if(t==='pro'){b[['red','black','odd','even','low','high'][rnd(6)]]=10}else if(t==='avg'){b['d'+(1+rnd(3))]=10;nums(2)}else{if(RHIST.length){b['n'+RHIST[0]]=4}nums(5)}
+  return b}
+/* new: everyone bets again. Otherwise only people who just sat down do, and those who left take their chips with them */
+function rbSync(all){if(RSPIN){return}if(all){RBB={};RBNEW=false}var was=RBB;RBB={};others().forEach(function(o){var w=was[o.at];RBB[o.at]=w&&w.t===o.type?w:{t:o.type,b:rbPick(o.type)}})}
+/* the ball has landed: losing bets go, winning ones stay until the next bets are down. Returns what each one won or lost */
+function rbSettle(n){RBNEW=true;return others().filter(function(o){return RBB[o.at]}).map(function(o){var b=RBB[o.at].b,net=retFor(b,n,SET.partage)-rTotal(b);
+  Object.keys(b).forEach(function(k){var one={};one[k]=b[k];if(retFor(one,n,SET.partage)<=b[k]){delete b[k]}});return o.name+' '+hNet(net)}).join(' · ')}
+function rbDots(k,L){return Object.keys(RBB).filter(function(at){return RBB[at].b[k]&&L[at]}).map(function(at){return'<i class="rbd" style="'+L[at]+'"></i>'}).join('')}
+function rbDraw(){var L={},on=NAV.g==='rl'&&NAV.v==='play';if(on){others().forEach(function(o){L[o.at]=c2Look(o.c2)})}
+  document.querySelectorAll('#lay .cell').forEach(function(el){var h=rbDots(el.dataset.v,L),c=el.querySelector('.rbs');if(!h){if(c){c.remove()}return}if(!c){c=document.createElement('span');c.className='rbs';el.appendChild(c)}if(c._h!==h){c._h=h;c.innerHTML=h}});
+  var g=$('tbots');if(g){g.innerHTML=Object.keys(TPOS).map(function(n){var q=TPOS[n],h=rbDots('n'+n,L);return h?'<foreignObject x="'+(q[0]-14)+'" y="'+(q[1]+3)+'" width="28" height="9"><div class="rbs">'+h+'</div></foreignObject>':''}).join('')}}
 var RB={},RSTK=[],RLAST=null,RCHIP=2,RSPIN=false,WANG=0,RSP=null,RHIST=ls('ct_rh')||[],RS=Object.assign({spins:0,net:0},ls('ct_rs')||{}),RSS=0,RLR=null,RLOSS=0;
 var LS=window.matchMedia('(orientation:landscape) and (max-height:600px),(min-width:900px)');
 var LZ=window.matchMedia('(orientation:landscape)');function lzoom(){var z=LZ.matches?Math.min(innerHeight/560,innerWidth/900,2):1,r=document.documentElement;z=z>=1.15?Math.round(z*100)/100:1;[document.querySelector('.wrap'),document.querySelector('.nav')].forEach(function(e){if(e)e.style.zoom=z>1?z:''});if(z>1)r.style.setProperty('--z',z);else {r.style.removeProperty('--z');}var t=Math.min(z,1.35);r.style.setProperty('--zt',t);r.style.setProperty('--zr',t/z);var hd=document.querySelector('.top');if(LZ.matches&&hd)r.style.setProperty('--hb',Math.round(hd.getBoundingClientRect().bottom+6)+'px');else r.style.removeProperty('--hb')}addEventListener('resize',lzoom);lzoom();
@@ -2899,7 +2914,7 @@ function renderR(){
     Object.keys(RCALL).forEach(function(k){var q=TSEC[k];if(q)tchip(q[0],q[1]+4,[],RCALL[k],true)});tc.innerHTML=th}
   var lay=$('lay');lay.querySelectorAll('.ch3s').forEach(function(x){x.remove()});
   if(!lay.hidden){var lr=lay.getBoundingClientRect();Object.keys(RB).forEach(function(k){if(k[0]!=='m')return;var xs=0,ys=0,n=0;k.slice(1).split('-').forEach(function(v){var el=lay.querySelector('[data-v="n'+v+'"]');if(!el)return;var b=el.getBoundingClientRect();xs+=b.left+b.width/2-lr.left-lay.clientLeft;ys+=b.top+b.height/2-lr.top-lay.clientTop;n++});if(!n)return;var cx=xs/n,cy=ys/n,ns=k.slice(1).split('-').map(Number),st=(ns.length===3||ns.length===6)&&ns[0]%3===1&&ns.every(function(v,i){return v===ns[0]+i});if(st){var e0=lay.querySelector('[data-v="n'+ns[0]+'"]').getBoundingClientRect();if(lay.classList.contains('hz'))cy=e0.bottom-lr.top-lay.clientTop;else cx=e0.left-lr.left-lay.clientLeft}var ch=document.createElement('span');ch.className='ch3s';ch.innerHTML=stackHTML(rChips(k),20);ch.style.left=cx+'px';ch.style.top=cy+'px';lay.appendChild(ch)})}
-  document.querySelectorAll('#lay .cell').forEach(function(el){var k=el.dataset.v,c=el.querySelector('.chw');if(RB[k]){if(!c){c=document.createElement('span');c.className='chw';el.appendChild(c)}c.innerHTML=stackHTML(rChips(k),22)}else if(c)c.remove()});
+  document.querySelectorAll('#lay .cell').forEach(function(el){var k=el.dataset.v,c=el.querySelector('.chw');if(RB[k]){if(!c){c=document.createElement('span');c.className='chw';el.appendChild(c)}c.innerHTML=stackHTML(rChips(k),22)}else if(c)c.remove()});rbDraw();
   $('rtot').textContent=gbp(rTotal());fitBars();
   document.querySelectorAll('.rch').forEach(function(b){b.classList.toggle('on',+b.dataset.v===RCHIP)});
   $('rhist').innerHTML=RHIST.length?RHIST.map(function(n){return'<span class="'+ncls(n)+'">'+n+'</span>'}).join(''):'<small class="note" style="margin:0;font-size:11px">No spins yet</small>';
@@ -2933,7 +2948,7 @@ function buildTrack(){
   ORD.forEach(function(n,i){var q=pos(off+(i+.5)*P/37);TPOS[n]=q;h+='<g data-k="rt" data-v="nb:'+n+'"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="10.6" fill="'+(n===0?'#1f8a4c':isRed(n)?'#b3262c':'#1b1b1b')+'" stroke="rgba(255,255,255,.5)" stroke-width="1" id="tn'+n+'"/><text x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'" fill="#fff" font-size="9.5" font-weight="800" text-anchor="middle" dominant-baseline="central" pointer-events="none">'+n+'</text></g>'});
   var secs=[['zero','Zéro','4 chips'],['voisins','Voisins','9 chips'],['orph','Orphelins','5 chips'],['tiers','Tiers','6 chips']],bw=(L+64)/4;
   secs.forEach(function(s,i){var x=cx1-32+i*bw;TSEC[s[0]]=[x+bw/2,cy+24];h+='<g data-k="rt" data-v="cb:'+s[0]+'"><rect x="'+(x+3).toFixed(1)+'" y="'+(cy-34)+'" width="'+(bw-6).toFixed(1)+'" height="68" rx="10" fill="rgba(0,0,0,.3)" stroke="rgba(255,255,255,.35)" id="tc'+s[0]+'"/><text x="'+(x+bw/2).toFixed(1)+'" y="'+(cy-5)+'" fill="#f4efe1" font-size="12.5" font-weight="800" text-anchor="middle" pointer-events="none">'+s[1]+'</text><text x="'+(x+bw/2).toFixed(1)+'" y="'+(cy+13)+'" fill="#b5c2b3" font-size="10" text-anchor="middle" pointer-events="none">'+s[2]+'</text></g>'});
-  $('tsvg').innerHTML=h+'<g id="tchips" pointer-events="none"></g>';
+  $('tsvg').innerHTML=h+'<g id="tbots" pointer-events="none"></g><g id="tchips" pointer-events="none"></g>';
 }
 var LAYH=0;
 function setRView(v){if($('lay').offsetHeight)LAYH=$('lay').offsetHeight;RVIEW=v;$('track').style.minHeight=LAYH?LAYH+'px':'';$('lay').hidden=v!=='grid';$('track').hidden=v!=='track';$('rv_grid').setAttribute('aria-pressed',v==='grid');$('rv_track').setAttribute('aria-pressed',v==='track');renderR()}
@@ -2960,7 +2975,7 @@ async function spinR(){
   if(Date.now()-RSPT<400)return;
   /* no chips down: the wheel spins without you, and only the number is kept */
   var out=!tot;if(!out){coolTick(tot)}var ws=out?[]:rWarn(RB,tot),stk0=RSTK.map(function(e){return e.g?{g:e.g.slice(),cb:e.cb,tot:e.tot}:e.slice()});
-  RSPIN=true;if(!out){favNext();WALLET-=tot;saveW();RLAST={...RB};RLASTCALL={...RCALL}}renderR();
+  if(RBNEW){rbSync(true)}RSPIN=true;if(!out){favNext();WALLET-=tot;saveW();RLAST={...RB};RLASTCALL={...RCALL}}renderR();
   document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
   $('rhub').textContent='';$('rhub').style.background='';
   var n=rnd(37);if(!out){ls('ct_stake',{g:'rl',a:tot,n:n,b:RB})}var k=ORD.indexOf(n),st=360/37,jit=(Math.random()-.5)*st*.6;
@@ -2986,7 +3001,7 @@ async function spinR(){
     else if(net>=50)pre+='<div class="note">Nice win. Wins don\'t make the next spin any luckier, so don\'t raise your stake.</div>';
     if(n===0&&!SET.partage&&Object.keys(RB).some(function(b){return EVEN[b]}))pre+='<div class="note">Zero is how the house wins. Some tables give half back on even-money bets. Ask.</div>';
   }
-  var lw=document.querySelector('#s_rp .laywrap'),of=offTake(lw,'.stk,#tchips circle');rSweep(n);if(rTotal(RB)>WALLET){RB={};RCALL={}}if(!out){RLASTSTK=stk0}RSTK=stkKeep(stk0);RSPIN=false;RSPT=Date.now();renderR();offSweep(of,lw,'.stk,#tchips circle');rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
+  var lw=document.querySelector('#s_rp .laywrap'),of=offTake(lw,'.stk,.rbd,#tchips circle'),bots=rbSettle(n);rSweep(n);if(bots){pre+='<div class="note">'+bots+'</div>'}setTimeout(function(){if(RBNEW&&!RSPIN){rbSync(true);renderR()}},SET.anim==='off'?0:2200*spd());if(rTotal(RB)>WALLET){RB={};RCALL={}}if(!out){RLASTSTK=stk0}RSTK=stkKeep(stk0);RSPIN=false;RSPT=Date.now();renderR();offSweep(of,lw,'.stk,.rbd,#tchips circle');rCoach(pre);tipAsk(net,document.querySelector('#s_rp .laywrap'));
 }
 function showSideBoxes(){
   var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return SIDE[k]});
@@ -3293,7 +3308,7 @@ function showPre(){if(window.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';N
 function show(){offClear();pracUI();setTimeout(function(){fitBars();fitMine()},0);showPre();
   if(!PGS.includes(NAV.v)){NAV.v='play'}evTab();var id={bj:{play:'s_bp',prac:'s_bd'},rl:{play:'s_rp',prac:'s_rq'}}[NAV.g][NAV.v];
   document.querySelectorAll('section.panel').forEach(function(s){s.hidden=s.id!==id});
-  tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_rp'){rPot()}if(id==='s_bp'){bjPot();renderCoach()}else{$('bdrop').hidden=true}
+  tipClose();if(id!=='s_rp'){$('rmsg').hidden=true}if(id==='s_rp'){rbSync();renderR();rPot()}if(id==='s_bp'){bjPot();renderCoach()}else{$('bdrop').hidden=true}
   segDraw(NAV.g==='rl'?1:0);
   PGS.forEach(function(v){$('v_'+v).setAttribute('aria-selected',NAV.v===v)});
   if(id==='s_rq'&&!Q&&PTLAST==='rlprac')newQ();
@@ -3472,7 +3487,7 @@ rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();if(HELD){bjFrom(HELD)}
 
 
-(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}c2Put(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);c2Put(el.value)}}})();
+(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}c2Put(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);c2Put(el.value);renderR()}}})();
 
 
 // ---------- Christmas, 1 December to 5 January. Snow, crackers and presents are in christmas.js, fetched only in season; what is won there is kept all year

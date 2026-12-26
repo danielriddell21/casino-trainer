@@ -128,3 +128,21 @@ test('with no chips down, Deal and Spin become Sit out: nothing paid, counted or
   await p.tap('#lay [data-k=rb][data-v=red]'); assert.equal(await main(), 'Spin');
   await done();
 });
+
+test('the other players bet at roulette in their own colour, and never touch your money', async () => {
+  const {p, ev, done} = await table({bots: ['pro', '', 'bad', 'avg']});
+  await ev(() => { NAV.g = 'rl'; show(); });
+  const chips = () => ev(() => [...document.querySelectorAll('#lay .rbd')].length), bets = () => ev(() => Object.keys(RBB).map(k => [k, RBB[k].t, Object.keys(RBB[k].b).length]));
+  assert.deepEqual((await bets()).map(b => b.slice(0, 2)), [['0', 'pro'], ['2', 'bad'], ['3', 'avg']]);
+  assert.equal(await chips(), (await bets()).reduce((m, b) => m + b[2], 0), 'every bet shows');
+  assert.equal(await ev(() => new Set([...document.querySelectorAll('#lay .rbd')].map(e => e.getAttribute('style'))).size), 3, 'a colour each');
+  assert.ok(await ev(() => Object.values(RBB).every(r => Object.keys(r.b).every(k => r.b[k] >= (k[0] === 'n' ? 2 : 10)))), 'at the table minimums');
+  // winners stay, losers go, and nothing of yours moves
+  const r = await ev(() => { const w = WALLET; RBB = {0: {t: 'pro', b: {red: 10, n5: 2}}, 2: {t: 'bad', b: {n6: 2}}, 3: {t: 'avg', b: {odd: 10}}}; const say = rbSettle(1), left = JSON.stringify([RBB[0].b, RBB[2].b, RBB[3].b]), z = {}; RBB[0].b = {red: 10}; rbSettle(0); return [say, left, JSON.stringify(RBB[0].b), WALLET - w, rTotal()]; });
+  assert.deepEqual(r, ['Rob -£2 · Priya +£8 · Jess +£10', '[{"red":10},{},{"odd":10}]', '{}', 0, 0]);
+  await p.tap('#rspin'); await p.waitForFunction(() => !RSPIN && RHIST.length); assert.match(await ev(() => $('rmsg').textContent), /You sat this one out.*Rob .*Priya .*Jess /);
+  await p.waitForFunction(() => !RBNEW); assert.ok(await chips() >= 3, 'they bet again');
+  await ev(() => rmsgHide()); await p.tap('[data-k=rview][data-v=track]'); assert.ok(await ev(() => document.querySelectorAll('#tbots .rbd').length) > 0, 'numbers show on the racetrack');
+  await ev(() => seatCount(0)); assert.equal(await chips(), 0, 'nobody left, no chips');
+  await done();
+});
