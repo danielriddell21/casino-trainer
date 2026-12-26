@@ -2,6 +2,8 @@
 
 Split `index.html` (515 KB, about 700 functions that can all see each other) into plain files by area, fix what turns up, and drop what nothing uses. No build step and no rewrite. It happens on one branch, a step a commit, and nothing goes live until Dan merges it.
 
+![One index.html becomes a file for each area](../images/app-split.png)
+
 ## Steps
 
 1. **Tests first.** Reach the agreed coverage (`node tests/coverage.mjs`) while the code is still as it is, so the tests describe today's app. On v2.2.1 they run 90% of it, and 233 of 2,313 functions never run: mostly random events (15%), the daily wheel (8%), the casino tricks (29%) and reminders (55%).
