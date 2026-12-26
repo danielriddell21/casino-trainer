@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step; the rules of both games are in `rules.js`, career mode in `career.js`, Christmas in `christmas.js`), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
+A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step; the rules of both games are in `rules.js`, career mode in `career.js`, friends in `friends.js`, Christmas in `christmas.js`), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
 
 ## Ground rules
 
@@ -22,7 +22,7 @@ Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipp
 
 ## Table server
 
-`tables/` runs a table for several players on Cloudflare: Play mode with friends in the bots' seats, nothing more. It isn't connected to the app yet; when it is, it goes behind an Experimental switch, off by default, with no separate test site. Rules to keep: the host is always first; everyone sees the host's card backs, table colour and felt design, and the rest stays each player's own; in a £2 colour clash the host wins and bots always differ; no phone is ever sent the shoe or another player's `id`. See `tables/README.md`.
+Both Cloudflare Workers live in `workers/`: `push` sends the reminders, `tables` runs a table for several players: Play mode with friends in the bots' seats, nothing more. The app reaches it through `friends.js`, loaded only while Settings → Feel → Play with friends is on (off by default, asks first). It turns what the server says into `G` and calls the normal `render()`; hooks in `index.html` go through `frOn()` and `Friends.tap`. `ct_fr` is the seat: never move it to another phone. Rules to keep: the host is always first; everyone sees the host's card backs, table colour and felt design, and the rest stays each player's own; in a £2 colour clash the host wins and bots always differ; no phone is ever sent the shoe or another player's `id`. See `workers/tables/README.md`.
 
 ## App map
 
@@ -40,7 +40,7 @@ The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Pra
 | Shop | Its own full page over the header and the bar (`shOpen`, from the player card), with its name, your pot and a ✕ that goes back to the page and game you came from: a window that dresses a small table in the tapped item, over shelves: For you (ready to buy, nearly unlocked, won in career mode, yours), Table, Cards, Chips, Wheel, You (`SHG`). Flash sales and coin expiry live here. | Trying on changes nothing: only Use and Buy touch `SHOP.eq`. Buying has no popup, so Undo shows until the next pick. The career shelf and city names appear only once something is won there. Cosmetic only: nothing in the shop changes odds or payouts. Every item except its category's free default and Clear view (the colour-blind-friendly strategy card, free for everyone) unlocks (units, streaks, badges: `SHOPU`, floor managers `FMD`) before it can be bought; Christmas items are won, never sold (price 0); the Pit boss is free, the default and the app icon. |
 | Career mode | Secret story in `career.js`, played on its own page (a shadow root over the app). The file loads only once the player has earned the invitation: 90% right over 200 hands and £10,000 net up at blackjack (`careerOk`), checked after each hand. Act 1: 7 venues from Blackpool to Las Vegas, each with 3 missions and a boss (10 hands each, bigger stack wins). Act 2: 4 dealer shifts. | Own money and save (`ct_career`): the main pot only changes when a boss or the last shift pays its prize, once. Same engine as the coach, on the default table rules, whatever the player's own rules are; one split a hand. Nothing in the app hints at it before the invitation, and later places and bosses stay hidden until reached. The secret badges and trophies (`SEC`) never show, count or hint before they are earned, and pay nothing. Real city names are allowed here only; the casinos are made up. |
 | Christmas | 1 December to 5 January (`christmas.js`, loaded only then): snow on every page that everything moves, Santa hats, crackers, and presents for opening the app. See `docs/implemented/christmas.md`. | Off with one switch, and nothing of it runs outside the season. Snow never covers a word, a number or an icon. What is won is kept all year. A new control needs its words found by `warm` and its edges by `skins`. |
-| Settings | The back of the player card (`setFlip`, `setFace`, `PBACK`): one list in four sections. Table (after a hand or spin, blackjack rules, other players, zero, £2 chip), Coach (play mode, hint detail, explain other players, tips hide after), Feel (animations, sounds, haptics, swipe gestures, seasonal effects, and in their own box, each with an Experimental pill: tap to drop the ball, turn the card and collect coins), You (daily goal, table name, reminders, move my progress, start again). The names printed at the top jump to a section (`setJump`) and follow the scroll (`setSpy`). | New options go in the section that matches their kind, with no description line under the name (Start again keeps its own, as it warns), as a row that shows its value and opens when tapped (`setPick`) or a switch (`setTog`). Anything that asks (reset, paste a code) opens in the list (`setAsk`), never on top of the card. |
+| Settings | The back of the player card (`setFlip`, `setFace`, `PBACK`): one list in four sections. Table (after a hand or spin, blackjack rules, other players, zero, £2 chip), Coach (play mode, hint detail, explain other players, tips hide after), Feel (animations, sounds, haptics, swipe gestures, seasonal effects, and in their own box, each with an Experimental pill: tap to drop the ball, turn the card and collect coins; play with friends), You (daily goal, table name, reminders, move my progress, start again). The names printed at the top jump to a section (`setJump`) and follow the scroll (`setSpy`). | New options go in the section that matches their kind, with no description line under the name (Start again keeps its own, as it warns), as a row that shows its value and opens when tapped (`setPick`) or a switch (`setTog`). Anything that asks (reset, paste a code) opens in the list (`setAsk`), never on top of the card. |
 
 ## Coaching
 
@@ -70,6 +70,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |
 | Your £2 (`ct_c2`) | Match the chip set, or one of 5 colours | The colour you prefer: everyone at a table has their own (`c2Deal`): the host keeps a colour two people like, and bots take what is left. Match: the equipped set colours it (purple on Classic). A colour: shown in the equipped set's own style, career ones too (`C2S` holds the versions, `c2Look` draws the swatches): softened on Pastel, lit up on Neon, metal on Platinum, edge and number on Noir, deep on the career sets. A new set needs its version here. |
 | Practice coins (`xcol`) | On, Off | On: right answers drop the money pieces on the table to tap one by one; off, they fly straight to the pot. |
+| Play with friends (`friends`) | Off, On | On, after an "Are you sure?" popup: a + seat also offers Host a table and Join with a code. Off: `friends.js` isn't loaded, and a table you are at is left. |
 | Seasonal effects (`xmas`) | On, Off | Off: no snow, hats or crackers at Christmas. Turning it off earns a badge. |
 | Shake gestures (`xshk`) | On; on iPhone Off at every start | Shown in season only, as clearing the snow is all it does so far. Off: shaking does nothing. iPhone forgets its motion permission each time the app closes, so only this switch and a one-time popup (`shkTell`) ask (`shkGet`): never ask at the start or from any other tap. |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
@@ -150,16 +151,16 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 
 ## Push notifications
 
-- Settings has one on/off switch. The Cloudflare Worker chooses the times, with a daily cap and quiet hours. Texts are in the floor manager's voice, signed 🎩, with guilt levels for ignored pushes (`voice()` in `worker/worker.js`).
-- Changes to `worker/worker.js` only go live when the Worker is redeployed in Cloudflare.
+- Settings has one on/off switch. The Cloudflare Worker chooses the times, with a daily cap and quiet hours. Texts are in the floor manager's voice, signed 🎩, with guilt levels for ignored pushes (`voice()` in `workers/push/worker.js`).
+- Changes to `workers/push/worker.js` only go live when the Worker is redeployed in Cloudflare.
 - The page needs `PUSHCFG` (Worker address and public VAPID key) and only offers notifications in the Home Screen app.
 - The "Stay in the game" popup asks once: new users see it after the welcome, existing users on their next open if they never decided.
-- Worker setup and its env vars are in `worker/README.md`. To send a test notification, add `"test":true` to a phone's KV entry.
+- Worker setup and its env vars are in `workers/push/README.md`. To send a test notification, add `"test":true` to a phone's KV entry.
 
 ## Testing
 
 - Every push runs all of these on GitHub (`tests.yml`) except the portrait lock, which needs the fonts its pictures were made with. Add a new test file to its list.
-- Worker: `node --test worker/test.mjs`. Table server: `node --test tables/test.mjs`.
+- Worker: `node --test workers/push/test.mjs`. Table server: `node --test workers/tables/test.mjs`.
 - Portrait lock: `node --test tests/portrait.mjs` (about 2 minutes). Landscape fit (no scroll, tabs in the header, stats clear of buttons, from iPhone SE to 1080p): `node --test tests/landscape.mjs`.
 - Gestures: `node --test tests/gestures.mjs` (about 25 seconds): real touch events on every swipe, drag and hold. History: `node --test tests/history.mjs`. Shop: `node --test tests/shop.mjs`.
 - Practice: `node --test tests/practice.mjs` (about 30 seconds): every drill, unit and challenge in both games, saved sets, mistakes and the warm-up.
@@ -171,6 +172,7 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 - Player card: `node --test tests/card.mjs`: stamps, badges, trophies, career mode staying secret, and every size fitting.
 - Career mode: `node --test tests/career.mjs` (about 40 seconds): the unlock, a bot playing every venue and shift, prizes paid once, and every screen fitting.
 - Christmas: `node --test tests/christmas.mjs` (about 30 seconds): the dates, prizes, setting, and snow staying off words. The other tests run out of season (`tests/season.mjs`: seed dates with its `now()`); `XMAS=1` in front of one runs it with Christmas on.
+- Friends: `node --test tests/friends.mjs` (about a minute): phones at one table through the real table server code, dropping off, the pot, and every screen fitting.
 - Seats: `node --test tests/seats.mjs` (about 20 seconds): adding and removing players, Settings and the table agreeing, everyone with their own £2 colour, and sitting out a round in both games.
 - Rules: `node --test tests/rules.mjs` (a few seconds). Closing the app mid-hand or mid-spin: `node --test tests/resume.mjs` (about 30 seconds).
 - Table clearing: `node --test tests/sweep.mjs` (a few seconds): cleared like a real dealer, on copies (`offTake` before the redraw), so the next hand never waits. Hands are scooped into one stack in dealing order, turned face down and off to the left (`offCards`); lost bets go to the dealer's tray (`offLost`); losing roulette chips gather into a pile past the zero (`offSweep`).
