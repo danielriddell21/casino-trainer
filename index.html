@@ -1204,6 +1204,9 @@ function addSwipe(el,o){if(!el)return;var sx,sy,act=false,lock=null,pid,SL=o.slo
   el.addEventListener('pointerup',function(e){fin(e,false)});el.addEventListener('pointercancel',function(e){fin(e,true)});
 }
 document.addEventListener('click',function(e){if(Date.now()-SWIPED<150){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* a card opens as the finger lifts, so on a slow phone the click of that same tap can land on the card that is now there: only a click that began where it ends counts */
+(function(){var on=null;document.addEventListener('pointerdown',function(e){on=e.target},true);
+  document.addEventListener('click',function(e){if(e.detail&&on&&CARDS.some(function(c){return Date.now()-c.at<1500})&&!on.contains(e.target)&&!e.target.contains(on)){e.stopImmediatePropagation();e.preventDefault()}},true)})();
 function swLabel(t,a){return;var l=$('swl');if(!l){l=document.createElement('div');l.id='swl';l.className='swl';document.body.appendChild(l)}l.textContent=t;l.style.opacity=a}
 function curPanel(){return document.querySelector('section.panel:not([hidden])')}
 // follow the finger; rubber-band when there is nowhere to go

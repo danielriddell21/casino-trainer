@@ -58,7 +58,13 @@ const BOT = () => {
   if ($('#pop')) return 'pop';
   if ($('#table')) {
     const deal = $('[data-a=deal]');
-    if (deal) { if (!deal.disabled) deal.click(); return 'table'; }
+    if (deal) {
+      // "Finish £250 up" at the smallest bet can wander for a thousand hands, so go for it in bigger steps
+      const big = $('.goal')?.textContent.includes(' up') && $('.chips button:nth-child(3):not(:disabled):not([aria-pressed=true])');
+      if (big) big.click();
+      const d = $('[data-a=deal]'); if (!d.disabled) d.click();
+      return 'table';
+    }
     const on = $('.hd.on') || $('.hd'), can = v => !$(`[data-a=mv1][data-v=${v}]`).disabled;
     const b = Career.best(read(on), read($('.felt .zone'))[0], {d: can('d'), p: can('p')});
     if (b.m === 'p') window.SPLITS = (window.SPLITS || 0) + 1;

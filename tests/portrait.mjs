@@ -79,7 +79,7 @@ async function differs(p, a, b) {
     const px = img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
     const d1 = px(x), d2 = px(y);
     let n = 0;
-    for (let i = 0; i < d1.length; i += 4) if (Math.abs(d1[i] - d2[i]) > 16 || Math.abs(d1[i + 1] - d2[i + 1]) > 16 || Math.abs(d1[i + 2] - d2[i + 2]) > 16) n++; // ignore anti-aliasing noise
+    for (let i = 0; i < d1.length; i += 4) if (Math.abs(d1[i] - d2[i]) > 24 || Math.abs(d1[i + 1] - d2[i + 1]) > 24 || Math.abs(d1[i + 2] - d2[i + 2]) > 24) n++; // ignore anti-aliasing noise: the corner of the tilted strategy card varies by up to 20
     return n;
   }, [a.toString('base64'), b.toString('base64')]);
 }

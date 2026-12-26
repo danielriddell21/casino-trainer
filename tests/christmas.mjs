@@ -171,8 +171,8 @@ const deep = () => { const S = xPage(); return S.d.reduce((a, v) => a + (v > 0.4
 
 test('shaking the phone clears the snow on every page and wins Avalanche; a nudge does nothing', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
-  // the slide takes about a second, longer on a slow computer
-  const gone = async left => { for (let i = 0; i < 40; i++) { await p.waitForTimeout(200); if (await left() < 0.01) { return true; } } return false; };
+  // the slide takes about a second, longer on a slow computer. It has to be over, because a shake during it does nothing
+  const gone = async left => { for (let i = 0; i < 40; i++) { await p.waitForTimeout(200); if (await left() < 0.01 && await ev(() => !XAV)) { return true; } } return false; };
   await ev(fill); await ev(shakes, 2); await p.waitForTimeout(1200); assert.ok(await ev(deep) > 0.15, 'two pushes are not a shake');
   await p.waitForTimeout(700); await ev(() => { window.S0 = shkOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
   await ev(f => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x: i % 2 ? f : -f, y: 0, z: 0}})); }, 8); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.15, 'nor is walking');

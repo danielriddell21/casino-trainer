@@ -24,8 +24,8 @@ async function open(browser, [w, h], hist) {
   p.on('pageerror', e => errs.push(e.message));
   await offSeason(p);
   await p.addInitScript(hist => {
-    if (localStorage.getItem('ct_noask')) return;
-    localStorage.setItem('ct_noask', '1');
+    localStorage.setItem('ct_noask', '1'); // the app clears it, so every load needs it, or the invitation covers the page
+    if (localStorage.getItem('ct_set')) return;
     localStorage.setItem('ct_w', '5000');
     localStorage.setItem('ct_set', JSON.stringify({anim: 'off', level: 'score', explain: 'off'}));
     if (hist) localStorage.setItem('ct_hist', JSON.stringify(hist));
@@ -46,6 +46,8 @@ test('hands and spins are saved, practice is not', {timeout: 180000}, async () =
   const browser = await pw.chromium.launch();
   try {
     const {p, errs} = await open(browser, [393, 737]);
+    // a losing run or a lucky win brings up a popup, which would cover the buttons this test presses
+    await p.evaluate(() => { xq = () => {}; evPick = () => false; });
     await p.click('#mine .spot.mn');
     for (let i = 1; i <= 12; i++) {
       await p.evaluate(() => { SIDE.pp = 5; BEHIND = {}; const b = G.seats.find(s => !s.you); if (b) BEHIND[b.name] = 10; if (!G.bet) G.bet = 10; render(); document.querySelector('#ctl :is([data-k=deal],[data-k=again])').click(); });
@@ -144,7 +146,7 @@ test('days before rounds were saved: old totals on the graphs, unknown net, no i
     await p.evaluate(() => {
       const T = today(), D = {};
       D[T] = {bn: 10, bc: 0, sp: 0, sx: 0}; D[T - 1] = {bn: 10, bc: 9, sp: 4, sx: 1}; D[T - 2] = {bn: 30, bc: 15, sp: 0, sx: 0};
-      ls('ct_dh', D); localStorage.removeItem('ct_h0'); ls('ct_noask', 1); // the first opening may have used it up already
+      ls('ct_dh', D); localStorage.removeItem('ct_h0');
     });
     await p.reload(); await p.waitForTimeout(400);
     await p.evaluate(() => { NAV.v = 'hist'; show(); });

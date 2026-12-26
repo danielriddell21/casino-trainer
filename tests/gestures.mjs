@@ -302,6 +302,15 @@ test('a tap that slides a little still counts', async () => {
   await done();
 });
 
+test('the tap that opens the player card never presses something on it', async () => {
+  const {p, tap, ev, done} = await phone();
+  // a slow phone sends the click late, when the card is already under the finger
+  await ev(() => addEventListener('pointerup', () => { document.querySelector('#pfront [data-k=pcs]').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1})); $('cdim').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1})); }, {once: true}));
+  await tap('#wal', 700); assert.deepEqual(await ev(() => [PSC.y, PCS]), [0, ''], 'the front of the card, open');
+  await p.locator('#pfront [data-k=pcs]').first().tap(); await p.waitForTimeout(100); assert.notEqual(await ev(() => PCS), '', 'a tap of its own still works');
+  await done();
+});
+
 test('swiping is switched on once, and can be turned off', async () => {
   const old = await phone({ct_set: {swipe: 'off'}});
   assert.equal(await old.ev(() => SET.swipe), 'on', 'players who had it off get it once');
