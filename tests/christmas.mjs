@@ -99,7 +99,9 @@ test('three crackers win the wrapping paper; a cracker pays up to £1', async ()
   const {p, ev, title, tapx, done} = await open('2026-12-10', GOT);
   for (let i = 0; i < 3; i++) {
     const was = await ev(() => WALLET);
+    await ev(() => { if (!window.heard) { const real = sfx; window.heard = []; sfx = (k, f) => { window.heard.push(k); real(k, f); }; } window.heard.length = 0; });
     await ev(() => crackShow()); await title('Pull a cracker'); await tapx('pull');
+    assert.deepEqual(await ev(() => window.heard.filter(k => k === 'snap' || k === 'fireworks')), ['snap'], 'a cracker is one snap');
     await title('The hat suits me'); await tapx('joke'); assert.ok(await ev(() => $('xans').textContent.length > 3)); await tapx('crack');
     const won = await ev(() => WALLET) - was; assert.ok([0.25, 0.5, 1].includes(won), 'paid ' + won);
     await p.waitForTimeout(700);

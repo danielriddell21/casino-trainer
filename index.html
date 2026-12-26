@@ -1057,6 +1057,7 @@ function sfx(kind,force){if(!force&&!sndOn(kind))return;var a=ac();if(!a)return;
   case'confetti':noise(t,.08,.3,'highpass',3000,1);[880,1175,1568].forEach(function(f,i){tone(f,t+.05+i*.06,.12,.1)});break;
   case'sparks':[0,.05,.1,.16,.22].forEach(function(d,i){noise(t+d,.02,.22,'bandpass',5000+i*400,6)});break;
   case'fireworks':[0,.5,1].forEach(function(d){noise(t+d,.25,.4,'lowpass',900,1);noise(t+d+.12,.35,.12,'highpass',4000,1)});break;
+  case'snap':noise(t,.05,.3,'bandpass',2200,.8);noise(t,.09,.14,'lowpass',900,1);break;
   case'chips':[0,.06,.13,.19,.24].forEach(function(d,i){noise(t+d,.03,.3-i*.03,'bandpass',2400+i*300,3)});break;
 }}catch(e){}}
 var ROLL=null;
