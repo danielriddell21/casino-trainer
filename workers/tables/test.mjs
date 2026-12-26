@@ -10,7 +10,7 @@ const table = (n, { game = 'bj', bots = NONE, pot = POT } = {}) => {
   const r = new Room(rnd);
   for (let i = 0; i < n; i++) { assert.equal(ask(r, 'p' + i, { k: 'join', name: R.NAMES[i], pot, bots }), ''); }
   assert.equal(ask(r, 'p0', { k: 'game', v: game }), '');
-  for (let i = 1; r.vote; i++) { assert.equal(ask(r, 'p' + i, { k: 'vote', g: game, v: true }), ''); }
+  for (let i = 1; i < n; i++) { if (r.vote) { assert.equal(ask(r, 'p' + i, { k: 'vote', g: game, v: true }), ''); } }
   assert.equal(r.game, game); return r;
 };
 const BET = { main: 10 };

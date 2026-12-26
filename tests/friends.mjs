@@ -249,7 +249,7 @@ test('a guest who wants the other game is asked to leave, and Practice stays fre
 test('one wheel for everyone: the same number, chips in their own colours, and both pots right', async () => {
   times({look: 2500}); const net = cloud(), a = await phone(net, {seed: {ct_c2: '#1f9aa0'}, set: {bots: ['', 'pro', '', ''], partage: false}}), b = await phone(net, {seed: {ct_c2: '#1f9aa0', ct_w: 500}, set: {partage: false, xdrop: 'on'}});
   await a.host(); await b.join(); await a.until(() => G.seats.length === 3); await toWheel(a, b);
-  await chip(a, 'n17'); await chip(a, 'n17'); await b.ev(() => { RCHIP = 10; }); await chip(b, 'red'); await chip(b, 'm1-2');
+  await chip(a, 'n17'); await chip(a, 'n17'); await b.ev(() => { window.RCHIP = 10; }); await chip(b, 'red'); await chip(b, 'm1-2');
   await a.until(() => document.querySelector('#lay [data-v=red] .rbd')); await b.until(() => document.querySelector('#lay [data-v=n17] .rbd'));
   const two = x => x.ev(() => Friends.others().map(o => [o.name, o.c2]).concat([['me', Friends.c2]])), A = await two(a), B = await two(b);
   assert.equal(A.find(q => q[0] === 'me')[1], '#1f9aa0', 'the host keeps the colour both like'); assert.equal(A.find(q => q[0] === 'Player 2')[1], B.find(q => q[0] === 'me')[1]); assert.equal(new Set(A.map(q => q[1])).size, 3);
@@ -267,7 +267,7 @@ test('one wheel for everyone: the same number, chips in their own colours, and b
 test('the wheel spins by itself: forty spins, sitting out or in, and the pots always match', async () => {
   times({bet: 260, spin: 60, look: 120}); const net = cloud(), a = await phone(net, {seed: {ct_w: 5000}, set: {ride: 'auto'}}), b = await phone(net, {seed: {ct_w: 5000}});
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2); times({bet: 9000, spin: 60, look: 120}); await a.phase('bet'); await toWheel(a, b); times({bet: 260, spin: 60, look: 120});
-  await chip(a, 'n5'); await b.ev(() => { let k = 0; setInterval(() => { if (!rTotal() && ++k % 3) { RCHIP = 10; placeR('red'); placeR('n0'); } }, 90); });
+  await chip(a, 'n5'); await b.ev(() => { let k = 0; setInterval(() => { if (!rTotal() && ++k % 3) { window.RCHIP = 10; placeR('red'); placeR('n0'); } }, 90); });
   const room = net.tables.get('K7PQM').t.room; for (let i = 0; i < 400 && room.round < 40; i++) { await new Promise(r => { setTimeout(r, 100); }); }
   assert.ok(room.round >= 40, 'only ' + room.round); times({bet: 60000}); await a.p.waitForTimeout(900);
   for (const x of [a, b]) { const r = await x.ev(() => [WALLET, RS.net, RS.spins, HS.length]); assert.equal(r[0], 5000 + r[1], JSON.stringify(r)); assert.equal(r[2], r[3]); assert.ok(r[2] > 10, JSON.stringify(r)); }
@@ -284,7 +284,7 @@ test('chips left down play again, unless you have walked away', async () => {
 
 test('closing the app in the middle of a spin: it is paid once, and the seat is kept', async () => {
   times({spin: 1500, look: 1500}); const net = cloud(), a = await phone(net), b = await phone(net); await a.host(); await b.join(); await a.until(() => G.seats.length === 2); await toWheel(a, b);
-  for (const k of ['red', 'n1', 'n2']) { await b.ev(() => { RCHIP = 10; }); await chip(b, k); } await a.p.tap('#rspin'); await b.ev(() => { $('rspin').click(); }); await b.until(() => ls('ct_fr').p > ls('ct_fr').b || RS.spins);
+  for (const k of ['red', 'n1', 'n2']) { await b.ev(() => { window.RCHIP = 10; }); await chip(b, k); } await a.p.tap('#rspin'); await b.ev(() => { $('rspin').click(); }); await b.until(() => ls('ct_fr').p > ls('ct_fr').b || RS.spins);
   await b.p.goto(page + 'none'); await a.until(() => RS.spins === 1 || RHIST.length === 1); await b.open(); await b.until(() => window.Friends?.on && !$('s_rp').hidden);
   await b.until(() => !$('rspin').disabled); const p = net.tables.get('K7PQM').t.room.players.find(x => x.n === 2); assert.equal(await b.ev(() => WALLET), p.pot); assert.equal(await b.ev(() => ls('ct_fr').n), 2);
   assert.equal(await b.ev(() => HS.length), 1); assert.equal(await b.ev(() => 200 + RS.net), p.pot);
@@ -306,7 +306,7 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     await shot('hand');
     await stand(a, b); await a.phase('bet'); await b.phase('bet'); await a.p.tap('#g_rl'); await b.until(() => !$('xmod').hidden); await a.until(() => !$('xmod').hidden);
     assert.deepEqual(await fit('#xmod>div,#xmod button'), []); await shot('ask'); if (process.env.SHOTS) { await b.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-vote.png`}); }
-    await b.p.tap('#xmod [data-k=fryes]'); await a.until(() => !$('s_rp').hidden); await b.until(() => !$('s_rp').hidden); await chip(a, 'n17'); await b.ev(() => { RCHIP = 10; }); await chip(b, 'red'); await a.until(() => document.querySelector('#lay [data-v=red] .rbd'));
+    await b.p.tap('#xmod [data-k=fryes]'); await a.until(() => !$('s_rp').hidden); await b.until(() => !$('s_rp').hidden); await chip(a, 'n17'); await b.ev(() => { window.RCHIP = 10; }); await chip(b, 'red'); await a.until(() => document.querySelector('#lay [data-v=red] .rbd'));
     await a.p.waitForTimeout(350); assert.deepEqual(await fit('#frbar,#rspin,#lay .cell,#s_rp .rtog button'), []); assert.equal(await a.ev(() => document.documentElement.scrollHeight <= innerHeight + 1), true);
     assert.equal(await a.ev(() => { const q = $('frbar').getBoundingClientRect(), t = document.querySelector('#s_rp .rtog').getBoundingClientRect(), l = $('rres').getBoundingClientRect(); return q.left >= l.right && q.right <= t.left && $('frbar').offsetHeight === 30; }), true, 'the code sits between the last number and the views');
     await shot('wheel'); await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .sh'), []); await shot('who'); await a.p.tap('[data-k=spclose]');

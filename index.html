@@ -2921,17 +2921,18 @@ function renderR(){
   $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+netCls(RS.net)+'">'+pmSign(RS.net)+stm(RS.net)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null;return'<div><b class="'+vbCls(sp)+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div>'})();
   var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=nb?'Sit out':'Spin';if(rbk){sp.innerHTML='Practice'+ARR}sp.classList.toggle('pri',rbk||!nb);sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||lowb||rTotal()>WALLET);
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=rlShut()||nb});
-  document.querySelectorAll('.rch').forEach(function(x){x.disabled=rlShut()||rbk});if(frOn()){Friends.board(sp,rbk)}
+  document.querySelectorAll('.rch').forEach(function(x){x.disabled=rlShut()||rbk});frBoard(sp,rbk);
 }
 var CALLS={voisins:['Voisins du zéro',[['m0-2-3',2],['m4-7',1],['m12-15',1],['m18-21',1],['m19-22',1],['m32-35',1],['m25-26-28-29',2]]],
  tiers:['Tiers du cylindre',[['m5-8',1],['m10-11',1],['m13-16',1],['m23-24',1],['m27-30',1],['m33-36',1]]],
  orph:['Orphelins',[['n1',1],['m6-9',1],['m14-17',1],['m17-20',1],['m31-34',1]]],
  zero:['Jeu zéro',[['m0-3',1],['m12-15',1],['n26',1],['m32-35',1]]]};
 var RVIEW='grid';
+function frBoard(b,broke){if(frOn()){Friends.board(b,broke)}}
 function rlShut(){return RSPIN||(frOn()&&Friends.shut())}
 var RCALL={},RLASTCALL={},TPOS={},TSEC={};
 function placeGroup(list,label,cb){
-  if(rlShut())return;var tot=0;list.forEach(function(x){tot+=x[1]});
+  if(rlShut()){return}var tot=0;list.forEach(function(x){tot+=x[1]});
   if(rTotal()+tot>WALLET){rCoach('<span class="b">Not enough practice chips for that.</span>');return}
   list.forEach(function(x){RB[x[0]]=(RB[x[0]]||0)+x[1]});if(cb)RCALL[cb]=(RCALL[cb]||0)+tot;RSTK.push({g:list,cb:cb,tot:tot});renderR();
   rCoach('<b>'+label+'</b>: '+list.length+' bets, £'+tot+' total.');
@@ -2954,7 +2955,7 @@ function buildTrack(){
 var LAYH=0;
 function setRView(v){if($('lay').offsetHeight)LAYH=$('lay').offsetHeight;RVIEW=v;$('track').style.minHeight=LAYH?LAYH+'px':'';$('lay').hidden=v!=='grid';$('track').hidden=v!=='track';$('rv_grid').setAttribute('aria-pressed',v==='grid');$('rv_track').setAttribute('aria-pressed',v==='track');renderR()}
 function placeR(k){
-  if(rlShut())return;document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
+  if(rlShut()){return}document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
   var rroom=WALLET-rTotal();if(RCHIP>rroom){var rf=[100,25,10,5,2].find(function(c){return c<=rroom});if(rf){RCHIP=rf}}
   var amt=RCHIP,note='';if(k[0]!=='n'&&k[0]!=='m'&&(RB[k]||0)+amt<10)note='Outside bets are £10 minimum. Add another £'+(10-(RB[k]||0)-amt)+' before you spin.';
   if(rTotal()+amt>WALLET){rCoach('<span class="b">Not enough practice chips for that.</span>');return}
@@ -2974,7 +2975,7 @@ function rOk(){var tot=rTotal();
   if(SET.level==='coach'&&tot>WALLET*.1&&!RBOK){panShow(document.querySelector('#s_rp .laywrap'),'Coach',gbp(tot)+' is over 10% of your pot on one spin. The plan is about '+rPlan()+'.','<button class="btn" data-k="rbigok">Keep bet</button><button class="btn pri" data-k="rlow">Lower it</button>');return false}
   return true}
 async function spinR(){
-  if(RSPIN||!rOk())return;var tot=rTotal();
+  if(RSPIN||!rOk()){return}var tot=rTotal();
   RBOK=false;tipClose();rmsgHide();
   if(Date.now()-RSPT<400)return;
   /* no chips down: the wheel spins without you, and only the number is kept */
@@ -2982,17 +2983,18 @@ async function spinR(){
   if(RBNEW){rbSync(true)}RSPIN=true;if(!out){favNext();WALLET-=tot;saveW();RLAST={...RB};RLASTCALL={...RCALL}}renderR();
   var n=rnd(37);if(!out){ls('ct_stake',{g:'rl',a:tot,n:n,b:RB})}await wheelGo(n,SET.xdrop==='on');rlLand(n,tot,ws,stk0);
 }
+function rBg(n){if(n===0){return'#1f8a4c'}return isRed(n)?'#b3262c':'#161616'}
 /* the wheel turns and the ball lands on n. xd: you drop the ball yourself. still: show the result at once */
 async function wheelGo(n,xd,still){
   document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
   $('rhub').textContent='';$('rhub').style.background='';
   var k=ORD.indexOf(n),st=360/37,jit=(Math.random()-.5)*st*.6;
   WANG=WANG-((WANG%360)+360)%360+360*(SET.anim==='fast'?4:7)+((360-k*st)%360)+jit;
-  var w=$('wheel'),dur=still||SET.anim==='off'?0:SET.anim==='fast'?2.2:4.6;
+  var w=$('wheel'),dur=SET.anim==='fast'?2.2:4.6;if(still||SET.anim==='off'){dur=0}
   if(dur){var W0=WANG-360*(SET.anim==='fast'?4:7)-((360-k*st)%360)-jit;$('wov').hidden=false;w.style.transition='none';w.style.transform='rotate('+W0+'deg)';w.getBoundingClientRect();
     w.style.transition='transform '+dur+'s cubic-bezier(.12,.6,.08,1)';w.style.transform='rotate('+WANG+'deg)';var bp=ballAnim(dur,k,st,W0,WANG,xd);
     if(xd){await new Promise(function(r){RSP=r;bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');DROPGO=null;DROPARM=false;
-    $('rhub').textContent=n;$('rhub').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
+    $('rhub').textContent=n;$('rhub').style.background=rBg(n);
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
 }
@@ -3001,7 +3003,7 @@ function rlLand(n,tot,ws,stk0){
   var net=0,out=!tot,fr=frOn();
   if(out){RHIST=[n].concat(RHIST).slice(0,20);ls('ct_rh',RHIST)}
   else{net=rlBook(n);psnAdd(net);if(!fr){winBack()}RLR={tot:tot,net:net};haptic(hapNet(net,tot*5));RLOSS=net<0?RLOSS+1:0;if(!fr){evPlay(net,tot)}winSnd(net,document.querySelector('#s_rp .laywrap'),net+tot)}
-  $('rres').textContent=n;$('rres').style.background=n===0?'#1f8a4c':isRed(n)?'#b3262c':'#161616';
+  $('rres').textContent=n;$('rres').style.background=rBg(n);
   var cell=document.querySelector('#lay [data-v="n'+n+'"]');if(cell)cell.classList.add('hit');
   var lost=0,nl=0,lines=Object.keys(RB).map(function(b){var r=retFor((function(){var o={};o[b]=RB[b];return o})(),n,SET.partage),d=r-RB[b];if(r===0){lost+=RB[b];nl++;return null}return bName(b)+' £'+RB[b]+': '+(d>0?'<span class="g">+£'+d+'</span>':'half back')}).filter(Boolean);
   if(nl)lines.push('<span class="b">'+(nl===1&&!lines.length?bName(Object.keys(RB)[0])+' ':nl+' losing bet'+(nl>1?'s':'')+' ')+'-£'+lost+'</span>');lines=lines.join(' · ');

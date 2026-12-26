@@ -16,23 +16,30 @@ if (!code) { fail('a strange table code'); }
 if (proto !== R.PROTO) { fail(`version ${proto}, not ${R.PROTO}`); }
 const table = new URL('/t/' + encodeURIComponent(code), base.replace('http', 'ws'));
 
+// what a player says to this view: a hand of blackjack, a yes to roulette, then one spin
+function answer(v, p) {
+  const h = v.turn && p.hands[v.turn.h], rl = v.game === 'rl';
+  if (v.vote?.left) { return v.vote.said ? null : { k: 'vote', g: v.vote.v, v: true }; }
+  if (v.phase === 'pay') { return !rl && v.me === v.host ? { k: 'game', v: 'rl' } : null; }
+  if (v.can) { return { k: 'act', v: 'S', r: v.round, h: v.turn.h, c: h.cards.length }; }
+  if (v.phase !== 'bet' || p.ready || v.players.length !== 3 || (!rl && v.round)) { return null; }
+  if (Object.keys(p.bets).length) { return { k: 'ready' }; }
+  return { k: 'bet', b: rl ? { red: 10 } : { main: 10 } };
+}
 function player(id) {
   return new Promise(paid => {
-    const w = new WebSocket(table, { headers }), say = m => w.send(JSON.stringify(m));
-    let last = '', hand = null;
+    const w = new WebSocket(table, { headers }), say = m => w.send(JSON.stringify(m)), won = {};
+    let last = '';
     w.onopen = () => say({ k: 'join', proto, id: id.repeat(32), name: 'Nova', pot: 100, bots: ['pro', '', '', ''] });
     w.onclose = e => { if (e.code !== 1000 && e.code !== 1005) { fail(`hung up: ${e.code} ${e.reason}`); } };
     w.onmessage = e => {
-      const v = JSON.parse(e.data), p = v.players?.find(x => x.n === v.me), h = v.turn && p?.hands[v.turn.h], rl = v.game === 'rl', bet = rl ? { red: 10 } : { main: 10 }, now = [v.game, v.phase, p?.ready, JSON.stringify(p?.bets), v.can, h?.cards.length, !!v.vote?.left, v.vote?.said].join();
+      const v = JSON.parse(e.data);
       if (v.no) { fail(v.no); }
-      if (now === last) { return; }
-      last = now;
-      if (v.phase === 'pay' && !rl) { hand = p.won; if (v.me === v.host) { say({ k: 'game', v: 'rl' }); } }
-      else if (v.vote?.left) { if (!v.vote.said) { say({ k: 'vote', g: v.vote.v, v: true }); } }
-      else if (v.phase === 'bet' && hand !== null && !rl) { /* the vote is about to open */ }
-      else if (v.phase === 'pay') { paid({ name: p.name, pot: p.pot, won: hand + p.won, players: v.players.length }); say({ k: 'leave' }); }
-      else if (v.phase === 'bet' && v.players.length === 3 && !p.ready) { say(Object.keys(p.bets).length ? { k: 'ready' } : { k: 'bet', b: bet }); }
-      else if (v.can) { say({ k: 'act', v: 'S', r: v.round, h: v.turn.h, c: h.cards.length }); }
+      const p = v.players.find(x => x.n === v.me), m = answer(v, p), next = JSON.stringify([m, v.game, v.phase]);
+      if (v.phase === 'pay') { won[v.game] = p.won; }
+      if (won.rl !== undefined) { paid({ pot: p.pot, won: won.bj + won.rl, players: v.players.length }); say({ k: 'leave' }); return; }
+      if (m && next !== last) { say(m); }
+      last = next;
     };
   });
 }
