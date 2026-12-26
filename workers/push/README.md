@@ -29,9 +29,9 @@ It stores one record per phone: the push address, timezone, streak, last day pra
 - Only the app's own web address can call the Worker from a browser. Set `ALLOWED_ORIGIN` if it moves.
 - It accepts up to 200 phones, and only real push addresses from Apple (`web.push.apple.com`), Google (`fcm.googleapis.com`), Mozilla (`updates.push.services.mozilla.com`) and Microsoft (`*.notify.windows.com`). Records are dropped after 8 failed sends in a row or 60 days without the app opening.
 - To send a test notification, add `"test":true` to a phone's entry in KV. The next cron run sends it and clears the flag.
-- Tests: `node --test worker/test.mjs` (Node 22+).
+- Tests: `node --test workers/push/test.mjs` (Node 22+).
 - iPhone only allows notifications for apps added to the Home Screen (iOS 16.4 or later).
 
 ## Updating it later
 
-On GitHub, open Actions → Deploy Worker → Run workflow. It runs the Worker's tests, then uploads only `worker.js`: bindings, variables, secrets and the cron trigger stay as they are. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Account → Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+On GitHub, open Actions → Deploy push → Run workflow. It runs the Worker's tests, then uploads only `worker.js`: bindings, variables, secrets and the cron trigger stay as they are. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Account → Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID`.

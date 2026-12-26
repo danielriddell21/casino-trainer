@@ -1,2 +1,2 @@
 tests/portrait/*.actual.png
-tables/.wrangler/
+workers/tables/.wrangler/

@@ -1,10 +1,10 @@
 # Table server
 
-Runs a table that several people play at: Play mode with friends in the seats bots fill. Not connected to the app yet.
+Runs a table that several people play at: Play mode with friends in the seats bots fill. The app reaches it through `friends.js`.
 
 - `room.js`: the table itself. It deals, takes bets, keeps the turn clock and pays, all from `rules.js`, so it always agrees with the app. No Cloudflare in it.
 - `worker.js`: the Cloudflare side. One Durable Object a table, asleep between messages, with one timer.
-- `test.mjs`: `node --test tables/test.mjs`.
+- `test.mjs`: `node --test workers/tables/test.mjs`.
 
 ## The rules of a table
 
@@ -28,7 +28,7 @@ The server hangs up with 4000 (opened on another screen), 4001 (refused, with wh
 
 ## Deploying
 
-Actions → Deploy tables → Run workflow, from `trunk` only. It puts the server at `casino-trainer-tables.<your subdomain>.workers.dev`, a Worker of its own beside the reminders one, then plays a round on it with two players (`check.mjs`). It uses the same two secrets as Deploy Worker.
+Actions → Deploy tables → Run workflow, from `trunk` only. It puts the server at `casino-trainer-tables.<your subdomain>.workers.dev`, a Worker of its own beside the reminders one, then plays a round on it with two players (`check.mjs`). It uses the same two secrets as Deploy push.
 
 To run it on your own computer: `npx wrangler dev` in this folder, then `node check.mjs http://127.0.0.1:8787`.
 

@@ -2,7 +2,7 @@
 // No screen, no network and no clock of its own, so the same file runs in the Worker and in the tests.
 // The room decides everything. A phone only asks: join, leave, bots, game, bet, ready, act.
 // Each phone brings its own pot and stays in charge of it; the room only checks bets against it. Money is in pounds, as in the app.
-import '../rules.js';
+import '../../rules.js';
 const R = globalThis.Rules;
 
 export const GUESTS = 4; // the seats beside the host

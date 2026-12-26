@@ -7,4 +7,4 @@ Shipped: v1.0.1, popup in v1.1.0.
 - Guilt levels (v1.3.1): the 2nd ignored push in a row ends with "Haven't seen you in a bit."; the 3rd is replaced by "These reminders don't seem to be working" and pauses them for a week; if that happens again before the app is opened, "I'll stop for now" and a 14-day pause. Opening the app resets the level. Tapping one opens the matching screen.
 - "Stay in the game" popup with Skip or Continue, once for new and existing users, Home Screen app only.
 - A test notification can be sent by adding `"test":true` to a phone's KV entry.
-- Setup: `worker/README.md`.
+- Setup: `workers/push/README.md`.

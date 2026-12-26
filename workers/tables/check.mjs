@@ -1,5 +1,5 @@
-// Plays one round on a running table server with two players, then leaves. Run: node tables/check.mjs https://…
-import '../rules.js';
+// Plays one round on a running table server with two players, then leaves. Run: node workers/tables/check.mjs https://…
+import '../../rules.js';
 const R = globalThis.Rules, headers = { Origin: 'https://danielriddell21.github.io' };
 const fail = why => { console.error('Failed: ' + String(why).replace(/[\r\n]+/g, ' ')); process.exit(1); };
 // only our own server, or one on this computer

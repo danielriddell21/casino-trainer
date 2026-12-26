@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/rules.mjs tables/test.mjs worker/test.mjs
+      - run: node --test tests/rules.mjs workers/tables/test.mjs workers/push/test.mjs
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -30,7 +30,7 @@ jobs:
           - practice counter sweep
           - history settings shop seats
           - card career resume
-          - christmas landscape
+          - christmas landscape friends
           - welcome
     steps:
       - uses: actions/checkout@v4

@@ -1,5 +1,5 @@
 // The shared table, without Cloudflare: the room's rules, then the Worker around it with stand-ins for its connections.
-// Run: node --test tables/test.mjs
+// Run: node --test workers/tables/test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Room, TIME, GUESTS } from './room.js';

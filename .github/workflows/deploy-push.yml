@@ -1,6 +1,6 @@
-name: Deploy Worker
+name: Deploy push
 
-# Uploads worker/worker.js to Cloudflare and nothing else: bindings, variables,
+# Uploads workers/push/worker.js to Cloudflare and nothing else: bindings, variables,
 # secrets and the cron trigger stay as they are. Only runs when started by hand.
 on: workflow_dispatch
 
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test worker/test.mjs
+      - run: node --test workers/push/test.mjs
       - name: Upload worker.js
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -34,7 +34,7 @@ jobs:
           before=$(kept)
           call -X PUT "$url/content" \
             -F 'metadata={"main_module":"worker.js"};type=application/json' \
-            -F 'worker.js=@worker/worker.js;filename=worker.js;type=application/javascript+module' \
+            -F 'worker.js=@workers/push/worker.js;filename=worker.js;type=application/javascript+module' \
             | jq -e '.success' > /dev/null
           after=$(kept)
           if [ "$before" != "$after" ]; then

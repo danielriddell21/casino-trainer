@@ -1,5 +1,5 @@
 // The rules of both games, with no screen, money pot or network in them.
-// Play, Practice, career mode and the table server (tables/) all use this one file, so they can never disagree.
+// Play, Practice, career mode and the table server (workers/tables/) all use this one file, so they can never disagree.
 // A plain script: in the app its functions are global; the server and the tests import it and read globalThis.Rules.
 
 // ---------- cards

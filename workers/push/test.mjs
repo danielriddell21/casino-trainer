@@ -1,4 +1,4 @@
-// Worker tests. Node 22 or later, no dependencies: node --test worker/test.mjs
+// Worker tests. Node 22 or later, no dependencies: node --test workers/push/test.mjs
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
@@ -208,7 +208,7 @@ test('flash sale: server starts it, never an owned item, at most 2 a week, not i
 
 test('every paid shop item can be on sale, named as the shop names it', async () => {
   const { readFile } = await import('node:fs/promises');
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   const shop = html.slice(html.indexOf('var SHOPI={'), html.indexOf('var SHOP={'));
   const paid = [];
   for (const m of shop.matchAll(/^ (\w+):\{n:'[^']*',it:(.*)$/gm)) for (const x of m[2].matchAll(/\['(\w+)','([^']*)',(\d+),/g)) if (+x[3] > 0) paid.push([`${m[1]}.${x[1]}`, x[2]]);
