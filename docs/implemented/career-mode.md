@@ -37,6 +37,23 @@ The Legend offers a job. Four timed shifts: draw to 16, stand on 17, settle thre
 
 Paid once; replays only earn stars. Each boss gives a badge, a trophy for the shelf on the player card, themselves as floor manager, a felt design, a card back or chips, and one existing shop item. See the [shop](../images/shop-items.png), [badges](../images/badges.png), [felt designs](../images/felt-designs.png) and [floor managers](../images/floor-managers.png).
 
+## Secret badges and trophies
+
+Shipped: v2.1.6. A nod to the bonus challenges of GTA Online's heists: finishing fast and unhurt, keeping the same crew, and doing the lot in order without losing a life. The names and pictures are our own. The three easier ones are badges and the three hardest are trophies, which join the shelf. Nothing shows until one is earned; then a popup of its own follows the win. They pay no money.
+
+| Reward | How |
+|---|---|
+| 🧤 Clean gloves | Three stars at all four tables of one casino. Stars from before count |
+| 🎧 No earpiece | Win all four tables of one casino with the coach off (Score or Clean), in any order |
+| 🏃 Quick exit | Clean out a boss before the tenth hand |
+| Not a scratch (trophy: a sealed first aid box) | Clear a casino's four tables in order without going broke, losing to its boss or walking out while down |
+| Same crew (trophy: a framed crew photo) | Beat all seven bosses with the same floor manager on. The last win at each boss counts |
+| Gambler Mastermind (trophy: a golden boss in dark glasses) | All 28 tables in order, Blackpool to Las Vegas, with the coach off, the same floor manager and never going broke |
+
+The full run starts with a win at the first Blackpool table. Going broke at any table, or walking out with less than you came with, sends it back to the start. Losing to a boss doesn't, and neither does leaving while level or up, or replaying other tables. A win with the coach on or another floor manager doesn't move it on. Replays count, so a finished story can still earn all six. Progress is in `ct_career` as `x`, earned ones as `sec`.
+
+![Pinned badges and trophies, the trophy page and the popup](../images/secret-badges.png)
+
 ## Credits
 
 Map shapes: Natural Earth (public domain). Letter font: Pinyon Script (SIL Open Font License).

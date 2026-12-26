@@ -20,7 +20,8 @@ test.after(async () => { await browser.close(); server.close(); server.closeAllC
 
 const DAY0 = 864e5, today = () => { const d = new Date(now()); return Math.floor((d - d.getTimezoneOffset() * 60000) / DAY0); };
 const streak = (n, x = {}) => ({last: today(), streak: n, best: Math.max(n, 9), goal: 20, cnt: 12, cd: today(), wu: today(), ask: today(), dw: today(), dbl: 0, ms: {3: 1}, hist: Array.from({length: n}, (_, i) => today() - i), ...x});
-const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: new Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: n}, (_, i) => i)});
+const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: new Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: Math.min(n, 8)}, (_, i) => i), ...(n > 8 ? {sec: [0, 1, 2, 3, 4, 5]} : {})});
+const CAREER = ['Pier pressure', 'Encore', 'Second opinion', 'Old money', 'Coup de grâce', 'Last one standing', 'End of the legend', 'Both sides of the table', 'Clean gloves', 'No earpiece', 'Quick exit'];
 const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_day: streak(5), ct_bdg: ['First steps', 'Bankroll', 'Week streak'], ct_set: {anim: 'off'}, ct_shop: {own: {'frame.diamond': 1}, eq: {frame: 'diamond'}}};
 async function open(store = {}, size = [393, 737]) {
   const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
@@ -81,6 +82,23 @@ test.describe('player card', {concurrency: 4}, () => {
     c = await open({ct_career: career(8)}); assert.equal(await c.p.locator('.tsh i').count(), 8); assert.equal(await c.p.locator('.tsh span').count(), 0); await c.done();
   });
 
+  test('up to three badges and trophies can be pinned to the front', async () => {
+    const {p, wal, text, done} = await open({ct_career: career(2), ct_bdg: ['First steps', 'Bankroll', 'Week streak', 'Pier pressure', 'Encore']});
+    const pins = () => p.locator('.pnr button').evaluateAll(l => l.map(e => e.getAttribute('aria-label').replace(', pinned', '')));
+    const badge = async n => { await p.click('#pfront .pbx[data-v=p]'); await p.click(`#pfront [aria-label="${n}, earned"]`); await p.click('.pcpn'); await p.click('.pcbk'); };
+    assert.equal(await p.locator('.pnr').count(), 0, 'nothing pinned, nothing shown');
+    await p.click('#pfront .pbx[data-v=p]'); await p.click('#pfront [aria-label="High roller"]'); assert.equal(await p.locator('.pcpn').count(), 0, 'only earned ones'); await p.click('.pcbk');
+    await badge('Encore'); await badge('First steps');
+    await p.click('.tsh'); await p.click('.tcase [data-v="0"]'); await p.click('.pcpn'); assert.equal(await text('.pcpn'), 'Unpin'); await p.click('.pcbk');
+    assert.deepEqual(await pins(), ['Encore', 'First steps', 'Stick of rock']);
+    await badge('Bankroll'); assert.deepEqual(await pins(), ['First steps', 'Stick of rock', 'Bankroll'], 'the oldest makes way');
+    await p.click('.pnr [aria-label^="Stick"]'); assert.match(await text('.pct'), /Stick of rock/); await p.click('.pcpn'); await p.click('.pcbk');
+    assert.deepEqual(await pins(), ['First steps', 'Bankroll']);
+    await p.reload(); await p.waitForFunction(() => window.Career); await p.waitForTimeout(500);
+    await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; }); await wal();
+    assert.deepEqual(await pins(), ['First steps', 'Bankroll'], 'kept after a reload'); await done();
+  });
+
   test('History marks practice days', async () => {
     const {p, done} = await open();
     await p.evaluate(() => { cardsShut(); NAV.v = 'hist'; show(); });
@@ -91,14 +109,14 @@ test.describe('player card', {concurrency: 4}, () => {
     const SIZES = [[320, 568], [375, 548], [375, 667], [393, 737], [430, 932], [568, 320], [667, 375], [852, 393], [1180, 820], [1920, 1080]], bad = [];
     const SHOTS = process.env.SHOTS;
     await Promise.all(SIZES.map(async size => {
-      for (const [name, n, pot] of [['locked', -1, 1245], ['two', 2, 1245], ['all', 8, 1234567.5]]) {
-        const {p, done} = await open({ct_w: pot, ...(n < 0 ? {} : {ct_career: career(n)})}, size);
+      for (const [name, n, pot] of [['locked', -1, 1245], ['two', 2, 1245], ['all', 8, 1234567.5], ['secret', 9, 1234567.5]]) {
+        const {p, done} = await open({ct_w: pot, ...(n < 0 ? {} : {ct_career: career(n)}), ...(name === 'secret' ? {ct_pin: ['bQuick exit', 't3', 't10'], ct_bdg: [...STORE.ct_bdg, ...CAREER]} : {})}, size);
         for (const part of ['', 's', 'p', ...(n > 0 ? ['t'] : [])]) {
           await p.evaluate(v => { PCS = v; PCP = null; pcDraw(); }, part);
           const r = await p.evaluate(() => {
             const F = $('pfront').getBoundingClientRect(), out = [];
-            document.querySelectorAll('#pfront :is(button,.pcf b,.pcf>span,.pct p,.pcar,.pcbar,.nx,.pch b)').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < F.left - 1 || b.right > F.right + 1 || b.top < F.top - 1 || b.bottom > F.bottom + 1)) out.push('out:' + e.className + e.tagName); });
-            const K = [...document.querySelectorAll('#pfront :is(.pch,.pcf b,.pcar,.pbx,.pcg,.tcase,.pct)')].map(e => [e.className || e.tagName, e.getBoundingClientRect()]);
+            document.querySelectorAll('#pfront :is(button,.tsh>*,.pcf b,.pcf>span,.pct p,.pcar,.pcbar,.nx,.pch b)').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < F.left - 1 || b.right > F.right + 1 || b.top < F.top - 1 || b.bottom > F.bottom + 1)) out.push('out:' + e.className + e.tagName); });
+            const K = [...document.querySelectorAll('#pfront :is(.pch,.pcf b,.pcf>span,.pnr,.pcar,.pbx,.pcg,.tcase,.pct)')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return [e.className || e.tagName, (e.matches('.pcf>*') ? g : e).getBoundingClientRect()]; }); // the pot and title by their words, not the empty line beside them
             K.forEach(([a, x], i) => K.slice(i + 1).forEach(([c, y]) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(a + ' over ' + c); }));
             return [...new Set(out)];
           });

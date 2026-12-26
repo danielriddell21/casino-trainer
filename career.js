@@ -89,6 +89,7 @@ h1,h2,p{margin:0}
 #pop{position:absolute;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:20px}
 #pop>div{width:100%;max-width:330px;background:#0c3423;border:1px solid var(--gold);border-radius:20px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center}
 #pop .row{width:100%}#pop h2{font-size:23px;line-height:1.1}#pop .st{font-size:30px}
+.sec{width:100%;display:grid;gap:8px;text-align:left}.sec>div{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:12px;padding:7px 10px}.sec i{flex:0 0 32px;text-align:center;font-style:normal;font-size:26px;line-height:1}.sec :is(b,small){display:block;line-height:1.25}.sec small{font-size:13px;opacity:.85}
 /* boarding pass */
 .pass{position:absolute;z-index:5;left:12px;right:12px;bottom:12px;background:#f7f0dc;color:#1c2a22;border-radius:16px;overflow:hidden}
 .pass header{background:#9b2533;color:#fff;padding:8px 14px;font-weight:800;display:flex;justify-content:space-between}
@@ -183,7 +184,7 @@ h1,h2,p{margin:0}
 .tfr{width:54px;height:24px;margin:11px 0;border-radius:99px;background:#0e2a1c;box-shadow:0 0 0 5px #b3182b;outline:3px dotted #ffe9a0;outline-offset:1px}
 .tcf{border-radius:9px;display:grid;place-items:center;height:36px!important;width:64px!important}.tcf .cfp{font-style:normal;font-size:14px;font-weight:700;color:#222}.tcf .r{color:#b3202c}.tcf .cfp{white-space:nowrap}.tcf .cfp b{margin:0;font-size:12px!important}
 .loot>div:nth-child(5):last-child{grid-column:1/3}
-@media(orientation:landscape){#pop>div:has(.loot){width:min(640px,94%);max-width:640px!important}}
+@media(orientation:landscape){.sec:has(:nth-child(2)){grid-template-columns:1fr 1fr}#pop>div:has(.loot,.sec>:nth-child(2)){width:min(640px,94%);max-width:640px!important}}
 @media(orientation:portrait) and (max-height:660px){#pop>div:has(.loot){gap:7px;padding:10px 14px}#pop>div:has(.loot)>.fm{height:62px!important}.loot>div{min-height:44px}.loot>div>:first-child{max-height:38px!important}}
 @media(orientation:portrait) and (min-height:661px){#pop>div:has(.loot)>.fm{height:72px!important}.loot>div{padding:6px 4px!important}}
 /* split hands */
@@ -234,14 +235,17 @@ const KEEP=[['Stick of rock','<g transform="rotate(38 32 32)"><rect x="25" y="4"
 ['Golden mask','<path d="M4 20Q18 12 32 22Q46 12 60 20Q63 44 46 48Q37 48 32 38Q27 48 18 48Q1 44 4 20Z" fill="#e0bf63"/><path d="M4 20Q18 12 32 22Q46 12 60 20" fill="none" stroke="#fff2c0" stroke-width="2.500"/><path d="M12 32q8-8 15 1q-7 7-15-1ZM52 32q-8-8-15 1q7 7 15-1Z" fill="#241014"/><path d="M32 6l4 6-4 6-4-6Z" fill="#c8202f"/>'],
 ['Star badge','<path d="M32 4L39.500 21L58 22L44 34.500L49 53L32 43L15 53L20 34.500L6 22L24.500 21Z" fill="#e0bf63" stroke="#a87718" stroke-width="2.500" stroke-linejoin="round"/><g fill="#fff2c0"><circle cx="32" cy="5" r="3.500"/><circle cx="58" cy="22" r="3.500"/><circle cx="49" cy="53" r="3.500"/><circle cx="15" cy="53" r="3.500"/><circle cx="6" cy="22" r="3.500"/></g><circle cx="32" cy="30" r="8" fill="#b3182b"/>'],
 ['Golden dice','<g stroke="#8a5f14" stroke-width="2"><rect x="6" y="24" width="30" height="30" rx="6" fill="#e0bf63" transform="rotate(-12 21 39)"/><rect x="30" y="10" width="28" height="28" rx="6" fill="#f3dc8f" transform="rotate(14 44 24)"/></g><g fill="#2a1f05"><circle cx="14" cy="33" r="3"/><circle cx="21" cy="39" r="3"/><circle cx="28" cy="45" r="3"/><circle cx="39" cy="17" r="2.800"/><circle cx="50" cy="20" r="2.800"/><circle cx="37" cy="28" r="2.800"/><circle cx="48" cy="31" r="2.800"/></g>'],
-['Keys to the floor','<circle cx="32" cy="16" r="11" fill="none" stroke="#cfd6dd" stroke-width="4"/><g stroke="#e0bf63" stroke-width="5" fill="none" stroke-linecap="round"><path d="M27 27L15 55M15 55l6 2M19 46l6 2"/></g><g stroke="#b98a2c" stroke-width="5" fill="none" stroke-linecap="round"><path d="M37 27L47 56M47 56l-6 2M44 47l-6 2"/></g>']];
+['Keys to the floor','<circle cx="32" cy="16" r="11" fill="none" stroke="#cfd6dd" stroke-width="4"/><g stroke="#e0bf63" stroke-width="5" fill="none" stroke-linecap="round"><path d="M27 27L15 55M15 55l6 2M19 46l6 2"/></g><g stroke="#b98a2c" stroke-width="5" fill="none" stroke-linecap="round"><path d="M37 27L47 56M47 56l-6 2M44 47l-6 2"/></g>'],
+['Not a scratch','<path d="M23 18v-5q0-4 4-4h10q4 0 4 4v5" fill="none" stroke="#cfd6dd" stroke-width="4"/><rect x="5" y="17" width="54" height="38" rx="7" fill="#f4f6f8" stroke="#aeb8c2" stroke-width="2"/><path d="M5 30H59" stroke="#cfd6dd" stroke-width="2"/><path d="M27.500 24h9v8h8v9h-8v8h-9v-8h-8v-9h8Z" fill="#2f8f60"/><path d="M46 45l4 4 7-9" fill="none" stroke="#e0bf63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'],
+['Same crew','<rect x="4" y="8" width="56" height="48" rx="4" fill="#c99a35"/><rect x="10" y="14" width="44" height="36" fill="#f3e6c4"/><g fill="#5b4a2c"><circle cx="19" cy="34" r="5.500"/><circle cx="45" cy="34" r="5.500"/><path d="M10 50q0-9 9-9t9 9ZM36 50q0-9 9-9t9 9Z"/><path d="M13 30h12v-2h-2.500v-4h-7v4H13ZM39 30h12v-2h-2.500v-4h-7v4H39Z"/></g><g fill="#1b1b20"><circle cx="32" cy="31" r="7"/><path d="M20 50q0-12 12-12t12 12Z"/><path d="M23 26h18v-2.500h-4V16h-10v7.500h-4Z"/></g><path d="M27 22.500h10" stroke="#c8202f" stroke-width="2.500"/>'],
+['Gambler Mastermind','<path d="M16 60h32v-6H16Z" fill="#5a3418"/><path d="M20 54h24l-3-6H23Z" fill="#8a5a2c"/><g stroke="#8a5f14" stroke-width="1.500" stroke-linejoin="round"><path d="M20 25h24v11q0 12-12 12T20 36Z" fill="#e0bf63"/><path d="M20 4h24l-2 17H22Z" fill="#f3dc8f"/><path d="M10 21h44v5H10Z" fill="#e0bf63"/></g><path d="M21.500 16.500h21l-.6 4.500H22Z" fill="#c8202f"/><path d="M18 29h28v3q0 6-6 6t-7-6h-2q-1 6-7 6t-6-6Z" fill="#16161c"/><path d="M22 31l3 4M36 31l3 4" stroke="#fff" stroke-opacity=".7" stroke-width="1.500" stroke-linecap="round"/><path d="M28 43q5 2.500 9-1.500" fill="none" stroke="#6b4a10" stroke-width="2" stroke-linecap="round"/>']];
 const kp=(i,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${KEEP[i][1]}</svg>`;
-const won=i=>i<7?`Won from ${V[i].boss[1]} in ${V[i].c}`:'Handed over by The Legend';
+const won=i=>i<7?`Won from ${V[i].boss[1]} in ${V[i].c}`:i>7?SEC[i-5][2]:'Handed over by The Legend';
 /* the shelf on the player card: what was won, and one "?" while there are more to win */
-const won8=()=>[...ST.got].sort((a,b)=>a-b);
-const shelf=()=>{const g=won8();return g.length?`<button class="tsh" data-k="pcs" data-v="t" aria-label="Your trophies">${g.map(i=>`<i>${kp(i,34)}</i>`).join('')}${g.length<8?'<span>?</span>':''}</button>`:''};
+const won8=()=>[...[...ST.got].sort((a,b)=>a-b),...ST.sec.filter(k=>k>2).sort((a,b)=>a-b).map(k=>k+5)];
+const shelf=()=>{const g=won8();return g.length?`<button class="tsh${g.length>7?' m':''}" data-k="pcs" data-v="t" aria-label="Your trophies">${g.map(i=>`<i>${kp(i,34)}</i>`).join('')}${ST.got.length<8?'<span>?</span>':''}</button>`:''};
 /* its own side of the card: every trophy, and who it came from */
-function trophies(pick){const g=won8(),i=g.includes(pick)?pick:g[g.length-1];return{n:g.length,all:`<div class="tcase">${g.map(j=>`<button data-k="pcp" data-v="${j}"${j===i?' class="sel"':''} aria-label="${KEEP[j][0]}">${kp(j,58)}</button>`).join('')}${g.length<8?'<span>?</span>':''}</div>`,tell:`<b>${KEEP[i][0]}</b><p>${won(i)}.</p>`,card:card()}}
+function trophies(pick){const g=won8(),i=g.includes(pick)?pick:g[g.length-1];return{i,n:g.length,all:`<div class="tcase${g.length>8?' m':''}">${g.map(j=>`<button data-k="pcp" data-v="${j}"${j===i?' class="sel"':''} aria-label="${KEEP[j][0]}">${kp(j,58)}</button>`).join('')}${ST.got.length<8?'<span>?</span>':''}</div>`,tell:`<b>${KEEP[i][0]}</b><p>${won(i)}.</p>`,card:card()}}
 /* each boss gives pieces of the types the shop already sells: [type, id, name] */
 const GIVE=[[['fd','kit','Seaside rock'],['cb','kit','Candy stripe']],[['fd','sonny','Stage lights'],['chips','sonny','Blue note']],[['fd','munro','Highland weave'],['cb','munro','Tartan']],[['fd','ashby','Club quilt'],['chips','ashby','Private club']],[['fd','comte','Riviera fans'],['cb','comte','Harlequin']],[['fd','ruby','Texas sunset'],['cb','ruby','Sunburst']],[['fd','legend','Neon nights'],['cb','legend','Neon rings']],[['fd','pitboss','Pinstripe'],['title','house','The House'],['frame','marquee','Marquee lights']]];
 const TYP={fd:'Felt design',cb:'Card back',chips:'Chips',title:'Title',frame:'Profile frame',cel:'Celebration',cf:'Card faces',felt:'Table felt'};
@@ -275,10 +279,14 @@ const LET=[['A small game','by the seaside','Doors open at','Your first £100 in
 const seal=(i,s,c='')=>{const w=WAX[i],d=`color-mix(in srgb,${w} 62%,#000)`,l=`color-mix(in srgb,${w} 62%,#fff)`;return`<svg class="${c||'wx'}" ${s?`width="${s}" height="${s}"`:''} viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3C60 1 66 8 75 10C86 13 88 22 92 31C98 41 95 48 96 57C96 69 88 74 82 82C74 92 64 91 54 96C43 99 36 92 27 90C16 87 13 78 8 69C2 60 5 51 4 42C4 30 12 26 18 18C26 8 38 8 50 3Z" fill="${`color-mix(in srgb,${w} 84%,#000)`}"/><path d="M50 9C60 7 66 14 73 16C82 19 83 27 87 34C91 42 89 49 90 56C89 66 82 70 77 77C70 85 62 84 54 89" fill="none" stroke="${l}" stroke-width="3" stroke-linecap="round" opacity=".75"/><circle cx="50" cy="50" r="31" fill="${w}" stroke="${d}" stroke-width="3"/><text x="49" y="66" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="50" fill="${d}" stroke="${d}" stroke-width="1.500">${INI[i]}</text><text x="48" y="64.500" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="50" fill="${l}">${INI[i]}</text></svg>`};
 const waits=()=>{const c=cur();return c>0&&c<7&&(ST.let||0)<c};
 const BADGE=[['🎪','Pier pressure','Beat Candyfloss Kit in Blackpool'],['🎤','Encore','Beat Sonny Mills in Manchester'],['🥃','Second opinion','Beat Dr Munro in Edinburgh'],['🏛️','Old money','Beat Lord Ashby in London'],['👑','Coup de grâce','Beat Le Comte in Monte Carlo'],['🤠','Last one standing','Beat Ruby Vance in Dallas'],['☄️','End of the legend','Beat The Legend in Las Vegas'],['🔑','Both sides of the table','Finish career mode']];
+/* secret rewards for how a casino is beaten, after the bonus challenges of a good heist game: three badges, then three trophies (KEEP 8 to 10). Nothing shows until one is earned */
+const SEC=[['🧤','Clean gloves','Three stars at every table in one casino'],['🎧','No earpiece','Win every table in one casino with the coach off'],['🏃','Quick exit','Clean out a boss before the tenth hand'],['','Not a scratch','Clear a casino without going broke, losing to its boss or walking out while down'],['','Same crew','Beat all seven bosses with the same floor manager'],['','Gambler Mastermind','All 28 tables in order: coach off, one floor manager, never broke']];
 const CB=['background:repeating-linear-gradient(115deg,#fff4f8 0 6px,#ee6c9d 6px 12px)','background:linear-gradient(#0000 0 80%,#e8d9c4 80%) 0 0/100% 8px,linear-gradient(90deg,#a24a32 0 88%,#e8d9c4 88%) 0 0/14px 100%','background:repeating-linear-gradient(0deg,#d8b84a99 0 1.500px,#0000 1.500px 9px,#0b1c3899 9px 15px),repeating-linear-gradient(90deg,#d8b84a99 0 1.500px,#0000 1.500px 9px,#0b1c3899 9px 15px),#2c6a4a','background:radial-gradient(circle,#e0bf63 0 1.800px,#0000 2.300px) 0 0/9px 9px,#4a1530','background:repeating-conic-gradient(from 45deg,#f5efe2 0 25%,#2a55b0 0 50%) 0 0/14px 14px','background:repeating-conic-gradient(#1b1b24 0 15deg,#e0bf63 15deg 30deg)','background:radial-gradient(circle at 50% 50%,#ffd34d 0 3px,#0000 4px),repeating-radial-gradient(circle at 50% 50%,#2b1b5e 0 5px,#ff4fa3 5px 6.500px,#2b1b5e 6.500px 11px,#35d6ff 11px 12.500px)','background:repeating-linear-gradient(45deg,#0e0e12 0 5px,#c8202f 5px 7px)'].map(x=>x+'!important');
 const CHP=i=>{const[c,e,t]=[['#e2447c','#fff4f8','#fff'],['#27407e','#e8c078','#fff'],['#2c6a4a','#d8b84a','#fff'],['#4b2a7a','#e0bf63','#fff'],['#f5efe2','#2a55b0','#1a2a5a'],['#16161c','#ffd34d','#ffd34d'],['#2b1b5e','#35d6ff','#fff'],['#a81b29','#f3d77a','#fff']][i];return`background:${c}!important;border-color:${e}!important;color:${t}!important`};
 const FELT=['kit','sonny','munro','ashby','comte','ruby','legend','pitboss'];
-const ST=Object.assign({on:false,P:null,job:false,sh:[0,0,0,0],got:[]},ls('ct_career')||{});
+const ST=Object.assign({on:false,P:null,job:false,sh:[0,0,0,0],got:[],sec:[]},ls('ct_career')||{});
+/* progress on the secret rewards. nc: tables won with the coach off (bits), cl: tables cleared in a row in each casino, cr: who ran the floor at each boss, n and w: how far the full run is, and with whom */
+ST.x=Object.assign({nc:[0,0,0,0,0,0,0],cl:[0,0,0,0,0,0,0],cr:['','','','','','',''],n:0,w:''},ST.x);
 if(ST.P&&ST.P.length===6){ST.P.splice(5,0,[0,0,0,0]);ST.got=ST.got.filter(i=>i<5);ST.job=false;ST.sh=[0,0,0,0]}
 const save=()=>{ST.P=P;ls('ct_career',ST)};
 const gbp=n=>(n<0?'-£':'£')+Math.abs(n).toLocaleString('en-GB');
@@ -350,9 +358,24 @@ act.accept=()=>{unlock();const c=cur();ST.let=c;save();if(c>3)return flight(c);m
 act.exit=act.profile=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=S=null;view='';ph.innerHTML='';host.hidden=true;document.querySelector('[data-k=prof]').click()};
 function unlock(){ST.on=true;save();extras()}
 /* badges and boss tables join the app's own lists once career mode is open */
-function extras(){ST.got.forEach(own)}
+function extras(){ST.got.forEach(own);if(P.some(clean)&&!ST.sec.includes(0))ST.sec.push(0);ST.sec.forEach(secOwn)}
+const clean=a=>a.every(n=>n===3);
+function secOwn(k){if(k<3&&!BADGES.some(b=>b[1]===SEC[k][1]))BADGES.push([...SEC[k],()=>true])}
+function pin(n){if(!BGOT)BGOT=ls('ct_bdg')||[];if(!BGOT.includes(n))BGOT.push(n);ls('ct_bdg',BGOT)}
+/* a table is won: moves the secret rewards on, and gives back the ones just earned */
+function secWon(g){const{i,k}=g,x=ST.x,w=fmEq(),off=SET.level!=='coach',at=i*4+k;
+ if(off){x.nc[i]|=1<<k;if(!at&&(!x.n||x.w!==w)){x.n=1;x.w=w}else if(at===x.n&&x.w===w)x.n++}
+ if(x.cl[i]===k)x.cl[i]++;
+ if(g.boss)x.cr[i]=w;
+ const won=[clean(P[i]),x.nc[i]===15,g.boss&&g.n<10&&g.him<g.v.min,x.cl[i]===4,x.cr.every(c=>c&&c===x.cr[0]),x.n===28];
+ return SEC.filter((b,n)=>{if(!won[n]||ST.sec.includes(n))return false;ST.sec.push(n);secOwn(n);if(n<3)pin(b[1]);return true})}
+/* a casino is no longer clean; going broke, or leaving with less than you came with, also ends the full run */
+function slip(i,down){ST.x.cl[i]=0;if(down)ST.x.n=0;save()}
+/* they get a popup of their own, after the one for the win */
+let SB=[];
+function secret(){const l=SB;SB=[];haptic('big');const t=l.filter(b=>!b[0]).length,h=!t?'badge':t===l.length?'troph':'reward';pop(`<h2>Secret ${h+(h==='troph'?l.length>1?'ies':'y':l.length>1?'s':'')}</h2><div class="sec">${l.map(b=>`<div><i>${b[0]||kp(SEC.indexOf(b)+5,32)}</i><span><b>${b[1]}</b><small>${b[2]}</small></span></div>`).join('')}</div><div class="row"><button class="btn pri" data-a="map">${waits()?'A letter for you':'Map'}</button></div>`)}
 function own(i){if(!BADGES.some(b=>b[1]===BADGE[i][1]))BADGES.push([...BADGE[i],()=>true]);GIVE[i].forEach(g=>{const k=g[0]+'.'+g[1],it=SHOPI[g[0]].it;if(!it.some(x=>x[0]===g[1])){it.push(shopItem(i,g));SHOPU[k]=['badge',BADGE[i][1]]}SHOP.own[k]=1});join(i)}
-function prize(i,n){if(ST.got.includes(i))return;ST.got.push(i);WALLET+=n;saveW();own(i);ls('ct_shop',SHOP);if(!BGOT)BGOT=ls('ct_bdg')||[];if(!BGOT.includes(BADGE[i][1]))BGOT.push(BADGE[i][1]);ls('ct_bdg',BGOT);const sn=ls('ct_shu')||[];GIVE[i].forEach(g=>sn.push(g[0]+'.'+g[1]));ls('ct_shu',sn);save()}
+function prize(i,n){if(ST.got.includes(i))return;ST.got.push(i);WALLET+=n;saveW();own(i);ls('ct_shop',SHOP);pin(BADGE[i][1]);const sn=ls('ct_shu')||[];GIVE[i].forEach(g=>sn.push(g[0]+'.'+g[1]));ls('ct_shu',sn);save()}
 {const st=document.createElement('style');st.textContent='@font-face{font-family:"Pinyon Script";src:url(data:font/woff2;base64,'+PIN+') format("woff2")}'+GIVE.map((l,i)=>l.filter(g=>!g[3]).map(([c,id])=>c==='fd'?`body[data-sfd=${id}] .tbl:not(.qb)::before{content:'';background:${FDB[i]};opacity:1}`:c==='cb'?`body[data-scb=${id}] .card.back{${CB[i]}}`:c==='frame'?`body[data-sframe=${id}] {--tier:linear-gradient(135deg,#d8303f,#8d0f1f 55%,#c22635);--tink:#ffe9a0}body[data-sframe=${id}] .wal{box-shadow:0 0 0 5px #b3182b,0 0 14px #ff5b5b99;outline:3px dotted #ffe9a0;outline-offset:1px}`:c==='chips'?`body[data-schips=${id}] :is(.chip,.rch,.chips button):not(#x){${CHP(i)}}`:'').join('')).join('')+`.sl{flex:none}.bsay{margin-top:3px;font-style:italic;color:var(--gold)}`;document.head.append(st)}
 
 /* ---- career mode on the player card ---- */
@@ -445,7 +468,7 @@ function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='pla
  const btn=play?[['h','Hit',1],['s','Stand',1],['d','Double',can.d],['p','Split',can.p]].map(([k,t,y])=>`<button class="btn" data-a="mv1" data-v="${k}" ${y?'':'disabled'}>${t}</button>`).join(''):`<button class="btn pri" data-a="deal" ${g.ph==='wait'||g.bet>g.pot?'disabled':''}>Deal</button>`;
  $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div>${play?'':`<div class="chips">${chips}</div>`}<div class="row ${play?'four':''}">${btn}</div>`;
  g.seen={me:g.hs.map(h=>h.c.length),de:g.de.length,bs:g.bs.length}}
-act.leave=()=>map();
+act.leave=()=>{const g=G;if(g&&g.n){const down=g.pot<g.v.min*20;if(down||(g.boss&&g.pot<g.him))slip(g.i,down)}map()};
 act.chip=v=>{sfx('chip');G.bet=+v;drawT()};
 const cando=g=>{const h=g.hs[g.at],two=h.c.length===2&&g.pot>=h.b;return{d:two&&!h.ace,p:two&&g.hs.length<2&&val(h.c[0])===val(h.c[1])}};
 act.deal=()=>{const g=G;if(g.ph!=='bet'||g.bet>g.pot)return;sfx('deal');g.n++;g.seen=null;g.msg=g.note='';g.hs=[{c:[draw(),draw()],b:g.bet}];g.at=0;g.de=[draw()];g.pot-=g.bet;
@@ -476,12 +499,12 @@ function finish(){const g=G;
  else if(g.bet>g.pot)g.bet=g.v.min;
  drawT()}
 function stamps(i,k){return`<div class="stamps">${[0,1,2].map(n=>`<div class="stp ${P[i][n]?'got':''} ${n===k?'new':''}">${P[i][n]?`<div style="--n:${n}">${art(i)}</div><b>${n===k?`<i>${V[i].c}</i>`:''}</b>`:`<span>${n+1}</span>`}</div>`).join('')}</div>`}
-function won1(){const g=G,p=g.moves?g.right/g.moves:1,s=p===1?3:p>=.9?2:1,first=!P[g.i][g.k],i=g.i;P[i][g.k]=Math.max(P[i][g.k],s);save();if(g.boss)prize(i,PRIZE[i]);haptic('big');
- const nx=g.boss&&first?(i===6?`<button class="btn pri" data-a="map">Cash out</button>`:`<button class="btn pri" data-a="map">A letter for you</button>`):`<button class="btn" data-a="play" data-v="${i},${g.k}">Replay</button><button class="btn pri" data-a="map">Map</button>`;
+function won1(){const g=G,p=g.moves?g.right/g.moves:1,s=p===1?3:p>=.9?2:1,first=!P[g.i][g.k],i=g.i;P[i][g.k]=Math.max(P[i][g.k],s);SB=secWon(g);save();if(g.boss)prize(i,PRIZE[i]);haptic('big');
+ const nx=SB.length?`<button class="btn pri" data-a="map">And one more thing</button>`:g.boss&&first?(i===6?`<button class="btn pri" data-a="map">Cash out</button>`:`<button class="btn pri" data-a="map">A letter for you</button>`):`<button class="btn" data-a="play" data-v="${i},${g.k}">Replay</button><button class="btn pri" data-a="map">Map</button>`;
  pop(`${g.boss?fm('wince',100,g.v.boss[0]):stamps(i,g.k)}<h2>${g.boss?g.v.boss[1]+' is beaten':first&&nextM(i)===3?'The boss will see you':'Mission complete'}</h2>${stars(s)}<p>${Math.round(p*100)}% right moves.${s<3?` ${s<2?'Play 90% right for 2 stars.':'Make every move right for 3 stars.'}`:''}</p>${g.boss?(first?loot(i,PRIZE[i]):'<p class="sm mut">Prize already paid. Replays earn stars.</p>'):''}<div class="row">${nx}</div>`)}
-act.map=()=>{mapv=cur()>3?'intl':'uk';map()};
-function lost(){const g=G;pop(`${fm('smug',100,g.v.boss[0])}<h2>${g.v.boss[1]} wins</h2><p>${gbp(g.him)} against your ${gbp(g.pot)}.</p><div class="row"><button class="btn" data-a="map">Map</button><button class="btn pri" data-a="play" data-v="${g.i},3">Rematch</button></div>`)}
-function broke(){const g=G;pop(`<h2>Out of chips</h2><p>You keep your place on the map. ${g.v.c} starts you again with ${gbp(g.v.min*20)}.</p><div class="row"><button class="btn" data-a="map">Map</button><button class="btn pri" data-a="play" data-v="${g.i},${g.k}">Start again</button></div>`)}
+act.map=()=>{if(SB.length)return secret();mapv=cur()>3?'intl':'uk';map()};
+function lost(){const g=G;slip(g.i);pop(`${fm('smug',100,g.v.boss[0])}<h2>${g.v.boss[1]} wins</h2><p>${gbp(g.him)} against your ${gbp(g.pot)}.</p><div class="row"><button class="btn" data-a="map">Map</button><button class="btn pri" data-a="play" data-v="${g.i},3">Rematch</button></div>`)}
+function broke(){const g=G;slip(g.i,true);pop(`<h2>Out of chips</h2><p>You keep your place on the map. ${g.v.c} starts you again with ${gbp(g.v.min*20)}.</p><div class="row"><button class="btn" data-a="map">Map</button><button class="btn pri" data-a="play" data-v="${g.i},${g.k}">Start again</button></div>`)}
 
 /* ---- flight ---- */
 function flight(d){d=+d;flyTo=d;mapv='intl';const f=[['London','Monte Carlo'],['Monte Carlo','Dallas'],['Dallas','Las Vegas']][d-4];
@@ -526,7 +549,7 @@ act.finale=()=>finale();
 function finale(){prize(7,1000);save();mapv='intl';map();haptic('big');pop(`${fm('proud',120,'l')}<h2>You run the floor now</h2><p>Four shifts passed. The Legend hands you the keys.</p>${loot(7,1000)}<div class="row"><button class="btn" data-a="closepop">Map</button><button class="btn pri" data-a="exit">See your profile</button></div>`)}
 
 extras();shopApply();shRules();if(!document.getElementById('shop').hidden)shAll();
-PCAR={box:()=>ST.on?`<div class="pcar">${card()}${shelf()}</div>`:'',trophies};if(PSC.y<1&&!PBACK)pcDraw();
+PCAR={box:()=>ST.on?`<div class="pcar">${card()}${shelf()}</div>`:'',trophies,trophy:i=>won8().includes(i)?[KEEP[i][0],kp(i,40)]:null};if(PSC.y<1&&!PBACK)pcDraw();
 /* index.html calls ask() once the unlock is earned; best, pay and hisBet are here for the tests */
 window.Career={ask(){if(!ST.on){unlock();invite()}},best,pay,hisBet};
 })();

@@ -12,3 +12,9 @@ Badges are re-checked against saved stats, so ones built on existing stats count
 
 - From existing stats: Regular (500 Play hands), High mileage (2,000), Wheel watcher (500 spins), Sharp (95% right moves over 200+ hands), Scholar (1,000 right in Practice), Hot hand (50 in a row), Bankroll (pot £1,000), High roller (£5,000), Season streak (100 days).
 - Counted from v1.5.7: Natural (25 blackjacks, `GS.bj`), Bullseye (win a straight-up number, `RS.bull`), Cool head (50 hands or spins in a row at 7.5% of the pot or less, `GS.coolb`), Good tipper (10 tips, `GS.tips`), Lucky dip (£25+ from a random event since v1.7.5, before that a £100+ Play bonus, `GS.lucky`).
+
+## Pinned badges and trophies
+
+Shipped: v2.1.6. Tap an earned badge or a career trophy on the player card and choose Pin: up to 3, in any mix, sit over the pot on the front of the card. A fourth takes the oldest one's place. Tap a pinned one to open it, and Unpin to take it off. Saved in `ct_pin`.
+
+Career mode also has three secret badges and three secret trophies: see [career mode](career-mode.md).

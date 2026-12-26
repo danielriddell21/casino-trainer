@@ -828,16 +828,20 @@ body:not([data-sframe=silver]):not([data-sframe=gold]):not([data-sframe=diamond]
 /* a whole set, one round button each; --n is how many rows it has to fit */
 .pcg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,1.2cqh,9px) 8px;--s:min(100%,max(28px,calc((100cqh - 150px)/var(--n) - 9px)),54px)}.pcg button{width:var(--s);margin:auto;border-radius:50%}.pcg .pin{border:0;padding:0}.pcg .sel{outline:3px solid var(--tink);outline-offset:2px}
 .pct{min-height:72px;padding:4px 4px 0}.pct b{font-size:17px;font-weight:900}.pct p{margin:2px 0 0;font-size:14.5px;line-height:1.35;color:var(--q)}.pct+*{margin-top:auto}
+/* pinned badges and trophies, over the pot */
+.pcpn{float:right;margin:0 0 4px 10px;border:1px solid currentColor;border-radius:12px;background:none;height:44px;min-width:70px;padding:0 14px;font-weight:800;font-size:15px;text-align:center!important}.pcpn[aria-pressed=true]{background:var(--tink);color:var(--ton)}
+.pnr{position:relative;display:flex;gap:10px;margin-bottom:auto;padding:4px 2px}.pnr .pin{width:var(--pn,56px);flex:none;border:0;padding:0;font-size:calc(var(--pn,56px)*.5)}.pin.tr{background:radial-gradient(circle at 34% 26%,#4a4a56,#0e0e12 80%);box-shadow:inset 0 0 0 2px #e0bf63,0 3px 5px rgba(0,0,0,.35)}.pnr svg{width:66%;height:66%}
 /* career mode, once unlocked: where you are, and the trophies on their shelf */
 .pcar{flex:none;border:1.5px solid #e0bf63;border-radius:14px;background:linear-gradient(150deg,#2b2b33,#0e0e12);color:#e0bf63;overflow:hidden}.pcar button,.cgc{display:flex;align-items:center;width:100%;border:0;background:none}
 .cgc{gap:10px;min-height:48px;padding:6px 12px;font-size:15px}.cgc span{flex:1}.cgc :is(strong,small){display:block}.cgc small{font-size:13px;font-weight:600;color:#f4efe1}.cgc b::after{content:' ›'}
-.tsh{min-height:46px;padding:0 6px 7px}.pcar .tsh{background:linear-gradient(#0000 calc(100% - 7px),#7a4a26 0 calc(100% - 4px),#4a2a14 0)}.tsh>*{flex:0 0 12.5%;display:grid;place-items:center}.tsh span,.tcase span{color:#fff7;font:700 20px Georgia,serif}
+.tsh{min-height:46px;padding:0 6px 7px}.pcar .tsh{background:linear-gradient(#0000 calc(100% - 7px),#7a4a26 0 calc(100% - 4px),#4a2a14 0)}.tsh>*{flex:0 0 12.5%;display:grid;place-items:center}.tsh.m>*{flex:1 1 0;min-width:0}.pfc .tsh.m svg{width:100%!important;max-width:34px}.tcase.m{gap:8px}.tcase.m svg{max-width:84%}.tsh span,.tcase span{color:#fff7;font:700 20px Georgia,serif}
 .tcase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tcase>*{border:0;border-radius:16px;background:linear-gradient(150deg,#2b2b33,#0e0e12);height:clamp(54px,15cqh,88px);display:grid;place-items:center;padding:0}.tcase svg{width:auto;height:76%}.tcase .sel{box-shadow:0 0 0 2px var(--tink),0 0 0 4px #e0bf63}
 @container (max-height:540px){.pbx{padding:8px 10px}.pbx>div:first-child{margin-bottom:6px}.pbx .nx{margin-top:7px}.pbx .stp>*,.pbx .pin{width:min(100%,38px)}.pin{font-size:20px}.pfc.car .pbx :is(.nx,.pcbar){display:none}.pfc.car .pcf b{font-size:36px}.pfc.car .pcf>span{font-size:17px;margin-top:2px}}
 @container (max-height:420px){.tsh svg{width:27px;height:27px}.tsh{min-height:36px;padding-bottom:6px}.cgc{min-height:44px;padding:2px 12px}.pcf .fm{bottom:-62px}}
 @container (max-width:330px){#psshop{padding:0 12px}.pch b{font-size:18px}}
 @container (min-width:410px) and (max-height:440px){.pfc{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto minmax(0,1fr);gap:6px 18px}.pch{grid-column:1/-1}.pfc>.pa,.pfc>.pb{gap:7px}.pfc>.pb{justify-content:flex-end}.pfc.sub{grid-template-columns:1.6fr 1fr}.pfc.sub>.pb{justify-content:flex-start}.pcg{--s:min(100%,max(26px,calc((100cqh - 54px)/var(--n) - 7px)),54px)}.tcase>*{height:clamp(54px,32cqh,88px)}}
 @container (min-width:410px) and (max-height:440px){.pcf .fm{bottom:-34px}.pcf b{font-size:min(52px,8cqw)}.pcf b.l{font-size:4.9cqw}}@container (min-width:410px) and (max-width:600px) and (max-height:440px){.pcf .fm{display:none}}
+@container (max-height:540px){.pnr{--pn:36px}}@container (max-height:300px){.pfc.sub .pcg{--s:min(100%,max(22px,calc((100cqh - 54px)/var(--n) - 6px)),54px)!important}}@container (min-width:410px) and (max-height:440px){.tcase.m>*{height:min(88px,calc((100cqh - 78px)/3))}}
 @container (min-width:410px) and (max-height:260px){.pfc.sub .pcg{gap:3px 6px}.pfc .pbx :is(.nx,.pcbar){display:none}}
 @container (min-width:410px) and (max-width:519px) and (max-height:440px){.pfc:not(.sub){grid-template-columns:1fr 1.7fr}.pbx>div:first-child{font-size:13.5px;white-space:nowrap}.pbx>div:first-child span{font-size:12px}.pbx .stp{gap:3px}.pbx .nx{font-size:12px}.pcf b{font-size:30px}.pcf b.l{font-size:21px}}
 @container (min-width:410px) and (max-width:519px) and (max-height:440px){.pfc.car:not(.sub){grid-template-columns:1.2fr 1.5fr}.pfc.car .cgc{padding:2px 9px;font-size:14px}.pfc.car .cgc small{font-size:12px}.pfc.car .pbx>div:first-child{font-size:12.5px;gap:4px}.pfc.car .pbx>div:first-child span{font-size:11px}}
@@ -1185,7 +1189,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.1.5';
+var APPV='2.1.6';
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
@@ -1620,6 +1624,14 @@ function pcNextGift(s){var d=s+1;while(!pcGift(d)){d++}return d}
 function pcStamp(d,s,big){var on=d<=s,g=pcGift(d),c=(on?'on':'')+(g?' gf':'')+(big&&PCP===d?' sel':''),h=g?(DAY.ms[d]?PGIFT[msType(d)][0]:'🎁')+'<em>'+d+'</em>':on?'<b style="--a:'+((d*47)%31-15)+'deg">♠</b>':d;
   return big?'<button data-k="pcp" data-v="'+d+'" class="'+c+'" aria-label="Day '+d+(on?', stamped':'')+(g?', gift':'')+'">'+h+'</button>':'<i class="'+c+'">'+h+'</i>'}
 function pcPin(b,k){var c='pin'+(bGot(b)?' got':'');return k===undefined?'<div class="'+c+'"><span>'+b[0]+'</span></div>':'<button data-k="pcp" data-v="'+k+'" class="'+c+(PCP===k?' sel':'')+'" aria-label="'+b[1]+(bGot(b)?', earned':'')+'"><span>'+b[0]+'</span></button>'}
+/* up to 3 badges and trophies pinned to the front, oldest first. ct_pin: 'b' and a badge's name, or 't' and a trophy's number */
+function pinAll(){return ls('ct_pin')||[]}
+/* what a pin shows: [name, picture, the side it opens, its place there], or null while it can't be shown */
+function pinGet(id){var v=id.slice(1),k=BADGES.findIndex(function(b){return b[1]===v}),t;if(id[0]==='b'){return k>=0&&bGot(BADGES[k])?[v,'<span>'+BADGES[k][0]+'</span>','p',k]:null}
+  t=PCAR&&PCAR.trophy(+v);return t?[t[0],t[1],'t',+v]:null}
+function pinSet(id){var l=pinAll(),on=l.includes(id),x;if(on){l=l.filter(function(y){return y!==id})}else{l.push(id);if(l.length>3){x=pinGet(l.shift());if(x){evToast('Pinned in place of '+x[0])}}}ls('ct_pin',l);pcDraw()}
+function pinBtn(id){var on=pinAll().includes(id);return'<button class="pcpn" data-k="pin" data-v="'+id+'" aria-pressed="'+on+'">'+(on?'Unpin':'Pin')+'</button>'}
+function pinRow(){var h=pinAll().map(function(id){var x=pinGet(id);return x?'<button class="pin got'+(x[2]==='t'?' tr':'')+'" data-k="pinsee" data-v="'+id+'" aria-label="'+x[0]+', pinned">'+x[1]+'</button>':''}).join('');return h?'<div class="pnr">'+h+'</div>':''}
 function pcHead(a,b,sub){return'<div class="pch"><div><small>'+a+'</small><b>'+b+'</b></div>'+(sub?'<button class="pcbk" data-k="pcs" data-v="">‹ Card</button>':'<div id="psbtn"><button id="psshop" data-k="shop">'+(saleGet()?'Shop · sale':'Shop')+'</button><button class="gear" data-k="open" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" d="M10 4.7L10.3 1.5L13.7 1.5L14 4.7L15.8 5.4L18.2 3.4L20.6 5.8L18.6 8.2L19.3 10L22.5 10.3L22.5 13.7L19.3 14L18.6 15.8L20.6 18.2L18.2 20.6L15.8 18.6L14 19.3L13.7 22.5L10.3 22.5L10 19.3L8.2 18.6L5.8 20.6L3.4 18.2L5.4 15.8L4.7 14L1.5 13.7L1.5 10.3L4.7 10L5.4 8.2L3.4 5.8L5.8 3.4L8.2 5.4ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"/></svg></button></div>')+'</div>'}
 function pcSub(h,big,tell,end){return h+'<div class="pa">'+big+'</div><div class="pb"><div class="pct">'+tell+'</div>'+(end||'')+'</div>'}
 /* the streak: 30 stamps a card, then a new card */
@@ -1628,11 +1640,11 @@ function pcStreak(){var s=curStreak(),b=Math.floor(Math.max(0,s-1)/30)*30,h='',d
   else{t='Day '+d;x=d<=s?'Stamped. Your best streak is '+pcDays(DAY.best)+'.':'Hit your daily goal or do the warm-up to get a stamp.'}
   return pcSub(pcHead('Your streak',pcDays(s),true),'<div class="stp pcg" style="--n:5">'+h+'</div>','<b>'+t+'</b><p>'+x+'</p>')}
 function pcBadges(){if(PCP===null){PCP=Math.max(0,BADGES.indexOf(bNext()))}var b=BADGES[PCP],q=bGot(b)?null:bProg(b[1]);
-  return pcSub(pcHead('Your badges',BGOT.length+' of '+BADGES.length,true),'<div class="pcg" style="--n:'+Math.ceil(BADGES.length/6)+'">'+BADGES.map(pcPin).join('')+'</div>','<b>'+b[1]+(bGot(b)?' ✓':'')+'</b><p>'+b[2]+(q?' · '+bTxt(q):'')+'</p>'+(q?bBar(q):''))}
-function pcTrophies(){var t=PCAR.trophies(PCP);return pcSub(pcHead('Career mode',t.n+(t.n===1?' trophy':' trophies'),true),t.all,t.tell,'<div class="pcar">'+t.card+'</div>')}
+  return pcSub(pcHead('Your badges',BGOT.length+' of '+BADGES.length,true),'<div class="pcg" style="--n:'+Math.ceil(BADGES.length/6)+'">'+BADGES.map(pcPin).join('')+'</div>',(bGot(b)?pinBtn('b'+b[1]):'')+'<b>'+b[1]+(bGot(b)?' ✓':'')+'</b><p>'+b[2]+(q?' · '+bTxt(q):'')+'</p>'+(q?bBar(q):''))}
+function pcTrophies(){var t=PCAR.trophies(PCP);return pcSub(pcHead('Career mode',t.n+(t.n===1?' trophy':' trophies'),true),t.all,pinBtn('t'+t.i)+t.tell,'<div class="pcar">'+t.card+'</div>')}
 function pcCard(){var f=SHOPI.frame.it.find(function(x){return x[0]===SHOP.eq.frame}),s=curStreak(),a=Math.max(1,s-4),h='',n=bNext(),q=n&&bProg(n[1]),pot=gbp(WALLET);for(var d=a;d<a+7;d++){h+=pcStamp(d,s)}
   var got=BGOT.map(function(x){return BADGES.find(function(b){return b[1]===x})}).filter(Boolean).reverse(),row=got.concat(BADGES.filter(function(b){return!bGot(b)})).slice(0,6);
-  return pcHead('Casino Trainer',(f&&f[0]!=='none'?f[1]:'House')+' card')+'<div class="pa"><div class="pcf">'+fm('happy',210)+'<b'+(pot.length>8?' class="l"':'')+'>'+pot+'</b><span>'+shTitle()+'</span></div>'+(PCAR?PCAR.box():'')+'</div>'+
+  return pcHead('Casino Trainer',(f&&f[0]!=='none'?f[1]:'House')+' card')+'<div class="pa"><div class="pcf">'+fm('happy',210)+pinRow()+'<b'+(pot.length>8?' class="l"':'')+'>'+pot+'</b><span>'+shTitle()+'</span></div>'+(PCAR?PCAR.box():'')+'</div>'+
    '<div class="pb"><button class="pbx" data-k="pcs" data-v="s"><div>'+(s?pcDays(s)+' in a row':'Start a streak')+'<span>gift in '+pcDays(pcNextGift(s)-s)+'</span></div><div class="stp">'+h+'</div></button>'+
    '<button class="pbx" data-k="pcs" data-v="p"><div>Badges<span>'+BGOT.length+' of '+BADGES.length+'</span></div><div class="row">'+row.map(function(b){return pcPin(b)}).join('')+'</div>'+(n?'<div class="nx"><span>Next: '+n[1]+'</span><span>'+bTxt(q)+'</span></div>'+bBar(q):'')+'</button></div>'}
 function pcDraw(anim){if(!BGOT){BGOT=ls('ct_bdg')||[]}var car=PCAR&&PCAR.box();
@@ -2120,7 +2132,7 @@ function houseEdge(R){
 /* global DWQ, MSS, PCOINS */ // declared in the first script block
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */return null}}
-function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_hist ct_m ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
+function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_hist ct_m ct_pin ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
 function rnd(n){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 var RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','♦','♣'];
 function rv(r){return r==='A'?1:(r==='J'||r==='Q'||r==='K')?10:+r}
@@ -3467,7 +3479,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'hses':HO=HO===+v?null:+v;histRender();break;
     case'hrnd':histRound(+v);break;
     case'hrx':$('hround').hidden=true;break;
-    case'pcs':PCS=v;PCP=null;pcDraw(true);break;case'pcp':PCP=+v;pcDraw();break;
+    case'pcs':PCS=v;PCP=null;pcDraw(true);break;case'pcp':PCP=+v;pcDraw();break;case'pin':pinSet(v);break;case'pinsee':{var pn=pinGet(v);if(pn){PCS=pn[2];PCP=pn[3];pcDraw(true)}break}
     case'stormgo':stormStart(v);break;
     case'sudgo':sudStart(v);break;
     case'lockset':xclose();begin('bj','lock',+v);break;

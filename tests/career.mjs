@@ -161,12 +161,13 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
         if (/complete|see you|beaten/.test(t)) break;
         await tap(p, `#pop [data-a=play]`); // rematch, or start again after going broke
       }
-      if (k < 3) await tap(p, '#pop [data-a=map]');
+      if (k < 3) while (await has(p, '#pop')) await tap(p, '#pop [data-a=map]');
     }
     assert.equal(await p.evaluate(() => WALLET), 1000 + PRIZE[i], `venue ${i} prize`);
     const s = await saved(p, 'ct_career');
     assert.ok(s.got.includes(i) && s.P[i].every(Boolean), `venue ${i} saved`);
-    await tap(p, '#pop [data-a=map]'); await p.clock.runFor(1000);
+    while (await has(p, '#pop')) await tap(p, '#pop [data-a=map]'); // secret badges, if any, come in between
+    await p.clock.runFor(1000);
     if (i < 6) assert.equal(await view(p), 'invite', `venue ${i}: next letter`);
     else assert.ok(await has(p, '[data-a=offer]'), 'the job offer');
     const own = await saved(p, 'ct_shop');
@@ -323,6 +324,76 @@ test('the map swipes between UK and International, and a sheet swipes away', {ti
     await s.done();
   };
   await Promise.all([full([393, 737]), full([852, 393]), early(), settings()]);
+}));
+
+test('secret badges and trophies reward how a casino is beaten, and stay hidden until then', {timeout: 60000}, () => withBrowser(async b => {
+  const NAMES = ['Clean gloves', 'No earpiece', 'Quick exit'], TROPHIES = ['Not a scratch', 'Same crew', 'Gambler Mastermind'];
+  const P = new Array(7).fill([1, 1, 1, 1]), got = [0, 1, 2, 3, 4, 5, 6];
+  const start = (store = {}, set = {}) => open(b, {store: {ct_w: 1000, ct_set: {anim: 'off', explain: 'off', nbots: 0, level: 'clean', ...set}, ct_career: {on: true, P, let: 6, seen: 7, job: false, sh: [0, 0, 0, 0], got, ...store}}});
+  const x = {nc: new Array(7).fill(0), cl: new Array(7).fill(0), cr: new Array(7).fill(''), n: 0, w: ''};
+  const badges = p => p.evaluate(n => n.filter(k => BADGES.some(b => b[1] === k) && ls('ct_bdg').includes(k)), NAMES);
+  const table = async (p, i, k) => { await tap(p, `[data-a=venue][data-v="${i}"]`); await tap(p, `[data-a=play][data-v="${i},${k}"]`); };
+  // wins or loses the next hand for certain by choosing the cards: 20 against 19, or 19 against 20
+  const deal = async (p, win) => {
+    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => n < 8 ? (n++ % 2 ? 0 : Math.floor(q[(n - 1) / 2] * m)) : old(m); window.RND = old; }, win);
+    await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000);
+    await p.evaluate(() => { window.rnd = window.RND; });
+  };
+
+  // a table won with the coach off moves the full run on
+  let {ctx, p, errs} = await start({x: {...x, n: 24, w: 'a', cl: [0, 0, 0, 0, 0, 0, 0]}});
+  await profile(p, '.cgc');
+  assert.deepEqual(await badges(p), []);
+  assert.ok(!await p.evaluate(n => BADGES.some(b => n.includes(b[1])), [...NAMES, ...TROPHIES]), 'nothing hints at them');
+  assert.equal(await p.evaluate(() => [8, 9, 10].filter(i => PCAR.trophy(i)).length), 0);
+  await table(p, 6, 0);
+  for (let n = 0; n < 4; n++) await deal(p, true);
+  assert.match(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop').textContent), /Mission complete/);
+  let s = await saved(p, 'ct_career');
+  assert.deepEqual([s.x.n, s.x.cl[6], s.x.nc[6]], [25, 1, 1]);
+  await tap(p, '#pop [data-a=map]');
+  await table(p, 6, 0); await deal(p, false); await tap(p, '[data-a=leave]');
+  s = await saved(p, 'ct_career');
+  assert.deepEqual([s.x.n, s.x.cl[6]], [0, 0], 'walking out while down ends the run');
+  assert.deepEqual(errs, []);
+  await ctx.close();
+
+  // the coach on, or another floor manager, moves nothing on
+  for (const [set, w] of [[{level: 'coach'}, 'a'], [{}, 'b']]) {
+    ({ctx, p} = await start({x: {...x, n: 24, w}}, set));
+    await profile(p, '.cgc'); await table(p, 6, 0);
+    for (let n = 0; n < 4; n++) await deal(p, true);
+    assert.equal((await saved(p, 'ct_career')).x.n, 24);
+    await ctx.close();
+  }
+
+  // the last boss, cleaned out early, finishes all six at once
+  ({ctx, p, errs} = await start({P: [...new Array(6).fill([1, 1, 1, 1]), [3, 3, 3, 1]], x: {nc: [0, 0, 0, 0, 0, 0, 7], cl: [0, 0, 0, 0, 0, 0, 3], cr: ['a', 'a', 'a', 'a', 'a', 'a', ''], n: 27, w: 'a'}}));
+  await profile(p, '.cgc'); await table(p, 6, 3);
+  await p.evaluate(() => { // he bets four times the minimum, so five lost hands empty him
+    const old = window.rnd, q = [9, 9, 9, 9, 7, 8]; let n = 0; // you 20, him 18, the dealer 19
+    window.rnd = m => { const c = Math.floor(n / 2) % 6, suit = n++ % 2; return suit ? 0 : Math.floor((q[c] / 13 + .01) * m); }; window.RND = old;
+  });
+  for (let n = 0; n < 9 && !await has(p, '#pop'); n++) { await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000); }
+  assert.deepEqual(await badges(p), NAMES);
+  await tap(p, '#pop [data-a=map]'); // they come after the win, in a popup of their own
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('.sec b').length), 6);
+  assert.equal(await p.evaluate(() => WALLET), 1000, 'no money comes with them');
+  if (SHOTS) await p.screenshot({path: `${SHOTS}/secret-pop.png`});
+  await reload(p);
+  assert.deepEqual(await badges(p), NAMES, 'kept after a reload');
+  assert.deepEqual(await p.evaluate(() => [8, 9, 10].map(i => PCAR.trophy(i)[0])), TROPHIES);
+  assert.ok(!await p.evaluate(n => BADGES.some(b => n.includes(b[1])), TROPHIES), 'a trophy is not a badge too');
+  await p.evaluate(() => document.querySelector('[data-k=prof]').click());
+  assert.equal(await p.locator('.tsh i').count(), 10);
+  assert.deepEqual(errs, []);
+  await ctx.close();
+
+  // three stars from before the badges existed count
+  ({ctx, p} = await start({P: [[3, 3, 3, 3], ...new Array(6).fill([1, 1, 1, 1])]}));
+  await p.evaluate(() => { BCT = 0; badgeCheck(); });
+  assert.deepEqual(await badges(p), ['Clean gloves']);
+  await ctx.close();
 }));
 
 test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
