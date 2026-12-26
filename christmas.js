@@ -231,24 +231,22 @@ function xAvaRun(dt){if(!XAV){return}var A=XAV;A.t+=dt/A.s;var y=(innerHeight+40
 function xAvaWon(){if(!xR().ava){xSave('ava',1);badgeNow()}}
 /* a shake is four hard pushes, each against the one before. Walking, or putting the phone down, is not */
 var XSH={n:0,t:0,x:0,y:0,z:0},XSG=null;
-function xMotion(e){if(document.hidden||!xmOn()||!shkOn()){return}var a=e.acceleration,g=e.accelerationIncludingGravity;
+function xMotion(e){if(document.hidden||!xmOn()||SET.xshk==='off'){return}var a=e.acceleration,g=e.accelerationIncludingGravity;
   if(!a||a.x===null){if(!g||g.x===null){return}if(!XSG){XSG={x:g.x,y:g.y,z:g.z}}['x','y','z'].forEach(function(k){XSG[k]+=(g[k]-XSG[k])*.1});a={x:g.x-XSG.x,y:g.y-XSG.y,z:g.z-XSG.z}}
-  if(Math.hypot(a.x,a.y,a.z)<13){return}var now=Date.now(),late=now-XSH.t>600;if(!late&&a.x*XSH.x+a.y*XSH.y+a.z*XSH.z>=0){return}
+  SHKOK=true;if(Math.hypot(a.x,a.y,a.z)<13){return}var now=Date.now(),late=now-XSH.t>600;if(!late&&a.x*XSH.x+a.y*XSH.y+a.z*XSH.z>=0){return}
   XSH={n:late?1:XSH.n+1,t:now,x:a.x,y:a.y,z:a.z};if(XSH.n>=4){XSH.n=0;xAva()}}
 addEventListener('devicemotion',xMotion);
-/* iPhone asks once each time the app is opened, and only from a tap */
-var XSOK=false;
-function shkGet(tell){if(XSOK||!shkAsk()){return}XSOK=true;DeviceMotionEvent.requestPermission().then(function(r){if(r!=='granted'){shkNo(tell)}},function(){XSOK=false})}
-function shkNo(tell){XSOK=false;SET.xshk='off';saveSet();syncUI();if(!tell){return}var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x=shkyes],[data-x=shkno]');
-  if(b){SET.xshk=b.dataset.x==='shkyes'?'on':'off';saveSet();syncUI();xclose()}
-  if(SET.xshk==='on'&&xmOn()){shkGet(!!b)}});
-function shkTell(){if(SET.xshk||!shkAsk()||!xmOn()){return}xq(function(){xmod('<div class="fmsay">'+fm('wink',76)+'<div class="fmb"><div class="xh">Snowed in?</div><p>Shake your phone and it all slides off. It may ask to use motion first.</p></div></div><div class="row2"><button class="btn" data-x="shkno">Not now</button><button class="btn pri" data-x="shkyes">Continue</button></div>')})}
+/* asks for motion, only ever from the switch in Settings or the popup */
+function shkGet(){if(SHKOK||!shkAsk()){return}DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){SHKOK=true;syncUI();renderSet()}else{shkNo()}},shkNo)}
+function shkNo(){SET.xshk='off';saveSet();syncUI();renderSet();var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x=shkyes],[data-x=shkno]');if(!b){return}
+  var y=b.dataset.x==='shkyes';SET.xshk=y?'on':'off';saveSet();syncUI();xclose();if(y){shkGet()}});
+function shkTell(){if(SET.xshk||!shkAsk()||!xmOn()){return}xq(function(){xmod('<div class="fmsay">'+fm('wink',76)+'<div class="fmb"><div class="xh">Snowed in?</div><p>Shake your phone and it all slides off. It asks to use motion first. The switch is in Settings.</p></div></div><div class="row2"><button class="btn" data-x="shkno">Not now</button><button class="btn pri" data-x="shkyes">Continue</button></div>')})}
 /* the presents come first: this waits for the next time the app is opened */
 if(ls('ct_xday')){setTimeout(shkTell,2300)}
 
 /* on or off, from the setting or the calendar */
-window.Xmas={motion:function(){shkGet(true)},haul:function(path,sec,r){if(xmOn()){xPage().haul(path,sec,r)}},apply:function(){var on=xmOn();if(on===XISON){return}XISON=on;document.querySelectorAll('.xsnow,.xair').forEach(function(c){c.style.display=on?'':'none'});XCUR='';pcDraw();if(on){xTurn();xSync();XSTART()}else{XP=[];XWH=null;fmCrown=''}}};
+window.Xmas={motion:shkGet,haul:function(path,sec,r){if(xmOn()){xPage().haul(path,sec,r)}},apply:function(){var on=xmOn();if(on===XISON){return}XISON=on;document.querySelectorAll('.xsnow,.xair').forEach(function(c){c.style.display=on?'':'none'});XCUR='';pcDraw();if(on){xTurn();xSync();XSTART()}else{XP=[];XWH=null;fmCrown=''}}};
 
 /* ---- crackers: a blackjack, or a number that comes up. Pays 25p to £1 (47.5p on average), about 2p a hand: under 75% of the house edge */
 var XJ=[['What does Santa become when he loses all his chips?','Saint Nickel-less.'],['What did the roulette ball get for Christmas?','Pocket money.'],['Why does Rudolph always bet on red?','He thinks he nose best.'],['Why was the turkey thrown out of the card room?','Fowl play.'],['How do snowmen pay at the table?','Cold, hard cash.'],['Why don\'t reindeer play blackjack?','Too many bucks at stake.'],['What do blackjack dealers send at Christmas?','Cards.'],['Why did the snowman stand on 12?','He was afraid of a meltdown.'],['What do you get if you cross a snowman with a card shark?','Frostbite.']],XJI=rnd(XJ.length),XCK=null;

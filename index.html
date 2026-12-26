@@ -809,7 +809,7 @@ body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sfra
 .pfc>.pa,.pfc>.pb{display:flex;flex-direction:column;gap:inherit;min-width:0}.pfc>.pa{flex:1;min-height:0}.pfc.sub>.pa{flex:none}.pfc.sub>.pb{flex:1}
 .pfc button{font-family:inherit;color:inherit;text-align:left}.pfc button:focus-visible{outline:3px solid var(--tink);outline-offset:2px}
 .pch{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}.pch small{display:block;font-size:13px;font-weight:700;color:var(--q)}.pch b{display:block;font-size:21px;font-weight:900;line-height:1.15;white-space:nowrap}
-#psbtn{display:flex;gap:8px;flex:none}#psbtn .gear{border:1px solid currentColor;background:none;width:44px;height:44px;font-size:20px;text-align:center}
+#psbtn{display:flex;gap:8px;flex:none}#psbtn .gear{border:1px solid currentColor;background:none;width:44px;height:44px;padding:0;display:grid;place-items:center}#psbtn .gear svg{width:30px;height:30px}
 #psshop{border:0;border-radius:12px;background:var(--tink);color:var(--ton);font-weight:800;font-size:15px;padding:0 18px;height:44px;position:relative;white-space:nowrap}.pcbk{border:1px solid currentColor;border-radius:12px;background:none;height:44px;padding:0 14px;font-weight:800;font-size:15px;white-space:nowrap}
 .pcf{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}.pcf b{position:relative;font-size:clamp(34px,14.5cqw,60px);line-height:1;font-weight:900;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.18);white-space:nowrap}.pcf b.l{font-size:clamp(28px,10.5cqw,44px)}.pcf>span{position:relative;font-size:20px;font-weight:800;margin-top:5px}
 .pcf .fm{position:absolute;right:-8px;bottom:-34px;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;opacity:.3}
@@ -1185,7 +1185,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.1.4';
+var APPV='2.1.5';
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put($('s_c2').value);return b}
@@ -1219,7 +1219,7 @@ function setChip(){return setLine('£2 chip',SHOP.eq.chips&&SHOP.eq.chips!=='cla
 function setProg(){
   var mv=SASK==='paste'?'<div class="ask">'+setLab('Paste your code','It replaces everything on this phone')+'<textarea id="pxt" placeholder="CT1.…" aria-label="Your code"></textarea><p id="pxe" class="note" style="color:var(--red);margin:0 0 8px" hidden>That code doesn\'t look right. Copy it again.</p><div class="row2"><button class="btn" data-k="setask">Cancel</button><button class="btn" data-k="pxload">Load it</button></div></div>':
     SASK==='copy'?'<div class="ask">'+setLab('Your code','Copy all of it, then paste it on the other phone')+'<textarea id="pxt" readonly aria-label="Your code">'+pxCode()+'</textarea><div class="row2"><button class="btn" data-k="setask">Done</button></div></div>':
-    setLine('Move my progress','To another phone','<button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="setask" data-v="paste">Paste</button>');
+    setLine('Move my progress','','<button class="btn" data-k="pxout">Copy</button><button class="btn" data-k="setask" data-v="paste">Paste</button>');
   var rs=SASK==='reset'?'<div class="ask"><div class="fmsay">'+fm('sad',56)+'<div class="fmb"><p>Everything goes: stats, streak, badges, history and your shop items. You start again with £200. There\'s no undo.</p></div></div><div class="row2"><button class="btn" data-k="setask">Keep it all</button><button class="btn danger" data-k="resets">Reset</button></div></div>':
     setLine('Start again','Clears everything, back to £200','<button class="btn" data-k="setask" data-v="reset">Reset</button>');
   return[mv,rs]}
@@ -1229,7 +1229,7 @@ function setHTML(){
       setPick('zr','When zero lands',[['1','Half back'],['0','Lose all']],'Roulette: red/black, odd/even and high/low'),setChip()])+
     setGrp('coach','Coach',[setPick('s_lvl','Play mode',[['coach','Coach'],['score','Score'],['clean','Clean']],mode),setPick('s_det','Hint detail',[['short','Short'],['why','Why'],['maths','Maths']],mode),
       setPick('s_exp','Explain other players',[['all','Every move'],['mistakes','Mistakes']].concat(on),'Pause to show what they did'),setPick('s_tiph','Tips hide after',[['10','10s'],['5','5s'],['2','2s'],['off','Never']],'Tap a tip, deal or spin to clear it sooner')])+
-    setGrp('feel','Feel',[setPick('s_anim','Animations',[['on','On'],['fast','Fast']].concat(on),'Tap the table or wheel to skip'),setPick('s_snd','Sounds',[['on','On'],['fallback','If no haptics']].concat(on),'Cards, ball and winnings'),setTog('s_hap','Haptics'),setTog('s_swp','Swipe gestures'),setTog('s_xmas','Seasonal effects',false,'Snow, hats and crackers, 1 Dec to 5 Jan')].concat(xmOn()&&window.DeviceMotionEvent?[setTog('s_xshk','Shake gestures',false,'Clears the snow')]:[]))+
+    setGrp('feel','Feel',[setPick('s_anim','Animations',[['on','On'],['fast','Fast']].concat(on),'Tap the table or wheel to skip'),setPick('s_snd','Sounds',[['on','On'],['fallback','If no haptics']].concat(on),'Cards, ball and winnings'),setTog('s_hap','Haptics'),setTog('s_swp','Swipe gestures'),setTog('s_xmas','Seasonal effects')].concat(xmOn()&&window.DeviceMotionEvent?[setTog('s_xshk','Shake gestures')]:[]))+
     '<div class="grp exp">'+[setTog('s_xdrop','Tap to drop the ball',true),setTog('s_xrev',"Tap to turn the card",true),setTog('s_xcol','Tap to collect coins')].join('').replaceAll('</b>','</b><i class="pill">Experimental</i>')+'</div>'+
     setGrp('you','You',[setPick('dgoal','Daily goal',[['10','10'],['20','20'],['40','40']],'Right answers a day to keep your streak. The warm-up counts too.',DAY.goal),pushRow()].concat(setProg()))}
 function renderSet(){if(!PBACK){return}
@@ -1620,7 +1620,7 @@ function pcNextGift(s){var d=s+1;while(!pcGift(d)){d++}return d}
 function pcStamp(d,s,big){var on=d<=s,g=pcGift(d),c=(on?'on':'')+(g?' gf':'')+(big&&PCP===d?' sel':''),h=g?(DAY.ms[d]?PGIFT[msType(d)][0]:'🎁')+'<em>'+d+'</em>':on?'<b style="--a:'+((d*47)%31-15)+'deg">♠</b>':d;
   return big?'<button data-k="pcp" data-v="'+d+'" class="'+c+'" aria-label="Day '+d+(on?', stamped':'')+(g?', gift':'')+'">'+h+'</button>':'<i class="'+c+'">'+h+'</i>'}
 function pcPin(b,k){var c='pin'+(bGot(b)?' got':'');return k===undefined?'<div class="'+c+'"><span>'+b[0]+'</span></div>':'<button data-k="pcp" data-v="'+k+'" class="'+c+(PCP===k?' sel':'')+'" aria-label="'+b[1]+(bGot(b)?', earned':'')+'"><span>'+b[0]+'</span></button>'}
-function pcHead(a,b,sub){return'<div class="pch"><div><small>'+a+'</small><b>'+b+'</b></div>'+(sub?'<button class="pcbk" data-k="pcs" data-v="">‹ Card</button>':'<div id="psbtn"><button id="psshop" data-k="shop">'+(saleGet()?'Shop · sale':'Shop')+'</button><button class="gear" data-k="open" aria-label="Settings">⚙︎</button></div>')+'</div>'}
+function pcHead(a,b,sub){return'<div class="pch"><div><small>'+a+'</small><b>'+b+'</b></div>'+(sub?'<button class="pcbk" data-k="pcs" data-v="">‹ Card</button>':'<div id="psbtn"><button id="psshop" data-k="shop">'+(saleGet()?'Shop · sale':'Shop')+'</button><button class="gear" data-k="open" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" d="M10 4.7L10.3 1.5L13.7 1.5L14 4.7L15.8 5.4L18.2 3.4L20.6 5.8L18.6 8.2L19.3 10L22.5 10.3L22.5 13.7L19.3 14L18.6 15.8L20.6 18.2L18.2 20.6L15.8 18.6L14 19.3L13.7 22.5L10.3 22.5L10 19.3L8.2 18.6L5.8 20.6L3.4 18.2L5.4 15.8L4.7 14L1.5 13.7L1.5 10.3L4.7 10L5.4 8.2L3.4 5.8L5.8 3.4L8.2 5.4ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"/></svg></button></div>')+'</div>'}
 function pcSub(h,big,tell,end){return h+'<div class="pa">'+big+'</div><div class="pb"><div class="pct">'+tell+'</div>'+(end||'')+'</div>'}
 /* the streak: 30 stamps a card, then a new card */
 function pcStreak(){var s=curStreak(),b=Math.floor(Math.max(0,s-1)/30)*30,h='',d,t,x;if(PCP===null){PCP=Math.min(b+30,pcNextGift(s))}d=PCP;for(var i=b+1;i<=b+30;i++){h+=pcStamp(i,s,true)}
@@ -2073,7 +2073,7 @@ function pushOff(){var s=null;return pushState().then(function(sub){s=sub;return
 function pushRow(){if(!pushShow()){return''}
   if(!pushOK()){return setLine('Reminders','Open the Home Screen app to turn these on','')}
   if(PSUB===null){pushState().then(function(s){PSUB=!!s;renderSet()})}
-  return setSw(!!PSUB,'Reminders',PSUB?'On for this phone':'Warm-up, streak, coins and sales',PSUB?'pkoff':'pkon','')}
+  return setSw(!!PSUB,'Reminders','',PSUB?'pkoff':'pkon','')}
 /* notification taps open ./?n=<type> */
 function pushHint(){var n=null;try{var u=new URL(location.href);n=u.searchParams.get('n');if(n!==null){u.searchParams.delete('n');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){n=null;console.warn('Notification link ignored',e)}return PUSHN.has(n)?n:null}
 function pushWarm(n){return n==='warmup'||n==='streak'||n==='comeback'}
@@ -3518,9 +3518,10 @@ shSeed();newDrill();drShow();drUpd();qUpd();renderLvl();render();show();
 
 // ---------- Christmas, 1 December to 5 January. Snow, crackers and presents are in christmas.js, fetched only in season; what is won there is kept all year
 function xmDate(d){return d.getMonth()===11||d.getMonth()===0&&d.getDate()<6}
-/* shaking the phone clears the snow. iPhone only allows it after a tap, so there it stays off until it has been asked for (SET.xshk) */
+/* shaking the phone clears the snow. iPhone forgets it gave permission every time the app closes, so there the switch is off at each start and only turning it on asks: never ask by itself. SHKOK: allowed this visit */
 function shkAsk(){return!!window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'}
-function shkOn(){return SET.xshk==='on'||(!SET.xshk&&!shkAsk())}
+var SHKOK=false;
+function shkOn(){return SET.xshk!=='off'&&(SHKOK||!shkAsk())}
 $('s_xshk').onchange=function(){SET.xshk=$('s_xshk').value;saveSet();if(SET.xshk==='on'&&window.Xmas){Xmas.motion()}};
 function xmOn(){return SET.xmas!=='off'&&xmDate(new Date())}
 /* ---- earned through the season. ct_xrw: crack (crackers pulled), day (dates played this season, month*100+date), y (the year it began), got (won for good), ang and hum (the two badges) */

@@ -179,14 +179,17 @@ test('shaking the phone clears the snow on every page and wins Avalanche; a nudg
   await done();
 });
 
-test('iPhone is asked for motion from a tap, once a visit, and No is kept', async () => {
+test('iPhone is asked for motion only from the popup or the switch, never when the app opens', async () => {
   const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
-  for (const [say, tap, want, asks] of [['granted', 'shkyes', 'on', 1], ['denied', 'shkyes', 'off', 1], ['granted', 'shkno', 'off', 0]]) {
+  for (const [say, tap, on, asks] of [['granted', 'shkyes', true, 1], ['denied', 'shkyes', false, 1], ['granted', 'shkno', false, 0]]) {
     const {p, ev, title, tapx, done} = await open('2026-12-10', GOT); await p.addInitScript(ios, say); await p.reload();
     await title('Snowed in?'); assert.equal(await ev(() => shkOn()), false); await tapx(tap); await p.waitForTimeout(200);
-    assert.deepEqual(await ev(() => [SET.xshk, ASKS]), [want, asks], say + ' ' + tap);
-    await p.reload(); await p.waitForTimeout(2700); assert.equal(await ev(() => $('xmod').hidden), true, 'asked only once');
-    await p.click('#mine .spot.mn'); await p.click('#mine .spot.mn'); assert.equal(await ev(() => ASKS), want === 'on' ? 1 : 0, 'the next visit asks iPhone again only if it is on');
+    assert.deepEqual(await ev(() => [shkOn(), ASKS]), [on, asks], say + ' ' + tap);
+    await p.reload(); await p.waitForTimeout(2700); assert.equal(await ev(() => $('xmod').hidden), true, 'the popup comes once');
+    await p.click('#mine .spot.mn'); await p.click('#mine .spot.mn');
+    assert.deepEqual(await ev(() => [ASKS, shkOn(), $('s_xshk').value]), [0, false, 'off'], 'opening the app and tapping about never asks');
+    await ev(() => setSel('s_xshk', 'on')); await p.waitForTimeout(100);
+    assert.deepEqual(await ev(() => [ASKS, shkOn(), $('s_xshk').value]), [1, say === 'granted', say === 'granted' ? 'on' : 'off'], 'the switch asks, and shows the answer');
     await done();
   }
 });
