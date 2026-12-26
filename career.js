@@ -186,8 +186,11 @@ h1,h2,p{margin:0}
 /* split hands */
 .hs{display:flex;justify-content:center;gap:10px}.hd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 4px;border-radius:12px;border:1.5px solid transparent}.hd.on{border-color:var(--gold);background:#0004}
 .duel .two{gap:2px}.duel .two .hd{padding:2px 1px}.duel .two .cards{--cw:26px}.duel .two :is(.tot,.bet){font-size:12px;padding-inline:5px}
-.four .btn{padding-inline:4px}
-@media(orientation:landscape){#table>.four{display:grid;grid-template-columns:1fr 1fr}#table>.four .pri{order:0}}
+/* Hit, Stand, Double, Split sit as on the main table, and take the same height as the chips and Deal, so the felt never moves */
+.four{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.four .btn{min-height:47px;padding:0 4px;font-size:16px}
+@media(orientation:landscape){#table>.four{gap:8px}}
+@media(orientation:landscape) and (min-height:350px){#table>.four{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:400px){#table>.four{gap:6px}.four .btn{min-height:44px}}
 @media(orientation:landscape) and (min-height:600px){.duel .two .cards{--cw:44px}}
 @media(orientation:landscape) and (max-height:480px){#sheet .art{height:56px}#sheet .sb{padding:8px 12px;gap:5px}#sheet .sb h2{font-size:18px}#sheet .mut{font-size:12px}#sheet .ms{min-height:40px;padding:2px 10px;line-height:1.15}#sheet .btn{min-height:40px;padding:4px}#sheet .sil .fm,#sheet .sb .fm{height:40px!important;width:40px!important}}
 /* the Animations setting */
@@ -417,8 +420,8 @@ function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='pla
  const you=`<b>You</b><div class="hs ${g.hs.length>1?'two':''}">${g.hs.length?g.hs.map(one).join(''):`<div class="hd"><div class="cards"></div><span class="tot">Place your bet</span><span class="bet">${gbp(g.bet)}</span></div>`}</div>`;
  const mid=g.boss?`<div class="duel"><div class="seat"><b>${b[1]}</b><div class="cards">${cards(g.bs,o.bs)}</div><span class="tot">${g.bs.length?label(g.bs):'Waiting'}</span><span class="bet">${g.hb?gbp(g.hb):'No bet'}</span></div><div class="seat ${play?'on':''}">${you}</div></div>`:`<div class="zone">${you}</div>`;
  const chips=[1,2,5,10].map((x,j)=>`<button data-a="chip" data-v="${x*min}" aria-pressed="${g.bet===x*min}" ${g.ph!=='bet'||x*min>g.pot?'disabled':''} style="background:${['#b8323c','#2a5fa8','#2f7d4a','#1c1c21'][j]}">${kk(x*min)}</button>`).join('');
- const btn=play?[['p','Split',can.p],['d','Double',can.d],['s','Stand',1],['h','Hit',1]].map(([k,t,y])=>`<button class="btn${k==='h'?' pri':''}" data-a="mv1" data-v="${k}" ${y?'':'disabled'}>${t}</button>`).join(''):`<button class="btn pri" data-a="deal" ${g.ph==='wait'||g.bet>g.pot?'disabled':''}>Deal</button>`;
- $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div><div class="chips">${chips}</div><div class="row ${play?'four':''}">${btn}</div>`;
+ const btn=play?[['h','Hit',1],['s','Stand',1],['d','Double',can.d],['p','Split',can.p]].map(([k,t,y])=>`<button class="btn" data-a="mv1" data-v="${k}" ${y?'':'disabled'}>${t}</button>`).join(''):`<button class="btn pri" data-a="deal" ${g.ph==='wait'||g.bet>g.pot?'disabled':''}>Deal</button>`;
+ $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div>${play?'':`<div class="chips">${chips}</div>`}<div class="row ${play?'four':''}">${btn}</div>`;
  g.seen={me:g.hs.map(h=>h.c.length),de:g.de.length,bs:g.bs.length}}
 act.leave=()=>map();
 act.chip=v=>{sfx('chip');G.bet=+v;drawT()};

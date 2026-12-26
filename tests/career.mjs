@@ -216,6 +216,35 @@ test('replaying a beaten boss does not pay again', {timeout: 90000}, () => withB
   assert.equal(await p.evaluate(() => WALLET), 1000);
 }));
 
+test('Hit, Stand, Double and Split sit as on the main table', {timeout: 60000}, () => withBrowser(async b => {
+  const at = (p, career) => p.evaluate(career => {
+    const r = career ? document.getElementById('career').shadowRoot : document;
+    return [...r.querySelectorAll(career ? '[data-a=mv1]' : '.acts2 [data-k=in]')].map(e => { const q = e.getBoundingClientRect(); return {t: e.textContent, x: Math.round(q.x), y: Math.round(q.y)}; });
+  }, career);
+  // each button's place as column and row, so page margins don't matter
+  const grid = l => { const on = k => [...new Set(l.map(e => e[k]))].sort((a, b) => a - b); return l.map(e => `${e.t} ${on('x').indexOf(e.x)},${on('y').indexOf(e.y)}`); };
+  const felt = p => p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('.rail').getBoundingClientRect().height);
+  for (const size of [[393, 737], [852, 393]]) {
+    const {ctx, p, errs} = await open(b, {size, store: {ct_career: {on: true}}});
+    let l = [];
+    for (let n = 0; n < 20 && l.length < 4; n++) { // a blackjack ends the hand at once, so deal again
+      await p.evaluate(() => { document.querySelector('#mine .spot.mn')?.click(); document.querySelector('[data-k=deal]:not(:disabled)')?.click(); });
+      await p.clock.runFor(1500);
+      l = await at(p, false);
+    }
+    const main = grid(l);
+    assert.equal(main.length, 4);
+    await profile(p, '.cgc');
+    await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '[data-a=play][data-v="0,0"]');
+    const before = await felt(p);
+    for (let n = 0; n < 20 && !await has(p, '[data-a=mv1]'); n++) { await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('[data-a=deal]:not(:disabled)')?.click()); await p.clock.runFor(500); }
+    assert.deepEqual(grid(await at(p, true)), main, size.join('x'));
+    assert.equal(await felt(p), before, 'the felt stays put when the hand starts');
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }
+}));
+
 test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
   const SIZES = [[375, 548], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1440, 900]];
   const bad = [];
