@@ -32,7 +32,8 @@ jobs:
           - card career resume
           - christmas landscape friends
           - welcome
-          - events
+          - events reminders
+          - blackjack roulette
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
