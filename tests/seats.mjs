@@ -2,14 +2,21 @@
 // Run: node --test tests/seats.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 
-const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
+// served over http: on file:// a reload can lose what was just saved
+const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
+const server = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.end(); } });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const page = `http://127.0.0.1:${server.address().port}/`;
+
 const browser = await pw.chromium.launch();
-test.after(() => browser.close());
+test.after(async () => { await browser.close(); server.close(); });
 
 async function table(set = {}, [width, height] = [393, 737]) {
   const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
