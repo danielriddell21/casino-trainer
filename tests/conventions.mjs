@@ -31,7 +31,7 @@ test('AGENTS.md points to every page of conventions', () => {
 
 test('GitHub runs every test file', () => {
   const runs = read('.github/workflows/tests.yml');
-  const not = ['pw', 'season', 'cover', 'coverage', 'portrait'];
+  const not = ['pw', 'app', 'season', 'cover', 'coverage', 'portrait'];
   const files = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
   assert.deepEqual(files.filter(f => !not.includes(f) && !new RegExp(`\\b${f}\\b`).test(runs)), []);
 });

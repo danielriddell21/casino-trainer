@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = ['index.html', 'rules.js', 'career.js', 'christmas.js', 'friends.js', 'workers/push/worker.js', 'workers/tables/worker.js', 'workers/tables/room.js'];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
 // Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
-const TOOLS = ['pw', 'season', 'cover', 'coverage', 'portrait', 'landscape'];
+const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'portrait', 'landscape'];
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
 const asked = process.argv.slice(2);
 const queue = asked.length ? asked.map(s => s.includes('/') ? s : `tests/${s}.mjs`) : [...pages.map(s => `tests/${s}.mjs`), ...NODE];
