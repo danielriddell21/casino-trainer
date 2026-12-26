@@ -8,15 +8,15 @@ import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {TIME} from '../workers/tables/room.js';
 
-globalThis.WebSocketRequestResponsePair ??= class {};
+globalThis.WebSocketRequestResponsePair ??= class { constructor(ask, answer) { Object.assign(this, {ask, answer}); } };
 const {Table} = await import('../workers/tables/worker.js');
 const REAL = {...TIME};
 const times = (t = {}) => Object.assign(TIME, REAL, {bot: 60, pay: 900}, t);
 
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url)), JS = ['rules.js', 'friends.js'];
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url)), JS = new Set(['rules.js', 'friends.js']);
 const server = http.createServer((q, r) => {
   const f = q.url.slice(1);
-  if (JS.includes(f)) { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(read(f)); return; }
+  if (JS.has(f)) { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(read(f)); return; }
   if (f === '') { r.setHeader('content-type', 'text/html'); r.end(read('index.html')); return; }
   r.statusCode = 404; r.end();
 });
@@ -27,7 +27,8 @@ test.after(async () => { await browser.close(); server.close(); });
 
 // ---------- Cloudflare's part: one Table for each code, its storage, its connections and its alarm
 class Sock {
-  constructor(ws) { this.ws = ws; this.att = null; }
+  att = null;
+  constructor(ws) { this.ws = ws; }
   send(x) { this.ws.send(x); }
   close(code, reason) { this.shut = true; this.ws.close({code, reason}); }
   serializeAttachment(a) { this.att = a; }
@@ -76,7 +77,7 @@ async function phone(net, {set = {}, seed = {}, size = [393, 737], on = true} = 
   const ev = (f, a) => p.evaluate(f, a), until = (f, a) => p.waitForFunction(f, a);
   const open = async () => { await p.goto(page); await p.waitForTimeout(300); await ev(() => { $('xmod').hidden = true; NAV.g = 'bj'; NAV.v = 'play'; show(); }); };
   await open(); if (on) { await until(() => window.Friends); }
-  const spot = (n = 1) => ev(n => { CHIPB = 10; for (let i = 0; i < n; i++) document.querySelector('[data-k=spot][data-v=main]').click(); }, n);
+  const spot = (n = 1) => ev(n => { document.querySelector('[data-k=bchip][data-v="10"]').click(); for (let i = 0; i < n; i++) { document.querySelector('[data-k=spot][data-v=main]').click(); } }, n);
   const deal = () => p.tap('#ctl [data-k=deal]');
   const host = async () => { await p.tap('[data-k=seatadd]'); await p.tap('[data-k=frhost]'); await until(() => window.Friends.on && !$('seatpop').hidden); await p.tap('[data-k=spclose]'); };
   const join = async (code = 'K7PQM') => { await p.tap('[data-k=seatadd]'); await p.tap('[data-k=frjoin]'); await p.fill('#frc', code); await p.tap('[data-k=frgo]'); };
@@ -94,7 +95,7 @@ async function stand(...L) {
   }
   assert.fail('the hand never ended');
 }
-const cardsOf = x => x.ev(() => JSON.stringify([G.dealer, ...G.seats.flatMap(s => s.hands.map(h => h.cards))].map(c => c.map(y => y.r + y.s).join('')).sort()));
+const cardsOf = x => x.ev(() => JSON.stringify([G.dealer, ...G.seats.flatMap(s => s.hands.map(h => h.cards))].map(c => c.map(y => y.r + y.s).join('')).sort((a, b) => a.localeCompare(b))));
 
 test('the switch asks first, and stays off unless you say yes', async () => {
   times(); const a = await phone(cloud(), {on: false}), sw = '#profbody [aria-label="Play with friends"]';
@@ -132,7 +133,7 @@ test('fifty hands with every move: the pot always matches the table', async () =
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
   for (const x of [a, b]) {
     await x.ev(() => { setInterval(() => {
-      if (G.phase === 'bet' && !document.querySelector('#ctl').textContent.includes('Reconn')) { G.bet = 0; SIDE = {pp: 0, top: 0, t3: 0, ga: 0}; CHIPB = 10; for (const k of ['main', 'pp', 't3', 'top']) document.querySelector(`[data-k=spot][data-v=${k}]`)?.click(); document.querySelector('#ctl [data-k=deal]')?.click(); }
+      if (G.phase === 'bet' && !document.querySelector('#ctl').textContent.includes('Reconn')) { G.bet = 0; Object.assign(SIDE, {pp: 0, top: 0, t3: 0}); document.querySelector('[data-k=bchip][data-v="10"]').click(); for (const k of ['main', 'pp', 't3', 'top']) { document.querySelector(`[data-k=spot][data-v=${k}]`)?.click(); } document.querySelector('#ctl [data-k=deal]')?.click(); }
       else if (G.phase === 'act') { const L = [...document.querySelectorAll('#ctl [data-k=in]:not([disabled])')]; (L.find(e => e.dataset.v === 'P') || L[Math.floor(Math.random() * L.length)]).click(); }
     }, 15); });
   }
@@ -223,14 +224,15 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
   test(`fits ${size.join('x')}: five at the table, the code and the sheets`, async () => {
     times(); const net = cloud(), a = await phone(net, {size, set: {bots: ['pro', 'avg', '', 'bad']}}), b = await phone(net);
     await a.host(); await b.join(); await a.until(() => G.seats.length === 5); await a.spot();
+    const shot = async n => { if (process.env.SHOTS) { await a.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-${n}.png`}); } };
     const fit = sel => a.ev(sel => [...document.querySelectorAll(sel)].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1); }).map(e => e.outerHTML.slice(0, 80)), sel);
     const clear = () => a.ev(() => { const q = $('frbar').getBoundingClientRect(); return [...document.querySelectorAll('#seats>*,#mine,#dcards .card,#dtot')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; }).map(e => e.id || e.className); });
     assert.deepEqual(await fit('#ctl button,#frbar,#seats>*,#mine'), []); assert.deepEqual(await clear(), []);
     assert.equal(await a.ev(() => document.documentElement.scrollHeight <= innerHeight + 1), true);
-    if (process.env.SHOTS) await a.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-bet.png`});
-    await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .spc *'), []); if (process.env.SHOTS) await a.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-sheet.png`}); await a.p.tap('[data-k=spclose]');
+    await shot('bet');
+    await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .spc *'), []); await shot('sheet'); await a.p.tap('[data-k=spclose]');
     await a.deal(); await b.deal(); await a.until(() => G.dealer.length); await a.p.waitForTimeout(400); assert.deepEqual(await clear(), []);
-    if (process.env.SHOTS) await a.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-hand.png`});
+    await shot('hand');
     await a.done(); await b.done();
   });
 }

@@ -85,8 +85,8 @@ Snow.prototype={
     this.d=new Float32Array(W*H);this.zones();this.d=this.cap.map(function(v){return v*(XOPEN?1:.75)});this.dirty=true;return true},
   /* where the drifts lie: different every time */
   pat:function(){var W=this.W,H=this.H,k=2/this.X;
-    this.n=xNoise(W,H,3);var b1=xNoise(W,H,24*k),b2=xNoise(W,H,13*k),me=this;this.b=b1.map(function(v,i){return v*.88+b2[i]*.12});this.z=xTally(this.b);this.v=xNoise(W,H,30*k);this.e=xNoise(W,H,15*k);this.lims();
-    var q=xNoise(W,H,8*k),lo=1,hi=0,bt=0;q.forEach(function(v){lo=Math.min(lo,v);hi=Math.max(hi,v)});this.b.forEach(function(v){bt=Math.max(bt,v)});/* loose at the rim, firm in the middle, so a drift shrinks instead of getting holes */this.k=q.map(function(v,i){return .5*(v-lo)/(hi-lo)+.5*Math.max(0,Math.min(1,(me.b[i]-me.lim)/(bt-me.lim)))});},
+    this.n=xNoise(W,H,3);var b1=xNoise(W,H,24*k),b2=xNoise(W,H,13*k);this.b=b1.map(function(v,i){return v*.88+b2[i]*.12});this.z=xTally(this.b);this.v=xNoise(W,H,30*k);this.e=xNoise(W,H,15*k);this.lims();
+    var q=xNoise(W,H,8*k),lo=1,hi=0,bt=0;q.forEach(function(v){lo=Math.min(lo,v);hi=Math.max(hi,v)});this.b.forEach(function(v){bt=Math.max(bt,v)});/* loose at the rim, firm in the middle, so a drift shrinks instead of getting holes */var B=this.b,L=this.lim;this.k=q.map(function(v,i){return .5*(v-lo)/(hi-lo)+.5*Math.max(0,Math.min(1,(B[i]-L)/(bt-L)))});},
   /* how far the drifts reach. Two higher levels stand on the first, and between the drifts lies a dusting, thicker in some places than others */
   lims:function(){var z=this.z,A=XAM,C=this.cov*(.16+.84*A);this.lim=xCut(z,C);this.l2=xCut(z,C*(.5+.2*A));this.l3=xCut(z,C*(.2+.18*A));},
   fresh:function(){if(this.W){this.pat();this.zones();var c=this.cap,d=this.d;for(var i=0;i<d.length;i++){if(c[i]<.1&&d[i]>c[i]){d[i]=c[i]}}this.dirty=true}},
