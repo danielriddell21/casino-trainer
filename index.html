@@ -812,7 +812,7 @@ body[data-slook=neon]{--fd:35%;--hm:#087a56;--lgo:#f0cf7a;--lok:#86e0ac;--lrd:#f
 .lkx #csheet .pls,.lkx #csmode .cs{background:var(--lk)}.lkx #csheet .pls button,.lkx #csheet #csmode .cs button{color:var(--lm)}.lkx #csheet .pls button.on{background:var(--li);color:var(--lb)}.lkx #csmode .cs::before{background:var(--lo)}.lkx #csheet #csmode .cs button.on{color:var(--lot)}.lkx #csheet .cpull{background:var(--lm);opacity:.6}
 .lkx #rpay td{border-color:var(--ll)}.lkx #rpay tr.sel td{background:var(--lk)}.lkx #csheet .csr{--gold:var(--lgo);--ok:var(--lok);--red:var(--lrd)}.lkx #csheet .csr :is(.pan,.res,.rkv div),.lkx #csheet .msv{background:color-mix(in srgb,var(--li) 8%,transparent);border-color:var(--ll)}.lkx #csheet .msv [stroke="#86e0ac"]{stroke:var(--lok)}.lkx #csheet .msv [stroke="#ff8b82"]{stroke:var(--lrd)}.lkx #csheet .msv line{stroke:var(--lm)}
 .lkx :is(#scard,.scardf){background:var(--lp);color:var(--li)}.lkx :is(#scard,.scardf) .kH{background:var(--h)}.lkx :is(#scard,.scardf) .kS{background:var(--s)}.lkx :is(#scard,.scardf) .kD{background:var(--d)}
-#psheet{position:absolute;top:-30px;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));height:min(calc(100dvh / var(--zt,1) - 34px),720px);padding:calc(44px + env(safe-area-inset-top)) 12px 6px;border-radius:0 0 20px 20px;background:var(--tier);color:var(--tink);box-shadow:0 18px 50px rgba(0,0,0,.6);touch-action:none;transform-origin:100% 0;visibility:hidden;display:flex;flex-direction:column}
+#psheet{isolation:isolate;position:absolute;top:-30px;left:max(12px,calc(50% - 230px));right:max(12px,calc(50% - 230px));height:min(calc(100dvh / var(--zt,1) - 34px),720px);padding:calc(44px + env(safe-area-inset-top)) 12px 6px;border-radius:0 0 20px 20px;background:var(--tier);color:var(--tink);box-shadow:0 18px 50px rgba(0,0,0,.6);touch-action:none;transform-origin:100% 0;visibility:hidden;display:flex;flex-direction:column}
 #psheet>*{flex:none}
 #profbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--tin);color:var(--tink);border-radius:14px;padding:0 10px 14px;--ink:var(--tink);--mut:color-mix(in srgb,var(--tink) 78%,transparent);--line:color-mix(in srgb,var(--tink) 24%,transparent)}
 #profbody .grp{background:var(--tcell)}#profbody .btn{background:none;color:inherit;border-color:var(--line)}
@@ -1116,7 +1116,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.2.0',BUILD=3;
+var APPV='2.2.1',BUILD=1;
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put(c2Mine());return b}

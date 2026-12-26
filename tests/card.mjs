@@ -99,6 +99,13 @@ test.describe('player card', {concurrency: 4}, () => {
     assert.deepEqual(await pins(), ['First steps', 'Bankroll'], 'kept after a reload'); await done();
   });
 
+  test('a design from the shop stays on the card once it is open', async () => {
+    const {p, done} = await open({ct_shop: {own: {'frame.diamond': 1, 'art.wheel': 1}, eq: {frame: 'diamond', art: 'wheel'}}});
+    const shot = () => p.screenshot({clip: {x: 30, y: 80, width: 330, height: 180}}), on = await shot();
+    await p.evaluate(() => $('psheet').style.setProperty('--ao', 0));
+    assert.ok(!on.equals(await shot()), 'the design shows on a card at rest'); await done();
+  });
+
   test('History marks practice days', async () => {
     const {p, done} = await open();
     await p.evaluate(() => { cardsShut(); NAV.v = 'hist'; show(); });
