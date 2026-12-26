@@ -11,7 +11,8 @@ import pw from './pw.mjs';
 
 // served over http: on file:// a reload can lose what was just saved
 const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const server = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.end(); } });
+const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
+const server = http.createServer((q, r) => { if (q.url === '/rules.js') { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(rules); return; } if (q.url === '/') { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.end(); } });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const page = `http://127.0.0.1:${server.address().port}/`;
 

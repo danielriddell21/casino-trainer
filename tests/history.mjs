@@ -10,8 +10,9 @@ import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
 
 const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
+const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
 // Served over http: Chromium can lose file:// storage on a reload
-const server = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); } else { r.statusCode = 404; r.end(); } });
+const server = http.createServer((q, r) => { if (q.url === '/rules.js') { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(rules); return; } if (q.url === '/') { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); } else { r.statusCode = 404; r.end(); } });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 test.after(() => { server.closeAllConnections(); server.close(); });
 const page = `http://127.0.0.1:${server.address().port}/`;
@@ -143,7 +144,7 @@ test('days before rounds were saved: old totals on the graphs, unknown net, no i
     await p.evaluate(() => {
       const T = today(), D = {};
       D[T] = {bn: 10, bc: 0, sp: 0, sx: 0}; D[T - 1] = {bn: 10, bc: 9, sp: 4, sx: 1}; D[T - 2] = {bn: 30, bc: 15, sp: 0, sx: 0};
-      ls('ct_dh', D); localStorage.removeItem('ct_h0');
+      ls('ct_dh', D); localStorage.removeItem('ct_h0'); ls('ct_noask', 1); // the first opening may have used it up already
     });
     await p.reload(); await p.waitForTimeout(400);
     await p.evaluate(() => { NAV.v = 'hist'; show(); });

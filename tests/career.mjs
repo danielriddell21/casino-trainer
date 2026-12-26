@@ -11,7 +11,7 @@ import pw from './pw.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // served over http, because Chromium can lose a file:// page's localStorage on reload
-const FILES = {'/': ['index.html', 'text/html'], '/career.js': ['career.js', 'text/javascript']};
+const FILES = {'/': ['index.html', 'text/html'], '/career.js': ['career.js', 'text/javascript'], '/rules.js': ['rules.js', 'text/javascript']};
 const server = http.createServer((q, r) => {
   const f = FILES[q.url];
   if (!f) { r.writeHead(404).end(); return; }

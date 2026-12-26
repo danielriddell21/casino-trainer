@@ -1,6 +1,6 @@
 // Network first so updates arrive straight away; cache is the offline fallback.
 const CACHE = 'casino-trainer-v14';
-const FILES = ['./', 'index.html', 'career.js', 'christmas.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const FILES = ['./', 'index.html', 'rules.js', 'career.js', 'christmas.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  // Pages skip the HTTP cache (GitHub Pages sends max-age=600), so a Home Screen launch gets a release at once.
+  // Everything skips the HTTP cache (GitHub Pages sends max-age=600), so a Home Screen launch gets a release at once and the page never runs with an older rules.js.
   // ?n= links are one page: cache it once, without the query.
   const nav = e.request.mode === 'navigate';
   const key = nav ? new URL('./', location.href).href : e.request;
@@ -28,7 +28,7 @@ async function stash(key, r) {
 
 async function netFirst(e, key, nav) {
   try {
-    const r = await fetch(e.request, nav ? { cache: 'no-cache' } : undefined);
+    const r = await fetch(e.request, { cache: 'no-cache' });
     if (r.ok && r.type === 'basic') e.waitUntil(stash(key, r.clone()));
     return r;
   } catch {

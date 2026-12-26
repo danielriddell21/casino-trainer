@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step; career mode is in `career.js`, Christmas in `christmas.js`), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
+A blackjack and roulette trainer for iPhone. One static page (`index.html`, no build step; the rules of both games are in `rules.js`, career mode in `career.js`, Christmas in `christmas.js`), served by GitHub Pages from the `trunk` branch root. The old claude.ai copy is deprecated: don't update it.
 
 ## Ground rules
 
@@ -15,6 +15,10 @@ A blackjack and roulette trainer for iPhone. One static page (`index.html`, no b
 ## Feature docs
 
 Before building a feature, check `docs/ideas/` and `docs/declined/`; after shipping one, add or move its file in `docs/implemented/` with the version. Reasons behind the standing rules are in `docs/decisions/`.
+
+## Rules file
+
+`rules.js` holds everything both games are decided by: the shoe, the strategy engine, which moves are open, what bots do, when the dealer stops, and what every hand, side bet and roulette bet pays. No page, no pot, no saving. The app, career mode, the tests and the table server all read it (`Rules`), so a rule lives there once. Raise `Rules.PROTO` when a change would make an older app disagree with the table server. Its loops are plain on purpose: opening the app runs thousands of hands through it.
 
 ## App map
 
@@ -32,7 +36,7 @@ The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Pra
 | Shop | Its own full page over the header and the bar (`shOpen`, from the player card), with its name, your pot and a ✕ that goes back to the page and game you came from: a window that dresses a small table in the tapped item, over shelves: For you (ready to buy, nearly unlocked, won in career mode, yours), Table, Cards, Chips, Wheel, You (`SHG`). Flash sales and coin expiry live here. | Trying on changes nothing: only Use and Buy touch `SHOP.eq`. Buying has no popup, so Undo shows until the next pick. The career shelf and city names appear only once something is won there. Cosmetic only: nothing in the shop changes odds or payouts. Every item except its category's free default and Clear view (the colour-blind-friendly strategy card, free for everyone) unlocks (units, streaks, badges: `SHOPU`, floor managers `FMD`) before it can be bought; Christmas items are won, never sold (price 0); the Pit boss is free, the default and the app icon. |
 | Career mode | Secret story in `career.js`, played on its own page (a shadow root over the app). The file loads only once the player has earned the invitation: 90% right over 200 hands and £10,000 net up at blackjack (`careerOk`), checked after each hand. Act 1: 7 venues from Blackpool to Las Vegas, each with 3 missions and a boss (10 hands each, bigger stack wins). Act 2: 4 dealer shifts. | Own money and save (`ct_career`): the main pot only changes when a boss or the last shift pays its prize, once. Same engine as the coach, on the default table rules, whatever the player's own rules are; one split a hand. Nothing in the app hints at it before the invitation, and later places and bosses stay hidden until reached. The secret badges and trophies (`SEC`) never show, count or hint before they are earned, and pay nothing. Real city names are allowed here only; the casinos are made up. |
 | Christmas | 1 December to 5 January (`christmas.js`, loaded only then): snow on every page that everything moves, Santa hats, crackers, and presents for opening the app. See `docs/implemented/christmas.md`. | Off with one switch, and nothing of it runs outside the season. Snow never covers a word, a number or an icon. What is won is kept all year. A new control needs its words found by `warm` and its edges by `skins`. |
-| Settings | The back of the player card (`setFlip`, `setFace`, `PBACK`): one list in four sections. Table (after a hand or spin, blackjack rules, other players, zero, £2 chip), Coach (play mode, hint detail, explain other players, tips hide after), Feel (animations, sounds, haptics, swipe gestures, seasonal effects, and in their own box, each with an Experimental pill: tap to drop the ball, turn the card and collect coins), You (daily goal, reminders, move my progress, start again). The names printed at the top jump to a section (`setJump`) and follow the scroll (`setSpy`). | New options go in the section that matches their kind, with no description line under the name (Start again keeps its own, as it warns), as a row that shows its value and opens when tapped (`setPick`) or a switch (`setTog`). Anything that asks (reset, paste a code) opens in the list (`setAsk`), never on top of the card. |
+| Settings | The back of the player card (`setFlip`, `setFace`, `PBACK`): one list in four sections. Table (after a hand or spin, blackjack rules, other players, zero, £2 chip), Coach (play mode, hint detail, explain other players, tips hide after), Feel (animations, sounds, haptics, swipe gestures, seasonal effects, and in their own box, each with an Experimental pill: tap to drop the ball, turn the card and collect coins), You (daily goal, table name, reminders, move my progress, start again). The names printed at the top jump to a section (`setJump`) and follow the scroll (`setSpy`). | New options go in the section that matches their kind, with no description line under the name (Start again keeps its own, as it warns), as a row that shows its value and opens when tapped (`setPick`) or a switch (`setTog`). Anything that asks (reset, paste a code) opens in the list (`setAsk`), never on top of the card. |
 
 ## Coaching
 
@@ -65,11 +69,14 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Seasonal effects (`xmas`) | On, Off | Off: no snow, hats or crackers at Christmas. Turning it off earns a badge. |
 | Shake gestures (`xshk`) | On; on iPhone Off at every start | Shown in season only, as clearing the snow is all it does so far. Off: shaking does nothing. iPhone forgets its motion permission each time the app closes, so only this switch and a one-time popup (`shkTell`) ask (`shkGet`): never ask at the start or from any other tap. |
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
+| Table name | None, or one of 12 names (`NAMES`) | What friends will see at a shared table. A fixed list, so nothing needs moderating. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
 
 ## State
 
 - Everything lives in `localStorage` under `ct_*` keys through `ls()`. Keep existing key names: players' progress depends on them, and Settings → You → Move my progress copies every `ct_*` key.
+- A hand or spin under way is saved in `ct_stake` before anything shows it (`bjStk`, `rlBook`), and carries on when the app opens again (`stkBack`, `bjFrom`): closing the app never loses a bet or takes one back. A save it can't read gives the bet back. New per-hand state must go in `HOLD`.
+- `ct_me` is this phone's player ID and Table name (`me()`). It stays on the phone: Move my progress and Start again leave it alone.
 - Change a stored shape with a one-off migration flag (as `ct_srmig` and `ct_pmig` do), not by renaming the key.
 
 ## Layout
@@ -160,6 +167,7 @@ Current tricks: dealer tipping with "Feeling lucky" (offered after a win, and by
 - Career mode: `node --test tests/career.mjs` (about 40 seconds): the unlock, a bot playing every venue and shift, prizes paid once, and every screen fitting.
 - Christmas: `node --test tests/christmas.mjs` (about 30 seconds): the dates, prizes, setting, and snow staying off words. The other tests run out of season (`tests/season.mjs`: seed dates with its `now()`); `XMAS=1` in front of one runs it with Christmas on.
 - Seats: `node --test tests/seats.mjs` (about 20 seconds): adding and removing players, Settings and the table agreeing, everyone with their own £2 colour, and sitting out a round in both games.
+- Rules: `node --test tests/rules.mjs` (a few seconds). Closing the app mid-hand or mid-spin: `node --test tests/resume.mjs` (about 30 seconds).
 - Table clearing: `node --test tests/sweep.mjs` (a few seconds): cleared like a real dealer, on copies (`offTake` before the redraw), so the next hand never waits. Hands are scooped into one stack in dealing order, turned face down and off to the left (`offCards`); lost bets go to the dealer's tray (`offLost`); losing roulette chips gather into a pile past the zero (`offSweep`).
 - Page: drive it with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
 - After a push, check SonarCloud has no new issues and the live site serves the new commit.

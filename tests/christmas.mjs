@@ -9,7 +9,7 @@ import pw from './pw.mjs';
 
 
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url));
-const FILES = {'/': ['text/html; charset=utf-8', read('index.html')], '/christmas.js': ['text/javascript; charset=utf-8', read('christmas.js')]};
+const FILES = {'/': ['text/html; charset=utf-8', read('index.html')], '/christmas.js': ['text/javascript; charset=utf-8', read('christmas.js')], '/rules.js': ['text/javascript; charset=utf-8', read('rules.js')]};
 const server = http.createServer((q, r) => { const f = FILES[q.url]; if (f) { r.setHeader('content-type', f[0]); r.end(f[1]); } else { r.statusCode = 404; r.end(); } });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await pw.chromium.launch();

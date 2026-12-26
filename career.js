@@ -448,15 +448,14 @@ act.play=v=>{const[i,k]=v.split(',').map(Number);table(i,k)};
 /* ---- blackjack ---- */
 const rf=()=>rnd(1e6)/1e6;
 const draw=()=>({r:'A23456789TJQK'[rf()*13|0],s:'♠♥♦♣'[rf()*4|0]});
-const val=c=>c.r==='A'?11:'TJQK'.includes(c.r)?10:+c.r;
-const tot=h=>{let t=0,a=0;for(const c of h){t+=val(c);if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}};
-const nat=h=>h.length===2&&tot(h).t===21;
+/* cards are counted and paid by rules.js, the same as in Play */
+const{info:tot,natural:nat,outcome}=Rules,val=c=>Rules.rv(c.r);
 const cards=(h,old=0)=>h.map((c,i)=>`<span class="card ${'♥♦'.includes(c.s)?'r':''} ${i<old?'old':''}"><b>${c.r==='T'?10:c.r}</b><i>${c.s}</i></span>`).join('');
 const label=(h,sp)=>{const x=tot(h);return nat(h)&&!sp?'Blackjack':x.t>21?x.t+' bust':(x.soft&&x.t<21?'Soft ':'')+x.t};
 /* the app's own engine, on its default rules, so career mode and the coach never disagree */
-const CR={decks:8,peek:false,h17:false,dbl:'any',das:true},n10=c=>c.r==='A'?1:val(c);
+const CR={decks:8,peek:false,h17:false,dbl:'any',das:true},n10=val;
 function best(h,up,can){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a);return{m:m.toLowerCase(),ok:a=>o[m]-o[a.toUpperCase()]<.005}}
-function pay(h,d,bet,sp){const a=tot(h).t,b=tot(d).t;if(a>21)return-bet;if(nat(h)&&!sp)return nat(d)?0:bet*1.5;if(nat(d))return-bet;if(b>21||a>b)return bet;return a<b?-bet:0}
+function pay(h,d,bet,sp){return bet*outcome(h,d,sp)}
 function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:v.min*20,him:v.min*20,bet:v.min,n:0,prog:0,right:0,moves:0,ph:'bet',hs:[],at:0,de:[],bs:[],msg:''};drawT()}
 function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='play',up=g.boss?0:m[0]==='up'?Math.max(0,g.pot-min*20)/min:g.prog;
  const o=g.seen||{me:[],de:0,bs:0},T=g.boss?BT[g.i]:v;

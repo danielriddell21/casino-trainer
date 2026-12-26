@@ -10,7 +10,7 @@ import pw from './pw.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const server = http.createServer((q, r) => {
-  const f = {'/': 'index.html', '/career.js': 'career.js'}[q.url];
+  const f = {'/': 'index.html', '/career.js': 'career.js', '/rules.js': 'rules.js'}[q.url];
   if (!f) { r.writeHead(404).end(); return; }
   r.writeHead(200, {'content-type': (f.endsWith('js') ? 'text/javascript' : 'text/html') + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f)));
 });

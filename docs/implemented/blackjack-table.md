@@ -10,3 +10,4 @@ Shipped: v0.1.0, refined through v1.5.1.
 - Your last bet, side bets and bet-behind stay on the table after a hand: Deal plays them again, a chip opens them to change, Clear returns them to the pot (v1.5.1).
 - After a hand or spin setting (Table tab): Let it ride (default; winners stay, losers swept), Clear, or Auto rebet. Tapping the Bet spot after a hand adds the selected chip (v1.5.5).
 - With no chips down, Deal becomes Sit out while other players are at the table: they play the hand without you. Nothing is paid, counted, graded or saved, and a Feeling lucky glow waits for your next bet. Roulette's Spin does the same, and only the number joins the strip (v2.1.6).
+- Closing the app never changes a hand or spin: it carries on with the same cards, or pays the number it landed on, when you come back. Before, reopening gave the bet back, even on a hand already lost (v2.1.6).
