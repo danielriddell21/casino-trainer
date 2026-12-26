@@ -91,6 +91,6 @@ test('a stake saved by an older version, or a damaged hand, is given back', asyn
 });
 test('the table name and ID stay with this phone', async () => {
   const {ctx, p, errs} = await open();
-  const r = await p.evaluate(() => { meName('Nova'); const a = ls('ct_me'), code = JSON.parse(decodeURIComponent(escape(atob(pxCode().slice(4))))); meName('not on the list'); return {a, again: me(), code: 'ct_me' in code}; });
+  const r = await p.evaluate(() => { meName('Nova'); const a = ls('ct_me'), code = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(pxCode().slice(4)), c => c.charCodeAt(0)))); meName('not on the list'); return {a, again: me(), code: 'ct_me' in code}; });
   assert.match(r.a.id, /^[0-9a-f]{32}$/); assert.equal(r.a.name, 'Nova'); assert.deepEqual(r.again, {id: r.a.id, name: ''}); assert.equal(r.code, false); assert.deepEqual(errs, []); await ctx.close();
 });

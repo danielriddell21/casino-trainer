@@ -10,7 +10,7 @@ export const GUESTS = 4; // the seats beside the host
 export const TIME = { bet: 25000, turn: 20000, away: 4000, bot: 1100, pay: 7000, spin: 6500, seat: 180000, alone: 1800000, empty: 3600000 };
 // the app's default table
 const TABLE = { decks: 8, peek: false, h17: false, dbl: 'any', das: true, partage: true };
-const SIDES = ['pp', 'top', 't3'], KINDS = ['', ...Object.keys(R.BOTN)];
+const SIDES = ['pp', 'top', 't3'], KINDS = new Set(['', ...Object.keys(R.BOTN)]);
 // what a player wears. The table itself (TLOOK) is the host's for everyone; the rest stays each player's own
 const TLOOK = ['cb', 'felt', 'fd'], LOOK = [...TLOOK, 'chips', 'ce', 'art', 'frame', 'title', 'fm'];
 
@@ -48,7 +48,7 @@ export class Room {
     return p || m.k === 'join' ? f(this, p, m, now, id) : 'not at this table';
   }
 
-  setBots(v) { if (Array.isArray(v) && v.length === GUESTS && v.every(x => KINDS.includes(x))) { this.bots = [...v]; } }
+  setBots(v) { if (Array.isArray(v) && v.length === GUESTS && v.every(x => KINDS.has(x))) { this.bots = [...v]; } }
 
   // ---------- seats. The host is always first, then the four seats from left to right. at: the seat's number, -1 for the host
   seat() {
@@ -208,8 +208,8 @@ const ASKS = {
     const who = r.people();
     if (who.length > GUESTS) { return 'table full'; }
     const base = R.NAMES.includes(m.name) ? m.name : 'Player';
-    let name = base;
-    for (let i = 2; who.some(x => x.name === name); i++) { name = base + ' ' + i; }
+    let name = base, i = 2;
+    while (who.some(x => x.name === name)) { name = base + ' ' + i++; }
     // c2: the £2 colour they would like. Phones share the colours out with c2Deal: the host first, then in order of n
     r.players.push({ id, n: ++r.seq, at: null, name, c2: /^#[0-9a-f]{6}$/.test(m.c2) ? m.c2 : '', look: pick(m.look, LOOK), pot: Number.isFinite(m.pot) && m.pot >= 0 ? m.pot : 0, bets: {}, hands: [], ready: false, on: true, left: 0, won: 0 });
     if (r.phase === 'lobby') { r.host = r.seq; r.setBots(m.bots); r.open(now); }

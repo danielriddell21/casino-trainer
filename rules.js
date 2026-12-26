@@ -151,10 +151,10 @@ function sideRes(kind, c1, c2, dc) {
 }
 
 // ---------- roulette. A bet is a key and a stake: red, d1 (first dozen), c1 (first column), n17, or m1-2-4-5 for several numbers
-const REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 const EVEN = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 }, PAY = { ...EVEN, d1: 2, d2: 2, d3: 2, c1: 2, c2: 2, c3: 2 };
 const COVERS = { red: isRed, black: n => !isRed(n), odd: n => n % 2 === 1, even: n => n % 2 === 0, low: n => n <= 18, high: n => n >= 19 };
-function isRed(n) { return REDS.includes(n); }
+function isRed(n) { return REDS.has(n); }
 function covers(k, n) {
   if (n === 0 || !PAY[k]) { return false; }
   if (COVERS[k]) { return COVERS[k](n); }

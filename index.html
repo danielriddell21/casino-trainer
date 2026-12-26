@@ -1561,7 +1561,7 @@ function pinGet(id){const v=id.slice(1),k=BADGES.findIndex(function(b){return b[
   const t=PCAR?.trophy(+v);return t?[t[0],t[1],'t',+v]:null}
 function pinSet(id){let l=pinAll();if(l.includes(id)){l=l.filter(function(y){return y!==id})}else{l.push(id);if(l.length>3){const x=pinGet(l.shift());if(x){evToast('Pinned in place of '+x[0])}}}ls('ct_pin',l);pcDraw()}
 function pinBtn(id){const on=pinAll().includes(id);return'<button class="pcpn" data-k="pin" data-v="'+id+'" aria-pressed="'+on+'">'+(on?'Unpin':'Pin')+'</button>'}
-function pinRow(){const h=pinAll().map(function(id){const x=pinGet(id);return x?'<button class="pin got'+(x[2]==='t'?' tr':'')+'" data-k="pinsee" data-v="'+id+'" aria-label="'+x[0]+', pinned">'+x[1]+'</button>':''}).join('');return h?'<div class="pnr">'+h+'</div>':''}
+function pinRow(){const h=pinAll().map(function(id){const x=pinGet(id),tr=x&&x[2]==='t'?' tr':'';return x?'<button class="pin got'+tr+'" data-k="pinsee" data-v="'+id+'" aria-label="'+x[0]+', pinned">'+x[1]+'</button>':''}).join('');return h?'<div class="pnr">'+h+'</div>':''}
 function pcHead(a,b,sub){return'<div class="pch"><div><small>'+a+'</small><b>'+b+'</b></div>'+(sub?'<button class="pcbk" data-k="pcs" data-v="">‹ Card</button>':'<div id="psbtn"><button id="psshop" data-k="shop">'+(saleGet()?'Shop · sale':'Shop')+'</button><button class="gear" data-k="open" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" d="M10 4.7L10.3 1.5L13.7 1.5L14 4.7L15.8 5.4L18.2 3.4L20.6 5.8L18.6 8.2L19.3 10L22.5 10.3L22.5 13.7L19.3 14L18.6 15.8L20.6 18.2L18.2 20.6L15.8 18.6L14 19.3L13.7 22.5L10.3 22.5L10 19.3L8.2 18.6L5.8 20.6L3.4 18.2L5.4 15.8L4.7 14L1.5 13.7L1.5 10.3L4.7 10L5.4 8.2L3.4 5.8L5.8 3.4L8.2 5.4ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"/></svg></button></div>')+'</div>'}
 function pcSub(h,big,tell,end){return h+'<div class="pa">'+big+'</div><div class="pb"><div class="pct">'+tell+'</div>'+(end||'')+'</div>'}
 /* the streak: 30 stamps a card, then a new card */
@@ -2460,7 +2460,7 @@ async function playSeat(seat){
         if(seat.you){WALLET-=h.bet;saveW();G.stkA+=h.bet}
         var c2=h.cards.pop(),ac=rv(c2.r)===1;h.split=true;h.aces=ac;
         seat.hands.splice(hi+1,0,{cards:[c2],bet:h.bet,split:true,aces:ac});bjStk(G.stkA);render();await wait(250);
-        h.cards.push(draw());h.done=ac;bjStk(G.stkA);render();await wait(340);if(ac)break;continue;
+        h.cards.push(draw());h.done=ac;bjStk(G.stkA);render();await wait(340);if(ac){break}
       }
     }
     render();
@@ -3280,7 +3280,7 @@ function csBet(b){if(!b||RCSEC!=='pay'){return''}var em=b[3]===1,d=SET.detail||'
 function csMark2(h){var k=CHSEC,l=csMark(h),s=CHSEC;CHSEC=k;return s===k?l:'none'}
 function csModes(){var m=$('csmode');if(!m.firstChild){m.innerHTML='<div class="csg">'+csSeg('lvl',[['coach','Coach'],['score','Score'],['clean','Clean']])+csSeg('det',[['short','Short'],['why','Why'],['maths','Maths']])+'</div>';m.querySelectorAll('.cs').forEach(csSlide)}
   m.querySelectorAll('.cs').forEach(function(c){csDraw(c,csAt(c))})}
-function csAt(c){if(c.at){return c.at()}var b=[].slice.call(c.children),v={lvl:SET.level,det:SET.detail||'why',hsec:HSEC}[b[0].dataset.k];return Math.max(0,b.findIndex(function(x){return x.dataset.v===v}))}
+function csAt(c){if(c.at){return c.at()}var b=[...c.children],v={lvl:SET.level,det:SET.detail||'why',hsec:HSEC}[b[0].dataset.k];return Math.max(0,b.findIndex(function(x){return x.dataset.v===v}))}
 function csDraw(c,p,drag){c.style.setProperty('--sp',p);c.classList.toggle('drag',!!drag);[].forEach.call(c.children,function(b,i){var on=i===Math.round(p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 /* drag a switch: the two along the bottom of the card, and Rounds / Over time, which stands up in landscape. Always on, like the chip bar */
 function csSlide(c){var m=null,n=c.children.length-1;c.addEventListener('pointerdown',function(e){if(e.button||e.isPrimary===false){return}var v=getComputedStyle(c).flexDirection==='column';m={id:e.pointerId,v:v,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,a:csAt(c),p:csAt(c),mv:false}});

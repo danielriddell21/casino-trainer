@@ -272,7 +272,7 @@ test('the map swipes between UK and International, and a sheet swipes away', {ti
     };
     const at = () => p.evaluate(() => {
       const r = document.getElementById('career').shadowRoot, on = r.querySelector('.seg [aria-pressed=true]');
-      return [on && on.textContent, r.querySelectorAll('.mv').length, !!r.querySelector('#mv [data-v="0"]'), !!r.querySelector('#sheet')].join(' ');
+      return [on?.textContent, r.querySelectorAll('.mv').length, !!r.querySelector('#mv [data-v="0"]'), !!r.querySelector('#sheet')].join(' ');
     });
     const mid = async sel => p.evaluate(s => { const q = document.getElementById('career').shadowRoot.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
     const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
@@ -335,7 +335,7 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
   const table = async (p, i, k) => { await tap(p, `[data-a=venue][data-v="${i}"]`); await tap(p, `[data-a=play][data-v="${i},${k}"]`); };
   // wins or loses the next hand for certain by choosing the cards: 20 against 19, or 19 against 20
   const deal = async (p, win) => {
-    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => { if (n >= 8) return old(m); const c = n++; return c % 2 ? 0 : Math.floor(q[c / 2] * m); }; window.RND = old; }, win);
+    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => { if (n >= 8) { return old(m); } const c = n++; return c % 2 ? 0 : Math.floor(q[c / 2] * m); }; window.RND = old; }, win);
     await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000);
     await p.evaluate(() => { window.rnd = window.RND; });
   };

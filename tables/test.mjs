@@ -11,7 +11,8 @@ const table = (n, { game = 'bj', bots = NONE, pot = POT } = {}) => {
   for (let i = 0; i < n; i++) { assert.equal(ask(r, 'p' + i, { k: 'join', name: R.NAMES[i], pot, bots }), ''); }
   assert.equal(ask(r, 'p0', { k: 'game', v: game }), ''); return r;
 };
-const go = (r, ids, b = { main: 10 }, now = 0) => ids.forEach(id => { if (b) { assert.equal(ask(r, id, { k: 'bet', b }, now), ''); } assert.equal(ask(r, id, { k: 'ready' }, now), ''); });
+const BET = { main: 10 };
+const go = (r, ids, b = BET, now = 0) => ids.forEach(id => { if (b) { assert.equal(ask(r, id, { k: 'bet', b }, now), ''); } assert.equal(ask(r, id, { k: 'ready' }, now), ''); });
 const act = (r, v, now = 0) => ask(r, r.at(r.turn.n).id, { k: 'act', v, r: r.round, h: r.turn.h, c: r.hand().cards.length }, now);
 const names = r => r.players.map(p => p.name).join();
 const cards = s => s.split(' ').map(x => ({ r: x.slice(0, -1), s: x.slice(-1) }));
@@ -22,7 +23,8 @@ test('10,000 blackjack rounds: the money always adds up and no round sticks', ()
   for (let i = 0; i < 10000; i++) {
     const pots = r.players.map(p => p.pot), ids = r.players.map(p => p.id);
     go(r, ids, i % 3 ? { main: 10 } : { main: 25, pp: 5, t3: 5, top: 10 }, now);
-    for (let g = 0; r.phase === 'act'; g++) { assert.ok(g < 200); const o = Object.keys(r.moves()); assert.equal(act(r, o[rnd(o.length)], ++now), ''); }
+    let g = 0;
+    while (r.phase === 'act') { assert.ok(g++ < 200); const o = Object.keys(r.moves()); assert.equal(act(r, o[rnd(o.length)], ++now), ''); }
     assert.equal(r.phase, 'pay');
     r.players.forEach((p, j) => { assert.equal(p.pot, pots[j] + p.won); assert.ok(p.pot >= 0 && p.hands.length <= 4); });
     assert.ok(r.shoe.length > 0); now = r.due; assert.ok(r.tick(now));
@@ -80,7 +82,7 @@ test('a dropped phone never holds up the table, and gets its seat back', () => {
 });
 test('cheating and double taps are refused, and nobody sees the shoe or an ID', () => {
   const r = table(2, { pot: 100 }); assert.equal(ask(r, 'p1', { k: 'game', v: 'rl' }), 'only the host can do that'); assert.equal(ask(r, 'zz', { k: 'ready' }), 'not at this table');
-  for (const b of [{ main: -10 }, { main: 1.5 }, { main: '10' }, { main: NaN }, { red: 10 }, { constructor: 10 }, { main: 1e30 }]) { assert.equal(ask(r, 'p0', { k: 'bet', b }), 'not a bet'); }
+  for (const b of [{ main: -10 }, { main: 1.5 }, { main: '10' }, { main: Number.NaN }, { red: 10 }, { constructor: 10 }, { main: 1e30 }]) { assert.equal(ask(r, 'p0', { k: 'bet', b }), 'not a bet'); }
   assert.equal(ask(r, 'p0', { k: 'bet', b: { main: 105 } }), 'not enough chips'); assert.equal(ask(r, 'p0', { k: 'bet', b: { pp: 5 } }), ''); assert.equal(ask(r, 'p0', { k: 'ready' }), 'below the minimum');
   for (const m of [null, {}, { k: 'constructor' }, { k: 5 }, { k: 'open' }]) { assert.equal(ask(r, 'p0', m), 'unknown'); }
   stack(r, '10♠ 2♠ 5♠ 2♥ 2♦ 3♦ 4♦ 10♦ 10♣'); go(r, ['p0', 'p1']);
@@ -95,7 +97,7 @@ test('names come from the list, and two the same are told apart', () => {
 test('300 rounds with four bots play out on the clock, saved and loaded each time', () => {
   let r = table(1, { bots: ['pro', 'avg', 'bad', 'avg'] }), now = 0;
   for (let i = 0; i < 300; i++) {
-    go(r, ['p0'], { main: 10 }, now); r = new Room(rnd, JSON.parse(JSON.stringify(r.save())));
+    go(r, ['p0'], { main: 10 }, now); r = new Room(rnd, structuredClone(r.save()));
     while (r.phase === 'act') { if (r.turn.n > 0) { act(r, 'S', now); } else { now = r.due; r.tick(now); } }
     assert.equal(r.phase, 'pay'); now = r.due; r.tick(now);
   }
@@ -103,7 +105,7 @@ test('300 rounds with four bots play out on the clock, saved and loaded each tim
 
 // ---------- the Worker, with stand-ins for Cloudflare
 globalThis.WebSocketRequestResponsePair = class {};
-class Sock { constructor() { this.got = []; this.att = null; } send(x) { this.got.push(JSON.parse(x)); } close(c) { this.bye ??= c; } serializeAttachment(a) { this.att = a; } deserializeAttachment() { return this.att; } get last() { return this.got.at(-1); } }
+class Sock { got = []; att = null; send(x) { this.got.push(JSON.parse(x)); } close(c) { this.bye ??= c; } serializeAttachment(a) { this.att = a; } deserializeAttachment() { return this.att; } get last() { return this.got.at(-1); } }
 const { Table, default: worker } = await import('./worker.js');
 async function server() {
   const kv = new Map(), socks = [], state = { setWebSocketAutoResponse() {}, blockConcurrencyWhile: f => f(), getWebSockets: () => socks.filter(s => !s.bye), storage: { alarms: 0, get: async k => structuredClone(kv.get(k)), put: async (k, v) => { kv.set(k, structuredClone(v)); }, setAlarm: async () => { state.storage.alarms++; }, deleteAll: async () => kv.clear() } };
@@ -121,7 +123,7 @@ test('an old app is told to update, a full or missing table says so, and a secon
   await t.webSocketMessage(b, '{"k":"leave"}'); assert.equal(b.bye, 1000); assert.equal(a2.last.players.length, 1);
 });
 test('a table wakes up where it was, and an empty one is wiped', async () => {
-  const { t, kv, state, join } = await server(); await t.fetch(new Request('https://table/make')); const a = await join(1); const again = new Table(state); await null;
+  const { t, kv, state, join } = await server(); await t.fetch(new Request('https://table/make')); const a = await join(1); const again = new Table(state); await Promise.resolve();
   await again.webSocketMessage(a, '{"k":"bet","b":{"main":10}}'); assert.equal(a.last.players[0].bets.main, 10);
   await again.webSocketMessage(a, '{"k":"leave"}'); again.room.due = 1; await again.alarm(); assert.equal(kv.size, 0);
 });

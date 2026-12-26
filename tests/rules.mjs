@@ -30,7 +30,7 @@ test('side bets', () => {
   assert.deepEqual(s('top', '4♠ 4♠ 4♠'), ['Suited trips', 270]); assert.equal(s('top', '4♠ 9♠ J♠'), null);
 });
 test('roulette: every bet pays the same share over the 37 numbers', () => {
-  const over = (k, half) => { let m = 0; for (let n = 0; n <= 36; n++) m += R.retFor({[k]: 10}, n, half); return m; };
+  const over = (k, half) => { let m = 0; for (let n = 0; n <= 36; n++) { m += R.retFor({[k]: 10}, n, half); } return m; };
   for (const k of [...Object.keys(R.PAY), 'n0', 'n36', 'm1-2', 'm1-2-3', 'm0-1-2', 'm1-2-4-5', 'm1-2-3-4-5-6']) assert.equal(over(k, false), 360, k);
   for (const k of Object.keys(R.EVEN)) assert.equal(over(k, true), 365, k);
   assert.equal(over('d1', true), 360);

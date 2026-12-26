@@ -1,7 +1,10 @@
 // Plays one round on a running table server with two players, then leaves. Run: node tables/check.mjs https://…
 import '../rules.js';
-const R = globalThis.Rules, base = process.argv[2], headers = { Origin: 'https://danielriddell21.github.io' };
-const fail = why => { console.error('Failed: ' + why); process.exit(1); };
+const R = globalThis.Rules, headers = { Origin: 'https://danielriddell21.github.io' };
+const fail = why => { console.error('Failed: ' + String(why).replace(/[\r\n]+/g, ' ')); process.exit(1); };
+// only our own server, or one on this computer
+const base = /^(https:\/\/casino-trainer-tables\.[a-z0-9-]+\.workers\.dev|http:\/\/(127\.0\.0\.1|localhost):\d+)$/.exec(process.argv[2])?.[1];
+if (!base) { fail('not a table server address'); }
 setTimeout(() => fail('no answer after 60 seconds'), 60000);
 
 const other = await fetch(base + '/t/new', { method: 'POST', headers: { Origin: 'https://example.com' } });
@@ -9,6 +12,7 @@ if (other.status !== 403) { fail('another site got in: ' + other.status); }
 const made = await fetch(base + '/t/new', { method: 'POST', headers });
 if (!made.ok) { fail('no table: ' + made.status); }
 const { code, proto } = await made.json();
+if (!/^[A-Z2-9]{5}$/.test(code)) { fail('a strange table code'); }
 if (proto !== R.PROTO) { fail(`version ${proto}, not ${R.PROTO}`); }
 
 function player(id) {

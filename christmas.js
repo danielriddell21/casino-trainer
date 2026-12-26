@@ -239,7 +239,7 @@ addEventListener('devicemotion',xMotion);
 /* asks for motion, only ever from the switch in Settings or the popup */
 function shkGet(){if(SHKOK||!shkAsk()){return}DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){SHKOK=true;syncUI();renderSet()}else{shkNo()}},shkNo)}
 function shkNo(){SET.xshk='off';saveSet();syncUI();renderSet();var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x=shkyes],[data-x=shkno]');if(!b){return}
+document.addEventListener('click',function(e){var b=e.target.closest?.('[data-x=shkyes],[data-x=shkno]');if(!b){return}
   var y=b.dataset.x==='shkyes';SET.xshk=y?'on':'off';saveSet();syncUI();xclose();if(y){shkGet()}});
 function shkTell(){if(SET.xshk||!shkAsk()||!xmOn()){return}xq(function(){xmod('<div class="fmsay">'+fm('wink',76)+'<div class="fmb"><div class="xh">Snowed in?</div><p>Shake your phone and it all slides off. It asks to use motion first. The switch is in Settings.</p></div></div><div class="row2"><button class="btn" data-x="shkno">Not now</button><button class="btn pri" data-x="shkyes">Continue</button></div>')})}
 /* the presents come first: this waits for the next time the app is opened */

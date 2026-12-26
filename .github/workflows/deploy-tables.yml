@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test tables/test.mjs tests/rules.mjs
+      - run: npm install --prefix /tmp/wrangler --no-save --no-package-lock --ignore-scripts wrangler@4.177.0
       - name: Deploy
         working-directory: tables
         env:
@@ -23,7 +24,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -o pipefail
-          npx --yes wrangler@4.177.0 deploy | tee /tmp/deploy.log
+          /tmp/wrangler/node_modules/.bin/wrangler deploy | tee /tmp/deploy.log
       - name: Play a round on it
         run: |
           url=$(grep -oE 'https://casino-trainer-tables\.[a-z0-9-]+\.workers\.dev' /tmp/deploy.log | head -1)
