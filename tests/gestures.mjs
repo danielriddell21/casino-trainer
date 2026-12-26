@@ -426,6 +426,8 @@ test('two fingers never zoom, and no text box is small enough for iPhone to zoom
     await touch2('touchEnd');
     await p.waitForTimeout(150);
     assert.equal(await ev(() => visualViewport.scale), 1, where + ': it zoomed');
+    // Chromium has no gesture events and obeys touch-action, so what iPhone needs is checked by itself
+    assert.deepEqual(await ev(() => ['gesturestart', 'gesturechange'].map(k => document.elementFromPoint(196, 400).dispatchEvent(new Event(k, {bubbles: true, cancelable: true, composed: true})))), [false, false], where + ': an iPhone pinch gets through');
   };
   const big = async (sel, where) => assert.ok(await ev(s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), sel) >= 16, where + ': the text box is under 16px');
   await ev(() => { SET.bots = ['', '', '', '']; seatSync(); });

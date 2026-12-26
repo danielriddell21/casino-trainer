@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a2a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1111,7 +1111,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.2.0';
+var APPV='2.2.0',BUILD=2;
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put(c2Mine());return b}
@@ -1171,7 +1171,7 @@ function setHTML(){
     setGrp('you','You',[setPick('dgoal','Daily goal',[['10','10'],['20','20'],['40','40']],'Right answers a day to keep your streak. The warm-up counts too.',DAY.goal),setName(),pushRow()].concat(setProg()))}
 function renderSet(){if(!PBACK){return}
   var b=$('profbody'),top=b.scrollTop;setKeep();
-  $('cbtabs').innerHTML=SSECS.map(function(t){return'<button data-k="setjump" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('');$('cbname').textContent=shTitle();$('cbver').textContent='Casino Trainer v'+APPV;
+  $('cbtabs').innerHTML=SSECS.map(function(t){return'<button data-k="setjump" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('');$('cbname').textContent=shTitle();$('cbver').textContent='Casino Trainer v'+APPV+' · build '+BUILD;
   b.innerHTML=setHTML();
   b.querySelectorAll('.srw.mnu').forEach(function(r){var e=$(r.dataset.sel);r.appendChild(e);e.addEventListener('change',function(){setTimeout(renderSet,0)},{once:true})});
   b.scrollTop=top;setMark(SSEC);setSpy()}
@@ -3237,7 +3237,9 @@ if(window.ResizeObserver){(function(){var o=new ResizeObserver(function(){if(NAV
   document.addEventListener('touchstart',function(e){var a=e.composedPath(),i,q,c;on=e.touches.length===1;sx=top=false;x=e.touches[0].clientX;y=e.touches[0].clientY;
     for(i=0;on&&i<a.length;i++){q=a[i];if(q.nodeType!==1){continue}if(q.matches('input,select')||q===document.documentElement&&q.scrollHeight>innerHeight+2){on=false;break}
       c=getComputedStyle(q);if(/auto|scroll/.test(c.overflowY)&&q.scrollHeight>q.clientHeight+1){if(q.matches('.sheet>.sh,#sheet>div')&&q.scrollTop<=0){top=true}else{on=false}}else if(/auto|scroll/.test(c.overflowX)&&q.scrollWidth>q.clientWidth+1){sx=true}if(c.position==='fixed'){break}}},{passive:true});
-  document.addEventListener('touchmove',function(e){if(!on||e.touches.length>1||!e.cancelable){return}if(top){if(e.touches[0].clientY<=y){on=false;return}top=false}if(sx&&Math.abs(e.touches[0].clientX-x)>=Math.abs(e.touches[0].clientY-y)){return}e.preventDefault()},{passive:false})})();
+  /* two fingers never zoom: iPhone can ignore touch-action and the viewport line, so its own pinch events are stopped as well */
+  ['gesturestart','gesturechange'].forEach(function(k){window.addEventListener(k,function(e){e.preventDefault()},{capture:true,passive:false})});
+  document.addEventListener('touchmove',function(e){if(!e.cancelable){return}if(e.touches.length>1){e.preventDefault();return}if(!on){return}if(top){if(e.touches[0].clientY<=y){on=false;return}top=false}if(sx&&Math.abs(e.touches[0].clientX-x)>=Math.abs(e.touches[0].clientY-y)){return}e.preventDefault()},{passive:false})})();
 /* ---- the two cards: tap one, or pull it down; swipe up, tap outside or Escape puts it back ---- */
 function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
   /* in landscape it hangs at the side as well, so pulling it to the left opens it too */

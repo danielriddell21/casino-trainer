@@ -94,6 +94,7 @@ test('portrait layout is unchanged', {timeout: 600000}, async () => {
         const {ctx, p, errs} = await open(browser, size, name);
         for (const s of steps) { await s(p); await p.clock.runFor(800); }
         await p.clock.runFor(1500);
+        await p.evaluate(() => { const v = document.getElementById('cbver'); if (v) v.textContent = 'Casino Trainer v0.0.0 · build 0'; }); // so its cover is always the same width
         const shot = await p.screenshot({animations: 'disabled', caret: 'hide', mask: [p.getByText(/^Casino Trainer v\d/)]}); // the version changes every release
         const file = path.join(dir, `${size[0]}x${size[1]}-${name}.png`);
         if (errs.length) bad.push(`${path.basename(file)}: page error ${errs[0]}`);
