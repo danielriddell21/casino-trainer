@@ -212,9 +212,9 @@ test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared 
   const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_hist: Array.from({length: 40}, (_, i) => ['r', Math.floor(new Date('2026-12-10T11:00:00') / 1000) - i * 200, 10, i % 37, {red: 10}, 1, 0.27])});
   const finger = await p.context().newCDPSession(p);
   const swipe = async (x, y, dx, dy = 0) => { const t = (type, i) => finger.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: x + dx * i, y: y + dy * i}]}); await t('touchStart', 0); for (let i = 1; i <= 8; i++) { await t('touchMove', i / 8); await p.waitForTimeout(16); } await t('touchEnd', 1); };
-  const at = () => ev(() => [NAV.v, xPage().mv, new DOMMatrix(getComputedStyle(xPage().c).transform).m41]);
-  await ev(fill); await swipe(250, 100 + 60, -30); await p.waitForTimeout(500); assert.deepEqual(await at(), ['play', false, 0], 'let go early: back where it was');
-  await swipe(300, 160, -200); await p.waitForTimeout(900); assert.deepEqual(await at(), ['prac', false, 0], 'the next page brings its own snow');
+  const settled = v => p.waitForFunction(v => NAV.v === v && !xPage().mv && !new DOMMatrix(getComputedStyle(xPage().c).transform).m41, v);
+  await ev(fill); await swipe(250, 160, -30); await settled('play'); // let go early: back where it was
+  await swipe(300, 160, -200); await settled('prac'); // the next page brings its own snow
   await ev(() => { NAV.v = 'hist'; show(); }); await p.waitForTimeout(500); await ev(fill);
   await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
   assert.ok(await ev(() => moved > 0 || $('histbody').scrollHeight <= $('histbody').clientHeight), 'a list takes its snow along');
