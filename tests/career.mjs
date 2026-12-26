@@ -335,7 +335,7 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
   const table = async (p, i, k) => { await tap(p, `[data-a=venue][data-v="${i}"]`); await tap(p, `[data-a=play][data-v="${i},${k}"]`); };
   // wins or loses the next hand for certain by choosing the cards: 20 against 19, or 19 against 20
   const deal = async (p, win) => {
-    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => n < 8 ? (n++ % 2 ? 0 : Math.floor(q[(n - 1) / 2] * m)) : old(m); window.RND = old; }, win);
+    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => { if (n >= 8) return old(m); const c = n++; return c % 2 ? 0 : Math.floor(q[c / 2] * m); }; window.RND = old; }, win);
     await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000);
     await p.evaluate(() => { window.rnd = window.RND; });
   };
