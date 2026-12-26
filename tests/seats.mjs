@@ -138,7 +138,7 @@ test('the other players bet at roulette in their own colour, and never touch you
   assert.equal(await ev(() => new Set([...document.querySelectorAll('#lay .rbd')].map(e => e.getAttribute('style'))).size), 3, 'a colour each');
   assert.ok(await ev(() => Object.values(RBB).every(r => Object.keys(r.b).every(k => r.b[k] >= (k[0] === 'n' ? 2 : 10)))), 'at the table minimums');
   // winners stay, losers go, and nothing of yours moves
-  const r = await ev(() => { const w = WALLET; RBB = {0: {t: 'pro', b: {red: 10, n5: 2}}, 2: {t: 'bad', b: {n6: 2}}, 3: {t: 'avg', b: {odd: 10}}}; const say = rbSettle(1), left = JSON.stringify([RBB[0].b, RBB[2].b, RBB[3].b]), z = {}; RBB[0].b = {red: 10}; rbSettle(0); return [say, left, JSON.stringify(RBB[0].b), WALLET - w, rTotal()]; });
+  const r = await ev(() => { const w = WALLET; RBB = {0: {t: 'pro', b: {red: 10, n5: 2}}, 2: {t: 'bad', b: {n6: 2}}, 3: {t: 'avg', b: {odd: 10}}}; const say = rbSettle(1), left = JSON.stringify([RBB[0].b, RBB[2].b, RBB[3].b]); RBB[0].b = {red: 10}; rbSettle(0); return [say, left, JSON.stringify(RBB[0].b), WALLET - w, rTotal()]; });
   assert.deepEqual(r, ['Rob -£2 · Priya +£8 · Jess +£10', '[{"red":10},{},{"odd":10}]', '{}', 0, 0]);
   await p.tap('#rspin'); await p.waitForFunction(() => !RSPIN && RHIST.length); assert.match(await ev(() => $('rmsg').textContent), /You sat this one out.*Rob .*Priya .*Jess /);
   await p.waitForFunction(() => !RBNEW); assert.ok(await chips() >= 3, 'they bet again');
