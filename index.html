@@ -1224,7 +1224,7 @@ function setRules(){return setLine('Decks','',setPills('r_dk',[['8','8'],['6','6
 function setBots(){var n=botN(),C=c2All(),h=setLine('How many','',setPills('s_nb',[['0','0'],['1','1'],['2','2'],['3','3'],['4','4']],n))+setLine('Your seat','',setPills('s_seat',[['first','First'],['middle','Middle'],['last','Last']],SET.seat));
   SET.bots.forEach(function(t,i){if(t){h+=setMenu('s_b'+i,c2Dot(C[i+1])+BOTN[t][i])}});return h+'<small class="setn">Pro plays perfectly. Casual slips about 1 in 5. Hunch player never hits 12+.</small>'}
 /* everyone at a table has their own £2 colour. P: the colours people would like, in order: the host, guests as they joined, then '' for each bot. The first to ask for a colour keeps it; the rest get one nobody has or asked for. near: a colour to leave until last; Match goes after it, as each set draws it differently */
-function c2Deal(P,near){var got=P.map(function(v,i){return v&&P.indexOf(v)===i?v:''}),L=C2S.slice(1).map(function(c){return c[0]}).sort(function(a,b){return(a===near)-(b===near)}).concat(C2S[0][0]).filter(function(v){return!got.includes(v)});return got.map(function(v){return v||L.shift()})}
+function c2Deal(P,near){var got=P.map(function(v,i){return v&&P.indexOf(v)===i?v:''}),L=C2S.slice(1).map(function(c){return c[0]}).sort(function(a,b){return Number(a===near)-Number(b===near)}).concat(C2S[0][0]).filter(function(v){return!got.includes(v)});return got.map(function(v){return v||L.shift()})}
 /* you, then the four seats. The set's own £2 is gold on Noir, so there yellow is left until last; grey, the other lookalike (Platinum), is last anyway */
 function c2All(){return c2Deal([$('s_c2').value,'','','',''],SHOP.eq.chips==='noir'?C2S[1][0]:'')}
 function c2Dot(v){return'<i class="c2dot" style="'+c2Look(v)+'"></i>'}
@@ -2992,7 +2992,7 @@ function renderR(){
   document.querySelectorAll('.rch').forEach(function(b){b.classList.toggle('on',+b.dataset.v===RCHIP)});
   $('rhist').innerHTML=RHIST.length?RHIST.map(function(n){return'<span class="'+ncls(n)+'">'+n+'</span>'}).join(''):'<small class="note" style="margin:0;font-size:11px">No spins yet</small>';
   $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+netCls(RS.net)+'">'+pmSign(RS.net)+stm(RS.net)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null;return'<div><b class="'+vbCls(sp)+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div>'})();
-  var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=rbk?'Practice'+ARR:nb?'Sit out':'Spin';sp.classList.toggle('pri',rbk||!nb);sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||lowb||rTotal()>WALLET);
+  var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=nb?'Sit out':'Spin';if(rbk){sp.innerHTML='Practice'+ARR}sp.classList.toggle('pri',rbk||!nb);sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||lowb||rTotal()>WALLET);
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=RSPIN||nb});
   document.querySelectorAll('.rch').forEach(function(x){x.disabled=RSPIN||rbk});
 }
@@ -3032,6 +3032,7 @@ function placeR(k){
   if(rTotal()+amt>WALLET){rCoach('<span class="b">Not enough practice chips for that.</span>');return}
   RB[k]=(RB[k]||0)+amt;RSTK.push([k,amt]);renderR();rCoach(note);
 }
+function rNet(net){return net?'<b class="'+netCls(net)+'">'+sgn(net)+'</b>':'Break even'}
 async function spinR(){
   if(RSPIN)return;var tot=rTotal();
   var under=Object.keys(RB).filter(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});
@@ -3063,7 +3064,7 @@ async function spinR(){
   var cell=document.querySelector('#lay [data-v="n'+n+'"]');if(cell)cell.classList.add('hit');
   var lost=0,nl=0,lines=Object.keys(RB).map(function(b){var r=retFor((function(){var o={};o[b]=RB[b];return o})(),n,SET.partage),d=r-RB[b];if(r===0){lost+=RB[b];nl++;return null}return bName(b)+' £'+RB[b]+': '+(d>0?'<span class="g">+£'+d+'</span>':'half back')}).filter(Boolean);
   if(nl)lines.push('<span class="b">'+(nl===1&&!lines.length?bName(Object.keys(RB)[0])+' ':nl+' losing bet'+(nl>1?'s':'')+' ')+'-£'+lost+'</span>');lines=lines.join(' · ');
-  var pre='<b>'+n+' '+colName(n)+'.</b> '+(out?'You sat this one out.':(net>0?'<b class="g">'+sgn(net)+'</b>':net<0?'<b class="b">'+sgn(net)+'</b>':'Break even')+' this spin.')+'<div class="note" style="color:var(--ink)">'+lines+'</div>';
+  var pre='<b>'+n+' '+colName(n)+'.</b> '+(out?'You sat this one out.':rNet(net)+' this spin.')+'<div class="note" style="color:var(--ink)">'+lines+'</div>';
   if(SET.level==='score'&&!out)pre+=ws.length?'<div style="margin-top:4px"><b class="b">Your bet: '+ws.length+' issue'+(ws.length>1?'s':'')+'</b></div>'+ws.map(function(x){return'<div class="note" style="color:var(--red)">✗ '+x+'</div>'}).join(''):'<div style="margin-top:4px"><b class="g">Your bet: sensible ✓</b></div>';
   if(SET.level==='coach'&&!out){
     if(RLOSS>=3)pre+='<div class="note">'+RLOSS+' losses in a row is normal. Even red/black loses about half the time. Keep the same stake.</div>';
