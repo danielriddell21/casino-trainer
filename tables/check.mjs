@@ -17,7 +17,7 @@ if (proto !== R.PROTO) { fail(`version ${proto}, not ${R.PROTO}`); }
 
 function player(id) {
   return new Promise(paid => {
-    const w = new WebSocket(base.replace('http', 'ws') + '/t/' + code, { headers }), say = m => w.send(JSON.stringify(m));
+    const w = new WebSocket(base.replace('http', 'ws') + '/t/' + encodeURIComponent(code), { headers }), say = m => w.send(JSON.stringify(m));
     let last = '';
     w.onopen = () => say({ k: 'join', proto, id: id.repeat(32), name: 'Nova', pot: 100, bots: ['pro', '', '', ''] });
     w.onclose = e => { if (e.code !== 1000 && e.code !== 1005) { fail(`hung up: ${e.code} ${e.reason}`); } };
@@ -34,5 +34,5 @@ function player(id) {
 }
 const ends = await Promise.all(['a', 'b'].map(player));
 if (ends.some(p => p.pot !== 100 + p.won || p.players !== 3)) { fail(JSON.stringify(ends)); }
-console.log('Table', code, 'works:', JSON.stringify(ends));
+console.log('It works: two players and a bot played a round, and both pots add up');
 process.exit(0);
