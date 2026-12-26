@@ -24,7 +24,8 @@ test('10,000 blackjack rounds: the money always adds up and no round sticks', ()
   const r = table(5); let now = 0;
   for (let i = 0; i < 10000; i++) {
     const pots = r.players.map(p => p.pot), ids = r.players.map(p => p.id);
-    go(r, ids, i % 3 ? { main: 10 } : { main: 25, pp: 5, t3: 5, top: 10 }, now);
+    const back = [...Array(5).keys()].map(j => 'b' + r.players[(j + 1) % 5].n + '.');
+    ids.forEach((id, j) => go(r, [id], i % 3 ? { main: 10 } : { main: 25, pp: 5, t3: 5, top: 10, [back[j] + 'main']: 15, [back[j] + 'pp']: 5 }, now));
     let g = 0;
     while (r.phase === 'act') { assert.ok(g++ < 200); const o = Object.keys(r.moves()); assert.equal(act(r, o[rnd(o.length)], ++now), ''); }
     assert.equal(r.phase, 'pay');
@@ -43,6 +44,23 @@ test('side bets are paid on the deal, once', () => {
   const r = table(1); stack(r, '7♠ 9♦ 7♠ 10♦ 8♦'); go(r, ['p0'], { main: 10, pp: 5, t3: 5 });
   const p = r.get('p0'); assert.deepEqual(p.side, { pp: 'Perfect pair', t3: '' }); assert.equal(p.won, 120); assert.equal(p.pot, POT - 20 + 130);
   assert.equal(act(r, 'S'), ''); assert.equal(p.pot, POT + p.won);
+});
+test('bets behind follow the first hand, never double, and come back if that player sits out or leaves', () => {
+  const back = { 'b1.main': 10, 'b1.pp': 5 };
+  // p1 only bets behind p0, who doubles 11 and wins
+  let r = table(2); stack(r, '6♠ 10♦ 6♠ 10♣ 8♦'); go(r, ['p1'], back); go(r, ['p0']); const p = r.get('p1');
+  assert.deepEqual([p.hands.length, p.side, p.pot], [0, { 'b1.pp': 'Perfect pair' }, POT - 15 + 130]);
+  assert.equal(act(r, 'S'), ''); assert.deepEqual([r.phase, p.won], ['pay', 125 - 10]);
+  r = table(2); stack(r, '6♠ 10♦ 5♥ 10♣ 7♦'); go(r, ['p1'], back); go(r, ['p0']); assert.equal(act(r, 'D'), ''); assert.deepEqual([r.get('p0').won, r.get('p1').won], [20, 10 - 5]);
+  // the player it was on sits out, or goes in the middle of the hand
+  r = table(2, { bots: ['pro', '', '', ''] }); go(r, ['p1'], back); go(r, ['p0'], null); assert.deepEqual([r.get('p1').pot, r.get('p1').bets], [POT, {}]);
+  r = table(3); stack(r, '6♠ 9♠ 10♦ 5♥ 9♥ 10♣ 7♦ 8♦'); go(r, ['p1'], { 'b1.main': 10 }); go(r, ['p2'], BET); go(r, ['p0']); assert.equal(ask(r, 'p0', { k: 'leave' }), ''); assert.equal(act(r, 'S'), ''); assert.equal(r.get('p1').pot, POT);
+  r = table(2); for (const b of [{ 'b1.x': 10 }, { 'b.main': 10 }, { 'b1.main': -5 }, { b1: 10 }]) { assert.equal(ask(r, 'p1', { k: 'bet', b }), 'not a bet'); }
+  assert.equal(ask(r, 'p1', { k: 'bet', b: { 'b2.main': 10, 'b9.pp': 5 } }), ''); assert.equal(ask(r, 'p1', { k: 'ready' }), ''); assert.equal(r.short(r.get('p1')), false); go(r, ['p0']); assert.equal(r.get('p1').pot, POT, 'nobody bets behind themselves or an empty seat');
+});
+test('pins are short names from a phone, three at most', () => {
+  const r = table(1), of = v => { ask(r, 'p0', { k: 'pins', v }); return r.get('p0').pins; };
+  assert.deepEqual(of(['bSharp', 't3', 'bChart 25%', 'bNatural']), ['bSharp', 't3', 'bChart 25%']); assert.deepEqual(of(['<img>', 'b<b>', 5, null]), []); assert.deepEqual(of('bSharp'), []);
 });
 test('roulette pays as in Play', () => {
   const r = table(3, { game: 'rl' }); r.rnd = () => 0; const b = { red: 10, n0: 2, 'm0-1-2': 3 };

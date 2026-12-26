@@ -17,7 +17,10 @@ let touched=performance.now();const idle=()=>document.hidden||performance.now()-
 document.addEventListener('pointerdown',()=>{touched=performance.now()},true);
 const keep=()=>ls('ct_fr',S);
 const toast=t=>evToast('🎩 '+t);
-const myBets=()=>Object.fromEntries([['main',G.bet],['pp',SIDE.pp],['top',SIDE.top],['t3',SIDE.t3]].filter(x=>x[1]>0));
+const myBets=()=>Object.fromEntries([['main',G.bet],['pp',SIDE.pp],['top',SIDE.top],['t3',SIDE.t3],...V.players.filter(p=>p.n!==V.me).flatMap(p=>[['b'+p.n+'.main',BEHIND[p.name]],...Object.entries(BEHSIDE[p.name]||{}).map(x=>['b'+p.n+'.'+x[0],x[1]])])].filter(x=>x[1]>0));
+// the bets behind other players as the server has them: [player, main, pp, top or t3, stake, key]
+const backs=b=>Object.keys(b).map(k=>{const m=/^b(-?\d+)\.(\w+)$/.exec(k);return m&&[V.players.find(p=>p.n===+m[1]),m[2],b[k],k]}).filter(x=>x&&x[0]);
+function backed(b){BEHIND={};BEHSIDE={};backs(b).forEach(([p,k,a])=>{if(k==='main'){BEHIND[p.name]=a}else{BEHSIDE[p.name]={...BEHSIDE[p.name],[k]:a}}})}
 
 // ---------- the connection. An iPhone drops it whenever the app leaves the screen, and doesn't always say so
 function send(m){if(ws&&ws.readyState===1&&up){ws.send(JSON.stringify(m));return true}toast('Reconnecting…');return false}
@@ -28,7 +31,7 @@ function dial(){
   // a connection that never opens or never answers is dropped and tried again
   retry=setTimeout(lost,7000);
   w.onopen=()=>{const m=me(),e=SHOP.eq,look={};ls('ct_me',m);['cb','felt','fd','chips','ce','art','frame','title','fm'].forEach(k=>{look[k]=e[k]});
-    w.send(JSON.stringify({k:'join',proto:Rules.PROTO,id:m.id,name:m.name,pot:WALLET,c2:$('s_c2').value,look:look,bots:SET.bots}))};
+    w.send(JSON.stringify({k:'join',proto:Rules.PROTO,id:m.id,name:m.name,pot:WALLET,c2:$('s_c2').value,look:look,pins:pinAll(),bots:SET.bots}))};
   w.onmessage=e=>{
     pong=0;if(e.data==='pong'){return}
     const m=JSON.parse(e.data);if(m.no){refused(m.no);return}
@@ -75,7 +78,7 @@ function askCode(bad){
 }
 function go(){const c=$('frc').value.toUpperCase().trim();if(!/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/.test(c)){const b=document.querySelector('.frbad');b.textContent="That code doesn't look right.";b.hidden=false;return}xclose();join(c)}
 // nothing of yours is on the table between hands, so you can only leave then
-function inHand(){return on&&(V.phase==='act'&&mine(V).hands.length>0||V.phase==='spin'&&sum(mine(V).bets)>0&&S.f!==V.round)}
+function inHand(){return on&&(V.phase==='act'&&sum(mine(V).bets)>0||V.phase==='spin'&&sum(mine(V).bets)>0&&S.f!==V.round)}
 const round=()=>wheel()?'spin':'hand';
 function leave(){$('seatpop').hidden=true;if(!S){return}if(inHand()){bye=true;toast('You leave after this '+round());return}if(up){ws.send('{"k":"leave"}')}gone('You left the table')}
 // the seat is gone, so a hand left unfinished can't be paid: its bet comes back
@@ -121,7 +124,7 @@ async function play(v){
 function pot(m){const d=m.pot-S.b;S.b=m.pot;if(V.phase!=='act'&&V.phase!=='spin'){S.p=m.pot}if(d){WALLET=Math.max(0,WALLET+d);saveW()}keep()}
 // the table has changed game, or you have just sat down: its page, with a clean layout
 function move(old){
-  G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0,ga:0});G.phase='bet';G.out=false;G.coach=null;PEND=null;asked='';RB={};RCALL={};RSTK=[];sent='{}';tipClose();
+  G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0,ga:0});backed({});BSTK=[];if(old){$('seatpop').hidden=true}G.phase='bet';G.out=false;G.coach=null;PEND=null;asked='';RB={};RCALL={};RSTK=[];sent='{}';tipClose();
   if(wheel()){RHIST=V.spins.slice()}
   seats();if(NAV.v==='play'){show()}
   if(old&&old.game!==V.game){toast('The table moved to '+GAME[V.game])}
@@ -130,7 +133,7 @@ function move(old){
 // ---------- roulette: everyone's chips on one layout, and one wheel. Your own chips go to the server as you put them down
 function chips(b){if(JSON.stringify(b)!==JSON.stringify(RB)){RB={...b};RCALL={};RSTK=Object.keys(RB).map(k=>[k,RB[k]])}sent=JSON.stringify(RB)}
 function shut(){return on&&wheel()&&(!up||V.phase!=='bet'||mine(V).ready)}
-function theirs(){RBB={};RBNEW=false;V.players.filter(p=>p.n!==V.me).forEach(p=>{RBB[p.at]={t:p.bot,b:{...p.bets}}})}
+function theirs(){RBB={};RBNEW=false;V.players.filter(p=>p.n!==V.me).forEach(p=>{RBB[p.at]={t:p.bot,b:{...p.bets}}});seats()}
 async function spin(v,m,fresh,old){
   if(fresh){chips(m.bets)}
   // a new round starts with nothing down at the server, so chips that stayed on are sent again
@@ -182,11 +185,12 @@ function answer(yes){const t=V&&V.vote;if(t&&send({k:'vote',g:t.v,v:yes})){t.sai
 
 function betting(m,fresh,old){
   pot(m);PEND=null;asked='';
-  if(fresh&&sum(m.bets)){G.bet=m.bets.main||0;['pp','top','t3'].forEach(k=>{SIDE[k]=m.bets[k]||0})}
+  if(fresh&&sum(m.bets)){G.bet=m.bets.main||0;['pp','top','t3'].forEach(k=>{SIDE[k]=m.bets[k]||0});backed(m.bets)}
   if(G.dealer.length||!['bet','busy'].includes(G.phase)){bjKeep()}
-  G.out=false;G.phase=m.ready?'busy':'bet';CM='bet';seats();render();
+  G.out=false;G.phase=m.ready?'busy':'bet';CM='bet';const back=bhPrune();seats();render();seatSeen();
+  if(back&&!fresh&&old&&old.phase==='bet'&&!m.ready){send({k:'bet',b:myBets()})}
   // chips left down from the last hand play again, as in roulette
-  if(old&&old.phase!=='bet'&&!fresh&&tbT()){if(idle()){G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0});render()}else if(canDeal()){send({k:'bet',b:myBets()})}}
+  if(old&&old.phase!=='bet'&&!fresh&&tbT()){if(idle()){G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0});backed({});render()}else if(canDeal()){send({k:'bet',b:myBets()})}}
 }
 // Left to right the others sit in the order they play: the host first, then the seats
 function order(v){const m=mine(v),s=m.at<0?SEATS:[-1].concat(SEATS.filter(a=>a!==m.at));return at=>at===m.at?null:SEATS[s.indexOf(at)]}
@@ -195,24 +199,32 @@ function tag(p){
   const b=sum(p.bets),bet=V.phase==='bet';
   if(b&&(bet||wheel()||p.hands.length)){return gbp(b)+(bet&&p.ready?' · Ready':'')}
   return bet&&!p.ready?'Betting':'Sitting out'}
-function chairs(v){const at=order(v),L=v.players.map(p=>{const me=p.n===v.me;return{p:p,you:me,name:me?'You':p.name,at:at(p.at),type:p.bot||'pro',tag:tag(p),ins:0,sit:!p.hands.length,hands:[{cards:[],bet:me?G.bet:p.bets.main||0}]}});return L.sort((a,b)=>Number(b.you)-Number(a.you))}
+function chairs(v){const C=colours(),at=order(v),L=v.players.map(p=>{const me=p.n===v.me;return{p:p,you:me,name:me?'You':p.name,at:at(p.at),c2:C[p.n],type:p.bot||'pro',tag:tag(p),ins:0,sit:!p.hands.length,hands:[{cards:[],bet:me?G.bet:p.bets.main||0}]}});return L.sort((a,b)=>Number(b.you)-Number(a.you))}
 function seats(){G.seats=chairs(V);G.seats.forEach(s=>{s.sit=false});G.dealer=[];G.hole=null;G.active=null;cards={}}
 // the same card object as last time, so only new cards are dealt in
 function card(k,c,shown){const o=cards[k];if(o&&o.r===c.r&&o.s===c.s){return o}return(cards[k]={r:c.r,s:c.s,shown:shown,fresh:!shown})}
 function begin(v,m){
   rd=v.round;cards={};SKIP=false;document.body.classList.remove('skipping');
-  G.out=!m.hands.length;G.log=[];G.sideNet=0;G.sideMsg='';G.wk={m:0};G.bsRes={};G.bsDone=true;G.coach=null;G.lastBet=G.bet;G.stk=BSTK.slice();BSTK=[];
+  const had=extras();G.out=!sum(m.bets);G.log=[];G.sideNet=0;G.sideMsg='';G.wk={m:0};G.bsRes={};G.bsDone=true;G.coach=null;G.lastBet=G.bet;G.stk=BSTK.slice();BSTK=[];
   $('seatpop').hidden=true;tipClose();
+  backed(m.bets);if(!G.out&&tbT()<had){toast('Your chips behind a player who sits out came back')}
   if(G.out){return}
-  G.bet=m.bets.main;coolTick(sum(m.bets));
+  G.bet=m.bets.main||0;coolTick(sum(m.bets));
   // only side bets are paid before the hands are, so what is won so far is theirs
-  const c=m.hands[0].cards,out=[];G.sideNet=m.won-m.hands.reduce((t,h)=>t+(h.w||0)*h.bet,0);
+  const c=m.hands.length?m.hands[0].cards:[],out=[];G.sideNet=m.won-m.hands.reduce((t,h)=>t+(h.w||0)*h.bet,0)-rode(m).reduce((t,x)=>t+x[1]*x[0],0);
   ['pp','top','t3'].forEach(k=>{const a=m.bets[k]||0;SIDE[k]=a;if(!a){return}
     const nm={pp:'Perfect Pairs',top:'Top 3',t3:'21+3'}[k],r=c[1]?sideRes(k,c[0],c[1],v.dealer[0]):null;
     G.log.push({side:nm,amt:a,edge:sideEdge(k).e});
     if(m.side[k]){G.wk[k]=1;out.push(nm+': <b class="g">'+m.side[k]+(r&&r[0]===m.side[k]?' +£'+a*r[1]:'')+'</b>')}else{out.push(nm+': <span class="b">lost £'+a+'</span>')}});
+  backs(m.bets).forEach(([p,k,a,id])=>{
+    if(k==='main'){G.log.push({behind:p.name,type:p.bot||'friend',amt:a});return}
+    const nm={pp:'Perfect Pairs',top:'Top 3',t3:'21+3'}[k]+' behind '+p.name,q=p.hands[0].cards,r=q[1]?sideRes(k,q[0],q[1],v.dealer[0]):null,won=m.side[id];
+    G.log.push({side:nm,amt:a,edge:sideEdge(k).e});
+    if(won){G.wk['s:'+p.name+':'+k]=1;out.push(nm+': <b class="g">'+won+(r&&r[0]===won?' +£'+a*r[1]:'')+'</b>')}else{out.push(nm+': <span class="b">lost £'+a+'</span>')}});
   G.sideMsg=out.join(' · ');
 }
+// the bets behind that are paid with somebody's first hand: [what £1 won, stake]
+const rode=m=>backs(m.bets).filter(x=>x[1]==='main'&&x[0].hands.length).map(x=>[x[0].hands[0].w||0,x[2]]);
 // what the last player did, for the label over their seat
 function did(old,v){
   if(!old||old.phase!=='act'||old.round!==v.round||!old.turn){return null}
@@ -249,7 +261,7 @@ function settle(v,m){
   if(G.out){pot(m);finish();return}
   if(S.f===v.round){pot(m);G.phase='done';G.seats.forEach(score);render();return}
   // finish() pays the hand; take that much off what the server's copy moved, so it is only paid once
-  const paid=m.hands.reduce((t,h)=>t+h.bet*(1+h.w),0);
+  const paid=m.hands.reduce((t,h)=>t+h.bet*(1+h.w),0)+rode(m).reduce((t,x)=>t+x[1]*(1+x[0]),0);
   WALLET+=m.pot-S.b-paid;S.b=S.p=m.pot;S.f=v.round;finish();WALLET=Math.max(0,WALLET);saveW();keep();setTimeout(badgeCheck,1200);
 }
 function score(s){s.hands.forEach((h,i)=>{const p=s.p.hands[i];if(!p){return}const t=info(h.cards).t;h.net=p.w*h.bet;h.res=['Lose','Push','Win'][Math.sign(p.w)+1];if(t>21){h.res='Bust'}else if(isNat(s,h)&&p.w>0){h.res='Blackjack'}})}
@@ -287,11 +299,11 @@ function rows(){return'<div class="hd" style="margin-top:14px">Or a friend</div>
 // roulette has no seats to look at, so the sheet says who is here and which colour is theirs
 function who(){
   const C=colours(),boss=V.host===V.me&&V.phase==='bet',row=(p,t)=>'<span class="frwho"><i class="rbd" style="'+c2Look(C[p.n])+'"></i>'+setLab(p.n===V.me?'You':p.name,p.bot?BOTT[p.bot]:p.n===V.host?'Host':'')+'</span><span class="val">'+t+'</span>';
-  return'<div class="grp seatwho" style="margin-top:14px">'+V.players.slice().sort((a,b)=>Number(b.n===V.me)-Number(a.n===V.me)).map(p=>p.bot&&boss?'<button class="srw" data-k="seatadd" data-v="'+p.at+'">'+row(p,'Change')+'</button>':'<div class="srw">'+row(p,tag(p))+'</div>').join('')+
+  return'<div class="grp seatwho" style="margin-top:14px">'+V.players.slice().sort((a,b)=>Number(b.n===V.me)-Number(a.n===V.me)).map(p=>p.bot&&boss?'<button class="srw" data-k="seatadd" data-v="'+p.at+'">'+row(p,'Change')+'</button>':p.n===V.me?'<div class="srw">'+row(p,tag(p))+'</div>':'<button class="srw" data-k="seatv" data-v="'+p.name+'">'+row(p,tag(p)+' ›')+'</button>').join('')+
     (boss&&V.players.length<5?'<button class="srw" data-k="seatadd" data-v="'+SEATS.find(i=>!V.players.some(p=>p.at===i))+'">'+setLab('Add a bot','')+'<span class="val">+</span></button>':'')+'</div>'}
 // at: the seat that was tapped, when the host can change who sits there
 function sheet(at){
-  const boss=V.host===V.me&&V.phase==='bet'&&at!==undefined,p=boss?V.players.find(x=>x.at===at):null;let h=wheel()&&!boss?who():'';
+  SPN='';const boss=V.host===V.me&&V.phase==='bet'&&at!==undefined,p=boss?V.players.find(x=>x.at===at):null;let h=wheel()&&!boss?who():'';
   if(boss&&!p){h='<div class="hd" style="margin-top:14px">Or add a bot</div><div class="grp seatwho">'+Object.keys(BOTT).map(t=>'<button class="srw" data-k="frbot" data-v="'+at+'|'+t+'">'+setLab(BOTT[t],BOTD[t])+'<span class="val">+</span></button>').join('')+'</div>'}
   if(p&&p.bot){h='<div class="grp seatwho" style="margin-top:14px"><button class="srw" data-k="frbot" data-v="'+at+'|">'+setLab(p.name,BOTT[p.bot])+'<span class="val">Remove</span></button></div>'}
   $('seatpop').querySelector('.spc').innerHTML='<div class="hd">Your table</div><div class="note" style="margin:0">At blackjack, friends tap a + seat, then Join with a code</div><div class="frcode">'+S.c+'</div><div class="row2"><button class="btn" data-k="frleave">'+(inHand()?'Leave after this '+round():'Leave table')+'</button><button class="btn pri" data-k="frshare">Share code</button></div>'+h+'<button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Close</button>';
@@ -313,7 +325,7 @@ const TAPS={
 const AT={
   deal(){if(G.phase==='bet'&&!bjBig()){ready()}},bbigok:ready,again(){/* the next hand comes by itself */},
   bchip(v){CHIPB=+v;render()},seatadd(v){sheet(+v)},
-  seatv(v){const s=G.seats.find(x=>x.name===v);if(s){sheet(s.p.at)}},
+  seatset(v){TAPS.frbot(v)},
   rspin:rready,rbigok(){RBOK=true;rready()},
 };
 // everyone's £2 colour: the host's wish first, then in the order people joined; bots take what is left
@@ -323,10 +335,10 @@ function tap(k,v){
   if(TAPS[k]){TAPS[k](v);return true}
   if(!on){return false}
   if(AT[k]){AT[k](v);return true}
-  if(!wheel()&&['spot','bundo','clr','blow'].includes(k)){if(G.phase!=='bet'){return true}setTimeout(()=>{if(on&&G.phase==='bet'){send({k:'bet',b:myBets()})}},0)}
+  if(!wheel()&&['spot','bundo','clr','blow','bhspot','bhundo','bhclr'].includes(k)){if(G.phase!=='bet'){return true}setTimeout(()=>{if(on&&G.phase==='bet'){send({k:'bet',b:myBets()})}},0)}
   return false;
 }
 document.head.insertAdjacentHTML('beforeend','<style>#frbar{position:absolute;top:8px;left:8px;z-index:3;display:flex;flex:none;gap:7px;align-items:center;height:30px;padding:0 10px;border:1px solid rgba(224,191,99,.55);border-radius:15px;background:rgba(0,0,0,.35);color:var(--gold);font-family:inherit;letter-spacing:.06em}#s_rp #frbar{position:static}.frwho{flex:1;display:flex;align-items:center;gap:10px;min-width:0}#seatpop .frwho+.val{font-size:13.5px}#seatpop .seatwho .srw+.srw{border-top:1px solid var(--line)}.frwho .rbd{flex:none;width:18px;height:18px}.frvote{display:flex;justify-content:space-between;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.3)}.frvote i{font-style:normal;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}#frbar i{font-style:normal;color:var(--ink);min-width:15px;text-align:right;font-variant-numeric:tabular-nums}#frbar i.low{color:var(--red)}.frcode{margin:12px 0;text-align:center;font-size:38px;font-weight:900;letter-spacing:.2em;text-indent:.2em;color:var(--gold);user-select:text;-webkit-user-select:text}.frc{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);font-family:inherit;font-size:26px;font-weight:800;line-height:1.2;text-align:center;letter-spacing:.25em;text-transform:uppercase}</style>');
-window.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,rows:rows,seats:seats,look:look,quit(){if(S){leave()}}};
+window.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,rows:rows,seats:seats,look:look,get boss(){return V.host===V.me&&V.phase==='bet'},hosts:n=>n===V.host,pins(){if(up){send({k:'pins',v:pinAll()})}},quit(){if(S){leave()}}};
 if(S){dial()}
 })();

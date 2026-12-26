@@ -6,10 +6,14 @@ It is Play mode with friends in the seats bots fill, and nothing more.
 
 - At blackjack, a + seat also offers Host a table (you get a 5-letter code to share) and Join with a code. The code and the clock sit in the corner of the felt, or beside the last number at roulette; tapping them opens the table's sheet: share, leave and, at roulette, who is here and which colour is theirs.
 - The host sits first, then the seats from left to right. Everyone sees the host's card backs, table colour and pattern. The host adds and removes the bots.
-- It is the normal Play table: the coach, the mistake check, stats and History all count. Off at a shared table, so nobody is kept waiting: pauses to explain bots, betting behind, tipping, random events and the "Rough run" popup.
+- It is the normal Play table: the coach, the mistake check, stats and History all count. Off at a shared table, so nobody is kept waiting: pauses to explain bots, tipping, random events and the "Rough run" popup.
 - The table uses the default rules, whatever your own are. Yours come back when you leave.
 - A shared table runs by itself: 25 seconds to bet, then the cards are dealt or the wheel spins, sooner if everyone is ready. No chips down means sitting that one out. Without a shared table nothing starts by itself, with bots or without.
 - Bets left on the table play again. Somebody who hasn't touched the screen for 90 seconds gets them back instead, so nobody who has walked away loses round after round.
+
+## Who you are playing with
+
+Tap a friend's seat for their player card and to bet behind them, as with a bot: see `player-sheet.md`. At roulette, their name in the table's sheet opens the card.
 
 ## Changing game
 
@@ -30,7 +34,7 @@ The iPhone cuts the line whenever the app leaves the screen. The app dials again
 
 ## What the table server sees
 
-Your Table name, a random ID, pot, bets, £2 colour and cosmetics. A table is wiped an hour after the last player leaves.
+Your Table name, a random ID, pot, bets, £2 colour, cosmetics and the badges and trophies you pinned. A table is wiped an hour after the last player leaves.
 
 ## Limits
 

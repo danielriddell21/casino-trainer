@@ -24,7 +24,8 @@ function answer(v, p) {
   if (v.can) { return { k: 'act', v: 'S', r: v.round, h: v.turn.h, c: h.cards.length }; }
   if (v.phase !== 'bet' || p.ready || v.players.length !== 3 || (!rl && v.round)) { return null; }
   if (Object.keys(p.bets).length) { return { k: 'ready' }; }
-  return { k: 'bet', b: rl ? { red: 10 } : { main: 10 } };
+  // at blackjack each also bets behind the other
+  return { k: 'bet', b: rl ? { red: 10 } : { main: 10, [`b${v.players.find(x => !x.bot && x.n !== v.me).n}.main`]: 10 } };
 }
 function player(id) {
   return new Promise(paid => {
@@ -45,5 +46,5 @@ function player(id) {
 }
 const ends = await Promise.all(['a', 'b'].map(player));
 if (ends.some(p => p.pot !== 100 + p.won || p.players !== 3)) { fail(JSON.stringify(ends)); }
-console.log('It works: two players and a bot played a hand, voted for roulette and played a spin, and both pots add up');
+console.log('It works: two players and a bot played a hand, with bets behind each other, voted for roulette and played a spin, and both pots add up');
 process.exit(0);

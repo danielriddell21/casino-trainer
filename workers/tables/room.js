@@ -21,11 +21,16 @@ function numbers(k) {
   const n = k.slice(1).split('-');
   return n.every(x => /^\d{1,2}$/.test(x) && Number(x) <= 36) && new Set(n.map(Number)).size === n.length && (k[0] === 'n' ? n.length === 1 : [2, 3, 4, 6].includes(n.length));
 }
-const spot = (k, game) => (game === 'bj' ? k === 'main' || SIDES.includes(k) : Object.hasOwn(R.PAY, k) || (inside(k) && numbers(k)));
+// a bet behind another player is a key too: b2.main or b-1.pp, with their number (n)
+const BEHIND = /^b(-?\d{1,9})\.(main|pp|top|t3)$/;
+const behind = k => { const m = BEHIND.exec(k); return m ? { n: Number(m[1]), k: m[2] } : null; };
+const spot = (k, game) => (game === 'bj' ? k === 'main' || SIDES.includes(k) || BEHIND.test(k) : Object.hasOwn(R.PAY, k) || (inside(k) && numbers(k)));
 const least = (k, game) => {
-  if (game === 'bj') { return k === 'main' ? 10 : 5; }
+  if (game === 'bj') { return k.endsWith('main') ? 10 : 5; }
   return inside(k) ? 2 : 10;
 };
+// badges and trophies pinned to their player card. Phones look the names up, so one they don't know is never shown
+const pins = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[bt][\w ,%.-]{1,30}$/.test(x)).slice(0, 3) : []);
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => typeof o?.[k] === 'string' && /^[a-z0-9]{1,16}$/.test(o[k])).map(k => [k, o[k]]));
 
 // rnd(n) gives a fair whole number from 0 to n-1
@@ -67,7 +72,7 @@ export class Room {
   // game: what its bets are for, so a new game brings new ones
   bot(i, bot) {
     const bets = this.game === 'rl' ? R.botSpin(bot, this.spins[0], this.rnd) : { main: 10 };
-    return { n: -1 - i, at: i, bot, game: this.game, name: R.BOTN[bot][i], c2: '', look: {}, bets, hands: [], ready: true, on: true, won: 0 };
+    return { n: -1 - i, at: i, bot, game: this.game, name: R.BOTN[bot][i], c2: '', look: {}, pins: [], bets, hands: [], ready: true, on: true, won: 0 };
   }
   leave(p, now) {
     this.players = this.players.filter(x => x !== p);
@@ -136,12 +141,18 @@ export class Room {
     const until = Math.max(0, ...late.map(p => p.left + TIME.grace));
     if (until > now) { this.due = Math.min(this.end, until); } else { this.deal(now); }
   }
-  short(p) { return Object.entries(p.bets).some(([k, a]) => a < least(k, this.game)) || (this.game === 'bj' && sum(p.bets) > 0 && !p.bets.main); }
+  short(p) { return Object.entries(p.bets).some(([k, a]) => a < least(k, this.game)) || (this.game === 'bj' && !p.bets.main && SIDES.some(k => p.bets[k])); }
   // bets under the minimum come off; side bets go with the hand they were on
-  trim(p) { p.bets = this.game === 'bj' ? {} : Object.fromEntries(Object.entries(p.bets).filter(([k, a]) => a >= least(k, 'rl'))); }
+  trim(p) {
+    p.bets = Object.fromEntries(Object.entries(p.bets).filter(([k, a]) => a >= least(k, this.game)));
+    if (this.game === 'bj' && !p.bets.main) { SIDES.forEach(k => { delete p.bets[k]; }); }
+  }
+  // a bet behind somebody who has left or sits this one out comes back
+  follow(p) { p.bets = Object.fromEntries(Object.entries(p.bets).filter(([k]) => { const b = behind(k); return !b || (b.n !== p.n && this.at(b.n)?.bets.main); })); }
   deal(now) {
     const who = this.people();
     for (const p of who) { if (this.short(p)) { this.trim(p); } }
+    if (this.game === 'bj') { for (const p of who) { this.follow(p); } }
     // the wheel spins by itself while somebody is here. A hand that nobody bet on is dealt only if somebody chose to sit out and there is something to watch
     const watch = this.game === 'rl' ? who.some(p => p.on) : who.some(p => p.ready) && this.players.some(x => x.bot);
     if (!who.some(p => sum(p.bets)) && !watch) { this.open(now); return; }
@@ -152,15 +163,15 @@ export class Room {
     this.shoe = R.shoeOf(TABLE.decks, this.rnd).slice(-150); // more than any round can use
     for (const p of inn) { p.hands = [{ cards: [this.draw()], bet: p.bets.main }]; }
     this.dealer = [this.draw()];
-    for (const p of inn) { p.hands[0].cards.push(this.draw()); this.sides(p); }
+    for (const p of inn) { p.hands[0].cards.push(this.draw()); }
+    for (const p of who) { this.sides(p); }
     this.phase = 'act'; this.next(now);
   }
   draw() { return this.shoe.pop(); }
   sides(p) {
-    const [a, b] = p.hands[0].cards;
     p.side = {};
-    for (const k of SIDES.filter(x => p.bets[x])) {
-      const win = R.sideRes(k, a, b, this.dealer[0]), stake = p.bets[k];
+    for (const [k, stake] of Object.entries(p.bets).filter(x => !x[0].endsWith('main'))) {
+      const on = behind(k) || { n: p.n, k }, [a, b] = this.at(on.n).hands[0].cards, win = R.sideRes(on.k, a, b, this.dealer[0]);
       p.side[k] = win ? win[0] : ''; this.pay(p, win ? stake * (win[1] + 1) : 0, stake);
     }
   }
@@ -208,6 +219,10 @@ export class Room {
     for (const p of this.players) {
       for (const h of p.hands) { h.w = R.outcome(h.cards, this.dealer, h.split); this.pay(p, h.bet * (1 + h.w), h.bet); }
     }
+    // bets behind follow the first hand only, and never double or split. If that player left in the middle, they come back
+    for (const p of this.people()) {
+      for (const [k, a] of Object.entries(p.bets).filter(x => x[0][0] === 'b' && x[0].endsWith('.main'))) { this.pay(p, a * (1 + (this.at(behind(k).n)?.hands[0]?.w ?? 0)), a); }
+    }
     this.paid(now);
   }
   pay(p, back, stake) { if (!p.bot) { p.pot += back; } p.won += back - stake; }
@@ -245,19 +260,20 @@ export class Room {
 
 const ASKS = {
   join(r, p, m, now, id) {
-    if (p) { r.link(id, true, now); return ''; }
+    if (p) { p.pins = pins(m.pins); r.link(id, true, now); return ''; }
     const who = r.people();
     if (who.length > GUESTS) { return 'table full'; }
     const base = R.NAMES.includes(m.name) ? m.name : 'Player';
     let name = base, i = 2;
     while (who.some(x => x.name === name)) { name = base + ' ' + i++; }
     // c2: the £2 colour they would like. Phones share the colours out with c2Deal: the host first, then in order of n
-    r.players.push({ id, n: ++r.seq, at: null, name, c2: /^#[0-9a-f]{6}$/.test(m.c2) ? m.c2 : '', look: pick(m.look, LOOK), pot: Number.isFinite(m.pot) && m.pot >= 0 ? m.pot : 0, bets: {}, hands: [], ready: false, on: true, left: 0, won: 0 });
+    r.players.push({ id, n: ++r.seq, at: null, name, c2: /^#[0-9a-f]{6}$/.test(m.c2) ? m.c2 : '', look: pick(m.look, LOOK), pins: pins(m.pins), pot: Number.isFinite(m.pot) && m.pot >= 0 ? m.pot : 0, bets: {}, hands: [], ready: false, on: true, left: 0, won: 0 });
     if (r.phase === 'lobby') { r.host = r.seq; r.setBots(m.bots); r.open(now); }
     else if (r.phase === 'bet') { r.seat(); r.end = Math.min(r.end, now + TIME.bet); r.due = r.end; }
     return '';
   },
   leave(r, p, m, now) { r.leave(p, now); return ''; },
+  pins(r, p, m) { p.pins = pins(m.v); return ''; },
   bots(r, p, m) {
     if (!r.hosting(p)) { return 'only the host can do that'; }
     if (r.phase !== 'bet') { return 'finish this round first'; }

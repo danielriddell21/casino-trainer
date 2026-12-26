@@ -43,7 +43,7 @@ test('+ adds a player and Remove empties the seat; the others keep theirs', asyn
   const {p, ev, add, names, done} = await table();
   assert.deepEqual(await names(), ['+', 'Priya', 'Tina', '+'], 'the first two sit in the middle');
   await add(3, 'avg'); assert.deepEqual(await names(), ['+', 'Priya', 'Tina', 'Jess']);
-  await p.tap('[data-k=seatv][data-v=Priya]'); await p.tap('.seathd [data-k=seatset]');
+  await p.tap('[data-k=seatv][data-v=Priya]'); await p.tap('#seatpop [data-k=seatset]');
   assert.deepEqual(await names(), ['+', '+', 'Tina', 'Jess']);
   assert.deepEqual(await ev(() => ls('ct_set').bots), ['', 'bad', '', 'avg']);
   await p.reload(); await p.waitForTimeout(400); assert.deepEqual(await ev(() => G.seats.map(s => s.name)), ['You', 'Tina', 'Jess'], 'you act first');
@@ -72,10 +72,26 @@ test('Settings and the table always agree', async () => {
 
 test('bets behind a player who leaves come back', async () => {
   const {p, ev, done} = await table();
-  await p.tap('[data-k=seatv][data-v=Tina]'); await p.tap('[data-k=bhadd][data-v="Tina|10"]');
-  assert.equal(await ev(() => tbT()), 10); await p.tap('.seathd [data-k=seatset]');
+  await p.tap('[data-k=seatv][data-v=Tina]'); await p.tap('[data-k=bhchip][data-v="10"]'); await p.tap('[data-k=bhspot][data-v=main]');
+  assert.equal(await ev(() => tbT()), 10); await p.tap('#seatpop [data-k=seatset]');
   assert.deepEqual(await ev(() => [tbT(), WALLET]), [0, 200]);
   await done();
+});
+
+test('betting behind from the player sheet: chips, Undo, Clear, the minimum, and a seat that shows it', async () => {
+  for (const size of [[393, 737], [375, 667], [430, 932], [852, 393], [667, 375], [1280, 800]]) {
+    const {p, ev, done} = await table({bots: ['pro', 'bad', '', '']}, size), on = k => p.tap(`#seatpop [data-k=${k}]`), put = k => p.tap(`#seatpop [data-k=bhspot][data-v=${k}]`);
+    await p.tap('#seats [data-v=Priya]'); await p.tap('[data-k=bhchip][data-v="5"]'); await put('main'); await put('pp');
+    assert.deepEqual(await ev(() => [BEHIND, BEHSIDE, tbT()]), [{Priya: 5}, {Priya: {pp: 5}}, 10]);
+    await on('bhdone'); assert.match(await p.textContent('#seatpop'), /at least £10/); await put('main');
+    assert.equal(await ev(() => { const e = document.querySelector('#seatpop .sh'), r = e.getBoundingClientRect(); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1; }), true, 'no scrolling at ' + size.join('x'));
+    await on('bhundo'); assert.equal(await ev(() => BEHIND.Priya), 5); await on('bhundo'); assert.deepEqual(await ev(() => BEHSIDE), {}); await on('bhundo'); assert.equal(await ev(() => tbT()), 0); assert.ok(await p.isDisabled('#seatpop [data-k=bhundo]'));
+    await p.tap('[data-k=bhchip][data-v="25"]'); await put('main'); await put('t3'); await on('bhclr'); assert.equal(await ev(() => tbT()), 0); await put('main'); await on('bhdone');
+    assert.ok(await ev(() => $('seatpop').hidden && document.querySelector('#seats [data-v=Priya] .bhs.has .chip') && document.querySelector('#seats [data-v=Tina] .bhs').textContent === 'Behind'));
+    await p.tap('[data-k=deal]'); await p.waitForFunction(() => G.phase === 'done'); await p.tap('#seats [data-v=Priya]');
+    assert.match(await p.textContent('#seatpop'), /Dealer.*Behind Priya|Dealer.*Behind: /s); await on('bhnew'); assert.equal(await ev(() => G.phase), 'bet'); assert.equal(await p.locator('#seatpop [data-k=bhspot]').count(), 4);
+    await done();
+  }
 });
 
 test('seats are fixed while a hand is played, and changing one after it clears the table', async () => {

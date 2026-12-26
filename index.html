@@ -788,6 +788,15 @@ body[data-sframe=platinum]{--tier:linear-gradient(135deg,#fff,#b9b3c4 40%,#f4f1f
 body,.pv{--art:linear-gradient(#0000,#0000);--ao:.26}body[data-sframe=silver],body[data-sframe=gold],body[data-sframe=diamond],body[data-sframe=platinum]{--ao:.15}
 :is(.artx #psheet:not(.back),.artx :is(#wal,.walf),.pv .shm)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--tink);opacity:var(--ao);-webkit-mask:var(--art) 50% 0/cover no-repeat;mask:var(--art) 50% 0/cover no-repeat}
 .artx :is(#wal,.walf),.pv .shm{isolation:isolate;position:relative}:is(.artx :is(#wal,.walf),.shp .shm,.shs .shm:not(.big))::before{-webkit-mask-position:80% 30%;mask-position:80% 30%;-webkit-mask-size:190% auto;mask-size:190% auto}.shp .shm::before{opacity:calc(var(--ao)*1.7)}
+/* the sheet of a player at the table: their card (.pcv) over the felt for betting behind them */
+.pcv{isolation:isolate;overflow:hidden;height:200px;padding:10px 14px 12px;border-radius:16px;background:var(--tier);color:var(--tink);display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.4)}.pcv.artd::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--tink);opacity:var(--ao);-webkit-mask:var(--art) 50% 22%/cover no-repeat;mask:var(--art) 50% 22%/cover no-repeat}
+.pcv>.fm{position:absolute;z-index:-1;right:2px;bottom:-34px;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;opacity:.36}.pcv.dk>.fm{mix-blend-mode:screen;opacity:.24}.pcv button{color:inherit;font-family:inherit}.pcv button:focus-visible{outline:3px solid var(--tink);outline-offset:2px}
+.pvt{display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:13.5px;font-weight:700}.pvt button{min-height:36px;padding:0 14px;border:1px solid currentColor;border-radius:11px;background:none;font-size:14px;font-weight:800}.pcv .pnr{--pn:48px;margin:0;padding:3px 0}.pcv .pin[aria-pressed=true]{outline:3px solid var(--tink);outline-offset:2px}
+.pvn{margin-top:auto;font-size:33px;font-weight:900;line-height:1.05;letter-spacing:-.02em}.pvs{font-size:15px;font-weight:700;line-height:1.3;max-width:255px}.pvs i{display:block;font-style:normal;font-weight:600}
+.pcs .sgrab{margin-top:-4px}.pcs.one .pcb{margin-top:10px}.pcv .c2dot{box-shadow:0 0 0 1px rgba(0,0,0,.4)}.bhf{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-height:124px;margin-top:10px;padding:9px 6px;border:1px solid rgba(224,191,99,.35);border-radius:16px;background:rgba(224,191,99,.14);text-align:center;font-size:13.5px}.bhf .spot{padding:0;color:inherit;font-family:inherit}.bhf .cards{margin-bottom:6px}
+.bhn{margin:9px 2px;min-height:40px;font-size:14px;line-height:20px}.bhn>b:first-child{color:var(--gold)}.bhn>b.g{color:var(--ok)!important}.bhn>b.b{color:var(--red)!important}.bhr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:11px}.bhr>span{font-size:13px;color:var(--mut);line-height:1.35}.bhr>span b{display:block;font-size:16px;color:var(--ink)}.bhr .chips{margin:0;flex:none}.bhr .chips button:not(.on){opacity:.6}.bhr .chips .on{outline:2.5px solid var(--gold);outline-offset:1px}
+.bhb{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}.bhb .btn,.pcs .row2 .btn{height:48px;padding:0;font-size:16px}
+.bhs{display:grid;place-items:center;width:44px;height:44px;margin:5px auto 0;border:1.5px dashed rgba(224,191,99,.55);border-radius:50%;font-size:10px;font-weight:600;color:rgba(255,255,255,.75)}.bhs.has{border-style:solid;border-color:var(--gold);color:var(--gold);font-size:12px;font-weight:800}
 /* Strategy card look (SHOP.eq.look): paper, ink and the four plays. The letters are always printed; the rings take the square's own ink so they show on every colour */
 body,.pv{--lp:#fffdf6;--lb:#fffdf6;--li:#1b1b1b;--lm:#4a4a4a;--lg:#fffdf6;--h:#d6eed8;--ht:#0f4f2c;--s:#f4b5ab;--st:#6d130b;--d:#fbe5a4;--dt:#5c4300;--p:#bcd8f5;--pt:#123f70;--lf:inherit;--lgo:#8a6414;--lok:#1e6d48;--lrd:#b3261e}
 body[data-slook=clear]{--fd:40%;--hm:#b4c3d3;--lp:#fff;--lb:#fff;--li:#0b1220;--lm:#3d4756;--ll:#c5ccd6;--lg:#0b1220;--lk:#e6ecf1;--lo:#1d5fa8;--lot:#fff;--h:#e6ecf1;--ht:#0b1220;--s:#e57f3c;--st:#141414;--d:#ffcf1f;--dt:#141414;--p:#1d5fa8;--pt:#fff}
@@ -947,7 +956,7 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 .top{position:relative;z-index:20}#hold{right:-42px;top:-214px}:is(#wal,.walf),:is(#scard,.scardf){align-self:flex-start}:is(#wal,.walf){margin:-1px 0 -39px auto;padding-top:32px}:is(#scard,.scardf){margin:-7px 2px -19px 0;height:68px;box-sizing:border-box}@media (max-width:600px){:is(#wal,.walf){width:58px;padding-inline:5px}:is(#wal,.walf) small{display:none}}
 #csheet{padding-top:38px}#csheet .ch td{padding:0!important;font-size:11px}#csheet p{margin-bottom:5px}#csmode .cs{margin-top:5px}#csmode .cs button{padding:6px 2px;font-size:12.5px}.cpull{margin:6px auto 0}#rpay td{padding:3px 4px;font-size:13px}#csheet .pls{margin-bottom:4px}#csheet .pls button{padding:5px}
 /* what is a sheet from the bottom edge in portrait is a floating box here */
-.sheet{align-items:center;padding:10px}.sh{max-width:420px;max-height:100%;border-radius:18px;padding-bottom:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);box-sizing:border-box}#hround .sh{padding-bottom:14px}#hround .hsv{flex-direction:row;justify-content:space-evenly;align-items:center;min-height:0;padding:8px}
+.sheet{align-items:center;padding:10px}.sh:has(>.pcs:not(.one)){max-width:720px}.pcs:not(.one){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 14px}.pcs .sgrab{grid-column:1/-1}.pcs .pcv{height:auto;min-height:190px}.pcs .bhf{margin-top:0;min-height:112px;padding:4px 2px}.pcs .bhf .spot.mn{width:96px;height:96px}.pcs .bhn{margin:6px 2px;min-height:0}.pcs .bhr{margin-bottom:8px}.pcs .pcb{display:flex;flex-direction:column;justify-content:space-between}.sh{max-width:420px;max-height:100%;border-radius:18px;padding-bottom:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);box-sizing:border-box}#hround .sh{padding-bottom:14px}#hround .hsv{flex-direction:row;justify-content:space-evenly;align-items:center;min-height:0;padding:8px}
 /* the two cards hang from the right, under their buttons, about as wide as in portrait, so the table shows beside them */
 #csheet,#psheet{left:auto;right:max(10px,env(safe-area-inset-right));width:min(440px,calc(100% - 20px));box-sizing:border-box}
 @media (max-height:600px){#csheet{padding-left:12px;padding-right:12px}#csheet p{font-size:12px;line-height:15px}#csheet h4{font-size:15.5px;flex-wrap:wrap;gap:2px 6px;line-height:1.25}#csheet h4 .t{font-size:13px;padding:1px 7px}#csheet:not([hidden]){display:grid;grid-template-columns:222px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;gap:0 14px}#csheet .ch :is(td,th){padding:0!important;line-height:clamp(14px,calc((100dvh - 135px)/11),21px)}#csch,#cspay{grid-column:1;grid-row:1/4;min-height:0}#csbody,#csbody[data-d]{grid-column:2;grid-row:1;height:auto;min-height:0}#cskey{grid-column:2;grid-row:2;margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 8px;font-size:10.5px}#cskey div{display:contents}#cskey span{gap:4px}#cskey i{width:18px;height:15px;font-size:10px;border-radius:4px}#cskey i.kw{width:13px;height:13px;font-size:9px}#cskey i.km{height:13px}#csheet .ch td.miss::after{min-width:12px;height:12px;line-height:12px;padding:0 2px;font-size:8px}#csmode{grid-column:2;grid-row:3}#csheet .cpull{grid-column:1/-1}#csmode .cs button{padding:9px 0;font-size:12px}#csheet .pls button{font-size:12.5px;padding:5px 1px}#rplan .pls button{font-size:10.5px;flex:1 1 auto}.srw .l b{white-space:nowrap}#rpay td{padding:clamp(1px,calc((100dvh - 290px)/24),4px) 3px;font-size:12.5px}}
@@ -1111,7 +1120,7 @@ function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j}
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 
-var APPV='2.2.0',BUILD=2;
+var APPV='2.2.0',BUILD=3;
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put(c2Mine());return b}
@@ -1565,7 +1574,7 @@ function pinAll(){return ls('ct_pin')||[]}
 /* what a pin shows: [name, picture, the side it opens, its place there], or null while it can't be shown */
 function pinGet(id){const v=id.slice(1),k=BADGES.findIndex(function(b){return b[1]===v});if(id[0]==='b'){return k>=0&&bGot(BADGES[k])?[v,'<span>'+BADGES[k][0]+'</span>','p',k]:null}
   const t=PCAR?.trophy(+v);return t?[t[0],t[1],'t',+v]:null}
-function pinSet(id){let l=pinAll();if(l.includes(id)){l=l.filter(function(y){return y!==id})}else{l.push(id);if(l.length>3){const x=pinGet(l.shift());if(x){evToast('Pinned in place of '+x[0])}}}ls('ct_pin',l);pcDraw()}
+function pinSet(id){let l=pinAll();if(l.includes(id)){l=l.filter(function(y){return y!==id})}else{l.push(id);if(l.length>3){const x=pinGet(l.shift());if(x){evToast('Pinned in place of '+x[0])}}}ls('ct_pin',l);pcDraw();if(frOn()){Friends.pins()}}
 function pinBtn(id){const on=pinAll().includes(id);return'<button class="pcpn" data-k="pin" data-v="'+id+'" aria-pressed="'+on+'">'+(on?'Unpin':'Pin')+'</button>'}
 function pinRow(){const h=pinAll().map(function(id){const x=pinGet(id),tr=x&&x[2]==='t'?' tr':'';return x?'<button class="pin got'+tr+'" data-k="pinsee" data-v="'+id+'" aria-label="'+x[0]+', pinned">'+x[1]+'</button>':''}).join('');return h?'<div class="pnr">'+h+'</div>':''}
 function pcHead(a,b,sub){return'<div class="pch"><div><small>'+a+'</small><b>'+b+'</b></div>'+(sub?'<button class="pcbk" data-k="pcs" data-v="">‹ Card</button>':'<div id="psbtn"><button id="psshop" data-k="shop">'+(saleGet()?'Shop · sale':'Shop')+'</button><button class="gear" data-k="open" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" d="M10 4.7L10.3 1.5L13.7 1.5L14 4.7L15.8 5.4L18.2 3.4L20.6 5.8L18.6 8.2L19.3 10L22.5 10.3L22.5 13.7L19.3 14L18.6 15.8L20.6 18.2L18.2 20.6L15.8 18.6L14 19.3L13.7 22.5L10.3 22.5L10 19.3L8.2 18.6L5.8 20.6L3.4 18.2L5.4 15.8L4.7 14L1.5 13.7L1.5 10.3L4.7 10L5.4 8.2L3.4 5.8L5.8 3.4L8.2 5.4ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z"/></svg></button></div>')+'</div>'}
@@ -2264,11 +2273,11 @@ function renderPlay(){
   $('seats').innerHTML=SEATS.map(function(at,x){
     var s=G.seats.find(function(x){return x.at===at});if(!s){return seatFree(at)}
     var on=G.active&&G.active.seat===s;
-    var bsd=bsTxt(s.name),bh=BEHIND[s.name]?'<div class="ty by" style="color:var(--gold);font-weight:800">Behind £'+BEHIND[s.name]+(s.bres?': '+s.bres:'')+'</div>':(G.phase==='bet'&&!bsd&&!s.tag?'<div class="ty" style="display:inline-block;margin-top:6px;padding:3px 8px;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-size:11px;font-weight:700">+ Play behind</div>':'');if(bsd)bh+=bsd.split(' · ').map(function(x){return'<div class="ty by" style="color:var(--gold)">'+x+'</div>'}).join('');
+    var bsd=bsTxt(s.name);
     var grp=[];if(BEHIND[s.name])grp.push(stackHTML(chipsOf('behind',s.name,BEHIND[s.name]),22));var bsx=BEHSIDE[s.name];if(bsx&&!G.bsDone)['pp','top','t3'].forEach(function(kk){if(bsx[kk]){var rr=G.bsRes&&G.bsRes[s.name]&&G.bsRes[s.name][kk];grp.push('<span class="bss'+(rr?' '+rr.c:'')+'">'+(rr?'<i>'+rr.t+'</i>':'')+stackHTML(greedyChips(bsx[kk]),16)+'</span>')}});
     var sideLR=x<2?'l':'r';
-    var bstk=grp.length?'<span class="sbst '+sideLR+'">'+grp.join('')+'</span>':'';
-    return'<div class="seat'+(on?' on':'')+'"'+((BEHIND[s.name]||bsd)?' style="border-color:var(--gold);cursor:pointer"':'')+' data-k="seatv" data-v="'+s.name+'" style="cursor:pointer"'+'>'+bstk+(s.lbl?'<span class="lbl">'+s.lbl+'</span>':'')+'<div class="nm">'+s.name+'</div><div class="ty">'+(s.tag||BOTT[s.type])+'</div>'+(s.hands.length>1?'<div class="hw hws">'+s.hands.map(function(h){var it=info(h.cards);return'<div class="mh"><div class="cards" style="--cw:15px">'+h.cards.map(cH).join('')+'</div><div class="mt">'+(h.cards.length?(it.t>21?'Bust':it.t):'')+(h.res?' <b class="'+(h.net>0?'g':h.net<0?'b':'')+'">'+(h.res==='Blackjack'?'BJ':h.res.charAt(0))+'</b>':'')+'</div></div>'}).join('')+'</div>':'<div class="hw">'+s.hands.map(function(h){return'<div><div class="cards">'+h.cards.map(cH).join('')+'</div><div class="ty">'+(h.cards.length?tl(h.cards):'')+(h.res?' · <b class="'+(h.net>0?'g':h.net<0?'b':'')+'">'+h.res+'</b>':'')+'</div></div>'}).join('')+'</div>')+(s.ins?'<div class="ty b">insured</div>':'')+'</div>';
+    var bet=G.phase==='bet',low=bet&&BEHIND[s.name]<10,bstk=grp.length&&!bet?'<span class="sbst '+sideLR+'">'+grp.join('')+'</span>':'';
+    return'<div class="seat'+(on?' on':'')+'"'+((BEHIND[s.name]||bsd)?' style="border-color:var(--gold);cursor:pointer"':'')+' data-k="seatv" data-v="'+s.name+'" style="cursor:pointer"'+'>'+bstk+(s.lbl?'<span class="lbl">'+s.lbl+'</span>':'')+'<div class="nm">'+s.name+'</div><div class="ty'+(low?' b':'')+'">'+(low?'£10 behind at least':s.tag||BOTT[s.type])+'</div>'+(bet?'<div class="bhs'+(grp.length?' has':'')+'">'+(BEHIND[s.name]?stackHTML(chipsOf('behind',s.name,BEHIND[s.name]),26):bsd?'£'+bhSum(s.name):'Behind')+'</div>':s.hands.length>1?'<div class="hw hws">'+s.hands.map(function(h){var it=info(h.cards);return'<div class="mh"><div class="cards" style="--cw:15px">'+h.cards.map(cH).join('')+'</div><div class="mt">'+(h.cards.length?(it.t>21?'Bust':it.t):'')+(h.res?' <b class="'+(h.net>0?'g':h.net<0?'b':'')+'">'+(h.res==='Blackjack'?'BJ':h.res.charAt(0))+'</b>':'')+'</div></div>'}).join('')+'</div>':'<div class="hw">'+s.hands.map(function(h){return'<div><div class="cards">'+h.cards.map(cH).join('')+'</div><div class="ty">'+(h.cards.length?tl(h.cards):'')+(h.res?' · <b class="'+(h.net>0?'g':h.net<0?'b':'')+'">'+h.res+'</b>':'')+'</div></div>'}).join('')+'</div>')+(s.ins?'<div class="ty b">insured</div>':'')+'</div>';
   }).join('');
   var y=you(),cw=y.hands.length>3?30:y.hands.length>2?36:y.hands.length>1?46:58,mt=y.hands.reduce(function(a,h){return a+h.bet},0);
   $('mine').dataset.lab='You'+(G.phase!=='bet'&&!y.sit&&mt?' · £'+mt:'')+(y.hands.length>1?' · '+y.hands.length+' hands':'');$('mine').classList.toggle('on',!!(G.active&&G.active.seat===y));
@@ -2522,11 +2531,11 @@ async function dealerPlay(){
 function review(){
   if(SET.level==='clean')return'';
   if(!G.log.length)return'<div class="note">No decisions to grade this hand.</div>';
-  var gl=G.log.filter(function(d){return!d.side}),bad=gl.filter(function(d){return d.behind?d.type!=='pro':!d.ok}).length;
+  var gl=G.log.filter(function(d){return!d.side&&d.type!=='friend'}),bad=gl.filter(function(d){return d.behind?d.type!=='pro':!d.ok}).length;
   return(gl.length?'<div style="margin-top:8px"><b class="'+(bad?'b':'g')+'">Your play: '+(bad?bad+' mistake'+(bad>1?'s':''):'perfect ✓')+'</b></div>':'<div class="note">No decisions to grade this hand.</div>')+'<div class="note" style="color:var(--ink)">'+G.log.map(function(d){if(d.behind)d.ok=d.type==='pro';
     if(d.ins)return d.ok?'✓ Declined insurance':'✗ Took insurance (costs ~'+gbp(Math.round(d.loss*100)/100)+' on average)';
     if(d.side)return'• '+d.side+' side bet £'+d.amt+(d.edge?' (costs ~'+Math.round(d.edge*1000)/10+'%, '+gbp(Math.round(d.amt*d.edge*100)/100)+' on average)':' (jackpot-style bet: most of your £5 is gone on average)');
-    if(d.behind)return(d.type==='pro'?'✓ Played behind '+d.behind+' (perfect player, same odds as your own hand)':'✗ Played behind '+d.behind+' ('+BOTT[d.type].toLowerCase()+': their mistakes cost you)');
+    if(d.behind)return d.type==='friend'?'• Played behind '+d.behind:(d.type==='pro'?'✓':'✗')+' Played behind '+d.behind+' ('+BOTT[d.type]+': £10 behind costs '+bhCost(d.type)+')';
     return(d.ok?'✓ ':'✗ ')+NAME[d.a]+' on '+d.cards+' vs '+upName(d.up)+(d.ok?'':' · best was <b>'+NAME[d.bst]+'</b> (costs ~'+gbp(Math.round(d.loss*100)/100)+')');
   }).join('<br>')+'</div>';
 }
@@ -2691,28 +2700,52 @@ function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}car
 
 var BOTD={pro:'Plays perfectly',avg:'Slips about 1 move in 5',bad:'Never hits 12 or more, splits 10s'};
 /* who can take an empty seat. friends.js adds its rows */
-function showFree(at){
+function showFree(at){SPN='';
   $('seatpop').querySelector('.spc').innerHTML='<div class="hd">Who sits here?</div><div class="grp seatwho">'+Object.keys(BOTT).map(function(t){return'<button class="srw" data-k="seatset" data-v="'+at+'|'+t+'">'+setLab(BOTT[t],BOTD[t])+'<span class="val">+</span></button>'}).join('')+'</div>'+(window.Friends?Friends.rows():'')+
     '<button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Cancel</button>';$('seatpop').hidden=false}
+/* the sheet of the player whose seat is tapped: their card, and under it the felt for betting behind them, or the hand they are playing.
+   SPN is whose it is ('' for any other sheet), SPP the pin that is open, SPE what went wrong. BHC: what £1 behind each bot costs on average at the default rules, from 13 million hands or more each: the bet follows their first hand and never doubles or splits */
+var SPN='',SPP=-1,SPE='',BHC={pro:.0232,avg:.1016,bad:.1482},BHK=[['pp','Pairs'],['top','Top 3'],['t3','21+3'],['main','Behind']];
+function bhOf(n,k){return(k==='main'?BEHIND[n]:(BEHSIDE[n]||{})[k])||0}
+function bhSum(n){return BHK.reduce(function(t,k){return t+bhOf(n,k[0])},0)}
+function bhAdd(n,k,a){var v=bhOf(n,k)+a;if(k==='main'){if(v>0){BEHIND[n]=v}else{delete BEHIND[n]}return}var b=BEHSIDE[n]=BEHSIDE[n]||{};if(v>0){b[k]=v}else{delete b[k]}if(!Object.keys(b).length){delete BEHSIDE[n]}}
+function bhMine(u){return(u[0]==='behind'||u[0]==='bside')&&u[1]===SPN}
+function bhCost(t){var d=RULES.decks===8&&!RULES.peek&&!RULES.h17&&RULES.dbl==='any'&&RULES.das;return'about '+(BHC[t]<.1?Math.round(BHC[t]*1000)+'p':'£'+(BHC[t]*10).toFixed(2))+(d?'':' at the default rules')}
+/* a friend's pin as this phone knows it: a badge or trophy it hasn't met is left out, so career mode stays a secret */
+function pinOf(id){var v=id.slice(1),b=id[0]==='b'&&BADGES.find(function(x){return x[1]===v});if(b){return['<span>'+b[0]+'</span>',b[1],b[2],'']}var t=id[0]==='t'&&PCAR?PCAR.trophy(+v):null;return t?[t[1],t[0],'A career trophy',' tr']:null}
+function seatCard(s,free){var p=s.p||{},bot=!s.p||!!p.bot,L=p.look||{},it=function(c){return SHOPI[c].it.find(function(x){return x[0]===L[c]})||SHOPI[c].it[0]},f=it('frame')[0],art=it('art')[0],P=(p.pins||[]).map(pinOf).filter(Boolean),o=P[SPP];
+  return'<div class="pv pcv'+(f==='none'?' dk':'')+(art==='plain'?'':' artd')+'" data-sframe="'+f+'" data-sart="'+art+'">'+(bot||art!=='plain'?'':fm('happy',190,FMD[L.fm]?L.fm:'a'))+
+    '<div class="pvt"><span>'+c2Dot(s.c2||'')+(bot?'House player':Friends.hosts(p.n)?'Host':'Friend')+'</span>'+(free?'<button data-k="seatset" data-v="'+s.at+'|">Remove</button>':'')+'</div>'+
+    (P.length?'<div class="pnr">'+P.map(function(x,i){return'<button class="pin got'+x[3]+'" data-k="spin" data-v="'+i+'" aria-label="'+x[1]+'" aria-pressed="'+(i===SPP)+'">'+x[0]+'</button>'}).join('')+'</div>':'')+
+    '<b class="pvn">'+s.name+'</b><div class="pvs">'+(o?o[1]+'<i>'+o[2]+'</i>':bot?BOTT[s.type]+'<i>'+BOTD[s.type]+'</i>':it('title')[1])+'</div></div>'}
+function seatBet(s){var n=s.name,t=bhSum(n),bot=!s.p||s.p.bot;
+  return'<div class="bhf">'+BHK.map(function(k){var a=bhOf(n,k[0]),m=k[0]==='main';return'<button class="spot '+(m?'mn':'sm')+'" data-k="bhspot" data-v="'+k[0]+'" aria-label="'+k[1]+', £'+a+'"><span class="sl">'+k[1]+'</span>'+(a?stackHTML(m?chipsOf('behind',n,a):greedyChips(a),m?38:30):'')+'</button>'}).join('')+'</div>'+
+    '<p class="bhn'+(SPE?' b':'')+'">'+(SPE||'<b>'+n+' plays, you win or lose with them.</b> '+(bot?SET.level==='clean'?'':'Each £10 behind costs '+bhCost(s.type)+' on average.':'If they sit out, your chips come back.'))+'</p>'+
+    '<div class="bhr"><span>Behind '+n+'<b>£'+t+'</b></span><div class="chips">'+[5,10,25,100].map(function(v){return'<button data-k="bhchip" data-v="'+v+'" class="c'+v+(v===CHIPB?' on':'')+'" aria-pressed="'+(v===CHIPB)+'">£'+v+'</button>'}).join('')+'</div></div>'+
+    '<div class="bhb"><button class="btn" data-k="bhundo"'+(BSTK.some(bhMine)?'':' disabled')+'>Undo</button><button class="btn" data-k="bhclr"'+(t?'':' disabled')+'>Clear</button><button class="btn pri" data-k="bhdone">Done</button></div>'}
+function seatHand(s){var n=s.name,a=BEHIND[n]||0,L=(G.sideMsg||'').split(' · ').filter(function(x){return x.toLowerCase().includes('behind '+n.toLowerCase()+': ')}).map(function(x){return x.replace(' behind '+n,'')}),many=s.hands.length>1,cs=function(c,t){return'<div><div class="cards" style="--cw:'+(many?34:46)+'px">'+c.map(function(x){return cH(Object.assign({},x,{shown:true}))}).join('')+'</div>'+t+'</div>'};
+  return'<div class="bhf">'+(s.hands[0].cards.length?s.hands.map(function(h){return cs(h.cards,'£'+h.bet+(h.dbl?' doubled':'')+' · '+tl(h.cards)+(h.res?' · <b class="'+netCls(h.net)+'">'+h.res+'</b>':''))}).join('')+(G.dealer.length?cs(G.dealer,'Dealer '+dLabel()):''):'<span>'+(s.tag||'Waiting for cards')+'</span>')+'</div>'+
+    '<p class="bhn">'+((a&&!s.bres?['£'+a+' behind '+n]:[]).concat(L).join('<br>')||'You have nothing behind '+n+' this hand.')+'</p>'+
+    '<div class="row2">'+(G.phase==='done'&&!frOn()?'<button class="btn" data-k="spclose">Close</button><button class="btn pri" data-k="bhnew">Bet behind</button>':'<button class="btn" data-k="spclose" style="grid-column:1/-1">Close</button>')+'</div>'}
 function showSeat(name){
-  var s=G.seats.filter(function(x){return x.name===name})[0];if(!s)return;var up=G.dealer.length?upName(rv(G.dealer[0].r)):'-';
-  var free=seatOpen(),h='<div class="seathd"><div class="hd">'+c2Dot(s.c2)+s.name+' · '+BOTT[s.type]+'</div>'+(free?'<button class="btn" data-k="seatset" data-v="'+s.at+'|">Remove</button>':'')+'</div><div class="note" style="margin:0 0 8px;color:var(--ink)">'+({pro:'Plays perfect basic strategy.',avg:'Gets about 1 move in 5 wrong.',bad:'Never risks busting on 12+ and splits 10s.'})[s.type]+'</div>';
-  if(G.phase==='bet'){
-    var cur=BEHIND[name]||0;
-    h+='<div style="margin:6px 0"><b style="color:var(--gold)">Play behind '+s.name+'</b>: your chips ride on their hand and they make every decision. '+(s.type==='pro'?'They play perfect strategy, so same odds as your own hand.':'Their mistakes cost you too.')+' Follows their first hand only (no matching doubles or splits). £10 minimum, and you can play behind without betting your own hand.</div>';
-    h+='<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><span>Behind: <b>£'+cur+'</b></span>'+(cur&&cur<10?'<span class="b" style="font-size:12px">£10 min</span>':'')+'</div>';
-    h+='<div class="chips">'+[5,10,25,100].map(function(v){return'<button data-k="bhadd" data-v="'+name+'|'+v+'" class="c'+v+'">£'+v+'</button>'}).join('')+'</div>';
-    h+='<button class="btn" data-k="bhclr" data-v="'+name+'" style="width:100%;margin-top:10px"'+(cur?'':' disabled')+'>Remove bet</button>';
-    h+='<div style="margin:14px 0 4px"><b style="color:var(--gold)">Side bets behind '+s.name+'</b><div class="note" style="margin:2px 0 0">Use their first two cards (and the dealer card for 21+3 and Top 3). Same payouts and house edge as your own side bets. You can do these without playing behind on the main hand.</div></div>';
-    [['pp','Perfect Pairs'],['t3','21+3'],['top','Top 3']].forEach(function(sb){var a=(BEHSIDE[name]||{})[sb[0]]||0;h+='<div style="display:flex;align-items:center;gap:6px;margin:6px 0"><span style="flex:1">'+sb[1]+': <b>£'+a+'</b></span><button class="btn" data-k="bsadd" data-v="'+name+'|'+sb[0]+'|5" style="padding:6px 10px">+£5</button><button class="btn" data-k="bsadd" data-v="'+name+'|'+sb[0]+'|10" style="padding:6px 10px">+£10</button><button class="btn" data-k="bsclr" data-v="'+name+'|'+sb[0]+'" style="padding:6px 10px"'+(a?'':' disabled')+'>✕</button></div>'});
-    if(G.coach&&G.coach.hd==='Table')h+='<div class="note b">'+G.coach.html+'</div>';
-  }else{
-  s.hands.forEach(function(hd,i){h+='<div class="sph">'+(s.hands.length>1?'<div class="note" style="margin:0">Hand '+(i+1)+'</div>':'')+'<div class="cards" style="--cw:50px;justify-content:flex-start">'+hd.cards.map(function(x){var y=Object.assign({},x,{shown:true});return cH(y)}).join('')+'</div><div style="margin-top:6px">'+(hd.cards.length?'<b>'+tl(hd.cards)+'</b> vs dealer '+up:'Waiting for cards')+' · bet £'+hd.bet+(hd.dbl?' (doubled)':'')+(hd.res?' · <b class="'+(hd.net>0?'g':hd.net<0?'b':'')+'">'+hd.res+'</b>':'')+'</div></div>'});
-  if(s.ins)h+='<div class="note b">Took insurance.</div>';
-  if(BEHIND[s.name])h+='<div class="note" style="color:var(--gold)">You\'re playing behind with £'+BEHIND[s.name]+(s.bres?': '+s.bres:'')+'</div>';
-  }
-  $('seatpop').querySelector('.spc').innerHTML=h+'<button class="btn" data-k="spclose" style="width:100%;margin-top:10px">'+(G.phase==='bet'?'Done':'Close')+'</button>';$('seatpop').hidden=false;
+  var s=G.seats.find(function(x){return x.name===name&&!x.you}),wh=frOn()&&Friends.at==='rl',h;if(!s){return}if(SPN!==name){SPN=name;SPP=-1;SPE=''}
+  shRules();h=wh?'<button class="btn" data-k="spclose" style="width:100%">Close</button>':G.phase==='bet'?seatBet(s):seatHand(s);
+  $('seatpop').querySelector('.spc').innerHTML='<div class="pcs'+(wh?' one':'')+'"><div class="sgrab"></div>'+seatCard(s,frOn()?Friends.boss&&!!s.p.bot&&!wh:seatOpen())+'<div class="pcb">'+h+'</div></div>';$('seatpop').hidden=false;
 }
+/* the players changed while a sheet was open: it follows them, or closes with the one who left */
+function seatSeen(){if($('seatpop').hidden||!SPN){return}if(G.seats.some(function(x){return x.name===SPN&&!x.you})){showSeat(SPN)}else{$('seatpop').hidden=true}}
+function bhTap(k,v){SPE='';
+  if(k==='spin'){SPP=SPP===+v?-1:+v}
+  else if(k==='bhchip'){CHIPB=+v;render()}
+  else if(k==='bhnew'){if(G.phase==='done'){bjKeep();render()}}
+  else if(k==='bhdone'){if(bhOf(SPN,'main')>0&&bhOf(SPN,'main')<10){SPE='Behind needs at least £10.'}else{$('seatpop').hidden=true;return}}
+  else if(G.phase==='bet'){
+    if(k==='bhspot'){var room=WALLET-G.bet-extras(),c=[100,25,10,5].find(function(x){return x<=Math.max(5,CHIPB)&&x<=room});if(c){CHIPB=c;bhAdd(SPN,v,c);BSTK.push([v==='main'?'behind':'bside',SPN,c,v])}else{SPE='Not enough practice chips for that.'}}
+    if(k==='bhundo'){var i=BSTK.findLastIndex(bhMine);if(i>=0){bhOff(BSTK.splice(i,1)[0])}}
+    if(k==='bhclr'){delete BEHIND[SPN];delete BEHSIDE[SPN];BSTK=BSTK.filter(function(u){return!bhMine(u)})}
+    G.coach=null;render()}
+  showSeat(SPN)}
+function bhOff(u){bhAdd(u[1],u[0]==='behind'?'main':u[3],-u[2])}
 function greedyChips(a){var out=[],d=[100,25,10,5,2];d.forEach(function(x){while(a>=x-1e-9&&out.length<5000){out.push(x);a-=x}});return out}
 function fitChips(list,amt){var t=0;list.forEach(function(x){t+=x});if(!list.length||!amt)return amt?greedyChips(amt):[];if(t===amt)return list;if(t*2===amt)return list.concat(list);return greedyChips(amt)}
 function chipsOf(k,v,amt){var src=G.phase==='bet'?BSTK:(G.stk||[]);return fitChips(src.filter(function(u){return u[0]===k&&u[1]===v}).map(function(u){return u[2]}),amt)}
@@ -3366,29 +3399,21 @@ document.addEventListener('click',function(e){
     case'seatv':showSeat(v);break;
     case'seatadd':if(seatOpen()){showFree(+v)}break;
     case'seatset':seatSet(+v[0],v.slice(2));break;
-    case'bhadd':if(G.phase==='bet'){var pr=v.split('|'),nm=pr[0],am=+pr[1];
-      if(G.bet+extras()+am>WALLET){G.coach={hd:'Table',html:'Not enough practice chips for that.'};showSeat(nm);G.coach=null;break}
-      BEHIND[nm]=(BEHIND[nm]||0)+am;BSTK.push(['behind',nm,am]);G.coach=null;render();showSeat(nm)}break;
-    case'bhclr':if(G.phase==='bet'){delete BEHIND[v];BSTK=BSTK.filter(function(u){return!(u[0]==='behind'&&u[1]===v)});render();showSeat(v)}break;
-    case'bsadd':if(G.phase==='bet'){var q=v.split('|'),nm2=q[0],kd=q[1],am2=+q[2];
-      if(G.bet+extras()+am2>WALLET){G.coach={hd:'Table',html:'Not enough practice chips for that.'};showSeat(nm2);G.coach=null;break}
-      BEHSIDE[nm2]=BEHSIDE[nm2]||{};BEHSIDE[nm2][kd]=(BEHSIDE[nm2][kd]||0)+am2;G.coach=null;render();showSeat(nm2)}break;
-    case'bsclr':if(G.phase==='bet'){var q2=v.split('|');if(BEHSIDE[q2[0]]){delete BEHSIDE[q2[0]][q2[1]];if(!Object.keys(BEHSIDE[q2[0]]).length)delete BEHSIDE[q2[0]]}render();showSeat(q2[0])}break;
+    case'spin':case'bhchip':case'bhnew':case'bhdone':case'bhspot':case'bhundo':case'bhclr':bhTap(k,v);break;
     case'spclose':$('seatpop').hidden=true;break;
-    case'spot':case'behind':if(G.phase==='done'){bjKeep();render()}
+    case'spot':if(G.phase==='done'){bjKeep();render()}
       if(G.phase==='bet'){
-      var cur=k==='behind'?(BEHIND[v]||0):v==='main'?G.bet:SIDE[v];
+      var cur=v==='main'?G.bet:SIDE[v];
       var room=WALLET-G.bet-extras();if(CHIPB>room){var fc=[100,25,10,5].find(function(c){return c<=room});if(!fc){G.coach={hd:'Table',html:'<span class="b">Not enough practice chips for that.</span>'};render();break}CHIPB=fc}
-      if(k==='behind')BEHIND[v]=cur+CHIPB;else if(v==='main'){G.bet=cur+CHIPB;you().hands[0].bet=G.bet}else SIDE[v]=cur+CHIPB;
+      if(v==='main'){G.bet=cur+CHIPB;you().hands[0].bet=G.bet}else SIDE[v]=cur+CHIPB;
       BSTK.push([k,v,CHIPB]);G.coach=null;
       if(SET.level==='coach'&&!cur){
-        if(k==='behind'){var bs=G.seats.filter(function(s){return s.name===v})[0];G.coach={hd:'Coach',html:'<b>Playing behind '+v+'</b>: your chips ride on their hand and they make every decision. '+(bs.type==='pro'?'They play perfectly, so it\'s the same odds as your own hand.':'They\'re a '+BOTT[bs.type].toLowerCase()+', so their mistakes cost you too.')+' Here it follows their first hand only (you don\'t match doubles or splits).'}}
-        else if(v==='pp')G.coach={hd:'Coach',html:hdet('<b>Perfect Pairs</b> costs more than the main game.','It pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards.','House edge about '+pct(sideEdge('pp').e)+' with '+RULES.decks+' decks (vs '+pct(EDGE)+' for the main game).')};
+        if(v==='pp')G.coach={hd:'Coach',html:hdet('<b>Perfect Pairs</b> costs more than the main game.','It pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards.','House edge about '+pct(sideEdge('pp').e)+' with '+RULES.decks+' decks (vs '+pct(EDGE)+' for the main game).')};
         else if(v==='top')G.coach={hd:'Coach',html:hdet('<b>Top 3</b> is the worst bet on the table.','It uses your 2 cards + the dealer\'s up card and only pays on three of a kind 90:1, straight flush 180:1, suited three of a kind 270:1.','Wins about 1 hand in '+Math.round(1/sideEdge('top').w)+'. House edge about '+pct(sideEdge('top').e)+' with '+RULES.decks+' decks.')};
         else if(v==='t3')G.coach={hd:'Coach',html:hdet('<b>21+3</b> costs more than the main game.','It uses your 2 cards + the dealer\'s up card as a poker hand: flush 5:1, straight 10:1, trips 30:1, straight flush 40:1, suited trips 100:1.','House edge about '+pct(sideEdge('t3').e)+' with '+RULES.decks+' decks (vs '+pct(EDGE)+' for the main game).')};
       }
       render()}break;
-    case'bundo':if(G.phase==='bet'){var u=BSTK.pop();if(u){if(u[0]==='behind'){BEHIND[u[1]]-=u[2];if(BEHIND[u[1]]<=0)delete BEHIND[u[1]]}else if(u[1]==='main'){G.bet-=u[2];you().hands[0].bet=G.bet}else SIDE[u[1]]-=u[2]}G.coach=null;render()}break;
+    case'bundo':if(G.phase==='bet'){var u=BSTK.pop();if(u){if(u[0]!=='spot'){bhOff(u)}else if(u[1]==='main'){G.bet-=u[2];you().hands[0].bet=G.bet}else SIDE[u[1]]-=u[2]}G.coach=null;render()}break;
     case'clr':if(G.phase==='done'){G.phase='bet';previewSeats()}if(G.phase==='bet'){G.bet=0;SIDE={pp:0,top:0,t3:0,ga:0};BEHIND={};BEHSIDE={};BSTK=[];you().hands[0].bet=0;G.coach=null;render()}break;
     case'deal':if(G.phase==='bet'&&!bjBig())bjDeal();break;
     case'bbigok':if(G.phase==='bet'){G.coach=null;bjDeal()}break;

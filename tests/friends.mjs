@@ -50,7 +50,7 @@ function cloud() {
     const x = {t, socks, deaf: false}; tables.set(code, x); return x;
   };
   const wire = async p => {
-    await p.route('**/t/new', async r => { const code = CODES[made++]; await make(code); await r.fulfill({json: {code, proto: 2}, headers: {'Access-Control-Allow-Origin': '*'}}); });
+    await p.route('**/t/new', async r => { const code = CODES[made++]; await make(code); await r.fulfill({json: {code, proto: 3}, headers: {'Access-Control-Allow-Origin': '*'}}); });
     await p.routeWebSocket(/workers\.dev/, ws => {
       const x = tables.get(ws.url().slice(-5));
       if (!x) { ws.close({code: 4004, reason: 'no such table'}); return; }
@@ -140,6 +140,38 @@ test('fifty hands with every move: the pot always matches the table', async () =
   await a.done(); await b.done();
 });
 
+test('betting behind a friend and a bot: every pot stays right, and pins show on their card', async () => {
+  times({pay: 700, bot: 1}); const net = cloud(), seed = {ct_bdg: ['Sharp', 'Natural'], ct_pin: ['bSharp', 'bNatural', 't3', 'bNo such badge']};
+  const a = await phone(net, {set: {bots: ['pro', '', '', '']}, seed: {...seed, ct_w: 5000}}), b = await phone(net, {seed: {ct_w: 5000}});
+  await a.ev(() => { SHOP.eq.frame = 'gold'; SHOP.eq.title = 'shark'; SHOP.eq.fd = 'logo'; }); await a.host(); await b.join(); await b.until(() => window.Friends.on && G.seats.length === 3);
+  // a's card on b's phone: what they wear and pin, and nothing b's phone doesn't know
+  const boss = await a.ev(() => me().name || 'Player'), put = (n, k) => b.p.tap(`[data-k=${k}]`);
+  await b.p.tap(`#seats [data-v="${boss}"]`); assert.match(await b.p.textContent('#seatpop .pcv'), /Host.*Card Shark/s); assert.equal(await b.p.getAttribute('#seatpop .pcv', 'data-sframe'), 'gold');
+  assert.deepEqual(await b.ev(() => [...document.querySelectorAll('#seatpop .pin')].map(e => e.getAttribute('aria-label'))), ['Sharp', 'Natural'], 'a career trophy stays a secret');
+  await put(0, 'spin'); assert.match(await b.p.textContent('#seatpop .pvs'), /Sharp95% right moves/); assert.equal(await b.p.locator('#seatpop [data-k=seatset]').count(), 0, 'a guest removes nobody');
+  await a.ev(() => { pinSet('bNatural'); }); await b.until(() => document.querySelectorAll('#seatpop .pin').length === 1);
+  await b.p.tap('#seatpop [data-k=bhchip][data-v="10"]'); await b.p.tap('#seatpop [data-k=bhspot][data-v=main]'); await b.p.tap('#seatpop [data-k=bhspot][data-v=pp]'); await b.p.tap('[data-k=bhdone]');
+  const room = net.tables.get('K7PQM').t, server = () => room.room.people().map(p => p.bets);
+  await b.until(() => tbT() === 20); assert.deepEqual(server()[1], {'b1.main': 10, 'b1.pp': 10});
+  // the host sits out, so what was behind them comes back
+  await a.deal(); await b.deal(); await b.until(() => G.phase === 'bet' && !tbT() && WALLET === 5000 || /came back/.test(document.body.textContent));
+  await b.until(() => G.phase === 'bet' && WALLET === 5000);
+  for (let i = 0; i < 25; i++) {
+    await Promise.all([a, b].map(x => x.until(() => G.phase === 'bet')));
+    await a.spot(); await b.ev(([boss, i]) => {
+      const other = G.seats.find(s => !s.you && s.name !== boss).name, put = (n, k) => { showSeat(n); document.querySelector(`#seatpop [data-k=bhspot][data-v=${k}]`).click(); };
+      document.querySelector('#ctl [data-k=clr]')?.click(); CHIPB = 25; put(other, 'main'); put(boss, 'main'); put(boss, 't3'); if (i % 2) { put(boss, 'pp'); CHIPB = 10; document.querySelector('[data-k=spot][data-v=main]').click(); }
+      document.querySelector('#seatpop [data-k=bhdone]').click();
+    }, [boss, i]);
+    await a.deal(); await b.deal(); await stand(a, b);
+    const at = async x => x.ev(() => [WALLET, ls('ct_fr').b, ls('ct_w')]);
+    for (const x of [a, b]) { const [w, s, saved] = await at(x); assert.equal(w, s, 'the phone and the table agree'); assert.equal(saved, w); }
+    assert.match(await b.ev(() => G.sideMsg), new RegExp(`Behind ${boss}: `));
+  }
+  assert.equal(await b.ev(() => HS.length), room.room.round - 1, 'every hand is saved once; the first was sat out');
+  await a.done(); await b.done();
+});
+
 test('dropping off keeps the seat, and what happened meanwhile is paid', async () => {
   times({away: 200}); const net = cloud(), a = await phone(net), b = await phone(net);
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
@@ -185,7 +217,7 @@ test('wrong codes, a full table and leaving', async () => {
   await a.until(() => G.seats.length === 2);
   // the host changes the bots
   await a.p.tap('[data-k=seatadd][data-v="0"]'); await a.p.tap('[data-k=frbot][data-v="0|pro"]'); await a.until(() => G.seats.length === 3);
-  await a.p.tap('#seats [data-k=seatv]'); await a.p.tap('[data-k=frbot]'); await a.until(() => G.seats.length === 2);
+  await a.p.tap('#seats [data-k=seatv]'); await a.p.tap('#seatpop [data-k=seatset]'); await a.until(() => G.seats.length === 2);
   // leaving in a hand waits for it to finish
   await a.spot(); await a.deal(); await a.until(() => G.dealer.length);
   if (await a.ev(() => G.phase === 'act')) { await a.p.tap('#frbar'); await a.p.tap('[data-k=frleave]'); assert.equal(await a.ev(() => window.Friends.on), true); await a.ev(() => { document.querySelector('#ctl [data-v=S]').click(); }); await a.until(() => !window.Friends.on); }
@@ -293,7 +325,7 @@ test('closing the app in the middle of a spin: it is paid once, and the seat is 
 
 for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], [1280, 800]]) {
   test(`fits ${size.join('x')}: five at the table, the code and the sheets`, async () => {
-    times(); const net = cloud(), a = await phone(net, {size, set: {bots: ['pro', 'avg', '', 'bad']}}), b = await phone(net);
+    times(); const net = cloud(), a = await phone(net, {size, set: {bots: ['pro', 'avg', '', 'bad']}}), b = await phone(net, {seed: {ct_bdg: ['Sharp', 'Natural', 'Storm 40'], ct_pin: ['bSharp', 'bNatural', 'bStorm 40'], ct_shop: {own: {'frame.diamond': 1, 'title.whale': 1}, eq: {frame: 'diamond', title: 'whale', fm: 'h'}}}});
     await a.host(); await b.join(); await a.until(() => G.seats.length === 5); await a.spot();
     const shot = async n => { if (process.env.SHOTS) { await a.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-${n}.png`}); } };
     const fit = sel => a.ev(sel => [...document.querySelectorAll(sel)].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1); }).map(e => e.outerHTML.slice(0, 80)), sel);
@@ -302,6 +334,8 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     assert.equal(await a.ev(() => document.documentElement.scrollHeight <= innerHeight + 1), true);
     await shot('bet');
     await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .spc *'), []); await shot('sheet'); await a.p.tap('[data-k=spclose]');
+    const pal = `[data-k=seatv][data-v="${await a.ev(() => G.seats.find(s => !s.p.bot && !s.you).name)}"]`, whole = () => a.ev(() => { const e = document.querySelector('#seatpop .sh'); return e.scrollHeight <= e.clientHeight + 1; });
+    await a.p.tap(`#seats ${pal}`); assert.deepEqual(await fit('#seatpop .sh,#seatpop button'), []); assert.equal(await whole(), true); await shot('friend'); await a.p.tap('[data-k=bhdone]');
     await a.deal(); await b.deal(); await a.until(() => G.dealer.length); await a.p.waitForTimeout(400); assert.deepEqual(await clear(), []);
     await shot('hand');
     await stand(a, b); await a.phase('bet'); await b.phase('bet'); await a.p.tap('#g_rl'); await b.until(() => !$('xmod').hidden); await a.until(() => !$('xmod').hidden);
@@ -309,7 +343,7 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     await b.p.tap('#xmod [data-k=fryes]'); await a.until(() => !$('s_rp').hidden); await b.until(() => !$('s_rp').hidden); await chip(a, 'n17'); await b.ev(() => { window.RCHIP = 10; }); await chip(b, 'red'); await a.until(() => document.querySelector('#lay [data-v=red] .rbd'));
     await a.p.waitForTimeout(350); assert.deepEqual(await fit('#frbar,#rspin,#lay .cell,#s_rp .rtog button'), []); assert.equal(await a.ev(() => document.documentElement.scrollHeight <= innerHeight + 1), true);
     assert.equal(await a.ev(() => { const q = $('frbar').getBoundingClientRect(), t = document.querySelector('#s_rp .rtog').getBoundingClientRect(), l = $('rres').getBoundingClientRect(); return q.left >= l.right && q.right <= t.left && $('frbar').offsetHeight === 30; }), true, 'the code sits between the last number and the views');
-    await shot('wheel'); await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .sh'), []); await shot('who'); await a.p.tap('[data-k=spclose]');
+    await shot('wheel'); await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .sh'), []); await shot('who'); await a.p.tap(`#seatpop ${pal}`); assert.deepEqual(await fit('#seatpop .sh,#seatpop button'), []); assert.equal(await a.p.locator('#seatpop [data-k=bhspot]').count(), 0, 'only the card at roulette'); await shot('friend-rl'); await a.p.tap('[data-k=spclose]');
     await a.done(); await b.done();
   });
 }
