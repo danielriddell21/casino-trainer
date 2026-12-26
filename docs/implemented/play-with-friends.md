@@ -12,7 +12,7 @@ It is Play mode with friends in the seats bots fill, and nothing more. Blackjack
 
 ## Dropping off
 
-The iPhone cuts the line whenever the app leaves the screen. The app dials again when it comes back, when the phone is online again, and when a check gets no answer for 2.5 seconds. Your seat is kept for 3 minutes, and other players see Away. After 5 failed tries it reloads the page once, because of a Safari bug (WebKit 308073) that can block every new connection.
+The iPhone cuts the line whenever the app leaves the screen. The app dials again when it comes back, when the phone is online again, and when a check gets no answer for 2.5 seconds. The table waits 10 seconds for you before it plays on without you. Your seat is kept for 3 minutes, and other players see Away. After 5 failed tries it reloads the page once, because of a Safari bug (WebKit 308073) that can block every new connection.
 
 `ct_fr` remembers the seat. The pot on the phone moves by whatever the table's copy of it moved, so a hand that ended while you were gone is paid or lost when you return, and coins from Practice are kept. If the seat or the table is gone, an unfinished hand can't be settled, so its bet comes back.
 

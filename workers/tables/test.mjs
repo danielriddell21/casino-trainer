@@ -73,9 +73,24 @@ test('sitting out: the others play on without you', () => {
   const s = table(1); go(s, ['p0'], null); assert.equal(s.phase, 'bet', 'nobody to watch');
   const b = table(1, { bots: ['pro', '', '', ''] }); go(b, ['p0'], null); assert.ok(b.round === 1 && b.at(-1).hands.length > 0);
 });
+test('the table waits a moment for someone who has just dropped off, but only once', () => {
+  const r = table(3); go(r, ['p0'], BET, 1000); r.link('p1', false, 2000);
+  assert.equal(r.phase, 'bet'); assert.equal(r.due, TIME.bet, 'p2 is here and still betting');
+  go(r, ['p2'], BET, 3000); assert.equal(r.phase, 'bet'); assert.equal(r.due, 2000 + TIME.grace);
+  r.link('p1', true, 5000); assert.equal(r.due, TIME.bet, 'back in time: the full time to bet again');
+  go(r, ['p1'], BET, 6000); assert.equal(r.phase, 'act'); assert.equal(r.at(2).bets.main, 10);
+  // gone for good: one wait, then the table plays on
+  const q = table(2); go(q, ['p0'], BET, 1000); q.link('p1', false, 2000); assert.equal(q.tick(2000 + TIME.grace - 1), false);
+  assert.ok(q.tick(2000 + TIME.grace)); assert.equal(q.phase, 'act');
+  let now = 2000 + TIME.grace; while (q.phase !== 'bet') { now = q.due; q.tick(now); }
+  go(q, ['p0'], BET, now + 500); assert.equal(q.phase, 'act', 'no wait in the next round');
+  // the wait never runs past the time to bet
+  const e = table(2); go(e, ['p0'], BET, 1000); e.link('p1', false, TIME.bet - 1000); assert.equal(e.due, TIME.bet);
+});
+
 test('a dropped phone never holds up the table, and gets its seat back', () => {
   const r = table(3); stack(r, '10♠ 10♥ 9♠ 6♥ 2♠ 2♥ 3♠ 10♣ 10♦ 10♠ 10♥'); go(r, ['p0', 'p1', 'p2']); assert.equal(act(r, 'S'), '');
-  r.link('p1', false, 100); assert.equal(r.due, 100 + TIME.away); assert.equal(r.tick(200), false); assert.ok(r.tick(r.due)); assert.equal(r.turn.n, 3);
+  r.link('p1', false, 100); assert.equal(r.due, 100 + TIME.grace); assert.equal(r.tick(200), false); assert.ok(r.tick(r.due)); assert.equal(r.turn.n, 3);
   ask(r, 'p1', { k: 'join' }, 5000); assert.equal(r.get('p1').on, true); assert.equal(r.players.length, 3);
   r.link('p1', false, 6000); act(r, 'S', 6000); assert.equal(r.phase, 'pay'); r.tick(r.due); assert.equal(r.players.length, 3, 'the seat is kept');
   r.link('p0', false, 7000); r.link('p2', false, 7000); let g = 0; while (!r.over()) { assert.ok(++g < 20); r.tick(r.due); } assert.equal(r.players.length, 0, 'and given up in the end');

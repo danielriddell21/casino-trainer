@@ -11,7 +11,7 @@ import {TIME} from '../workers/tables/room.js';
 globalThis.WebSocketRequestResponsePair ??= class { constructor(ask, answer) { Object.assign(this, {ask, answer}); } };
 const {Table} = await import('../workers/tables/worker.js');
 const REAL = {...TIME};
-const times = (t = {}) => Object.assign(TIME, REAL, {bot: 60, pay: 900}, t);
+const times = (t = {}) => Object.assign(TIME, REAL, {bot: 60, pay: 900, grace: 200}, t);
 
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url)), JS = new Set(['rules.js', 'friends.js']);
 const server = http.createServer((q, r) => {

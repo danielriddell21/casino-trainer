@@ -12,7 +12,7 @@ Runs a table that several people play at: Play mode with friends in the seats bo
 - Everyone sees the host's card backs, table colour and felt design (`look`). Everything else someone wears stays their own.
 - Each player sends the £2 colour they would like (`c2`). Phones share the colours out with `c2Deal`: the host first, then by `n`, then bots.
 - The same seats, bots included, stay when the host changes to roulette, and bots bet there as in the app.
-- 25 seconds to bet, 20 seconds a turn, 4 if the phone has dropped off. A dropped phone keeps its seat for 3 minutes. Alone with bots there is no hurry.
+- 25 seconds to bet, 20 seconds a turn. If a phone drops off, the table waits 10 seconds for it to come back, then plays on; after that its turns take 4 seconds. A dropped phone keeps its seat for 3 minutes. Alone with bots there is no hurry.
 - The default table rules, whatever each player's own settings say. Side bets are in; Aces and betting behind are not yet.
 - Each phone keeps its own pot. The table only checks bets against what the phone says it has.
 
