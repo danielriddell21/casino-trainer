@@ -31,7 +31,7 @@ async function open(browser, {size = [393, 737], store = {}} = {}) {
   await p.clock.install({time: new Date('2026-06-10T12:00:00')});
   await p.addInitScript(s => {
     if (localStorage.getItem('ct_set')) return;
-    const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_set: {anim: 'off', explain: 'off', nbots: 0}, ...s};
+    const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', '']}, ...s};
     for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
   }, store);
   await p.goto(page);

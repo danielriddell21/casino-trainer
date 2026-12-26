@@ -78,7 +78,7 @@ test('table rules and other players open in the list', async () => {
   assert.deepEqual(await ev(() => ls('ct_r')), {decks: 6, peek: true, h17: true, dbl: '911', das: false, csm: false});
   assert.notEqual(await edge(), was, 'the house edge follows');
   await row('bots'); await pick('s_nb', '4'); await p.selectOption('#s_b3', 'pro'); await pick('s_seat', 'last');
-  assert.deepEqual(await ev(() => [SET.nbots, SET.bots[3], SET.seat]), [4, 'pro', 'last']);
+  assert.deepEqual(await ev(() => [SET.bots, SET.seat]), [['pro', 'bad', 'avg', 'pro'], 'last']);
   await p.click('[data-k=setback]');
   assert.equal(await ev(() => ['r_db', 's_b3'].filter(i => $(i).closest('#oldset')).length), 2, 'the menus go back to their store');
   await done();

@@ -49,7 +49,7 @@ async function phone(store = {}, [width, height] = [393, 737]) {
 async function deal({p, ev}) {
   for (let k = 0; k < 12 && !await ev(() => G.phase === 'act'); k++) {
     await ev(() => {
-      SET.explain = 'off'; SET.level = 'clean'; SET.nbots = 0; SET.anim = 'fast';
+      SET.explain = 'off'; SET.level = 'clean'; SET.bots = ['', '', '', '']; SET.anim = 'fast';
       if (['bet', 'done'].includes(G.phase)) { G.bet = 10; render(); document.querySelector('#ctl :is([data-k=deal],[data-k=again])')?.click(); }
     });
     for (let i = 0; i < 25 && !await ev(() => G.phase === 'act' || G.phase === 'done'); i++) await p.waitForTimeout(120);
@@ -87,7 +87,7 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await drag(200, 600, 200, 350); assert.equal(await open(), '', 'the front has nothing to scroll: a swipe up puts it back'); await tap('#wal');
   await tap('[data-k=open]', 700); assert.ok(await ev(() => PBACK), 'the card turns over to Settings');
   await drag(200, 600, 200, 350); assert.equal(await open(), 'PSC', 'scrolling the settings keeps it open'); assert.ok(await ev(() => $('profbody').scrollTop > 50));
-  await tap('[data-k=setrow][data-v=bots]', 200); const [nx, ny] = await mid('[data-v="s_nb|2"]'); await drag(nx, ny, nx + 90, ny); assert.equal(await ev(() => SET.nbots), 4, 'the player count slides'); assert.ok(await ev(() => PBACK), 'and never turns the card');
+  await tap('[data-k=setrow][data-v=bots]', 200); const [nx, ny] = await mid('[data-v="s_nb|2"]'); await drag(nx, ny, nx + 90, ny); assert.equal(await ev(() => botN()), 4, 'the player count slides'); assert.ok(await ev(() => PBACK), 'and never turns the card');
   await tap('[data-k=setback]', 700); assert.ok(await ev(() => !PBACK)); assert.equal(await open(), 'PSC', 'Settings turns back to the player card');
   await tap('#psshop'); assert.ok(await ev(() => !$('shop').hidden));
   await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), '', 'the shop is a page: Escape goes back to the table');

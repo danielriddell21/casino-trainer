@@ -47,7 +47,7 @@ test('the pot counter follows the chips and coins', async () => {
     const c = await p.evaluate(() => watch(() => reward(7.5, '', document.querySelector('.nav'))));
     assert.ok(c.out.every(([v]) => [5, 7, 7.5].includes(v - c.from)), JSON.stringify(c));
     // a real spin and a real hand: the bet's stake and winnings come up with the chips
-    await p.evaluate(() => { fmCheck = shCheck = nudge = evPlay = tipAsk = () => {}; $('xmod').hidden = true; XQ = []; SET.level = 'clean'; SET.nbots = 0; SET.anim = 'fast'; applyAnim(); });
+    await p.evaluate(() => { fmCheck = shCheck = nudge = evPlay = tipAsk = () => {}; $('xmod').hidden = true; XQ = []; SET.level = 'clean'; SET.bots = ['', '', '', '']; SET.anim = 'fast'; applyAnim(); });
     const spin = await p.evaluate(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); WALLET = 205; saveW(); const old = rnd; rnd = () => 17; RB = {n17: 5}; spinR(); const r = watch(() => {}); return r.then(x => { rnd = old; return x; }); });
     check('spin', spin); assert.equal(spin.from, 200); assert.equal(spin.pot, 380);
     const hand = await p.evaluate(() => { NAV.g = 'bj'; show(); WALLET = 220; saveW(); previewSeats(); G.bet = 20; const c = ['K', '9', 'K']; draw = () => ({r: c.shift() || 'K', s: '♠'}); userDecide = async () => 'S'; round(); return watch(() => {}); });
