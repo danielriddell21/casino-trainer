@@ -29,12 +29,13 @@ h1,h2,p{margin:0}
 /* invite */
 #invite{justify-content:center;align-items:center;gap:18px;text-align:center;background:radial-gradient(90% 60% at 50% 42%,#1c6a46,#0a2a1c 60%,#04120c)}
 /* map */
-#map{padding:0}
-#mv{position:absolute;inset:0;background:#0a3b3a;overflow:hidden}#mv svg.far{filter:blur(4px);opacity:.6}#mv svg.geo{position:absolute;inset:0;width:100%;height:100%}
+#map{padding:0;background:#0a3b3a}#map *{touch-action:pan-y}
+.mv{position:absolute;inset:0;box-shadow:0 0 16px #021a;background:#0a3b3a;overflow:hidden}.mv svg.far{filter:blur(4px);opacity:.6}.mv svg.geo{position:absolute;inset:0;width:100%;height:100%}
 .mh{position:relative;z-index:3;display:flex;gap:8px;align-items:center;padding:12px}
-.seg{flex:1;display:flex;background:#04120ccc;border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg button{flex:1 1 auto;padding:0 6px;border:0;background:none;border-radius:999px;min-height:40px;font-weight:800;font-size:14px;color:var(--mut)}
-.seg button[aria-pressed=true]{background:var(--gold);color:#2a1f05}
+.seg{flex:1;position:relative;touch-action:none!important;display:flex;background:#04120ccc;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1 1 0;position:relative;touch-action:none!important;padding:0 6px;border:0;background:none;border-radius:999px;min-height:40px;font-weight:800;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{color:#2a1f05}
+.seg::before{content:'';position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:999px;background:var(--gold);transform:translateX(calc(var(--sp,0)*100%));transition:transform .26s cubic-bezier(.2,.8,.3,1)}.seg.drag::before{transition:none}
 .tst{padding:9px 12px;border-radius:999px;background:#04120ccc;border:1px solid var(--gold);color:var(--gold);font-weight:800}
 .pin{position:absolute;z-index:2;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;padding:0;border:3px solid var(--gold);background:#0c3322;display:grid;place-items:center;box-shadow:0 4px 10px #0009}
 .pin svg.ic{width:28px;height:28px}
@@ -52,8 +53,9 @@ h1,h2,p{margin:0}
 .dock div{flex:1}.dock b{display:block;line-height:1.25}
 /* sheet */
 #sheet{position:absolute;inset:0;z-index:10;background:#0009;display:flex;align-items:flex-end}
-#sheet>div{width:100%;max-height:100%;overflow:auto;overscroll-behavior-y:contain;background:#0a2d1e;border-radius:24px 24px 0 0;border-top:1px solid var(--gold);animation:up .28s ease-out}
+#sheet>div{position:relative;touch-action:pan-y;width:100%;max-height:100%;overflow:auto;overscroll-behavior-y:contain;background:#0a2d1e;border-radius:24px 24px 0 0;border-top:1px solid var(--gold);animation:up .28s ease-out}
 @keyframes up{from{transform:translateY(60%)}}
+.grab{position:absolute;z-index:1;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#fffc;box-shadow:0 0 3px #0008}
 .art{display:block;width:100%;height:auto;border-radius:24px 24px 0 0}
 .sb{padding:12px 14px 14px;display:grid;gap:8px}
 .sb h2{font-size:22px;line-height:1.1}
@@ -152,6 +154,7 @@ h1,h2,p{margin:0}
 /* wide screens: table left, controls right, like the app's landscape */
 @media(orientation:landscape){
 #sheet{justify-content:flex-end;align-items:stretch;background:none}#sheet>div{width:min(430px,56%);border-radius:0;border-top:0;border-left:1px solid var(--gold);box-shadow:-20px 0 40px #0007;animation:side .3s ease-out}#sheet .art{border-radius:0}
+#sheet .grab{display:none}
 @keyframes side{from{transform:translateX(100%)}}
 .sb{padding:18px}
 #table,#shift{display:grid;padding:14px;gap:12px;grid-template-columns:minmax(0,1fr) clamp(240px,27vw,340px)}
@@ -332,7 +335,7 @@ const starsN=()=>P.flat().concat(ST.sh).reduce((a,b)=>a+b);
 const cur=()=>{const i=P.findIndex(a=>!a[3]);return i<0?7:i};
 const nextM=i=>{const k=P[i].findIndex(s=>!s);return k<0?3:k};
 const later=(f,t)=>timers.push(setTimeout(f,t));
-function scene(id,html){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=null;S=null;ph.innerHTML=`<section class="sc" id="${id}">${html}</section>`;view=id;}
+function scene(id,html){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=null;S=null;side=settle=null;ph.innerHTML=`<section class="sc" id="${id}">${html}</section>`;view=id;}
 function pop(html){const o=$('#pop');if(o)o.remove();ph.insertAdjacentHTML('beforeend',`<div id="pop"><div role="dialog" aria-modal="true">${html}</div></div>`)}
 const act={};ph.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)haptic('tap'),act[b.dataset.a]?.(b.dataset.v,b);else if(e.target.id==='sheet')e.target.remove()});
 let G=null,S=null;
@@ -367,7 +370,7 @@ function camera(w,h){const c=mapv==='uk'?{x0:-8.4,x1:2.2,y0:58.8,y1:49.8}:eu()?{
 const xy=([a,b])=>[(a-cam.x)*cam.s,(my(b)-cam.y)*cam.s];
 const LHR=[-.13,51.5];
 function arc(p,q,k){const m=[(p[0]+q[0])/2,(p[1]+q[1])/2-k];return{d:`M${p}Q${m} ${q}`,at:t=>[0,1].map(i=>(1-t)**2*p[i]+2*t*(1-t)*m[i]+t*t*q[i]),an:t=>Math.atan2(2*(1-t)*(m[1]-p[1])+2*t*(q[1]-m[1]),2*(1-t)*(m[0]-p[0])+2*t*(q[0]-m[0]))*180/Math.PI}}
-function drawMap(fly){const box=$('#mv');if(!box)return;const w=box.clientWidth,h=box.clientHeight;camera(w,h);const uk=mapv==='uk',c=cur(),OFF={0:[-14,-8],1:[10,7],4:eu()?[0,0]:[9,24],5:w<700?[14,16]:[4,6],6:w<700?[-10,-10]:[0,0]},pp=i=>{const p=xy(V[i].at),o=OFF[i]||[0,0];return[p[0]+o[0],p[1]+o[1]]};
+function drawMap(fly,box=$('#mv')){if(!box)return;const w=box.clientWidth,h=box.clientHeight;camera(w,h);const uk=mapv==='uk',c=cur(),OFF={0:[-14,-8],1:[10,7],4:eu()?[0,0]:[9,24],5:w<700?[14,16]:[4,6],6:w<700?[-10,-10]:[0,0]},pp=i=>{const p=xy(V[i].at),o=OFF[i]||[0,0];return[p[0]+o[0],p[1]+o[1]]};
  const vb=`${cam.x} ${cam.y} ${cam.w} ${cam.h}`,lk=(uk?[0,1,2,3]:[4,5,6]).filter(i=>i<=c),fresh=c>(ST.seen||0)&&view==='map';
  const route=(a,b,on)=>`<path d="${uk?`M${pp(a)}L${pp(b)}`:''}" fill="none" stroke="#e0bf63" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9" opacity="${on?1:.35}"/>`;
  const A1=arc(xy(LHR),pp(4),14),A2=arc(pp(4),pp(5),90),A3=arc(pp(5),pp(6),26),AA=[A1,A2,A3];
@@ -380,23 +383,42 @@ function drawMap(fly){const box=$('#mv');if(!box)return;const w=box.clientWidth,
  const far=(d)=>`<svg class="geo far" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#1d6a4c" stroke="#0a3b3a" stroke-width="${1.2/cam.s}"/></svg>`;
  const near=d=>`<path d="${d}" fill="#07302c" transform="translate(${2.5/cam.s} ${4/cam.s})"/><path d="${d}" fill="#2f8f60" stroke="#8fe0ae" stroke-width="${1.4/cam.s}" stroke-linejoin="round"/>`;
  box.innerHTML=far(uk?GEO.near:GEO.rest)+`<svg class="geo" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${uk?near(GEO.uk):(eu()?'':near(GEO.hi.us))+near(GEO.hi.fr)+near(eu()?GEO.uk:GEO.hi.uk)}</svg><svg class="geo" aria-hidden="true">${uk?[0,1,2].filter(i=>i<c).map(i=>route(i,i+1,1)).join(''):[[A1,c>=4],[A2,c>=5],[A3,c>=6]].filter(x=>x[1]).map(([a,on])=>`<path d="${a.d}" fill="none" stroke="#e0bf63" stroke-width="3" stroke-dasharray="7 7" opacity="${on?1:.4}"/>`).join('')}${tease}</svg>${pins}${uk?'':`<div id="pl">${PLANE}</div>`}`;
- if(!uk){const pl=$('#pl'),put=(a,t)=>{const p=a.at(t);pl.style.left=p[0]+'px';pl.style.top=p[1]+'px';pl.style.transform=`rotate(${a.an(t)}deg)`};
+ if(!uk){const pl=box.querySelector('#pl'),put=(a,t)=>{const p=a.at(t);pl.style.left=p[0]+'px';pl.style.top=p[1]+'px';pl.style.transform=`rotate(${a.an(t)}deg)`};
   if(fly!==undefined){const a=AA[fly-4],T=still()?1:pace(fly===5?3200:1800),t0=performance.now();const f=n=>{if(!pl.isConnected)return;const t=Math.min(1,(n-t0)/T);put(a,t<.5?2*t*t:1-2*(1-t)**2);t<1?requestAnimationFrame(f):landed(fly)};requestAnimationFrame(f)}
   else view==='flight'?put(AA[flyTo-4],flyTo===6?.35:.04):c>=5?put(A2,.5):put(A1,c>4?1:.5);
   if(fly===undefined&&c<5)pl.style.width=pl.style.height='30px',pl.style.margin='-15px 0 0 -15px'}}
 function map(){if(waits())return invite();flyTo=0;if(cur()<4)mapv='uk';const c=cur(),v=V[Math.min(c,6)],k=c<7?nextM(c):0,done=starsN(),kk2=ST.sh.findIndex(s=>!s);
- scene('map',`<div id="mv"></div><div class="mh"><button class="ico" style="background:#04120ccc" data-a="profile" aria-label="Back to profile">‹</button>${c>3?`<div class="seg" role="group" aria-label="Map"><button data-a="mv" data-v="uk" aria-pressed="${mapv==='uk'}">UK</button><button data-a="mv" data-v="intl" aria-pressed="${mapv!=='uk'}">International</button></div>`:""}<span class="tst">★ ${done}</span></div>
- <div class="dock"><span class="fmb">${c>6?fm('smug',62,'l'):seal(c,52,'sl')}</span>${c<7?`<div><b>${k<3?v.ms[k][2]:'Beat '+v.boss[1]}</b><span class="sm mut">${v.c}, ${k<3?`mission ${k+1} of 3`:'boss table'}</span></div><button class="btn pri" data-a="venue" data-v="${c}">Play</button>`:!ST.job?`<div><b>Every table beaten</b><span class="sm mut">The Legend wants a word</span></div><button class="btn pri" data-a="offer">Go</button>`:kk2>=0?`<div><b>Shift ${kk2+1}: ${SH[kk2].n}</b><span class="sm mut">Las Vegas, dealer's side</span></div><button class="btn pri" data-a="venue" data-v="6">Work</button>`:`<div><b>You run the floor</b><span class="sm mut">Replay any table or shift</span></div><button class="btn pri" data-a="venue" data-v="6">Vegas</button>`}</div>`);drawMap()}
-act.mv=v=>{mapv=v;map()};
-new ResizeObserver(()=>{if(view==='map'||view==='flight')drawMap()}).observe(ph);
+ scene('map',`<div id="mv" class="mv"></div><div class="mh"><button class="ico" style="background:#04120ccc" data-a="profile" aria-label="Back to profile">‹</button>${c>3?'<i id="sg"></i>':''}<span class="tst">★ ${done}</span></div>
+ <div class="dock"><span class="fmb">${c>6?fm('smug',62,'l'):seal(c,52,'sl')}</span>${c<7?`<div><b>${k<3?v.ms[k][2]:'Beat '+v.boss[1]}</b><span class="sm mut">${v.c}, ${k<3?`mission ${k+1} of 3`:'boss table'}</span></div><button class="btn pri" data-a="venue" data-v="${c}">Play</button>`:!ST.job?`<div><b>Every table beaten</b><span class="sm mut">The Legend wants a word</span></div><button class="btn pri" data-a="offer">Go</button>`:kk2>=0?`<div><b>Shift ${kk2+1}: ${SH[kk2].n}</b><span class="sm mut">Las Vegas, dealer's side</span></div><button class="btn pri" data-a="venue" data-v="6">Work</button>`:`<div><b>You run the floor</b><span class="sm mut">Replay any table or shift</span></div><button class="btn pri" data-a="venue" data-v="6">Vegas</button>`}</div>`);if(c>3){$('#sg').replaceWith(SEG);csDraw(SEG,csAt(SEG))}drawMap()}
+/* the switch above the map: one element for good, since csSlide listens on the window */
+const SEG=document.createElement('div');SEG.className='seg';SEG.setAttribute('role','group');SEG.setAttribute('aria-label','Map');
+SEG.innerHTML='<button data-a="mv" data-v="uk">UK</button><button data-a="mv" data-v="intl">International</button>';SEG.at=()=>mapv==='uk'?0:1;csSlide(SEG);
+/* UK and International lie side by side: the second is drawn when a finger, or the switch, first needs it */
+let side=null,settle=null;
+function slide(x,ms){const a=$('#mv'),w=a.clientWidth,uk=mapv==='uk';if(!side&&cur()>3){side=document.createElement('div');side.className='mv';a.after(side);mapv=uk?'intl':'uk';drawMap(undefined,side);mapv=uk?'uk':'intl';side.style.transform=`translateX(${uk?w:-w}px)`;side.getBoundingClientRect()}
+ [a,side].forEach((e,i)=>{if(e){e.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.3,1)`:'none';e.style.transform=`translateX(${x+(i?(uk?w:-w):0)}px)`}})}
+function glide(go){const to=mapv==='uk'?'intl':'uk',ms=pace(260);slide(go?(to==='intl'?-1:1)*$('#mv').clientWidth:0,ms);if(cur()>3)csDraw(SEG,(go?to:mapv)==='uk'?0:1);
+ settle=()=>{settle=null;if(go){$('#mv').remove();side.id='mv';mapv=to}else side?.remove();side=null;const m=$('#mv');m.style.transition=m.style.transform=''};ms?later(()=>settle?.(),ms):settle()}
+act.mv=v=>{settle?.();if(v!==mapv)glide(true)};
+const free=e=>e.clientX>22&&e.clientX<innerWidth-22,wide=()=>innerWidth>innerHeight;let t0=0;
+const canGo=d=>cur()>3&&(mapv==='uk'?d<0:d>0);
+addSwipe(ph,{axis:'x',ok:e=>{if(view!=='map'||$('#sheet')||$('#pop')||!free(e)||e.target.closest('.mh,.dock'))return false;settle?.();t0=e.timeStamp;return true},
+ move:d=>{if(still())return;const ok=canGo(d);slide(ok?d:d*.25);if(cur()>3)csDraw(SEG,SEG.at()-(ok?d/$('#mv').clientWidth:0),true)},
+ end:(d,e)=>{const go=canGo(d)&&(Math.abs(d)>=70||Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45);if(go)haptic('tap');glide(go)}});
+/* a sheet goes back the way it came: down, or to the right on wide screens */
+['y','x'].forEach(ax=>{let s;const put=(d,ms)=>{s.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.3,1)`:'none';s.style.transform=d?`translate${ax.toUpperCase()}(${d})`:''};
+ addSwipe(ph,{axis:ax,down:true,ok:e=>{s=e.target.closest('#sheet>div');return!!s&&!$('#pop')&&wide()===(ax==='x')&&(ax==='x'||s.scrollTop<=0)},
+  move:d=>{if(!still())put(Math.max(0,d)+'px')},
+  end:d=>{const ms=pace(220),o=s.parentNode;if(d<=90)return put('',ms);put('110%',ms);o.style.pointerEvents='none';haptic('tap');ms?later(()=>o.remove(),ms):o.remove()}})});
+new ResizeObserver(()=>{settle?.();side?.remove();side=null;$('.mv')?.removeAttribute('style');if(view==='map'||view==='flight')drawMap()}).observe(ph);
 
 /* ---- venue sheet ---- */
 act.tables=()=>act.venue(6,null,true);
 act.venue=(i,_,play)=>{i=+i;if(i===6&&ST.job&&!play)return shifts();const v=V[i],c=cur(),open=i<=c,n=open?nextM(i):0,bk=P[i].slice(0,3).every(Boolean);$('#sheet')?.remove();
  const row=(k,t,s)=>{const got=P[i][k],ok=open&&(k<3?k<=n:P[i].slice(0,3).every(Boolean));return`<button class="ms ${open&&!got&&k===n?'next':''}" ${ok?'':'disabled'} data-a="play" data-v="${i},${k}"><span>${t}<small>${s}</small></span>${got?stars(got)+'<em>Replay</em>':ok?'<em>Play</em>':'<em class="mut">Locked</em>'}</button>`};
- ph.insertAdjacentHTML('beforeend',`<div id="sheet"><div role="dialog" aria-label="${v.n}">${art(i)}<div class="sb"><div><h2>${v.n}</h2><p class="mut">${v.c} · ${gbp(v.min)} min · start with ${gbp(v.min*20)}</p></div>${v.ms.map((m,k)=>row(k,m[2],`Mission ${k+1}`)).join('')}<div style="display:flex;gap:8px;align-items:center"><span class="${bk?'':'sil'}">${fm('smug',58,v.boss[0])}</span><div style="flex:1">${row(3,bk?v.boss[1]:'Who runs this place?',bk?`Win ${gbp(PRIZE[i])} and their rewards`:'Finish all three missions to find out')}</div></div><button class="btn" data-a="shut">${open?'Back to map':i>3&&c<4?'Beat London to fly here':'Beat '+V[i-1].c+' to unlock'}</button></div></div></div>`)};
+ ph.insertAdjacentHTML('beforeend',`<div id="sheet"><div role="dialog" aria-label="${v.n}"><i class="grab"></i>${art(i)}<div class="sb"><div><h2>${v.n}</h2><p class="mut">${v.c} · ${gbp(v.min)} min · start with ${gbp(v.min*20)}</p></div>${v.ms.map((m,k)=>row(k,m[2],`Mission ${k+1}`)).join('')}<div style="display:flex;gap:8px;align-items:center"><span class="${bk?'':'sil'}">${fm('smug',58,v.boss[0])}</span><div style="flex:1">${row(3,bk?v.boss[1]:'Who runs this place?',bk?`Win ${gbp(PRIZE[i])} and their rewards`:'Finish all three missions to find out')}</div></div><button class="btn" data-a="shut">${open?'Back to map':i>3&&c<4?'Beat London to fly here':'Beat '+V[i-1].c+' to unlock'}</button></div></div></div>`)};
 act.shut=()=>$('#sheet').remove();
-function shifts(){const n=ST.sh.findIndex(s=>!s);$('#sheet')?.remove();ph.insertAdjacentHTML('beforeend',`<div id="sheet"><div role="dialog" aria-label="Your shifts">${art(6)}<div class="sb"><div><h2>Behind the table</h2><p class="mut">The Lucky Comet, Las Vegas</p></div>${SH.map((x,k)=>{const g=ST.sh[k],ok=g||k===n;return`<button class="ms ${k===n?'next':''}" ${ok?'':'disabled'} data-a="shift" data-v="${k}"><span>${ok?x.n:'?'}<small>${ok?x.d:'Pass the shift before'}</small></span>${g?stars(g)+'<em>Replay</em>':ok?'<em>Start</em>':'<em class="mut">Locked</em>'}</button>`}).join('')}<div class="row"><button class="btn" data-a="tables">Play the tables</button><button class="btn" data-a="shut">Back to map</button></div></div></div></div>`)}
+function shifts(){const n=ST.sh.findIndex(s=>!s);$('#sheet')?.remove();ph.insertAdjacentHTML('beforeend',`<div id="sheet"><div role="dialog" aria-label="Your shifts"><i class="grab"></i>${art(6)}<div class="sb"><div><h2>Behind the table</h2><p class="mut">The Lucky Comet, Las Vegas</p></div>${SH.map((x,k)=>{const g=ST.sh[k],ok=g||k===n;return`<button class="ms ${k===n?'next':''}" ${ok?'':'disabled'} data-a="shift" data-v="${k}"><span>${ok?x.n:'?'}<small>${ok?x.d:'Pass the shift before'}</small></span>${g?stars(g)+'<em>Replay</em>':ok?'<em>Start</em>':'<em class="mut">Locked</em>'}</button>`}).join('')}<div class="row"><button class="btn" data-a="tables">Play the tables</button><button class="btn" data-a="shut">Back to map</button></div></div></div></div>`)}
 act.play=v=>{const[i,k]=v.split(',').map(Number);table(i,k)};
 
 /* ---- blackjack ---- */
@@ -463,7 +485,7 @@ function broke(){const g=G;pop(`<h2>Out of chips</h2><p>You keep your place on t
 
 /* ---- flight ---- */
 function flight(d){d=+d;flyTo=d;mapv='intl';const f=[['London','Monte Carlo'],['Monte Carlo','Dallas'],['Dallas','Las Vegas']][d-4];
- scene('flight',`<div id="mv" style="position:absolute;inset:0"></div><div class="pass"><header><span>Boarding pass</span><span>One way</span></header><div class="rt"><span>${f[0]}</span><span style="width:26px;height:26px;filter:invert(1)">${PLANE}</span><span>${f[1]}</span></div><div class="in"><span>Table<b>${V[d].n}</b></span><span style="text-align:right">Minimum bet<b>${gbp(V[d].min)}</b></span></div><div class="tr"><button class="btn" data-a="board" data-v="${d}">Board</button></div></div>`);drawMap()}
+ scene('flight',`<div id="mv" class="mv"></div><div class="pass"><header><span>Boarding pass</span><span>One way</span></header><div class="rt"><span>${f[0]}</span><span style="width:26px;height:26px;filter:invert(1)">${PLANE}</span><span>${f[1]}</span></div><div class="in"><span>Table<b>${V[d].n}</b></span><span style="text-align:right">Minimum bet<b>${gbp(V[d].min)}</b></span></div><div class="tr"><button class="btn" data-a="board" data-v="${d}">Board</button></div></div>`);drawMap()}
 act.flight=flight;act.board=(d,b)=>{b.disabled=true;b.textContent='In the air';drawMap(+d)};
 function landed(d){later(()=>{map();act.venue(d)},500)}
 

@@ -102,6 +102,9 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Streak, badges or trophies open on the player card | Swipe right | Goes back to the front of the card |
 | Settings, the back of the player card | Swipe up and down | Scrolls the list. How many other players slides sideways and never turns the card |
 | Round details and other players (the sheets) | Swipe down | The sheet follows the finger and closes. A long one scrolls back to its top first |
+| Career map | Swipe sideways | Slides between UK and International (`slide`, `glide`), once both are open; before that it only gives a little, and shows nothing. Not in the 22px at the screen edges |
+| UK / International above it | Drag sideways | Slides the switch (`csSlide`); works with swiping off |
+| A career venue or the shifts, open | Swipe down; to the right in landscape, where it sits at the side | Closes it. A long one scrolls back to its top first |
 | Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 

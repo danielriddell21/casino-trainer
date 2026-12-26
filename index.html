@@ -3248,7 +3248,7 @@ if(window.ResizeObserver){(function(){var o=new ResizeObserver(function(){if(NAV
 (function(){var on=false,sx=false,top=false,x=0,y=0;
   document.addEventListener('touchstart',function(e){var a=e.composedPath(),i,q,c;on=e.touches.length===1;sx=top=false;x=e.touches[0].clientX;y=e.touches[0].clientY;
     for(i=0;on&&i<a.length;i++){q=a[i];if(q.nodeType!==1){continue}if(q.matches('input,select')||q===document.documentElement&&q.scrollHeight>innerHeight+2){on=false;break}
-      c=getComputedStyle(q);if(/auto|scroll/.test(c.overflowY)&&q.scrollHeight>q.clientHeight+1){if(q.matches('.sheet>.sh')&&q.scrollTop<=0){top=true}else{on=false}}else if(/auto|scroll/.test(c.overflowX)&&q.scrollWidth>q.clientWidth+1){sx=true}if(c.position==='fixed'){break}}},{passive:true});
+      c=getComputedStyle(q);if(/auto|scroll/.test(c.overflowY)&&q.scrollHeight>q.clientHeight+1){if(q.matches('.sheet>.sh,#sheet>div')&&q.scrollTop<=0){top=true}else{on=false}}else if(/auto|scroll/.test(c.overflowX)&&q.scrollWidth>q.clientWidth+1){sx=true}if(c.position==='fixed'){break}}},{passive:true});
   document.addEventListener('touchmove',function(e){if(!on||e.touches.length>1||!e.cancelable){return}if(top){if(e.touches[0].clientY<=y){on=false;return}top=false}if(sx&&Math.abs(e.touches[0].clientX-x)>=Math.abs(e.touches[0].clientY-y)){return}e.preventDefault()},{passive:false})})();
 /* ---- the two cards: tap one, or pull it down; swipe up, tap outside or Escape puts it back ---- */
 function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
@@ -3314,7 +3314,7 @@ function csBet(b){if(!b||RCSEC!=='pay'){return''}var em=b[3]===1,d=SET.detail||'
 function csMark2(h){var k=CHSEC,l=csMark(h),s=CHSEC;CHSEC=k;return s===k?l:'none'}
 function csModes(){var m=$('csmode');if(!m.firstChild){m.innerHTML='<div class="csg">'+csSeg('lvl',[['coach','Coach'],['score','Score'],['clean','Clean']])+csSeg('det',[['short','Short'],['why','Why'],['maths','Maths']])+'</div>';m.querySelectorAll('.cs').forEach(csSlide)}
   m.querySelectorAll('.cs').forEach(function(c){csDraw(c,csAt(c))})}
-function csAt(c){var b=[].slice.call(c.children),v={lvl:SET.level,det:SET.detail||'why',hsec:HSEC}[b[0].dataset.k];return Math.max(0,b.findIndex(function(x){return x.dataset.v===v}))}
+function csAt(c){if(c.at){return c.at()}var b=[].slice.call(c.children),v={lvl:SET.level,det:SET.detail||'why',hsec:HSEC}[b[0].dataset.k];return Math.max(0,b.findIndex(function(x){return x.dataset.v===v}))}
 function csDraw(c,p,drag){c.style.setProperty('--sp',p);c.classList.toggle('drag',!!drag);[].forEach.call(c.children,function(b,i){var on=i===Math.round(p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 /* drag a switch: the two along the bottom of the card, and Rounds / Over time, which stands up in landscape. Always on, like the chip bar */
 function csSlide(c){var m=null,n=c.children.length-1;c.addEventListener('pointerdown',function(e){if(e.button||e.isPrimary===false){return}var v=getComputedStyle(c).flexDirection==='column';m={id:e.pointerId,v:v,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,a:csAt(c),p:csAt(c),mv:false}});

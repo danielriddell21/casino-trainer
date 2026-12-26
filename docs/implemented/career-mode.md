@@ -25,6 +25,8 @@ You start each table with 20 minimum bets. Three missions open the boss table: 1
 ![UK map](../images/career-uk-map.png)
 ![World map](../images/career-world-map.png)
 
+Swipe the map to go between UK and International, or slide the switch above it. A venue swipes down to close, or to the right in landscape. Until London is beaten there is only the UK, and a swipe doesn't give the rest away.
+
 ## Act 2: the dealer
 
 The Legend offers a job. Four timed shifts: draw to 16, stand on 17, settle three bets, spot late chips and handle one awkward customer. Finishing pays £1,000.

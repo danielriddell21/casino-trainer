@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -243,6 +244,85 @@ test('Hit, Stand, Double and Split sit as on the main table', {timeout: 60000}, 
     assert.deepEqual(errs, []);
     await ctx.close();
   }
+}));
+
+test('the map swipes between UK and International, and a sheet swipes away', {timeout: 90000}, () => withBrowser(async b => {
+  const start = async (c, size, set = {}) => {
+    const ctx = await b.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, isMobile: true});
+    const p = await ctx.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await offSeason(p);
+    await p.addInitScript(([c, set]) => {
+      const P = Array.from({length: 7}, (_, i) => i < c ? [3, 2, 3, 3] : [0, 0, 0, 0]);
+      const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ct_swmig: 1, ct_set: {explain: 'off', nbots: 0, ...set}, ct_career: {on: true, P, let: c, seen: c, job: false, sh: [0, 0, 0, 0], got: []}};
+      for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
+    }, [c, set]);
+    await p.goto(page);
+    await p.waitForFunction(() => window.Career);
+    await profile(p, '.cgc');
+    await p.waitForTimeout(500);
+    const cdp = await ctx.newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+    const drag = async (x, y, x2, y2, held) => {
+      await touch('touchStart', x, y);
+      for (let i = 1; i <= 10; i++) { await touch('touchMove', x + (x2 - x) * i / 10, y + (y2 - y) * i / 10); await p.waitForTimeout(16); }
+      if (held) await held();
+      await touch('touchEnd');
+      await p.waitForTimeout(450);
+    };
+    const at = () => p.evaluate(() => {
+      const r = document.getElementById('career').shadowRoot, on = r.querySelector('.seg [aria-pressed=true]');
+      return [on && on.textContent, r.querySelectorAll('.mv').length, !!r.querySelector('#mv [data-v="0"]'), !!r.querySelector('#sheet')].join(' ');
+    });
+    const mid = async sel => p.evaluate(s => { const q = document.getElementById('career').shadowRoot.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
+    const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
+    return {p, drag, at, mid, done};
+  };
+  const UK = 'UK 1 true false', INTL = 'International 1 false false';
+  const full = async size => {
+    const {p, drag, at, mid, done} = await start(5, size), [w, h] = size, y = h / 2;
+    const was = await at();
+    if (was !== UK) await drag(100, y, 300, y);
+    assert.equal(await at(), UK, size + ' to UK');
+    await drag(300, y, 100, y, async () => {
+      if (SHOTS) await p.screenshot({path: `${SHOTS}/${w}-map-swipe.png`});
+      assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('.mv').length), 2, 'both maps show while dragging');
+    });
+    assert.equal(await at(), INTL, size + ' to International');
+    await drag(300, y, 100, y); assert.equal(await at(), INTL, 'nothing past International');
+    await drag(100, y, 130, y); assert.equal(await at(), INTL, 'a small slow drag springs back');
+    await drag(120, y, 122, y + 120); assert.equal(await at(), INTL, 'up and down does nothing');
+    const [px, py] = await mid('.pin[data-v="4"]'); // starting on a pin swipes and never opens it
+    await drag(px, py, px + 120, py); assert.equal(await at(), UK, 'a swipe from a pin');
+    const [sx, sy] = await mid('.seg [data-v=uk]'), [ix] = await mid('.seg [data-v=intl]');
+    await drag(sx, sy, ix, sy); assert.equal(await at(), INTL, 'the switch slides');
+    await tap(p, '.seg [data-v=uk]'); await p.waitForTimeout(450); assert.equal(await at(), UK, 'the switch taps');
+    await tap(p, '.dock [data-a=venue]'); await p.waitForTimeout(400);
+    const [ax, ay] = await mid('#sheet .art'), wide = w > h;
+    await drag(ax, ay, ax + (wide ? 40 : 0), ay + (wide ? 0 : 40)); assert.equal(await at(), 'UK 1 true true', 'a short pull keeps the sheet');
+    await drag(ax, ay, ax + (wide ? 150 : 0), ay + (wide ? 0 : 150), async () => { if (SHOTS) await p.screenshot({path: `${SHOTS}/${w}-sheet-swipe.png`}); });
+    assert.equal(await at(), UK, 'the sheet swipes away');
+    await done();
+  };
+  const early = async () => { // before London is beaten there is no second map, and a swipe doesn't give it away
+    const {p, drag, at, done} = await start(2, [393, 737]);
+    await drag(300, 350, 80, 350, async () => assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('.mv').length), 1));
+    assert.equal(await at(), ' 1 true false');
+    await done();
+  };
+  const settings = async () => { // animations off: it changes at once. Swiping off: only the switch slides
+    const a = await start(5, [393, 737], {anim: 'off'});
+    if (await a.at() !== UK) await a.drag(100, 350, 300, 350);
+    assert.equal(await a.at(), UK);
+    await a.drag(300, 350, 100, 350); assert.equal(await a.at(), INTL);
+    await a.done();
+    const s = await start(5, [393, 737], {swipe: 'off'}), was = await s.at();
+    await s.drag(300, 350, 100, 350); assert.equal(await s.at(), was);
+    await s.drag(100, 350, 300, 350); assert.equal(await s.at(), was);
+    const [x, y] = await s.mid('.seg [aria-pressed=false]'), [x0] = await s.mid('.seg [aria-pressed=true]');
+    await s.drag(x0, y, x, y); assert.notEqual(await s.at(), was);
+    await s.done();
+  };
+  await Promise.all([full([393, 737]), full([852, 393]), early(), settings()]);
 }));
 
 test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
