@@ -207,4 +207,58 @@ test('iPhone is asked for motion only from the popup or the switch, never when t
     await done();
   }
 });
+
+test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared table', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_hist: Array.from({length: 40}, (_, i) => ['r', Math.floor(new Date('2026-12-10T11:00:00') / 1000) - i * 200, 10, i % 37, {red: 10}, 1, 0.27])});
+  const finger = await p.context().newCDPSession(p);
+  const swipe = async (x, y, dx, dy = 0) => { const t = (type, i) => finger.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: x + dx * i, y: y + dy * i}]}); await t('touchStart', 0); for (let i = 1; i <= 8; i++) { await t('touchMove', i / 8); await p.waitForTimeout(16); } await t('touchEnd', 1); };
+  const at = () => ev(() => [NAV.v, xPage().mv, new DOMMatrix(getComputedStyle(xPage().c).transform).m41]);
+  await ev(fill); await swipe(250, 100 + 60, -30); await p.waitForTimeout(500); assert.deepEqual(await at(), ['play', false, 0], 'let go early: back where it was');
+  await swipe(300, 160, -200); await p.waitForTimeout(900); assert.deepEqual(await at(), ['prac', false, 0], 'the next page brings its own snow');
+  await ev(() => { NAV.v = 'hist'; show(); }); await p.waitForTimeout(500); await ev(fill);
+  await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
+  assert.ok(await ev(() => moved > 0 || $('histbody').scrollHeight <= $('histbody').clientHeight), 'a list takes its snow along');
+  await ev(() => { NAV.v = 'play'; show(); }); await p.waitForTimeout(500); await ev(fill);
+  const [was, now] = await ev(async () => { const S = xPage(), sum = () => S.d.reduce((a, v) => a + v, 0), was = sum(); Xmas.haul(u => [60 + 250 * u, 300], .3, 20); await new Promise(r => { setTimeout(r, 700); }); return [was, sum()]; });
+  assert.ok(now < was, 'cards on their way off plough through it');
+  await done();
+});
+
+test('a spinning wheel flings its snow off', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500});
+  await ev(() => { NAV.g = 'rl'; show(); RB = {}; renderR(); spinR(); }); await p.waitForFunction(() => XWH && XWH.P.length > 0);
+  const n = await ev(() => XWH.P.length); await p.waitForFunction(n => !XWH || XWH.P.length < n, n); await p.waitForFunction(() => !RSPIN, null, {timeout: 20000}); await p.waitForFunction(() => !XWH);
+  await done();
+});
+
+test('crackers come with a blackjack or your number, and pull apart by hand', async () => {
+  const {p, ev, title, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_set: {explain: 'off', anim: 'off', level: 'score', bots: ['', '', '', '']}});
+  await ev(() => { const c = [['A', '♠'], ['9', '♦'], ['K', '♠']], more = draw; draw = () => { const x = c.shift(); return x ? {r: x[0], s: x[1]} : more(); }; G.bet = 10; render(); document.querySelector('#ctl [data-k=deal]').click(); });
+  await title('Pull a cracker');
+  const box = await p.locator('#xck').boundingBox(), x = box.x + 60, y = box.y + box.height / 2;
+  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 15, y); assert.match(await ev(() => document.querySelector('#xck .l').style.transform), /translateX\(-/);
+  await p.mouse.up(); assert.equal(await ev(() => document.querySelector('#xck .l').style.transform), '', 'let go early: it closes again');
+  await p.mouse.down(); await p.mouse.move(x - 40, y, {steps: 4}); await p.mouse.up(); await title('The hat suits me');
+  await ev(() => { xclose(); NAV.g = 'rl'; show(); RB = {n7: 2}; rSweep(7); }); await title('Pull a cracker');
+  await done();
+});
+
+test('a phone that only measures weight shakes too, and a lost picture is painted again', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  await ev(fill);
+  await ev(() => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {accelerationIncludingGravity: {x: i % 2 ? 40 : -40, y: 9.8, z: 0}})); });
+  await p.waitForFunction(() => ls('ct_bdg').includes('Avalanche'));
+  await ev(() => { window.painted = 0; const S = xPage(), d = S.draw; S.draw = () => { if (S.dirty) painted++; d.call(S); }; const x = XGL.g.getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 100); });
+  await p.waitForFunction(() => !XGL.g.isContextLost() && painted > 0);
+  await p.setViewportSize({width: 430, height: 800}); await p.waitForTimeout(600);
+  assert.equal(await p.locator('.xsnow').count() > 0, true);
+  await done();
+});
+
+test('a phone without the painter gets plain snow', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT); await p.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : f.call(this, t, ...a); }; });
+  await p.reload(); await p.waitForFunction(() => window.XRDY); await p.waitForTimeout(500); await ev(fill); await p.waitForTimeout(300);
+  assert.ok(await ev(() => { const c = xPage().c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some((v, i) => i % 4 === 3 && v > 100); }));
+  await done();
+});
 });

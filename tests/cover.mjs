@@ -25,19 +25,27 @@ function add({url, source, functions}) {
   }
 }
 
-async function stop(page) {
-  if (!open.delete(page)) return;
+async function note(page) {
   try {
     for (const e of await page.coverage.stopJSCoverage()) if (e.source && !e.url.includes('__')) add(e);
   } catch { lost++; } // the page was already gone
 }
+const listen = async page => { open.add(page); await page.coverage.startJSCoverage({resetOnNavigation: false}); };
+const stop = async page => { if (open.delete(page)) await note(page); };
 
 async function start(page) {
   if (open.has(page)) return page;
-  open.add(page);
-  await page.coverage.startJSCoverage({resetOnNavigation: false});
+  await listen(page);
   const close = page.close.bind(page);
   page.close = async (...a) => { await stop(page); return close(...a); };
+  // loading a page again forgets what ran before, so write that down first. (When the app reloads itself, it is still forgotten.)
+  for (const k of ['goto', 'reload']) {
+    const load = page[k].bind(page);
+    page[k] = async (...a) => {
+      if (page.url() !== 'about:blank' && open.delete(page)) { await note(page); await listen(page); }
+      return load(...a);
+    };
+  }
   return page;
 }
 

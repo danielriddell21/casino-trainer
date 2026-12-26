@@ -8,7 +8,7 @@ Split `index.html` (515 KB, about 700 functions that can all see each other) int
 2. **One test server.** Many test files have their own, with a fixed list of files. Give them one that serves the repo.
 3. **Fix and drop.** The two lists below, each fix with a test that failed before it.
 4. **Styles** move to `css/`, in the same order. Colours, text sizes, corners and layers get names in one place: today there are about 520 colours and 40 text sizes.
-5. **Scripts** move to `js/`: core, blackjack, roulette, practice, shop, history, player card, settings, welcome, events, floor managers, navigation, and starting the app last. Only moves.
+5. **Scripts** move to `js/`: core, blackjack, roulette, practice, shop, history, player card, settings, welcome, daily (warm-up, streak, nudges and reminders), events, floor managers, navigation, and starting the app last. Only moves.
 6. **Offline mode** caches the new files, with the version in their addresses, so a phone never mixes old and new.
 7. **Christmas** uses hooks. Today `christmas.js` replaces 10 of the app's functions, such as `render` and `show`.
 

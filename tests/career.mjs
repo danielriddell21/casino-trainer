@@ -432,3 +432,81 @@ test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
   }));
   assert.deepEqual(bad, []);
 }));
+
+/* a player who has cleared the first `n` casinos; `let` is the last invitation they answered */
+const upTo = (n, more = {}) => ({ct_w: 1000, ct_career: {on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 3, 3, 3] : [0, 0, 0, 0]), let: n, seen: n, job: false, sh: [0, 0, 0, 0], got: [...new Array(n).keys()], ...more}});
+
+test('letters from abroad fly there: the boarding pass, the flight and the casino', {timeout: 60000}, () => withBrowser(async b => {
+  await Promise.all([[4, 'Monte Carlo'], [5, 'Dallas'], [6, 'Las Vegas']].map(async ([n, city]) => {
+    const {ctx, p, errs} = await open(b, {store: upTo(n, {let: n - 1})});
+    await p.evaluate(n => { SET.anim = n === 5 ? 'on' : 'off'; }, n);
+    await profile(p, '.cgc');
+    assert.equal(await view(p), 'invite', city);
+    await tap(p, '.env'); await p.clock.runFor(2500);
+    await tap(p, '[data-a=accept]');
+    assert.equal(await view(p), 'flight');
+    assert.match(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('.pass').textContent), new RegExp(city));
+    await tap(p, '[data-a=board]');
+    for (let i = 0; i < 20 && !await has(p, '#sheet'); i++) await p.clock.runFor(500);
+    assert.ok(await has(p, '#sheet'), 'the casino opens on landing');
+    assert.equal((await saved(p, 'ct_career')).let, n);
+    await tap(p, '[data-a=shut], #sheet [data-a=shut]').catch(() => p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#sheet').click()));
+    assert.equal(await has(p, '#sheet'), false);
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }));
+}));
+
+test('with the job taken, Las Vegas opens the shifts, and its tables are still there', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [2, 0, 0, 0]})});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="6"]');
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('#sheet [data-a=shift]:not(:disabled)').length), 2, 'the shift passed and the next one');
+  await tap(p, '#sheet [data-a=tables]');
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('#sheet [data-a=play]:not(:disabled)').length), 4);
+  assert.deepEqual(errs, []);
+}));
+
+test('trophies have their own side of the card, and a beaten boss talks at the table', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [1, 1, 1, 1], got: [0, 1, 2, 3, 4, 5, 6, 7], sec: [3, 4]})});
+  await p.evaluate(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet .tsh').click(); });
+  const tell = i => p.evaluate(i => { document.querySelector(`#psheet .tcase [data-v="${i}"]`).click(); return document.querySelector('#psheet').innerText; }, i);
+  assert.match(await tell(0), /Won from .* in /);
+  assert.match(await tell(7), /Handed over by The Legend/);
+  assert.match(await tell(8), /Clear a casino without/);
+  const says = await p.evaluate(() => { SHOP.eq.fm = 'kit'; return [fmTip('Result', '<b class="g">Won £10</b>'), fmTip('Result', '<b class="b">Lost £10</b>'), fmTip('Coach', 'Hit')].map(t => /class="bsay"/.test(t)); });
+  assert.deepEqual(says, [true, true, false]);
+  assert.ok(await p.evaluate(() => ['kit', 'sonny', 'munro', 'ashby', 'comte', 'ruby', 'b', 'l'].every(k => fm('happy', 60, k).includes('<path'))));
+  assert.deepEqual(errs, []);
+}));
+
+test('a save from before Dallas was added gets it, unplayed', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: {ct_career: {on: true, P: new Array(6).fill([3, 3, 3, 3]), let: 5, seen: 4, job: true, sh: [1, 1, 0, 0], got: [0, 1, 2, 3, 4, 5]}}});
+  await profile(p, '.cgc');
+  await p.clock.runFor(1500);
+  const s = await saved(p, 'ct_career');
+  assert.deepEqual([s.P.length, s.P[5], s.got.includes(5), s.job], [7, [0, 0, 0, 0], false, false]);
+  assert.deepEqual(errs, []);
+}));
+
+test('the dealer shift: every mistake is explained, and too many end it', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [1, 0, 0, 0]})});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="6"]'); await tap(p, '#sheet [data-a=shift][data-v="1"]'); await tap(p, '[data-a=clock]');
+  const seen = new Set();
+  for (let i = 0; i < 60 && !await has(p, '#pop h2'); i++) {
+    const step = await p.evaluate(() => {
+      const r = document.getElementById('career').shadowRoot, b = [...r.querySelectorAll('[data-a=call]')];
+      const read = e => [...e.querySelectorAll('.card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const seat = r.querySelector('.cust .on'), me = read(r.querySelector('.felt > .zone'));
+      const right = seat ? {[-100]: 'take', 0: 'push', 100: 'pay', 150: 'bj'}[Career.pay(read(seat), me, 100)] : null;
+      if (right) { b.find(x => x.dataset.v !== right).click(); return 'wrong ' + right; }
+      const t = Rules.info(me).t; b.find(x => x.dataset.v === (t < 17 ? 'h' : 's')).click(); return 'draw';
+    });
+    seen.add(step);
+    await p.clock.runFor(700);
+  }
+  assert.ok([...seen].some(s => s.startsWith('wrong')));
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Sent home early');
+  assert.deepEqual(errs, []);
+}));

@@ -347,3 +347,40 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     await a.done(); await b.done();
   });
 }
+
+test('sharing the code: the share sheet, the clipboard, or just the code', async () => {
+  times(); const net = cloud(), a = await phone(net); await a.host();
+  const share = async f => { await a.ev(f); await a.ev(() => { document.querySelectorAll('.dtoast').forEach(t => t.remove()); }); await a.p.tap('#frbar'); await a.p.tap('[data-k=frshare]'); await a.p.waitForTimeout(100); await a.p.tap('[data-k=spclose]'); return a.ev(() => [window.shared, document.querySelector('.dtoast')?.innerText ?? '']); };
+  assert.match((await share(() => { navigator.share = async x => { window.shared = x.text; throw new Error('closed'); }; }))[0], /K7PQM$/);
+  assert.match((await share(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.shared = t; }}}); }))[1], /Code copied/);
+  assert.match((await share(() => { navigator.clipboard.writeText = async () => { throw new Error('no'); }; }))[1], /Your code is K7PQM/);
+  await a.done();
+});
+
+test('when a table cannot be opened, it says why', async () => {
+  times(); const net = cloud();
+  for (const [answer, says] of [[{status: 429, body: ''}, /That is a lot of tables/], [{status: 500, body: ''}, /Couldn't open a table/], [null, /Couldn't open a table/]]) {
+    const a = await phone(net); await a.p.route('**/t/new', r => answer ? r.fulfill({...answer, headers: {'Access-Control-Allow-Origin': '*'}}) : r.abort());
+    await a.p.tap('[data-k=seatadd]'); await a.p.tap('[data-k=frhost]'); await a.p.locator('.dtoast', {hasText: says}).waitFor();
+    assert.equal(await a.ev(() => window.Friends.on), false); a.errs.length = 0; await a.done();
+  }
+  const a = await phone(net); await a.p.route('**/t/new', async r => { await new Promise(ok => { setTimeout(ok, 1000); }); await r.fallback(); });
+  await a.p.tap('[data-k=seatadd]'); await a.p.tap('[data-k=frhost]'); await a.p.locator('.dtoast', {hasText: 'Opening a table'}).waitFor(); await a.until(() => window.Friends.on); await a.done();
+});
+
+test('the host adds a bot from the roulette sheet, and a big bet still asks first', async () => {
+  times(); const net = cloud(), a = await phone(net, {seed: {ct_w: 200}, set: {level: 'coach'}}); await a.host(); await toWheel(a);
+  await a.p.tap('#frbar'); await a.p.tap('#seatpop [data-k=seatadd]'); await a.p.tap('[data-k=frbot][data-v$="|pro"]'); await a.until(() => G.seats.length === 2);
+  await a.p.tap('#frbar'); await a.p.tap('#seatpop button[data-k=seatadd]'); await a.p.locator('#seatpop .srw', {hasText: 'Remove'}).waitFor(); await a.p.tap('[data-k=spclose]');
+  await a.ev(() => { rmsgHide(); window.RCHIP = 100; placeR('red'); }); await a.p.tap('#rspin'); await a.p.locator('[data-k=rbigok]').tap(); await a.until(() => RS.spins === 1); await a.done();
+});
+
+test('a bet the table refuses comes off again', async () => {
+  times(); const net = cloud(), a = await phone(net); await a.host();
+  const say = why => a.ev(why => { document.querySelectorAll('.dtoast').forEach(t => t.remove()); window.LINE.dispatchEvent(new MessageEvent('message', {data: JSON.stringify({no: why})})); return [...document.querySelectorAll('.dtoast')].map(t => t.innerText).join(); }, why);
+  await a.ev(() => { const send = WebSocket.prototype.send; WebSocket.prototype.send = function (x) { window.LINE = this; return send.call(this, x); }; });
+  await a.spot(); await a.until(() => window.LINE);
+  assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => G.phase), 'bet');
+  assert.match(await say('they just said no'), /They just said no/);
+  await a.done();
+});
