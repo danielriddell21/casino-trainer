@@ -1,5 +1,7 @@
 name: Deploy push
 
+# Keep this filename: GitHub ties past runs to it, so renaming the file hides them.
+
 # Uploads workers/push/worker.js to Cloudflare and nothing else: bindings, variables,
 # secrets and the cron trigger stay as they are. Only runs when started by hand.
 on: workflow_dispatch
