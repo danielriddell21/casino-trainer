@@ -380,7 +380,7 @@ test('one address adds five new phones a day, however fast, and never keeps the 
   assert.equal(burst.filter(s => s === 429).length, 55);
   assert.equal(env.SUBS.m.size, 5);
   assert.equal(await add('real', '198.51.100.2'), 200, 'the next player still gets in');
-  assert.equal(await add(0, '203.0.113.7'), 200, 'a phone that is in keeps syncing');
+  assert.equal(await add(burst.indexOf(200), '203.0.113.7'), 200, 'a phone that is in keeps syncing');
   assert.equal(await add('late', '203.0.113.7', T0 + DAY), 200, 'and tomorrow is a new day');
   // an IPv6 home has endless addresses, but they start the same
   const six = [];
