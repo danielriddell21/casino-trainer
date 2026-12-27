@@ -127,10 +127,11 @@ test.describe('events', {concurrency: 2}, () => {
     await a.tap('slre');
     assert.equal(await pot(a), was - 5);
     await a.p.locator('#slres [data-k=slre]').waitFor();
-    await a.ev(() => { WALLET = 4; });
+    await a.ev(() => { WALLET = 4; window.buzz = []; haptic = k => buzz.push(k); });
     await a.tap('slre');
     assert.equal(await pot(a), 4);
-    await a.toast(/Not enough/);
+    await a.toast(/Not enough in the pot/);
+    assert.ok(await a.ev(() => buzz.includes('bad') && !buzz.includes('good')), 'no happy buzz');
     await a.done();
   });
 

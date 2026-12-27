@@ -79,9 +79,9 @@ test.describe('roulette', {concurrency: 2}, () => {
     await a.ev(() => { WALLET = 12; RB = {}; RSTK = []; RCHIP = 100; placeR('red'); });
     assert.deepEqual([await a.ev(() => RCHIP), await a.bets()], [10, {red: 10}]);
     await a.ev(() => { RCHIP = 10; WALLET = 10; placeR('black'); });
-    assert.match(await a.says(), /Not enough practice chips for that/);
+    assert.match(await a.says(), /Not enough in the pot for that/);
     await a.ev(() => { WALLET = 5; rOk(); });
-    assert.match(await a.says(), /Not enough practice chips/);
+    assert.match(await a.says(), /Not enough in the pot/);
     await a.ev(() => { RB = {}; RLAST = {red: 50}; document.querySelector('[data-k=rre]')?.click(); WALLET = 1; renderR(); });
     assert.match(await a.text('#rspin'), /Practice/);
     await a.done();

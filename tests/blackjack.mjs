@@ -73,7 +73,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
     // you 7♠, dealer 7♠, you 7♠: suited trips and a perfect pair
     let a = await table({detail: 'maths'});
     await a.stack('7♠7♠7♠T♦T♣');
-    for (const [spot, says] of [['pp', /Perfect Pairs/], ['top', /worst bet[\s\S]*1 hand in/], ['t3', /21\+3/]]) { await a.bet(5, spot); assert.match(await a.coach(), says); }
+    for (const [spot, says] of [['pp', /Perfect Pairs[\s\S]*about 4\.1% with 8 decks \(vs 0\.\d% for the main game/], ['top', /worst bet[\s\S]*1 hand in[\s\S]*about 9%/], ['t3', /21\+3[\s\S]*about 3\.7%/]]) { await a.bet(5, spot); assert.match(await a.coach(), says); }
     await a.bet(10, 'main');
     await a.ev(() => { SET.level = 'score'; });
     await a.tap('deal');
@@ -202,7 +202,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
     await b.bet(100, 'main');
     assert.equal(await b.ev(() => G.bet), 10, 'the biggest chip that fits');
     await b.bet(5, 'main', 'main', 'main');
-    assert.match(await b.coach(), /Not enough practice chips/);
+    assert.match(await b.coach(), /Not enough in the pot for that/);
     await b.done();
   });
 

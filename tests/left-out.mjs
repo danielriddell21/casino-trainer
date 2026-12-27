@@ -8,7 +8,6 @@ export const LEFT_OUT = [
   ['index.html', 'function whyOld(', "rarely wins by standing.';\n}", DEAD],
   ['index.html', 'function swLabel(', 'l.style.opacity=a}', DEAD],
   ['index.html', 'function yday(', 'e?e:null}', DEAD],
-  ['index.html', 'function pct(x){return(Math.round(', "+'%'}", 'the second function called pct wins, so this one never runs; the tidy-up renames it'],
   ['index.html', 'function money(v)', 'toFixed(2)}', DEAD],
   ['index.html', '// ---------- visit:', '},30000);', 'the page it draws is always hidden; the tidy-up deletes both'],
   ['index.html', "if(SIDE.ga)G.log.push(", 'edge:null});', ACES],

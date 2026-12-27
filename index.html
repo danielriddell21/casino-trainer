@@ -1826,7 +1826,8 @@ var DWROT=0;function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i
 var GOLD=false,HOT=0;
 function evCheck(ok){if(!ok||inG(STORM)||inG(UNIT)||inG(PLACE)||evOff()){return}if(Math.random()>=evStep(EVP.r)){if(!PQ.lk){evMiss(EVP.r)}evSave();return}var t=evKind(Object.keys(EVT).concat('gold','hot')),b=EVP.b;EVP.last=t;EVP.b=0;EVP.r=0;evSave();
   setTimeout(function(){if(t==='gold'){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(t==='hot'){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else evShow(t,evPrac(t,b),'One from the house',50,true)},700)}
-function evToast(t){var e=document.createElement('div');e.className='dtoast fmt';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=fmToast(t);var long=e.textContent.length>44;if(long){e.style.animationDelay='0s,4.4s'}document.body.appendChild(e);dtStack(e);setTimeout(function(){e.remove()},long?5000:2800);haptic('good')}
+function evToast(t,sad){var e=document.createElement('div');e.className='dtoast fmt';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=fmToast(t);var long=e.textContent.length>44;if(long){e.style.animationDelay='0s,4.4s'}document.body.appendChild(e);dtStack(e);setTimeout(function(){e.remove()},long?5000:2800);haptic(sad?'bad':'good')}
+function noMoney(){evToast('Not enough in the pot',true)}
 function evMult(){var m=1;if(GOLD)m*=5;if(HOT>0)m*=2;return m}
 var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now()-T0>=5*60000}
 function evUse(ok){SESSN++;if(!ok||SET.level==='coach'){EVP.r=0;EVP.b=0}else if(!PQ.lk){EVP.r++}evSave();if(!SALECHK&&warmed()&&!PSUB){SALECHK=1;setTimeout(saleMaybe,1500)}if(GOLD){GOLD=false;var tb=document.querySelector('.panel:not([hidden]) .dtbl');if(tb){tb.classList.remove('golden')}}if(ok&&HOT>0){HOT--}dayUI()}
@@ -1879,7 +1880,7 @@ function repairCost(){return 50*Math.pow(2,DAY.rep||0)}
 function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSeen===td){return;}var lost=DAY.streak,canFix=DAY.last===td-2;DAY.lostSeen=td;if(!canFix){DAY.streak=0}saveDay();
   xauto('<div class="sadm">'+fm('sad',76)+'</div><div class="xh" style="text-align:center">The floor manager is disappointed</div><div class="crack">🔥<b>'+lost+'</b></div><p style="text-align:center">You threw away a <b>'+lost+'-day streak</b>. I thought we had something going.</p>'+
    (canFix?'<p class="note" style="text-align:center;margin:0 0 12px">You can still repair it today. Tomorrow it\'s gone for good.</p><div class="row2"><button class="btn" data-k="srgo">Let it go</button><button class="btn pri" data-k="srep">Repair for £'+repairCost()+'</button></div>':'<button class="btn" data-k="xclose" style="width:100%">Start again</button>'))}
-function streakRepair(){var c=repairCost();if(WALLET<c){evToast('Not enough coins to repair');return}WALLET-=c;saveW();DAY.last=today()-1;DAY.rep=(DAY.rep||0)+1;saveDay();xclose();dayUI();celebrate(true);evToast('🔥 '+DAY.streak+'-day streak repaired. Next repair costs £'+repairCost())}
+function streakRepair(){var c=repairCost();if(WALLET<c){noMoney();return}WALLET-=c;saveW();DAY.last=today()-1;DAY.rep=(DAY.rep||0)+1;saveDay();xclose();dayUI();celebrate(true);evToast('🔥 '+DAY.streak+'-day streak repaired. Next repair costs £'+repairCost())}
 /* flash sales */
 function saleGet(){var s=ls('ct_sale');if(s&&s.until>Date.now())return s;return null}
 function saleMaybe(force){if(saleGet()){return}if(!force&&Math.random()>.35){return}var cats=Object.keys(SHOPI),pool=[];cats.forEach(function(c){SHOPI[c].it.forEach(function(x){if(x[2]>0&&!SHOP.own[c+'.'+x[0]]&&uOpen(c,x[0]))pool.push([c,x[0],x[1],x[2]])})});if(!pool.length)return;
@@ -2078,7 +2079,7 @@ function rankOf(v){return v===1?'A':v===10?['10','J','Q','K'][rnd(4)]:String(v)}
 function mk(r){return{r:r,s:SU[rnd(4)]}}
 function walFmt(a){if(a<1000){return gbp(a)}if(a<1e6){return'£'+Math.floor(a).toLocaleString('en-GB')}return'£'+(Math.floor(a/1e4)/100).toFixed(2)+'m'}
 function gbp(x){var s=x<0?'-':'',p=(Math.abs(x)%1?Math.abs(x).toFixed(2):Math.abs(x).toFixed(0)).split('.');p[0]=Number(p[0]).toLocaleString('en-GB');return s+'£'+p.join('.')}
-function sgn(x){return(x>0?'+':x<0?'-':'')+'£'+Math.abs(x).toFixed(2)}
+function sgn(x){return(x>0?'+':x<0?'-':'')+'£'+Math.abs(x).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function upName(u){return u===1?'Ace':String(u)}
 var NAME={H:'Hit',S:'Stand',D:'Double',P:'Split'},VERB={H:'Hits',S:'Stands',D:'Doubles',P:'Splits'};
 
@@ -2239,7 +2240,7 @@ function ppEdge(D,cs){var ev=0,tot=0;for(var i=0;i<52;i++){for(var j=0;j<52;j++)
 function triRow(k,D,cs,i,j,A){var w2=D*(D-(i===j?1:0));for(var l=0;l<52;l++){var w=w2*(D-(l===i?1:0)-(l===j?1:0));if(w<=0){continue}var x=sideRes(k,cs[i],cs[j],cs[l]);A.ev+=w*(x?x[1]:-1);A.win+=x?w:0;A.tot+=w}}
 function triEdge(k,D,cs){var A={ev:0,win:0,tot:0};for(var i=0;i<52;i++){for(var j=0;j<52;j++){triRow(k,D,cs,i,j,A)}}return{e:-A.ev/A.tot,w:A.win/A.tot}}
 function sideEdge(k){var D=RULES.decks,key=k+D;if(!SEC[key]){SEC[key]=k==='pp'?ppEdge(D,sideDeck()):triEdge(k,D,sideDeck())}return SEC[key]}
-function pct(x){return(Math.round(x*1000)/10)+'%'}
+function edgePct(x){return(Math.round(x*1000)/10)+'%'}
 /* the other players from left to right, the same at both games (at roulette only their chips show). at: their place in SET.bots; the name and £2 colour go with the seat, so nobody changes when someone else sits down or leaves */
 function others(){if(frOn()){return Friends.others()}var C=c2All();return SEATS.filter(function(i){return SET.bots[i]}).map(function(i){var t=SET.bots[i];return{you:false,type:t,name:BOTN[t][i],at:i,c2:C[i+1]}})}
 /* you are dealt first and act first, then the others from left to right */
@@ -2739,7 +2740,7 @@ function bhTap(k,v){SPE='';
   else if(k==='bhnew'){if(G.phase==='done'){bjKeep();render()}}
   else if(k==='bhdone'){if(bhOf(SPN,'main')>0&&bhOf(SPN,'main')<10){SPE='Behind needs at least £10.'}else{$('seatpop').hidden=true;return}}
   else if(G.phase==='bet'){
-    if(k==='bhspot'){var room=WALLET-G.bet-extras(),c=[100,25,10,5].find(function(x){return x<=Math.max(5,CHIPB)&&x<=room});if(c){CHIPB=c;bhAdd(SPN,v,c);BSTK.push([v==='main'?'behind':'bside',SPN,c,v])}else{SPE='Not enough practice chips for that.'}}
+    if(k==='bhspot'){var room=WALLET-G.bet-extras(),c=[100,25,10,5].find(function(x){return x<=Math.max(5,CHIPB)&&x<=room});if(c){CHIPB=c;bhAdd(SPN,v,c);BSTK.push([v==='main'?'behind':'bside',SPN,c,v])}else{SPE='Not enough in the pot for that.'}}
     if(k==='bhundo'){var i=BSTK.findLastIndex(bhMine);if(i>=0){bhOff(BSTK.splice(i,1)[0])}}
     if(k==='bhclr'){delete BEHIND[SPN];delete BEHSIDE[SPN];BSTK=BSTK.filter(function(u){return!bhMine(u)})}
     G.coach=null;render()}
@@ -2907,7 +2908,7 @@ function buildLay(){
 }
 function rSweep(n){var m=SET.ride||'ride';if(m==='auto'){return}RCALL={};if(m==='clear'){RB={};return}Object.keys(RB).forEach(function(b){var o={};o[b]=RB[b];if(retFor(o,n,SET.partage)<=RB[b]){delete RB[b]}})}
 function rTotal(b){b=b||RB;var t=0;for(var k in b)t+=b[k];return t}
-function pct(x){return(x/37*100).toFixed(1)+'%'}
+function winPct(x){return(x/37*100).toFixed(1)+'%'}
 function streak(){if(!RHIST.length||RHIST[0]===0)return null;var c=isRed(RHIST[0]),n=0;for(var i=0;i<RHIST.length&&RHIST[i]!==0&&isRed(RHIST[i])===c;i++)n++;return{col:c?'red':'black',opp:c?'black':'red',len:n}}
 function rWarn(B,tot){
   var w=[];
@@ -2927,7 +2928,7 @@ function rCoach(pre){
     for(var n=0;n<=36;n++){var r=retFor(RB,n,SET.partage);mean+=r/37;if(r>tot)win++;if(r===0)lose++;if(r>best)best=r}
     if(SET.level!=='coach'){if(!pre){$('rmsg').hidden=true;return}rShow(h,pre);return}
     var dt=SET.detail||'why',rc=tot-mean,cost=Math.round(rc*100)/100;
-    h+=dt==='short'?'Win chance <b>'+pct(win)+'</b>':'Win chance <b>'+pct(win)+'</b> · best <b class="g">'+sgn(best-tot).replace('.00','')+'</b> · avg cost <b>'+gbp(cost)+'</b>';
+    h+=dt==='short'?'Win chance <b>'+winPct(win)+'</b>':'Win chance <b>'+winPct(win)+'</b> · best <b class="g">'+sgn(best-tot).replace('.00','')+'</b> · avg cost <b>'+gbp(cost)+'</b>';
     if(dt==='maths')h+='<div class="note">'+win+' of 37 pockets win. You lose '+(rc/tot*100).toFixed(2).replace(/0$/,'')+'% of £'+tot+' on average, because the wheel has 37 pockets but pays as if it had 36.</div>';
     w=rWarn(RB,tot);if(dt==='short')w=w.slice(0,1);
     h+=w.map(function(x){return'<div class="note" style="color:var(--red)">⚠ '+x+'</div>'}).join('');
@@ -2966,7 +2967,7 @@ function rlShut(){return RSPIN||(frOn()&&Friends.shut())}
 var RCALL={},RLASTCALL={},TPOS={},TSEC={};
 function placeGroup(list,label,cb){
   if(rlShut()){return}var tot=0;list.forEach(function(x){tot+=x[1]});
-  if(rTotal()+tot>WALLET){rCoach('<span class="b">Not enough practice chips for that.</span>');return}
+  if(rTotal()+tot>WALLET){rCoach('<span class="b">Not enough in the pot for that.</span>');return}
   list.forEach(function(x){RB[x[0]]=(RB[x[0]]||0)+x[1]});if(cb)RCALL[cb]=(RCALL[cb]||0)+tot;RSTK.push({g:list,cb:cb,tot:tot});renderR();
   rCoach('<b>'+label+'</b>: '+list.length+' bets, £'+tot+' total.');
 }
@@ -2991,7 +2992,7 @@ function placeR(k){
   if(rlShut()){return}document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
   var rroom=WALLET-rTotal();if(RCHIP>rroom){var rf=[100,25,10,5,2].find(function(c){return c<=rroom});if(rf){RCHIP=rf}}
   var amt=RCHIP,note='';if(k[0]!=='n'&&k[0]!=='m'&&(RB[k]||0)+amt<10)note='Outside bets are £10 minimum. Add another £'+(10-(RB[k]||0)-amt)+' before you spin.';
-  if(rTotal()+amt>WALLET){rCoach('<span class="b">Not enough practice chips for that.</span>');return}
+  if(rTotal()+amt>WALLET){rCoach('<span class="b">Not enough in the pot for that.</span>');return}
   RB[k]=(RB[k]||0)+amt;RSTK.push([k,amt]);renderR();rCoach(note);
 }
 function rNet(net){return net?'<b class="'+netCls(net)+'">'+sgn(net)+'</b>':'Break even'}
@@ -3004,7 +3005,7 @@ function rlBook(n){
 function rOk(){var tot=rTotal();
   var under=Object.keys(RB).filter(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});
   if(under.length){rCoach('<span class="b">Outside bets (red/black, odd/even, high/low, dozens, columns) are £10 minimum each. Top up '+under.map(bName).join(', ')+'.</span>');return false}
-  if(tot>WALLET){rCoach('<span class="b">Not enough practice chips.</span>');return false}
+  if(tot>WALLET){rCoach('<span class="b">Not enough in the pot.</span>');return false}
   if(SET.level==='coach'&&tot>WALLET*.1&&!RBOK){panShow(document.querySelector('#s_rp .laywrap'),'Coach',gbp(tot)+' is over 10% of your pot on one spin. The plan is about '+rPlan()+'.','<button class="btn" data-k="rbigok">Keep bet</button><button class="btn pri" data-k="rlow">Lower it</button>');return false}
   return true}
 async function spinR(){
@@ -3403,13 +3404,13 @@ document.addEventListener('click',function(e){
     case'spot':if(G.phase==='done'){bjKeep();render()}
       if(G.phase==='bet'){
       var cur=v==='main'?G.bet:SIDE[v];
-      var room=WALLET-G.bet-extras();if(CHIPB>room){var fc=[100,25,10,5].find(function(c){return c<=room});if(!fc){G.coach={hd:'Table',html:'<span class="b">Not enough practice chips for that.</span>'};render();break}CHIPB=fc}
+      var room=WALLET-G.bet-extras();if(CHIPB>room){var fc=[100,25,10,5].find(function(c){return c<=room});if(!fc){G.coach={hd:'Table',html:'<span class="b">Not enough in the pot for that.</span>'};render();break}CHIPB=fc}
       if(v==='main'){G.bet=cur+CHIPB;you().hands[0].bet=G.bet}else SIDE[v]=cur+CHIPB;
       BSTK.push([k,v,CHIPB]);G.coach=null;
       if(SET.level==='coach'&&!cur){
-        if(v==='pp')G.coach={hd:'Coach',html:hdet('<b>Perfect Pairs</b> costs more than the main game.','It pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards.','House edge about '+pct(sideEdge('pp').e)+' with '+RULES.decks+' decks (vs '+pct(EDGE)+' for the main game).')};
-        else if(v==='top')G.coach={hd:'Coach',html:hdet('<b>Top 3</b> is the worst bet on the table.','It uses your 2 cards + the dealer\'s up card and only pays on three of a kind 90:1, straight flush 180:1, suited three of a kind 270:1.','Wins about 1 hand in '+Math.round(1/sideEdge('top').w)+'. House edge about '+pct(sideEdge('top').e)+' with '+RULES.decks+' decks.')};
-        else if(v==='t3')G.coach={hd:'Coach',html:hdet('<b>21+3</b> costs more than the main game.','It uses your 2 cards + the dealer\'s up card as a poker hand: flush 5:1, straight 10:1, trips 30:1, straight flush 40:1, suited trips 100:1.','House edge about '+pct(sideEdge('t3').e)+' with '+RULES.decks+' decks (vs '+pct(EDGE)+' for the main game).')};
+        if(v==='pp')G.coach={hd:'Coach',html:hdet('<b>Perfect Pairs</b> costs more than the main game.','It pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards.','House edge about '+edgePct(sideEdge('pp').e)+' with '+RULES.decks+' decks (vs '+edgePct(EDGE)+' for the main game).')};
+        else if(v==='top')G.coach={hd:'Coach',html:hdet('<b>Top 3</b> is the worst bet on the table.','It uses your 2 cards + the dealer\'s up card and only pays on three of a kind 90:1, straight flush 180:1, suited three of a kind 270:1.','Wins about 1 hand in '+Math.round(1/sideEdge('top').w)+'. House edge about '+edgePct(sideEdge('top').e)+' with '+RULES.decks+' decks.')};
+        else if(v==='t3')G.coach={hd:'Coach',html:hdet('<b>21+3</b> costs more than the main game.','It uses your 2 cards + the dealer\'s up card as a poker hand: flush 5:1, straight 10:1, trips 30:1, straight flush 40:1, suited trips 100:1.','House edge about '+edgePct(sideEdge('t3').e)+' with '+RULES.decks+' decks (vs '+edgePct(EDGE)+' for the main game).')};
       }
       render()}break;
     case'bundo':if(G.phase==='bet'){var u=BSTK.pop();if(u){if(u[0]!=='spot'){bhOff(u)}else if(u[1]==='main'){G.bet-=u[2];you().hands[0].bet=G.bet}else SIDE[u[1]]-=u[2]}G.coach=null;render()}break;
@@ -3447,7 +3448,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rt':rtTap(v);break;
     case'rview':setRView(v);break;
     case'rclr':if(!rlShut()){RB={};RSTK=[];RCALL={};renderR();rCoach()}break;
-    case'rre':if(!rlShut()&&RLAST){if(rTotal(RLAST)>WALLET){rCoach('<span class="b">Not enough practice chips to rebet.</span>');break}RB={...RLAST};RCALL={...RLASTCALL};RSTK=stkKeep(RLASTSTK.length?RLASTSTK:Object.keys(RB).map(function(q){return[q,RB[q]]}));renderR();rCoach()}break;
+    case'rre':if(!rlShut()&&RLAST){if(rTotal(RLAST)>WALLET){rCoach('<span class="b">Not enough in the pot to rebet.</span>');break}RB={...RLAST};RCALL={...RLASTCALL};RSTK=stkKeep(RLASTSTK.length?RLASTSTK:Object.keys(RB).map(function(q){return[q,RB[q]]}));renderR();rCoach()}break;
     case'rspin':spinR();break;
     case'rclose':$('rmsg').hidden=true;break;
     case'qa':qAnswer(v,b);break;
@@ -3468,11 +3469,11 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'shundo':shUndo();break;
     case'shearn':shShut();NAV.v='prac';show();break;
     case'dwspin':dwSpin(b);break;
-    case'dwre':if(fxHold())break;if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();var dr=$('dwres');dr.outerHTML='<div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip" disabled>Skip</button><button class="btn pri" data-k="dwspin" id="dwsb">Spin</button></div>';dwSpin($('dwsb'));break;
+    case'dwre':if(fxHold())break;if(WALLET<5){noMoney();break}WALLET-=5;saveW();var dr=$('dwres');dr.outerHTML='<div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip" disabled>Skip</button><button class="btn pri" data-k="dwspin" id="dwsb">Spin</button></div>';dwSpin($('dwsb'));break;
     case'srep':streakRepair();break;
     case'wbgo':DAY.dbl=Date.now()+10*60000;saveDay();xclose();dayUI();evToast('2× coins for 10 minutes. Go!');NAV.v='prac';show();break;
     case'slpull':if(SLM&&SLM.on){if(FXSK)FXSK()}else{slPull()}break;
-    case'slre':if(fxHold())break;if(WALLET<5){evToast('Not enough coins');break}WALLET-=5;saveW();SLM.v=evPrac('slot',0);SLM.on=0;slPull();break;
+    case'slre':if(fxHold())break;if(WALLET<5){noMoney();break}WALLET-=5;saveW();SLM.v=evPrac('slot',0);SLM.on=0;slPull();break;
     case'dwcol':if(fxHold())break;DAY.dw=today();DWQ=false;saveDay();reward(+v,'Daily spin',b);xclose();break;
     case'dwskip':DAY.dw=today();DWQ=false;saveDay();xclose();break;
     case'rain':if(RAIN)RAIN.add(b);break;

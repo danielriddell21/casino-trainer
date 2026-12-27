@@ -11,11 +11,8 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const app = read('index.html');
 
 test('no two functions in the app share a name', () => {
-  const KNOWN = ['pct']; // docs/ideas/tidy-the-code.md: goes when the side bet hints are fixed
   const names = [...app.matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]);
-  const twice = names.filter((n, i) => names.indexOf(n) !== i);
-  assert.deepEqual(twice.filter(n => !KNOWN.includes(n)), []);
-  assert.deepEqual(KNOWN.filter(n => !twice.includes(n)), [], 'fixed: take it off the list');
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });
 
 test('every link in the notes leads to a file', () => {

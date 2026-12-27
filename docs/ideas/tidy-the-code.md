@@ -18,8 +18,11 @@ A trial split into 26 scripts and one stylesheet opened with no errors and passe
 
 ## To fix
 
-- The Maths hints show side bet edges far too low (Perfect Pairs 0.1%, really 4.1%; Top 3 0.2%, really 9.0%; 21+3 0.1%, really 3.7%). Two functions are called `pct` and the roulette one wins.
-- Not having enough money shows as a gold reward toast with the happy buzz in some places, and as a tip in others, and calls the money coins in one and practice chips in the other.
+Each of these is fixed, with a test:
+
+- The Maths hints showed side bet edges far too low, because two functions were called `pct`.
+- Not having enough money showed as a gold reward toast with the happy buzz in some places, and was called coins or practice chips in others.
+- Snow never came back if the phone kept the graphics it is painted with, and swiping in career mode cleared snow off the table underneath.
 
 ## To drop or merge
 

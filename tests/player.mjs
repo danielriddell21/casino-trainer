@@ -290,4 +290,10 @@ test.describe('player', {concurrency: 2}, () => {
     }
     await a.done();
   });
+
+  test('big wins and losses are written like the pot, with a comma', async () => {
+    const a = await app.open();
+    assert.deepEqual(await a.ev(() => [sgn(1234.5), sgn(-1e6), sgn(0), sgn(10)]), ['+£1,234.50', '-£1,000,000.00', '£0.00', '+£10.00']);
+    await a.done();
+  });
 });
