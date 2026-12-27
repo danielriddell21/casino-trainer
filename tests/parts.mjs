@@ -12,8 +12,8 @@ const read = f => fs.readFileSync(path.join(dist, 'assets', f), 'utf8');
 const names = JSON.parse(page.match(/<script type="importmap">(.*?)<\/script>/)[1]).imports;
 
 test('the page names every file, so a phone keeps all of them, in versions that match', () => {
-  const named = [...new Set([...page.matchAll(/assets\/([\w.-]+\.(?:js|css))/g)].map(m => m[1]))].sort();
-  assert.deepEqual(named, files);
+  const named = new Set([...page.matchAll(/assets\/([\w.-]+\.(?:js|css))/g)].map(m => m[1]));
+  assert.deepEqual(named, new Set(files));
 });
 
 test('every name a part asks for is on the page', () => {

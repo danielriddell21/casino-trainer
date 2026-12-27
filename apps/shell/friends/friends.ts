@@ -39,7 +39,7 @@ function send(m){if(ws&&ws.readyState===1&&up){ws.send(JSON.stringify(m));return
 function hang(){up=false;clearTimeout(retry);if(ws){ws.onopen=ws.onmessage=ws.onclose=null;ws.close();ws=null}}
 function dial(){
   hang();if(!S){return}Q=[];
-  const w=ws=new WebSocket(SRV+S.c);first=true;
+  const w=ws=new WebSocket(SRV+encodeURIComponent(S.c));first=true;
   // a connection that never opens or never answers is dropped and tried again
   retry=setTimeout(lost,7000);
   w.onopen=()=>{const m=me(),e=parts.shop.SHOP.eq,look={};ls('ct_me',m);['cb','felt','fd','chips','ce','art','frame','title','fm'].forEach(k=>{look[k]=e[k]});

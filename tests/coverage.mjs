@@ -17,7 +17,7 @@ import {LEFT_OUT, MONEY} from './left-out.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NODE_FILES = ['workers/push/worker.js', 'workers/tables/worker.js', 'workers/tables/room.js'];
 const RULES = 'packages/rules/rules.js';
-const FILES = [RULES, ...['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => d + '/' + f)).filter(f => /\.(ts|svelte)$/.test(f)).sort(), ...NODE_FILES];
+const FILES = [RULES, ...['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => d + '/' + f)).filter(f => /\.(ts|svelte)$/.test(f)).sort((a, b) => a.localeCompare(b)), ...NODE_FILES];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
 // Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
 const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'parts', 'portrait', 'landscape'];

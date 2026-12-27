@@ -70,7 +70,7 @@ for (const p of ['state', 'ui']) units[p] = await folder(p, 'packages', 'index.t
 for (const p of [...FIRST, ...LATER]) units[p] = await folder(p, 'apps', 'index.ts');
 units.shell = await folder('shell', 'apps', 'main.ts');
 /* Svelte itself, once for everyone: whatever the parts ask of it */
-const asks = [...new Set(Object.values(units).flatMap(u => u.asks))].sort();
+const asks = [...new Set(Object.values(units).flatMap(u => u.asks))].sort((a, b) => a.localeCompare(b));
 const files = Object.fromEntries(asks.map(a => [a.replaceAll('/', '-'), a]));
 units.svelte = await make('svelte', 'svelte', files, fingerprint([], asks.join()), () => true);
 
