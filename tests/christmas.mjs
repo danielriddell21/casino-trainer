@@ -249,6 +249,21 @@ test('a phone that only measures weight shakes too, and a lost picture is painte
   await done();
 });
 
+test('snow comes back after career mode, even if the phone never returns the painter, and a finger there leaves it be', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_career: {on: true}});
+  await p.waitForFunction(() => window.Career && window.XRDY && XGL); await ev(fill);
+  const lying = () => ev(() => xPage().d.reduce((a, b) => a + b, 0));
+  await ev(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet .cgc').click(); });
+  await p.waitForFunction(() => xCover() && PSC.y >= 1); await p.waitForTimeout(700); // what was under way has settled
+  const before = await lying();
+  await p.mouse.move(60, 200); await p.mouse.down(); await p.mouse.move(330, 600, {steps: 12}); await p.mouse.up();
+  assert.equal(await lying(), before, 'it rests while career mode is open');
+  await ev(() => { window.lost = XGL; XGL.g.getExtension('WEBGL_lose_context').loseContext(); document.getElementById('career').shadowRoot.querySelector('[data-a=profile]').click(); });
+  await ev(() => PSC.to(1));
+  await p.waitForFunction(() => XGL && XGL !== lost && !XGL.g.isContextLost() && !xPage().dirty, null, {timeout: 15000});
+  await done();
+});
+
 test('a phone without the painter gets plain snow', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT); await p.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : f.call(this, t, ...a); }; });
   await p.reload(); await p.waitForFunction(() => window.XRDY); await p.waitForTimeout(500); await ev(fill); await p.waitForTimeout(300);

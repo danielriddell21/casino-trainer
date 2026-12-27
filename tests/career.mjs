@@ -454,6 +454,19 @@ test('with the job taken, Las Vegas opens the shifts, and its tables are still t
   assert.deepEqual(errs, []);
 }));
 
+test('the hand counter at a boss table fills up as the hands go by', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[3, 3, 3, 0], ...new Array(6).fill([0, 0, 0, 0])], let: 0, seen: 0, job: false, sh: [0, 0, 0, 0], got: []}}});
+  await profile(p, '.cgc');
+  await p.clock.runFor(1000);
+  await tap(p, '.pin, [data-a=venue]');
+  await tap(p, '[data-a=play][data-v="0,3"]');
+  const bar = () => p.evaluate(() => { const e = document.getElementById('career').shadowRoot.querySelector('.vs .tot'); return [e.textContent, e.style.getPropertyValue('--n')]; });
+  assert.deepEqual(await bar(), ['Hand 1 of 10', '10%']);
+  for (let i = 0; i < 200 && (await bar())[0] !== 'Hand 3 of 10'; i++) { await p.evaluate(BOT); await p.clock.runFor(700); }
+  assert.deepEqual(await bar(), ['Hand 3 of 10', '30%']);
+  assert.deepEqual(errs, []);
+}));
+
 test('trophies have their own side of the card, and a beaten boss talks at the table', {timeout: 60000}, () => withBrowser(async b => {
   const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [1, 1, 1, 1], got: [0, 1, 2, 3, 4, 5, 6, 7], sec: [3, 4]})});
   await p.evaluate(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet .tsh').click(); });

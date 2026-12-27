@@ -84,7 +84,7 @@ h1,h2,p{margin:0}
 .chips{display:flex;gap:8px;justify-content:center;min-height:52px}
 .chips button{width:52px;height:52px;border-radius:50%;border:4px dashed #fff;font-weight:800;font-size:13px;color:#fff;padding:0;box-shadow:0 3px 6px #0007}
 .chips button[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold)}.chips button:disabled{opacity:.35}
-.vs{display:flex;align-items:center;gap:8px}.vs>div{flex:1;font-size:13px;font-weight:700}.vs>div:last-child{text-align:right}.vs strong{display:block;font-size:18px}
+.vs{display:flex;align-items:center;gap:8px}.vs>div{flex:1;font-size:13px;font-weight:700}.vs>div:last-child{text-align:right}.vs strong{display:block;font-size:18px}.vs>.tot{padding:3px 14px;background:linear-gradient(90deg,#8a6a1f var(--n),#000a 0)}
 /* pop */
 #pop{position:absolute;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:20px}
 #pop>div{width:100%;max-width:330px;background:#0c3423;border:1px solid var(--gold);border-radius:20px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center}
@@ -460,7 +460,7 @@ function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:
 function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='play',up=g.boss?0:m[0]==='up'?Math.max(0,g.pot-min*20)/min:g.prog;
  const o=g.seen||{me:[],de:0,bs:0},T=g.boss?BT[g.i]:v;
  const head=`<div class="th"><button class="ico" data-a="leave" aria-label="Back to map">‹</button><div><b>${v.n}</b><span class="sm mut">${g.boss?'Boss table':'Mission '+(g.k+1)} · ${kk(min)} min</span></div>${g.boss?'':`<span class="tst">${gbp(g.pot)}</span>`}</div>`;
- const goal=g.boss?`<div class="vs"><div>You<strong>${gbp(g.pot)}</strong></div><span class="tot">Hand ${Math.min(10,g.n+(g.ph==='bet'?1:0))} of 10</span><div>${b[1]}<strong>${gbp(g.him)}</strong></div></div>`:`<div class="goal"><span>${m[2]}</span><div class="bar"><i style="width:${Math.min(100,up/m[1]*100)}%"></i></div><span>${m[0]==='up'?gbp(up*min):Math.min(up,m[1])+'/'+m[1]}</span></div>`;
+ const hand=Math.min(10,g.n+(g.ph==='bet'?1:0)),goal=g.boss?`<div class="vs"><div>You<strong>${gbp(g.pot)}</strong></div><span class="tot" style="--n:${hand*10}%">Hand ${hand} of 10</span><div>${b[1]}<strong>${gbp(g.him)}</strong></div></div>`:`<div class="goal"><span>${m[2]}</span><div class="bar"><i style="width:${Math.min(100,up/m[1]*100)}%"></i></div><span>${m[0]==='up'?gbp(up*min):Math.min(up,m[1])+'/'+m[1]}</span></div>`;
  const one=(h,n)=>`<div class="hd ${play&&g.hs.length>1&&n===g.at?'on':''}"><div class="cards">${cards(h.c,o.me[n]||0)}</div><span class="tot">${label(h.c,h.sp)}</span><span class="bet">${gbp(h.b)}</span></div>`,can=play?cando(g):{};
  const you=`<b>You</b><div class="hs ${g.hs.length>1?'two':''}">${g.hs.length?g.hs.map(one).join(''):`<div class="hd"><div class="cards"></div><span class="tot">Place your bet</span><span class="bet">${gbp(g.bet)}</span></div>`}</div>`;
  const mid=g.boss?`<div class="duel"><div class="seat"><b>${b[1]}</b><div class="cards">${cards(g.bs,o.bs)}</div><span class="tot">${g.bs.length?label(g.bs):'Waiting'}</span><span class="bet">${g.hb?gbp(g.hb):'No bet'}</span></div><div class="seat ${play?'on':''}">${you}</div></div>`:`<div class="zone">${you}</div>`;
