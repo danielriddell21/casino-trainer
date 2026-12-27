@@ -180,6 +180,12 @@ test('a dropped or silent line is dialled again by itself', async () => {
   times(); const net = cloud(), a = await phone(net); await a.host();
   await net.drop('K7PQM', 0); await a.until(() => document.querySelector('#ctl').textContent.includes('Reconnecting'));
   await a.until(() => !document.querySelector('#ctl').textContent.includes('Reconnecting'));
+  await a.ev(() => { const real = window.WebSocket; window.WebSocket = class extends EventTarget { close() { /* never opens */ } }; setTimeout(() => { window.WebSocket = real; }, 600); });
+  await net.drop('K7PQM', 0); await a.ev(() => window.Friends.game('rl'));
+  await a.until(() => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes('Reconnecting')));
+  await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online')); });
+  await a.p.waitForTimeout(700); await a.ev(() => { window.dispatchEvent(new Event('online')); });
+  await a.until(() => !document.querySelector('#ctl').textContent.includes('Reconnecting'));
   const x = net.tables.get('K7PQM'), n = x.socks.length; x.deaf = true;
   await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); }); await a.p.waitForTimeout(300); x.deaf = false;
   await a.p.waitForTimeout(2600); assert.equal(x.socks.length, n + 1, 'no answer: a new line');
@@ -372,6 +378,8 @@ test('a bet the table refuses comes off again', async () => {
   await a.spot(); await a.until(() => window.LINE);
   assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => G.phase), 'bet');
   assert.match(await say('they just said no'), /They just said no/);
+  await toWheel(a); await chip(a, 'n5'); await a.ev(() => { RB = {...RB, n7: 5}; });
+  assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => 'n7' in RB), false, 'back to what the table has');
   await a.done();
 });
 

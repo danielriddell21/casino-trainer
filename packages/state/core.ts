@@ -159,7 +159,7 @@ export function give(v){if(app.PEND){var r=app.PEND;app.PEND=null;r(v)}}
 
 /* what this area listens for, once the page is there */
 /* takes away or puts back the switches that make iPhone buzz */
-export let hapSync = () => {};
+export let hapSync: () => void;
 
 export function init() {
 (function(){var v=document.getElementById('walv');if(v&&window.MutationObserver){new MutationObserver(walFit).observe(v,{childList:true,characterData:true,subtree:true});walFit()}})();

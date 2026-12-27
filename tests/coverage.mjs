@@ -3,7 +3,7 @@
 // It fails if a function never runs, an area is under 95%, or the code that handles money and saves is under 100%. What may be missed is in left-out.mjs.
 // Add --areas to see each part of a file.
 // To read what is already in a folder (tests run with COVER=folder and NODE_V8_COVERAGE=folder/node): COVER=folder node tests/coverage.mjs --read
-// The browser runs the built app, so what ran there is put back on the files in src/ through the build's source maps.
+// The browser runs the built app, so what ran there is put back on the files in apps/ and packages/ through the build's source maps.
 // Drawings and other data count as run once their file loads, so the number of functions never run matters as much as the percentage.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
@@ -16,10 +16,11 @@ import {LEFT_OUT, MONEY} from './left-out.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NODE_FILES = ['workers/push/worker.js', 'workers/tables/worker.js', 'workers/tables/room.js'];
-const FILES = ['rules.js', ...fs.readdirSync(path.join(root, 'src'), {recursive: true}).filter(f => /\.(ts|svelte)$/.test(f)).map(f => 'src/' + f).sort(), ...NODE_FILES];
+const RULES = 'packages/rules/rules.js';
+const FILES = [RULES, ...['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => d + '/' + f)).filter(f => /\.(ts|svelte)$/.test(f)).sort(), ...NODE_FILES];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
 // Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
-const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'portrait', 'landscape'];
+const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'parts', 'portrait', 'landscape'];
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
 const read = process.argv[2] === '--read' && path.resolve(process.env.COVER);
 const asked = read ? [] : process.argv.slice(2).filter(s => s !== '--areas');
@@ -46,24 +47,24 @@ await Promise.all(Array.from({length: Math.max(1, os.cpus().length >> 1)}, worke
 const text = Object.fromEntries(FILES.map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]));
 const starts = Object.fromEntries(FILES.map(f => { let at = 0; return [f, text[f].split('\n').map(l => { const s = at; at += l.length + 1; return s; })]; }));
 
+// The maps still say where the files are from the folder each part was built in, .parts/test/<part>/assets
+const parts = path.join(root, '.parts/test/part/assets');
+
 // Where each character of a built file came from: which of FILES, and how far into it. -1 is the app's libraries, and what the test build adds
 function origins(name, source) {
   const map = JSON.parse(fs.readFileSync(path.join(built, name + '.map'), 'utf8'));
-  const ids = map.sources.map(s => FILES.indexOf(path.relative(root, path.resolve(built, s))));
+  const ids = map.sources.map(s => FILES.indexOf(path.relative(root, path.resolve(parts, s))));
   const file = new Int16Array(source.length).fill(-1), at = new Int32Array(source.length);
-  let pos = 0, last;
-  decode(map.mappings).forEach((marks, n, all) => {
+  let pos = 0;
+  decode(map.mappings).forEach(marks => {
     const end = source.indexOf('\n', pos) + 1 || source.length;
-    if (!source.startsWith('Object.defineProperty(globalThis', pos)) {
-      const spots = [[0, ...(last ?? [])], ...marks];
-      spots.forEach(([col, src, line, c], i) => {
-        const to = Math.min(end, pos + (spots[i + 1]?.[0] ?? end - pos));
-        if (src !== undefined && ids[src] >= 0) { file.fill(ids[src], pos + col, to); at.fill(starts[FILES[ids[src]]][line] + c, pos + col, to); }
-        last = src === undefined ? undefined : [src, line, c];
-      });
-    }
+    marks.forEach(([col, src, line, c], i) => {
+      const to = Math.min(end, pos + (marks[i + 1]?.[0] ?? end - pos));
+      if (src !== undefined && ids[src] >= 0) { file.fill(ids[src], pos + col, to); at.fill(starts[FILES[ids[src]]][line] + c, pos + col, to); }
+    });
     pos = end;
   });
+  for (const m of source.matchAll(/^(?:Object\.defineProperty\(globalThis,|for \(const k of Object\.keys\(Object\.getOwnPropertyDescriptors\(app\)|globalThis\.Rules = )[\s\S]*?^\}\)?;/gm)) file.fill(-1, m.index, m.index + m[0].length); // tools/for-tests.ts
   return {file, at};
 }
 const built = path.join(root, 'dist-test/assets');
@@ -75,6 +76,7 @@ function merge(key, source, from, ran, fns) {
   for (let i = 0; i < ran.length; i++) s.ran[i] |= ran[i];
   for (const [k, f] of Object.entries(fns)) s.fns[k] = {name: f.name, end: f.end, ran: f.ran || !!s.fns[k]?.ran};
 }
+const rules = new Uint8Array(text[RULES].length); // what ran of rules.js outside a browser
 let lost = 0;
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
   const r = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
@@ -88,8 +90,15 @@ for (const f of fs.existsSync(node) ? fs.readdirSync(node) : []) {
   for (const s of JSON.parse(fs.readFileSync(path.join(node, f), 'utf8')).result) {
     // the reminders test runs a copy of its Worker with more exports at the end
     const file = NODE_FILES.find(n => s.url === 'file://' + path.join(root, n)) ?? (/ct-worker-/.test(s.url) ? 'workers/push/worker.js' : undefined);
+    if (s.url === 'file://' + path.join(root, RULES)) paint(s.functions, rules.length).forEach((x, i) => { rules[i] |= x; });
     if (file) merge(file, text[file], () => ({file: new Int16Array(text[file].length).fill(FILES.indexOf(file)), at: Int32Array.from(text[file], (_, i) => i)}), paint(s.functions, text[file].length), Object.fromEntries(s.functions.map(x => [x.ranges[0].startOffset, {name: x.functionName, end: x.ranges[0].endOffset, ran: x.ranges[0].count > 0}])));
   }
+}
+
+for (const s of seen.values()) {
+  const same = i => s.from.file[i] === FILES.indexOf(RULES) && rules[s.from.at[i]];
+  for (let i = 0; i < s.ran.length; i++) if (same(i)) s.ran[i] = 1;
+  for (const [k, f] of Object.entries(s.fns)) if (same(+k)) f.ran = true;
 }
 
 // Code left out on purpose counts as neither run nor missed. An entry that no longer matches the app has to go
