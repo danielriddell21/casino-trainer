@@ -17,7 +17,7 @@ import * as Rules from '@casino/rules';
 
 
 const SRV=window.FRSRV||'wss://casino-trainer-tables.cloudflare-vu79m.workers.dev/t/',TABLE={decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true};
-const BACK=[400,1000,2000,4000,8000];
+const BACK=[400,1000,2000,4000,8000],CODE=/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/;
 let S=ls('ct_fr')||null,on=false,ws=null,up=false,V=null,due=0,Q=[],busy=false,tries=0,asked='',rd=0,cards={},bye=false,first=true,pong=0,retry=0,say='',zero=true,sent='{}',polled='',took=false;
 
 const mine=v=>v.players.find(p=>p.n===v.me);
@@ -39,7 +39,10 @@ function send(m){if(ws&&ws.readyState===1&&up){ws.send(JSON.stringify(m));return
 function hang(){up=false;clearTimeout(retry);if(ws){ws.onopen=ws.onmessage=ws.onclose=null;ws.close();ws=null}}
 function dial(){
   hang();if(!S){return}Q=[];
-  const w=ws=new WebSocket(SRV+encodeURIComponent(S.c));first=true;
+  const code=String(S.c);
+  // a saved code no table could have: the seat is given up as if the table had closed
+  if(!CODE.test(code)){retry=setTimeout(closed,0,4004,'');return}
+  const w=ws=new WebSocket(SRV+code);first=true;
   // a connection that never opens or never answers is dropped and tried again
   retry=setTimeout(lost,7000);
   w.onopen=()=>{const m=me(),e=parts.shop.SHOP.eq,look={};ls('ct_me',m);['cb','felt','fd','chips','ce','art','frame','title','fm'].forEach(k=>{look[k]=e[k]});
@@ -88,7 +91,7 @@ function askCode(bad?){
   xmod(joinPop,{name:n||'Player',bad:bad||''});
   $('frc').focus();
 }
-function go(){const c=$('frc').value.toUpperCase().trim();if(!/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/.test(c)){const b=document.querySelector('.frbad');b.textContent="That code doesn't look right.";b.hidden=false;return}xclose();join(c)}
+function go(){const c=$('frc').value.toUpperCase().trim();if(!CODE.test(c)){const b=document.querySelector('.frbad');b.textContent="That code doesn't look right.";b.hidden=false;return}xclose();join(c)}
 // nothing of yours is on the table between hands, so you can only leave then
 function inHand(){return on&&(V.phase==='act'&&sum(mine(V).bets)>0||V.phase==='spin'&&sum(mine(V).bets)>0&&S.f!==V.round)}
 const round=()=>wheel()?'spin':'hand';
