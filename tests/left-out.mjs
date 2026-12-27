@@ -4,7 +4,6 @@
 export const LEFT_OUT = [
   // Not possible in a test browser
   ['apps/shell/settings.ts', "if('serviceWorker' in navigator&&/github", "catch(function(){})})}", 'only runs on the live address'],
-  ['packages/state/core.ts', '}catch(e){return Math.floor(Math.random()*n)}', '}', 'every phone we support has crypto'],
   ['packages/state/core.ts', 'else setTimeout(function(){f.remove()},1200)', 'else setTimeout(function(){f.remove()},1200)', 'for browsers that cannot animate, which are too old to run the app'],
   ['apps/blackjack/blackjack.ts', 'if(!bsx)continue;', 'continue;', 'a safety net: bhPrune has already taken off bets behind a player who left'],
   ['apps/blackjack/blackjack.ts', ":x.res?x.res[0]+' +£'", "'Lost £'+x.am", 'only if the bet circle is missing from the table'],

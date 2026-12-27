@@ -40,7 +40,7 @@
 #mine .spot.sm{width:max(40px,min(66px,38cqh));height:max(40px,min(66px,38cqh))}
 .srow.pc{height:min(66px,38cqh);align-items:center;gap:8px;--cw:calc(min(66px,38cqh) / 1.42)}
 .srow.pc{position:static}.srow.pc .cards{--cw:inherit;min-height:0}.srow.pc .tot{position:absolute;top:2px;left:50%;transform:translateX(-50%);margin:0;font-size:12px;line-height:17px;padding:0 8px}
-.spot.pl{cursor:default}.spot.pl .res{position:absolute;left:-60px;right:-60px;margin:0 auto!important;width:max-content;top:-11px;z-index:4;white-space:nowrap;font-size:12px;line-height:20px;padding:0 10px;border-radius:999px;background:rgba(8,20,14,.92);border:1px solid currentColor;margin:0;animation:resin calc(.25s*var(--spd)) both}
+.spot.pl{cursor:default}.spot.pl .res{position:absolute;left:-60px;right:-60px;margin:0 auto!important;width:max-content;top:-11px;z-index:4;white-space:nowrap;font-size:12px;line-height:20px;padding:0 10px;border-radius:999px;background:rgba(8,20,14,.92);border:1px solid currentColor;animation:resin calc(.25s*var(--spd)) both}
 @keyframes resin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .spot.mn .sl{height:13px;line-height:13px}
 #mine .spot.mn{width:min(104px,calc(62cqh - 8px));height:min(104px,calc(62cqh - 8px))}

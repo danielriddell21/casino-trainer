@@ -25,7 +25,7 @@ export function mapNow(uk){const w=ph.clientWidth,h=ph.clientHeight,cam=camera(w
  const xy=([a,b]: At): At=>[(a-cam.x)*cam.s,(my(b)-cam.y)*cam.s];
  const OFF={0:[-14,-8],1:[10,7],4:eu()?[0,0]:[9,24],5:w<700?[14,16]:[4,6],6:w<700?[-10,-10]:[0,0]},pp=(i): At=>{const p=xy(V[i].at),o=OFF[i]||[0,0];return[p[0]+o[0],p[1]+o[1]]};
  const pins=(uk?[0,1,2,3]:[4,5,6]).filter(i=>i<=c).map(i=>{const v=V[i],[x,y]=pp(i),st=i<c?'done':i===c?'now':'lock';
-  return{i,x,y,st,look:st+(fresh()&&i===c?' nw':''),name:v.c,label:`${v.c}, ${st==='lock'?'locked':st==='done'?'beaten':'open'}`,side:v.side,stars:Math.floor(P[i].reduce((a,b)=>a+b)/4),min:kk(v.min)}});
+  return{i,x,y,st,look:st+(fresh()&&i===c?' nw':''),name:v.c,label:`${v.c}, ${st==='lock'?'locked':st==='done'?'beaten':'open'}`,side:v.side,stars:Math.floor(P[i].reduce((a,b)=>a+b,0)/4),min:kk(v.min)}});
  /* the start of the way to the next casino, and a "?" where it goes */
  let next=null;const from=uk?Math.min(c,3):c;if(play.scene==='map'&&c<6&&uk===(c<4)){const p=pp(from),q=c<3?pp(c+1):c===3?[p[0]+50,p[1]+80]:c===4?[p[0]-100,p[1]-46]:[p[0]-90,p[1]-70],d=Math.hypot(q[0]-p[0],q[1]-p[1]),L=88,x=p[0]+(q[0]-p[0])/d*L,y=p[1]+(q[1]-p[1])/d*L;
   next={x,y,d:`M${p}L${[x,y]}`}}
