@@ -17,7 +17,7 @@ function warmStart(){xclose();runClear();WARM={i:0,day:today(),p:[]};NAV.g='bj';
 function warmStep(ok){if(!WARM)return;WARM.i++;WARM.p.push(ok?1:0);dayUI()}
 function warmDone(){var wd=WARM.day||today();WARM=null;DAY.wu=Math.max(DAY.wu||0,wd);saveDay();var cr=creditDay('warm',wd);DAY.dbl=Date.now()+15*60000;saveDay();
   var s=DAY.streak,mk=[3,7,14,30].indexOf(s)>=0||(s>30&&s%30===0);
-  if(!(cr&&mk))xmod('<div class="xh">✅ Warm-up done</div><p>🔥 '+s+'-day streak'+(cr?'':'')+'</p><p class="note" style="margin:0 0 14px">+£10 now, and <b>2× coins</b> on practice for the next 15 minutes.</p><button class="btn pri" data-k="xclose" style="width:100%">Nice</button>');
+  if(!(cr&&mk))xmod('<div class="xh">✅ Warm-up done</div><p>🔥 '+s+'-day streak</p><p class="note" style="margin:0 0 14px">+£10 now, and <b>2× coins</b> on practice for the next 15 minutes.</p><button class="btn pri" data-k="xclose" style="width:100%">Nice</button>');
   var q=WARMQ;WARMQ=[];q.forEach(function(f){xq(f)});if(!q.length){msPending()}
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
 /* ---------- nudges ---------- */

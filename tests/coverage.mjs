@@ -20,7 +20,8 @@ const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
 const read = process.argv[2] === '--read' && path.resolve(process.env.COVER);
 const asked = read ? [] : process.argv.slice(2).filter(s => s !== '--areas');
-const queue = read ? [] : asked.length ? asked.map(s => s.includes('/') ? s : `tests/${s}.mjs`) : [...pages.map(s => `tests/${s}.mjs`), ...NODE];
+const suites = [...pages.map(s => `tests/${s}.mjs`), ...NODE];
+const queue = read ? [] : suites.filter(f => !asked.length || asked.some(s => f === s || f === `tests/${s}.mjs`));
 const dir = read || fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-')), node = path.join(dir, 'node');
 
 const TARGET = 0.95;
