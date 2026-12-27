@@ -279,6 +279,9 @@ test.describe('events', {concurrency: 2}, () => {
     assert.match(await a.popup(), /down £35[\s\S]*No thanks/);
     await a.tap('wbgo');
     assert.deepEqual(await a.ev(() => [NAV.v, DAY.dbl > Date.now(), coinMult()]), ['prac', true, 2]);
+    // when the time is up, the page shows it without a tap
+    await a.ev(() => { window.drawn = 0; const was = dayUI; dayUI = () => { drawn++; was(); }; DAY.dbl = Date.now() + 500; });
+    await a.until(() => drawn > 0 && coinMult() === 1);
     await a.done();
   });
 

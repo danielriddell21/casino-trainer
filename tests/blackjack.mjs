@@ -287,6 +287,29 @@ test.describe('blackjack', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('a hand ends as a win, a loss, a push or a bust, and the pot follows', async () => {
+    const a = await table({level: 'score', explain: 'off'});
+    // you, dealer, you, then the next cards in the order they are drawn
+    for (const [cards, play, res, pot] of [['T♠T♦T♥9♣', 'S', 'Win', 510], ['T♠T♦8♥9♣', 'S', 'Lose', 490], ['T♠T♦T♥T♣', 'S', 'Push', 500], ['T♠T♦6♥T♣', 'H', 'Bust', 490]]) {
+      await a.stack(cards);
+      await a.ev(() => { WALLET = 500; G.phase = 'bet'; G.bet = 10; G.res = 0; render(); round(); });
+      await a.phase('act');
+      await a.play(play);
+      await a.phase('done');
+      assert.deepEqual(await a.ev(() => [you().hands[0].res, WALLET]), [res, pot], cards);
+      assert.equal(/This hand: push/.test(await a.coach()), res === 'Push', cards);
+    }
+    // no peek: the dealer turns over blackjack after you doubled, and takes both bets
+    await a.stack('6♠T♦5♥T♣A♣');
+    await a.ev(() => { WALLET = 500; G.phase = 'bet'; G.bet = 10; render(); round(); });
+    await a.phase('act');
+    await a.play('D');
+    await a.phase('done');
+    assert.equal(await a.ev(() => WALLET), 480);
+    assert.match(await a.coach(), /no-peek rule took your double/);
+    await a.done();
+  });
+
   test('a peeking dealer with a ten looks for the ace', async () => {
     const a = await table({level: 'score'}, {ct_r: {decks: 8, peek: true, h17: false, dbl: 'any', das: true, csm: true}});
     await a.stack('T♠K♠9♥A♦');
