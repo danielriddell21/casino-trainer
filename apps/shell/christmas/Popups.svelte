@@ -14,7 +14,7 @@
   </Popup>
 {/snippet}
 
-{#snippet cracker({ art })}
+{#snippet cracker({ art }: { art: string })}
   <Popup title="Pull a cracker?">
     {#snippet say()}<p>That win earns you one. Grab an end.</p>{/snippet}
     <div class="xck" id="xck">{@html art}{#if (pulled.now, bangNow())}<span class="bang">BANG!</span>{/if}</div>
@@ -22,7 +22,7 @@
   </Popup>
 {/snippet}
 
-{#snippet joke({ q, a, won })}
+{#snippet joke({ q, a, won }: { q: string; a: string; won?: string })}
   <Popup title={a ? "I'm here all week" : 'The hat suits me'} mood={a ? 'wink' : 'proud'}>
     {#snippet say()}<p>{a ? `${won} fell out too. It's yours.` : "And there's a joke in here."}</p>{/snippet}
     <div class="xslip"><span>{q}</span><b id="xans">{a}</b></div>
@@ -42,6 +42,13 @@
   <Buttons of={[{ t: 'Keep my look', x: 'dlater' }, { t: 'Use them all', x: 'dwear', pri: true }]} />
 {/snippet}
 
-{#snippet won({ c, id, name, why })}
-  <parts.shop.Unlocked {c} {id} {name} says="{why}: done. It's yours to keep." width={118} buttons={[{ t: 'Later', x: 'dlater' }, { t: 'Use it', x: 'wear', v: `${c}.${id}`, pri: true }]} />
+{#snippet won({ c, id, name, why }: { c: string; id: string; name: string; why: string })}
+  <parts.shop.Unlocked
+    {c}
+    {id}
+    {name}
+    says="{why}: done. It's yours to keep."
+    width={118}
+    buttons={[{ t: 'Later', x: 'dlater' }, { t: 'Use it', x: 'wear', v: `${c}.${id}`, pri: true }]}
+  />
 {/snippet}

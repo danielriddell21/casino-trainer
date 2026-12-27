@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {TIDY} from '../tools/strict.ts';
 import {AREAS, SUITES, testsFor} from '../tools/touched.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const src = ['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => `${d}/${f}`)).filter(f => !f.startsWith('apps/shell/public'));
 const code = src.filter(f => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
+const WORKERS = ['workers/push/worker.js', 'workers/tables/room.js', 'workers/tables/worker.js'];
 const byName = (a, b) => a.localeCompare(b);
 
 test('every file says what it holds', () => {
@@ -19,9 +19,9 @@ test('every file says what it holds', () => {
   assert.deepEqual(src.filter(f => f.endsWith('.svelte') && !read(f).startsWith('<!-- ')), []);
 });
 
-test('a tidied area has no line too long to read', () => {
+test('no line is too long to read', () => {
   const long = f => read(f).split('\n').flatMap((l, i) => (l.length > 200 ? [`${f}:${i + 1}`] : []));
-  assert.deepEqual(src.filter(f => /\.(ts|js|svelte)$/.test(f) && TIDY.some(a => f.startsWith(a))).flatMap(long), []);
+  assert.deepEqual([...src.filter(f => /\.(ts|js|svelte)$/.test(f)), ...WORKERS].flatMap(long), []);
 });
 
 const unit = f => f.split('/').slice(0, 2).join('/');

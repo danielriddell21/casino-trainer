@@ -15,7 +15,7 @@
   export { coachOff, dailySpin, envelope, goldChip, invitation, notify, prizeWheel, roughRun, scratch, slot, streakLost, tourOver, unsaved, warmUp, warmedUp };
 </script>
 
-{#snippet warmUp({ streak })}
+{#snippet warmUp({ streak }: { streak: number })}
   <Popup title="Daily warm-up">
     {#snippet say()}<p>10 quick hands and 3 roulette payouts. About 2 minutes.</p>{/snippet}
     <p class="note" style="margin:0 0 14px">Finish it to {streak ? `keep your streak going (🔥 ${streak}), ` : ''}earn £10 and get <b>2× coins for 15 minutes</b>.</p>
@@ -23,7 +23,7 @@
   </Popup>
 {/snippet}
 
-{#snippet warmedUp({ streak })}
+{#snippet warmedUp({ streak }: { streak: number })}
   <Popup title="Warm-up done">
     {#snippet say()}<p>🔥 {streak}-day streak</p>{/snippet}
     <p class="note" style="margin:0 0 14px">+£10 now, and <b>2× coins</b> on practice for the next 15 minutes.</p>
@@ -31,7 +31,7 @@
   </Popup>
 {/snippet}
 
-{#snippet streakLost({ days, repair })}
+{#snippet streakLost({ days, repair }: { days: number; repair: number })}
   <div class="sadm"><Manager mood="sad" px={76} /></div>
   <div class="xh" style="text-align:center">The floor manager is disappointed</div>
   <div class="crack">🔥<b>{days}</b></div>
@@ -44,7 +44,7 @@
   {/if}
 {/snippet}
 
-{#snippet roughRun({ down })}
+{#snippet roughRun({ down }: { down: number })}
   <Popup title="Rough run" mood="sad">
     {#snippet say()}<p>You're down £{down.toFixed(0)} this session.</p>{/snippet}
     <p class="note" style="margin:0 0 12px">Win it back: <b>2× practice coins for 10 minutes</b>, starting now.</p>
@@ -59,7 +59,7 @@
   </Popup>
 {/snippet}
 
-{#snippet picture(of, pot)}
+{#snippet picture(of: string, pot: string)}
   {#if of === 'chart'}
     <div class="iwht"><span>{#each 'HHSDHSSDHDSSHHD' as k}<i class="k{k}"></i>{/each}</span></div>
   {:else if of === 'pot'}
@@ -69,7 +69,7 @@
   {/if}
 {/snippet}
 
-{#snippet invitation({ isNew, rows, pot })}
+{#snippet invitation({ isNew, rows, pot }: { isNew: boolean; rows: string[][]; pot: string })}
   <div class="stage">
     <div class="sign"><small>{isNew ? 'Welcome to' : 'Grand reopening'}</small>Casino Trainer{isNew ? '' : ' v2'}</div>
     <Manager mood="proud" px={128} />
@@ -82,14 +82,14 @@
   </div>
 {/snippet}
 
-{#snippet tourOver({ isNew })}
+{#snippet tourOver({ isNew }: { isNew: boolean })}
   <Popup title={isNew ? "That's the tour" : "You've got it"}>
     {#snippet say()}<p>{isNew ? 'Now a quick warm-up: 10 hands and 3 payouts.' : 'Your table is ready.'}</p>{/snippet}
     <Buttons of={[{ t: isNew ? 'Start warm-up' : "Let's play", k: 'welend', pri: true }]} />
   </Popup>
 {/snippet}
 
-{#snippet notify({ v })}
+{#snippet notify({ v }: { v: string })}
   <div class="intro">
     <div class="ib"><Manager px={84} /></div>
     <div class="xh">Stay in the game</div>
@@ -109,9 +109,9 @@
 
 <!-- The bonuses. How far each has got is in bonus.svelte.ts, and `outcome` says how it ended to a screen reader -->
 
-{#snippet outcome(text)}<p class="heard" role="status">{bonus.step === 'done' ? text : ''}</p>{/snippet}
+{#snippet outcome(text: string)}<p class="heard" role="status">{bonus.step === 'done' ? text : ''}</p>{/snippet}
 
-{#snippet scratch({ title, mood, amt })}
+{#snippet scratch({ title, mood, amt }: { title: string; mood: string; amt: number })}
   {const open = $derived(bonus.step === 'done')}
   <Popup {title} {mood}>
     {#snippet say()}<p>Scratch all three panels.</p>{/snippet}
@@ -121,7 +121,7 @@
   </Popup>
 {/snippet}
 
-{#snippet goldChip({ title, amt })}
+{#snippet goldChip({ title, amt }: { title: string; amt: number })}
   {const up = $derived(bonus.step === 'done')}
   <div class="xh">{title}</div>
   <p>A gold chip from the house.</p>
@@ -139,7 +139,7 @@
   {@render outcome(`It's worth ${pTxt(amt)}`)}
 {/snippet}
 
-{#snippet prizeWheel({ title, mood, prizes })}
+{#snippet prizeWheel({ title, mood, prizes }: { title: string; mood: string; prizes: number[] })}
   <Popup {title} {mood}>
     {#snippet say()}<p>Spin the bonus wheel. Every slice wins.</p>{/snippet}
     <PrizeWheel {prizes} />
@@ -152,13 +152,15 @@
   </Popup>
 {/snippet}
 
-{#snippet dailySpin({ prizes, fill })}
+{#snippet dailySpin({ prizes, fill }: { prizes: number[]; fill: (v: number, i: number) => string })}
   <Popup title="Daily spin" mood="wow">
     {#snippet say()}<p>5 right answers today earns a free spin.</p>{/snippet}
     <PrizeWheel {prizes} {fill} />
     {#if bonus.step === 'done'}
       <div id="dwres">
-        <p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>{pTxt(bonus.won)}</b>{#if bonus.won >= 25}{' 🎉'}{:else if bonus.near}{' '}<small class="note">so close…</small>{/if}</p>
+        <p style="text-align:center;font-size:18px;margin:12px 0 6px">
+          <b>{pTxt(bonus.won)}</b>{#if bonus.won >= 25}{' 🎉'}{:else if bonus.near}{' '}<small class="note">so close…</small>{/if}
+        </p>
         <Buttons of={[{ t: 'Re-spin £5', k: 'dwre' }, { t: 'Collect', k: 'dwcol', v: bonus.won, pri: true }]} />
       </div>
     {:else}
@@ -168,7 +170,7 @@
   </Popup>
 {/snippet}
 
-{#snippet envelope({ title, days, amt })}
+{#snippet envelope({ title, days, amt }: { title: string; days?: number; amt: number })}
   <div class="xh">{title}</div>
   <div class={bonus.step === 'ready' ? 'env' : 'env open'} data-k="envopen">
     <div class="eflap"></div>
@@ -181,7 +183,7 @@
   {@render outcome(`Here's ${pTxt(amt)} on the house`)}
 {/snippet}
 
-{#snippet slot({ again })}
+{#snippet slot({ again }: { again?: boolean })}
   <Popup title={bonus.title} mood={bonus.mood} id="slsay">
     {#snippet say()}<p style="margin:0">{bonus.text}</p>{/snippet}
     <div class="slm">
@@ -200,7 +202,8 @@
         {const collect = { t: `Collect ${pTxt(bonus.won)}`, k: 'mscol', v: bonus.won, pri: true }}
         <Buttons of={again ? [{ t: 'Pull again £5', k: 'slre' }, collect] : [collect]} top={0} />
       {:else}
-        <Buttons of={[{ t: bonus.step === 'skip' ? 'Tap to skip' : 'Good luck…', k: bonus.step === 'skip' ? 'fxskip' : undefined, off: bonus.step === 'busy', pri: true }]} />
+        {const skip = $derived(bonus.step === 'skip')}
+        <Buttons of={[{ t: skip ? 'Tap to skip' : 'Good luck…', k: skip ? 'fxskip' : undefined, off: bonus.step === 'busy', pri: true }]} />
       {/if}
     </div>
     {@render outcome(`${bonus.title}. ${bonus.text}`)}

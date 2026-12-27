@@ -12,7 +12,7 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "strict": false
+    "strict": true
   },
   "include": ["apps", "packages"],
   "exclude": ["apps/shell/public"]

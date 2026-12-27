@@ -14,7 +14,7 @@ const FRIENDS = 'friends friends-wheel friends-joining';
 const ALL = '*';
 export const AREAS: [RegExp, string][] = [
   [/\.md$|^docs\/|^\.github\/|^\.gitignore$/, ''],
-  [/^tools\/(touched|strict)\.ts$/, ''],
+  [/^tools\/touched\.ts$/, ''],
   [/^tests\/(conventions|coverage|cover|left-out)\.mjs$/, ''],
   [/^tests\/portrait/, 'portrait'],
   [/^tests\/finger\.mjs$/, 'gestures explain'],

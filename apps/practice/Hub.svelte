@@ -4,7 +4,7 @@
   let { of } = $props();
 </script>
 
-{#snippet little(ranks)}{#each ranks as r, i}<span class="pkc{r === '?' ? ' bk' : i % 2 ? ' r' : ''}">{r === '?' ? '' : r}</span>{/each}{/snippet}
+{#snippet little(ranks: string[])}{#each ranks as r, i}<span class="pkc{r === '?' ? ' bk' : i % 2 ? ' r' : ''}">{r === '?' ? '' : r}</span>{/each}{/snippet}
 
 <div class="phg">
   <GoalRing of={of.goal} />
@@ -27,7 +27,9 @@
   <h3>Drill</h3>
   <div class={of.three ? 'ptg p3' : 'ptg'}>
     {#each of.drills as d (d.v)}
-      <button class="ptl" data-k="prgo" data-v={d.v} disabled={d.off}><span class="n">{#if d.cards}{@render little(d.cards)}{:else}{d.n}{/if}</span>{d.t}</button>
+      <button class="ptl" data-k="prgo" data-v={d.v} disabled={d.off}>
+        <span class="n">{#if d.cards}{@render little(d.cards)}{:else}{d.n}{/if}</span>{d.t}
+      </button>
     {/each}
   </div>
 </div>
@@ -35,7 +37,9 @@
   <h3>Challenge</h3>
   <div class="ptg two2">
     {#each of.challenges as c}
-      <button class="prw" data-k="prgo" data-v={c.v}><span>{c.t}<small>{c.s}</small></span>{#if c.best}<em>Best {c.best}</em>{/if}</button>
+      <button class="prw" data-k="prgo" data-v={c.v}>
+        <span>{c.t}<small>{c.s}</small></span>{#if c.best}<em>Best {c.best}</em>{/if}
+      </button>
     {/each}
   </div>
 </div>

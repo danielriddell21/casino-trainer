@@ -3,12 +3,13 @@
   import { gbp, parts } from '@casino/state';
   import { Manager } from '@casino/ui';
   import { CB, CHP, FDB, KEEP, kp, spk } from './art.ts';
-  import { BADGE, GIVE, mgr, mgrN, TYP } from './progress.ts';
+  import { BADGE, type Gift, GIVE, mgr, mgrN, TYP } from './progress.ts';
   let { i, n }: { i: number; n: number } = $props();
-  const face = id => parts.shop.SHOPI.cf.it.find(x => x[0] === id);
+  /* the shop's own picture of a set of card faces: its colour, and what is on it */
+  const face = (id: string) => parts.shop.SHOPI.cf.it.find(x => x[0] === id)?.slice(3) ?? [];
 </script>
 
-{#snippet picture([kind, id, , extra]: string[])}
+{#snippet picture([kind, id, , extra]: Gift)}
   {#if extra}
     {#if id === 'pastel'}<span class="tch" style="background:#f3a6b8;border-color:#fff;color:#26203a">£5</span>
     {:else if id === 'sparks'}{@html spk(1)}
@@ -16,11 +17,13 @@
     {:else if id === 'goldrain'}{@html spk(2)}
     {:else if id === 'diamond'}<span class="tcb" style="background:linear-gradient(135deg,#bfe8ff,#5fb3e8 40%,#e9f7ff 60%,#7cc4f0)"></span>
     {:else if id === 'gold'}<span class="tsw" style="background:#7a6020"></span>
-    {:else}<span class="tcf" style="background:{face(id)[3]}">{@html face(id)[4]}</span>
+    {:else}<span class="tcf" style="background:{face(id)[0]}">{@html face(id)[1]}</span>
     {/if}
   {:else if kind === 'frame'}<span class="tfr"></span>
   {:else if kind === 'title'}<span class="tl">The House</span>
-  {:else if kind === 'fd'}<span class="tsw" style="background:#1e6d48"><s style="position:absolute;left:0;top:0;width:300%;height:300%;transform:scale(.3334);transform-origin:0 0;background:{FDB[i]}"></s></span>
+  {:else if kind === 'fd'}<span class="tsw" style="background:#1e6d48">
+      <s style="position:absolute;left:0;top:0;width:300%;height:300%;transform:scale(.3334);transform-origin:0 0;background:{FDB[i]}"></s>
+    </span>
   {:else if kind === 'cb'}<span class="tcb" style={CB[i]}></span>
   {:else}<span class="tch" style={CHP(i)}>£10</span>
   {/if}

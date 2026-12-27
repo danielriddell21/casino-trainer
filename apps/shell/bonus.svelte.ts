@@ -1,4 +1,5 @@
-/* The bonus that is open in the popup: how far it has got, and what it pays. Scratch panels, the gold chip, both wheels, the envelope and the slot all take the same turns:
+/* The bonus that is open in the popup: how far it has got, and what it pays. Scratch panels, the gold chip, both wheels, the envelope and the slot all take the
+   same turns:
    ready, then busy or skip (a tap hurries it) while it moves, then done. */
 import { flushSync } from 'svelte';
 

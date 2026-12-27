@@ -11,7 +11,12 @@
   import { Pills } from '@casino/ui';
   let { on } = $props();
   const v = $derived(on.value), off = ['off', 'Off'], coach = 'Also on your strategy card';
-  const ride = $derived({ ride: 'Winning bets stay, lost ones are swept', clear: 'Every bet comes off the table', auto: 'Your whole bet goes back on' }[v.s_ride]);
+  const RIDE: Record<string, string> = {
+    ride: 'Winning bets stay, lost ones are swept',
+    clear: 'Every bet comes off the table',
+    auto: 'Your whole bet goes back on',
+  };
+  const ride = $derived(RIDE[v.s_ride]);
 </script>
 
 <div class="gh" data-sec="table">Table</div>

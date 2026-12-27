@@ -23,7 +23,11 @@
         {@html pat(6)}
         <div class="cust">
           {#each on.seats as s, i}
-            <button data-a="accuse" data-v={i} class={s.on ? 'on' : ''} aria-label="Accuse {s.name} of a late bet">{@html fmFace(s.mood, 44, s.who)}<b>{s.name}</b><Cards cards={s.cards} old={on.fresh ? 0 : 9} /><span class="tot">{s.label}</span><span class={['bet', s.late && 'late']}>{s.bet}</span></button>
+            <button data-a="accuse" data-v={i} class={s.on ? 'on' : ''} aria-label="Accuse {s.name} of a late bet">
+              {@html fmFace(s.mood, 44, s.who)}<b>{s.name}</b>
+              <Cards cards={s.cards} old={on.fresh ? 0 : 9} />
+              <span class="tot">{s.label}</span><span class={['bet', s.late && 'late']}>{s.bet}</span>
+            </button>
           {/each}
         </div>
         <div class="arc">{on.note || 'Dealer draws to 16, stands on 17'}</div>

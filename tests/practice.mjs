@@ -93,7 +93,7 @@ test('Fix mistakes at roulette always opens on a missed question', {timeout: 600
   await game('rl');
   const [keys, bad] = await ev(() => {
     const all = new Set(), bad = new Set();
-    for (const m of ['pay', 'odds', 'croup', 'call']) for (let i = 0; i < 1000; i++) { qMake(m); all.add(Q.key); }
+    for (const m of ['pay', 'odds', 'croup', 'call']) for (let i = 0; i < 1000; i++) all.add(qMake(m).key);
     begin('rl', 'weak');
     for (const k of all) { RQW = {[k]: [1, 1, 0]}; for (let i = 0; i < 20; i++) { Q = null; newQ(); if (Q.key !== k) bad.add(k); } }
     return [all.size, [...bad]];

@@ -336,7 +336,7 @@ function shNeed(c: string, id: string): [rule: string, takes: string, progress: 
   }
   if (kind === 'unit') return [c === 'fm' ? `Pass ${parts.practice.UNITS[Number(what)].n}` : uTxt(c, id), 'A unit in Practice', null];
   const b = parts.practice.BADGES.find(z => z[1] === what);
-  const n = parts.shell.bProg(what);
+  const n = parts.shell.bProg(String(what));
   return [`${what} badge`, b ? b[2] : '', n ? n[0] / n[1] : null];
 }
 
@@ -562,7 +562,7 @@ function tileText(s: ReturnType<typeof shSt>, n: ReturnType<typeof shNeed> | nul
 function tileMark(locked: boolean, s: ReturnType<typeof shSt>) {
   if (locked) return { t: '🔒' };
   if (s.use) return { t: '✓', look: 'use' };
-  return s.sale ? { t: `-${parts.shell.saleGet().pct}%`, look: 'sale' } : null;
+  return s.sale ? { t: `-${parts.shell.saleGet()?.pct}%`, look: 'sale' } : null;
 }
 
 function tile(c: string, id: string, bar?: boolean) {
@@ -621,7 +621,7 @@ export function inWindow() {
     eq: e,
     h: WINH,
     pot: walFmt(app.WALLET),
-    off: s.sale ? `−${parts.shell.saleGet().pct}%` : '',
+    off: s.sale ? `−${parts.shell.saleGet()?.pct}%` : '',
     name: s.name,
     button: shBtn(c, id, s),
     about: winText(c, id, s),

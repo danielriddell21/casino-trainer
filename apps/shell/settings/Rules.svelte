@@ -7,7 +7,7 @@
   const DOUBLE = [['any', 'Any 2 cards'], ['911', '9, 10, 11 only'], ['1011', '10, 11 only']];
 </script>
 
-{#snippet line(id, name, about, of)}
+{#snippet line(id: string, name: string, about: string, of: string[][])}
   <div class={about ? 'srw stk' : 'srw'}><Label {name} {about} /><Pills {id} {of} value={v[id]} /></div>
 {/snippet}
 

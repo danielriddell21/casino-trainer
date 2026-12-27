@@ -14,7 +14,7 @@
     "build": "node tools/build.ts",
     "build:test": "node tools/build.ts --test",
     "test": "node tools/touched.ts",
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node tools/strict.ts"
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "devDependencies": {
     "@jridgewell/sourcemap-codec": "1.6.0",

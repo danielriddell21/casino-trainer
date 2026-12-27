@@ -3,18 +3,42 @@
   import { c2Look } from '@casino/state';
   import { Buttons, Label } from '@casino/ui';
 
+  /* somebody who is here. is: what they are. tag: what they are doing. k, v: what a tap on them does */
+  interface Person {
+    name: string;
+    colour: string;
+    is: string;
+    tag: string;
+    k?: string;
+    v?: string | number;
+  }
+  /* a bot to add or take away. v: which, for the tap */
+  interface Bot {
+    v: string;
+    name: string;
+    about: string;
+  }
+  interface Table {
+    code: string;
+    leave: string;
+    people: Person[] | null;
+    empty?: number;
+    bots: Bot[] | null;
+    bot: Bot | null;
+  }
+
   export { table };
 </script>
 
-{#snippet person(p)}
+{#snippet person(p: Person)}
   <span class="frwho"><i class="rbd" style={c2Look(p.colour)}></i><Label name={p.name} about={p.is} /></span><span class="val">{p.tag}</span>
 {/snippet}
 
-{#snippet row(k, v, name, about, val)}
+{#snippet row(k: string, v: string | number, name: string, about: string, val: string)}
   <button class="srw" data-k={k} data-v={v}><Label {name} {about} /><span class="val">{val}</span></button>
 {/snippet}
 
-{#snippet table({ code, leave, people, empty, bots, bot })}
+{#snippet table({ code, leave, people, empty, bots, bot }: Table)}
   <div class="hd">Your table</div>
   <div class="note" style="margin:0">At blackjack, friends tap a + seat, then Join with a code</div>
   <div class="frcode">{code}</div>
