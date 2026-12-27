@@ -88,7 +88,7 @@ test('a bet the table refuses comes off again', async () => {
   await a.spot(); await a.until(() => window.LINE);
   assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => G.phase), 'bet');
   assert.match(await say('they just said no'), /They just said no/);
-  await toWheel(a); await chip(a, 'n5'); await a.ev(() => { RB = {...RB, n7: 5}; });
+  await toWheel(a); await chip(a, 'n5'); await a.ev(() => { window.RB = {...RB, n7: 5}; });
   assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => 'n7' in RB), false, 'back to what the table has');
   await a.done();
 });

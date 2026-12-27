@@ -6,7 +6,7 @@ import {page} from './serve.mjs';
 import {phone} from './app.mjs';
 import {TIME} from '../workers/tables/room.js';
 
-globalThis.WebSocketRequestResponsePair ??= class { constructor(ask, answer) { Object.assign(this, {ask, answer}); } };
+globalThis.WebSocketRequestResponsePair ??= function (ask, answer) { Object.assign(this, {ask, answer}); };
 const {Table} = await import('../workers/tables/worker.js');
 const REAL = {...TIME};
 export const times = (t = {}) => Object.assign(TIME, REAL, {bot: 60, pay: 900, grace: 200, look: 700, spin: 500}, t);

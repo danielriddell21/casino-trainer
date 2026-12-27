@@ -121,7 +121,7 @@ test('a hand of your own is finished before you sit down, and chips put down are
   await a.host(); await a.spot(2); await a.until(() => ls('ct_fr').b >= 0); await a.p.waitForTimeout(300);
   await a.open(); await a.until(() => window.Friends.on);
   await a.until(() => G.bet === 20);
-  await b.ev(() => { draw = () => ({r: '5', s: '♠'}); G.bet = 10; render(); round(); }); await b.phase('act');
+  await b.ev(() => { window.draw = () => ({r: '5', s: '♠'}); G.bet = 10; render(); round(); }); await b.phase('act');
   await b.ev(() => window.Friends.tap('frjoin', '')); await b.p.fill('#frc', 'K7PQM'); await b.p.tap('[data-k=frgo]');
   await b.p.waitForTimeout(700);
   assert.deepEqual(await b.ev(() => [window.Friends.on, G.phase]), [false, 'act']);

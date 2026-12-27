@@ -74,10 +74,10 @@ test('no two files share a name at the top, or the tests would reach the wrong o
 
 test('GitHub runs every test file', () => {
   const runs = read('.github/workflows/tests.yml');
-  const not = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'portrait', 'finger', 'friends-table'];
+  const not = new Set(['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'portrait', 'finger', 'friends-table']);
   const files = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
   const listed = new Set(runs.match(/[\w-]+/g));
-  assert.deepEqual(files.filter(f => !not.includes(f) && !listed.has(f)), []);
+  assert.deepEqual(files.filter(f => !not.has(f) && !listed.has(f)), []);
 });
 
 test('npm test knows only tests that exist, and every one belongs to an area', () => {

@@ -8,10 +8,10 @@ test('every explanation fits its space', async () => {
   for (const size of [[375, 667], [393, 737], [430, 932], [852, 393]]) {
     const {ev, done} = await finger({ct_set: {anim: 'off'}}, size);
     assert.deepEqual(await ev(() => {
-      const bad = [], fits = v => { CSEL = v; csRender(false); const b = $('csbody'); if (b.lastChild.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 1) bad.push(SET.detail + ' ' + v); };
+      const bad = [], fits = v => { window.CSEL = v; csRender(false); const b = $('csbody'); if (b.lastChild.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 1) bad.push(SET.detail + ' ' + v); };
       for (const d of ['short', 'why', 'maths']) {
         SET.detail = d; NAV.g = 'bj'; show(); CSC.open();
-        for (const s of ['H', 'S', 'P']) { CHSEC = s; fits(null); [...document.querySelectorAll('#chart td')].map(e => e.dataset.v).forEach(fits); }
+        for (const s of ['H', 'S', 'P']) { window.CHSEC = s; fits(null); [...document.querySelectorAll('#chart td')].map(e => e.dataset.v).forEach(fits); }
         if (d === 'why' && $('csbody').offsetHeight > 72 && innerHeight > 600) bad.push('a gap under two lines');
         NAV.g = 'rl'; show(); CSC.open(); RBETS.slice(0, 10).forEach(x => fits(x[0]));
       }
