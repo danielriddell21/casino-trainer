@@ -9,7 +9,8 @@ import { parts } from './parts.ts';
 /* moments that a file loaded later can join in with: hook('drawn', f) there, fire('drawn') here. A name nothing has joined does nothing.
    season: it may have started or ended, or the setting changed     drawn: a table was redrawn     shown: another page or game
    dealing: a hand or spin of your own starts     wheelTurns     bigWin: 'blackjack', or 'number' for a number that came up     celebrated: with the win effect
-   swept: cards or chips go off the table, with their path, seconds and size     dragged, letGo, leaving, arrived: a page or card under a finger     shakeWanted: its switch went on */
+   swept: cards or chips go off the table, with their path, seconds and size     dragged, letGo, leaving, arrived: a page or card under a finger     shakeWanted: its switch went on
+   soundNew: iPhone lost the sound and there is a new one */
 const HOOKS = {};
 export function hook(name, run) {
   (HOOKS[name] ||= []).push(run);
@@ -37,7 +38,7 @@ var DSND=0;export function dealSnd(){if(parts.practice.PTW){return}var n=Date.no
 export function haptic(kind){
   if(GSND[kind])sfx(kind);
   if(SET.hap==='off')return;
-  var P={tap:8,chip:12,good:[15,60,25],bad:[40,50,40],win:[20,40,20,40,60],big:[30,40,30,40,30,40,90],lose:[60],coin:6,hold:30,bounce:18,tick:5,land:35}[kind]||10;
+  var P={tap:8,chip:12,good:[15,60,25],bad:[40,50,40],win:[20,40,20,40,60],big:[30,40,30,40,30,40,90],lose:[60],coin:6,hold:30,bounce:18,tick:5,brush:5,land:35}[kind]||10;
   try{if(navigator.vibrate&&navigator.vibrate(P))return}catch(e){}
   try{if(!HSW){var l=document.createElement('label');l.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch>';document.body.appendChild(l);HSW=l}
     var n=Array.isArray(P)?Math.ceil(P.length/2):1;HSW.click();for(var i=1;i<n;i++)setTimeout(function(){HSW.click()},i*90)}catch(e){}
@@ -58,7 +59,7 @@ export function renderCoins(){coins.redraw();app.PCOINS.forEach(function(c){c.nw
 export function takeCoin(id,el){var i=-1;app.PCOINS.forEach(function(c,j){if(c.id===id)i=j});if(i<0)return;var c=app.PCOINS.splice(i,1)[0];ls('ct_coins',app.PCOINS);
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
-export var APPV='2.4.0';
+export var APPV='2.4.1';
 export var BUILD=1;
 
 /* the £2 chip as the equipped set draws it */

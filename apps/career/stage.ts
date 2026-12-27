@@ -1,6 +1,6 @@
 /* The page career mode is played on: it covers the app and has styles of its own. One scene is open at a time, with a sheet and a popup over it */
 import { mount } from 'svelte';
-import { ac, app, fetched, haptic, Screen, SET } from '@casino/state';
+import { ac, app, fetched, haptic, hook, Screen, SET } from '@casino/state';
 import { cur } from './progress.ts';
 import CSS from './career.css?inline';
 import Stage from './Stage.svelte';
@@ -43,6 +43,7 @@ export function tune(name){
  coming=true;
  fetched('music',()=>import('./music.ts')).then(tunePlay,()=>{/* no connection: asked for again on the next screen */}).finally(()=>{coming=false})}
 function tunePlay(){const a=tuneFor&&ac();if(a)app.Music.play(tuneFor,a);else app.Music.stop()}
+hook('soundNew',()=>{if(app.Music)tunePlay()});
 function tuneOf(id){if(id==='shift'||id==='offer')return'venue6';return id==='invite'&&!cur()?'':play.map}
 
 mount(Stage,{target:ph});

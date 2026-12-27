@@ -139,6 +139,60 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('the game switch ticks once, for a tap or a drag', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
+    await a.ev(() => { window.heard = []; const real = sfx; sfx = k => { heard.push(k); real(k); }; });
+    const heard = () => a.ev(() => heard.splice(0).filter(k => k === 'tick').length);
+    await a.p.click('#g_rl'); assert.equal(await heard(), 1, 'a tap');
+    await a.p.click('#g_rl'); assert.equal(await heard(), 0, 'the game that is already open');
+    const touch = await a.ctx.newCDPSession(a.p);
+    const send = (type, x) => touch.send('Input.dispatchTouchEvent', {type, touchPoints: x ? [{x, y: 30}] : []});
+    for (const far of [47, 90]) {
+      const from = await a.ev(() => NAV.g) === 'rl' ? 170 : 50, way = from === 170 ? -1 : 1;
+      await send('touchStart', from);
+      for (let i = 1; i <= 10; i++) await send('touchMove', from + way * far * i / 10);
+      await send('touchEnd'); await a.p.waitForTimeout(700);
+      assert.equal(await a.ev(() => NAV.g), way > 0 ? 'rl' : 'bj'); assert.equal(await heard(), 1, 'a drag of ' + far);
+    }
+    await a.done();
+  });
+
+  /* a phone that takes the sound away when the app is left: what it says about it, and what it needs to start again */
+  const leaves = {
+    interrupted: 'resume',
+    'running, but stopped': 'restart',
+    gone: 'never',
+  };
+  for (const [says, needs] of Object.entries(leaves)) {
+    test('sound comes back after leaving the app: ' + says, async () => {
+      const a = await app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => {
+        const Real = window.AudioContext;
+        window.made = [];
+        window.AudioContext = class extends Real {
+          constructor() { super(); made.push(this); }
+          get state() { return this.lost ? this.lost.says : super.state; }
+          get currentTime() { return this.lost ? 1 : super.currentTime; }
+          resume() {
+            if (this.lost?.needs === 'never') return new Promise(() => {});
+            if (this.lost && (this.lost.needs === 'resume' || this.lost.stopped)) this.lost = null;
+            return super.resume();
+          }
+          suspend() { if (this.lost) this.lost.stopped = true; return super.suspend(); }
+        };
+      }});
+      await a.p.click('#g_rl');
+      await a.ev(() => { window.renewed = 0; hook('soundNew', () => { renewed++; }); });
+      assert.equal(await a.ev(() => made.length), 1);
+      await a.ev(([says, needs]) => { made[0].lost = {says: says === 'interrupted' ? says : 'running', needs}; document.dispatchEvent(new Event('visibilitychange')); }, [says, needs]);
+      await a.p.waitForTimeout(1800);
+      await a.p.click('#g_bj');
+      assert.deepEqual(await a.ev(() => [made.length, renewed]), needs === 'never' ? [2, 1] : [1, 0]);
+      assert.equal(await a.ev(() => !!made.at(-1).lost), false, 'the sound in use works');
+      await a.until(() => made.at(-1).state === 'running');
+      await a.done();
+    });
+  }
+
   test('every celebration plays and clears itself up', async () => {
     const a = await app.open();
     const n = await a.ev(async () => {

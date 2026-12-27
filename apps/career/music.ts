@@ -665,7 +665,7 @@ function keep(name, buffer) {
 
 /* the first time round, each piece plays as it is drawn; the finished loop takes over when it comes round again */
 async function begin(ctx, tune) {
-  if (ctx.state !== 'running') await ctx.resume(); // no work for a phone that isn't letting us play yet
+  if (ctx.state !== 'running') await ctx.resume().catch(() => { /* a lost sound: a new one follows */ }); // no work for a phone that isn't letting us play yet
   if (now !== tune) return;
   const ready = loops.get(tune.name);
   if (ready) {
@@ -709,7 +709,7 @@ let sound = null;
 function play(name, ctx) {
   wanted = name;
   sound = ctx;
-  if (now?.name === name || document.hidden) return;
+  if ((now?.name === name && now.ctx === ctx) || document.hidden) return;
   hush(0.8);
   void start(ctx);
 }

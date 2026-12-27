@@ -44,8 +44,14 @@ function histTab(on){if(!on){$('hist').hidden=true;return}parts.history.histOpen
 function histFit(){var h=$('hist'),z=+getComputedStyle(h).zoom||1,n=document.querySelector('.nav').getBoundingClientRect();
   h.style.top=(document.querySelector('.top').getBoundingClientRect().bottom)/z+'px';h.style.bottom=(parts.roulette.LZ.matches?0:innerHeight-n.top)/z+'px';parts.history.hTurn()}
 export function gameGo(g){parts.shop.shShut();if(!(frOn()&&app.Friends.game(g))){NAV.g=g}show()}
-/* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it */
-export function segDraw(p,drag?){var s=document.querySelector('.seg');s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5)}
+/* what a tap on a button feels like, and the game switch ticks as it does under a finger */
+function tapKind(button: HTMLElement) {
+  const { k, v } = button.dataset;
+  if (k === 'game' && v !== NAV.g) return 'tick';
+  return /^(spot|behind|bchip|rb|rch)$/.test(k) ? 'chip' : 'tap';
+}
+/* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it. Says if it has reached the other game */
+export function segDraw(p,drag?){var s=document.querySelector('.seg'),was=$('g_rl').getAttribute('aria-pressed')==='true';s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5);return was!==p>.5}
 /* swipe the page: the page follows the finger and the chip rolls with it */
 export function pageSwipe(el){var t0=0;addSwipe(el,{axis:'x',slop:22,ok:function(e){t0=e.timeStamp;return pgFree(e)&&e.clientX>22&&e.clientX<innerWidth-22},
   move:function(d){var i=pgIdx(),j=i+(d<0?1:-1),can=j>=0&&j<3;follow(pgEl(),d,can);cancelAnimationFrame(CRAF);chipDraw(i-Math.max(-1,Math.min(1,d/Math.min(innerWidth,600)))*(can?1:.12))},
@@ -154,7 +160,7 @@ PSC=hangCard($('wal'),$('psheet'),function(){app.PCS='';app.PCP=null;app.BCT=0;p
 document.addEventListener('click',function(e){
   if(HSW&&HSW.contains(e.target)){return}
   if(e.target.classList&&e.target.classList.contains('hpi'))return;
-  var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(/^(spot|behind|bchip|rb|rch)$/.test(b.dataset.k)?'chip':'tap');
+  var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(tapKind(b));
   if(!b){
     if(e.target.closest('#coach')){if(parts.blackjack.G.phase==='pause')give('c');else if(parts.blackjack.G.coach&&!parts.blackjack.G.coach.btns){parts.blackjack.G.coach=null;parts.blackjack.renderCoach()}return}
     if(e.target.closest('#tnote,#bdrop')){if(parts.blackjack.G.coach&&!parts.blackjack.G.coach.btns){parts.blackjack.G.coach=null;parts.blackjack.renderCoach()}return}

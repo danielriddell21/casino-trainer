@@ -1,8 +1,8 @@
 /* Sound effects, all made on the phone: the audio itself, when it may play, and every sound by name (sfx). */
-import { SET } from './core.ts';
+import { SET, fire } from './core.ts';
 
 var AC=null,CANVIB=typeof navigator.vibrate==='function';
-export function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C){return null}try{if(navigator.audioSession){navigator.audioSession.type='playback'}}catch(e){/* older iPhone: obeys the ringer switch */}AC=new C()}if(AC.state==='suspended'){AC.resume()}return AC}
+export function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C){return null}try{if(navigator.audioSession){navigator.audioSession.type='playback'}}catch(e){/* older iPhone: obeys the ringer switch */}AC=new C()}if(AC.state!=='running'){AC.resume().catch(function(){/* closed, or not allowed before a tap */})}return AC}
 function sndOn(kind){var m=SET.snd||'on';if(m==='off')return false;if(m==='on')return true;if(CANVIB&&SET.hap!=='off')return false;return!(kind==='tap')}
 function tone(f,t,d,g,type?,f2?){var a=AC,o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 var NB=null;function noiseBuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*1,AC.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
@@ -32,7 +32,56 @@ var ROLL=null;
 export function rollStart(d){if(!sndOn('roll'))return;var a=ac();if(!a)return;try{var t=a.currentTime,s=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain();s.buffer=noiseBuf();s.loop=true;fl.type='bandpass';fl.Q.value=2.5;fl.frequency.setValueAtTime(1700,t);fl.frequency.exponentialRampToValueAtTime(500,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.09,t+.15);v.gain.setValueAtTime(.09,t+d*.4);v.gain.exponentialRampToValueAtTime(.02,t+d);s.connect(fl).connect(v).connect(a.destination);s.start(t);ROLL={s:s,v:v}}catch(e){}}
 export function rollStop(){if(!ROLL||!AC)return;try{var t=AC.currentTime;ROLL.v.gain.cancelScheduledValues(t);ROLL.v.gain.setValueAtTime(ROLL.v.gain.value,t);ROLL.v.gain.exponentialRampToValueAtTime(.0001,t+.12);ROLL.s.stop(t+.15)}catch(e){}ROLL=null}
 
+/* iPhone takes the sound away when the app is left, and may hand it back 'interrupted', or 'running' with its clock stopped, and then nothing is heard.
+   So coming back is checked by the clock: ask it to go on, then stop and start it, and if it still stands, make a new one at the next tap */
+let checking = false;
+let dead = false;
+const CHECK = 300;
+const moment = (ms: number) => new Promise<void>(done => { setTimeout(done, ms); });
+
+async function clockMoves(audio: AudioContext) {
+  const from = audio.currentTime;
+  await moment(CHECK);
+  return audio.currentTime > from;
+}
+
+/* a lost sound may never answer, so nothing here waits for it longer than a moment */
+async function ask(answer: Promise<void>) {
+  await Promise.race([answer.catch(() => { /* the clock tells */ }), moment(CHECK)]);
+}
+
+async function wake() {
+  if (!AC || checking || document.hidden) return;
+  checking = true;
+  const audio: AudioContext = AC;
+  if (audio.state !== 'running') await ask(audio.resume());
+  let alive = await clockMoves(audio);
+  if (!alive) {
+    await ask(audio.suspend());
+    await ask(audio.resume());
+    alive = await clockMoves(audio);
+  }
+  checking = false;
+  dead = !alive && !document.hidden;
+}
+
+/* fire('soundNew'): whoever keeps something playing starts it again on the new one */
+function renew() {
+  if (!dead) return;
+  dead = false;
+  const old: AudioContext = AC;
+  AC = null;
+  ROLL = null;
+  ac();
+  fire('soundNew');
+  old.close().catch(() => { /* already gone */ });
+}
+
 /* what this area listens for, once the page is there */
 export function init() {
+document.addEventListener('visibilitychange', () => { void wake(); });
+window.addEventListener('pageshow', () => { void wake(); });
+/* a finger's touch only counts as leave to play once it lifts */
+document.addEventListener('pointerup', renew, {capture: true});
 document.addEventListener('pointerdown',function(){if((SET.snd||'on')!=='off')ac()},{capture:true});
 }
