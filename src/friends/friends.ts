@@ -164,10 +164,9 @@ async function spin(v,m,fresh,old){
   const ret=retFor(m.bets,v.n,true),end=v.phase==='spin'?m.pot+ret:m.pot;
   app.RHIST=v.spins.slice(v.phase==='pay'?1:0);app.WALLET+=end-S.b-ret;S.b=S.p=end;S.f=v.round;rlLand(v.n,tot,ws,stk);app.WALLET=Math.max(0,app.WALLET);saveW();keep();setTimeout(badgeCheck,1200);
 }
-// renderR calls this each time the layout is drawn: the main button, and any change to your chips goes out
-function board(b,broke){
-  const no=!up?'Reconnecting…':{bet:'Waiting…',spin:'Spinning…',pay:'Next spin soon'}[V.phase];
-  if(shut()||app.RSPIN){b.textContent=no;b.disabled=true;b.classList.remove('pri');b.dataset.k='rspin';return}
+// renderR calls this each time the layout is drawn: any change to your chips goes out, and while they can't change it gives the main button instead
+function board(broke){
+  if(shut()||app.RSPIN){return{t:!up?'Reconnecting…':{bet:'Waiting…',spin:'Spinning…',pay:'Next spin soon'}[V.phase],k:'rspin',off:true}}
   const j=JSON.stringify(app.RB);
   if(!broke&&j!==sent&&!document.hidden&&send({k:'bet',b:app.RB})){sent=j}
 }

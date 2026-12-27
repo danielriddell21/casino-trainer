@@ -4,6 +4,11 @@
   import Shop from './shop/Shop.svelte';
   import Hands from './practice/Hands.svelte';
   import Quiz from './practice/Quiz.svelte';
+  import Tips from './blackjack/Tips.svelte';
+  import BetPlan from './roulette/BetPlan.svelte';
+  import Ring from './roulette/Ring.svelte';
+  import Roulette from './roulette/Roulette.svelte';
+  import Wheel from './roulette/Wheel.svelte';
   import PopupHost from './shell/PopupHost.svelte';
 </script>
 
@@ -30,18 +35,9 @@
 </div>
 </section>
 <Hands />
-<section id="s_rp" class="panel" hidden>
-<div class="sbar" id="rst"></div>
-<div class="two">
-  <div>
-    <div class="laywrap"><div class="rhead"><div class="rstrip"><b id="rres" class="rball">?</b><div class="hist" id="rhist"></div><div class="rtog"><button data-k="rview" data-v="grid" id="rv_grid" aria-label="Table layout">▦</button><button data-k="rview" data-v="track" id="rv_track" aria-label="Racetrack">◯</button></div></div><div class="coach rline tdrop" id="rmsg" data-k="rclose" hidden></div></div><div class="lay" id="lay"></div><div class="track" id="track" hidden><svg id="tsvg" viewBox="0 0 360 176"></svg><p class="note" style="margin:4px 2px 0">Tap a number for a <b>neighbours</b> bet (it plus 2 either side = 5 chips). Tap a section for a call bet. Your chip size is used per chip.</p></div></div>
-    <div class="rbar"><span class="t">On table <b id="rtot">£0</b><br>£2 a number · £10 outside</span><div class="rchips"><button class="rch c2" data-k="rchip" data-v="2">£2</button><button class="rch c5" data-k="rchip" data-v="5">£5</button><button class="rch c10" data-k="rchip" data-v="10">£10</button><button class="rch c25" data-k="rchip" data-v="25">£25</button><button class="rch c100" data-k="rchip" data-v="100">£100</button></div></div>
-    <div class="row3" style="grid-template-columns:1fr 1fr 1.6fr"><button class="btn" data-k="rundo">Undo</button><button class="btn" data-k="rclr">Clear</button><button class="btn pri" id="rspin" data-k="rspin" style="font-size:16px">Spin</button></div>
-  </div>
-</div>
-</section>
+<Roulette />
 <div class="sheet" id="seatpop" hidden><div class="sh spc" style="padding-bottom:20px"></div></div>
-<div class="wov" id="wov" hidden><div class="wb" id="wheelbox"><div class="ptr"></div><div class="wclip"><svg id="wheel" viewBox="-150 -150 300 300"></svg></div><svg id="bsvg" viewBox="-150 -150 300 300" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"><defs><radialGradient id="bgr" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ececec"/><stop offset="1" stop-color="#8f8f8f"/></radialGradient></defs><circle id="ball" cx="0" cy="-141" r="6.5" fill="url(#bgr)" stroke="rgba(0,0,0,.4)" stroke-width=".7"/></svg><div class="hub"><b id="rhub"></b></div></div><div class="note" id="wskip" style="text-align:center;color:#fff">Tap to skip</div></div>
+<Wheel />
 <Quiz />
 </div>
 <nav class="nav" role="tablist"><div><button id="v_play" role="tab" data-k="view" data-v="play"><i></i>Play</button><button id="v_prac" role="tab" data-k="view" data-v="prac"><i></i>Practice</button><button id="v_hist" role="tab" data-k="view" data-v="hist"><i></i>History</button><span id="cbar" aria-hidden="true"><span id="cchip"></span><b>Play</b><b>Practice</b><b>History</b></span></div></nav>
@@ -53,7 +49,7 @@
 <div id="cskey"><div><span><i class="aH">H</i>Hit</span><span><i class="aS">S</i>Stand</span><span><i class="aP">Sp</i>Split</span><span><i class="aD">D</i>Double</span></div><div><span><i class="aDs">Ds</i>Double or stand</span><span><i class="kw">2</i>Weak spot</span><span><i class="km"></i>Mastered</span></div></div>
 <div id="cspay" class="cspg" hidden><div class="pls" id="rcsec"><button data-k="rcsec" data-v="pay">Payouts</button><button data-k="rcsec" data-v="plan">Bet plan</button></div>
   <table id="rpay"><tbody><tr><th>Bet</th><th>Pays</th><th>Numbers of 37</th></tr></tbody></table>
-  <div class="csr lk" id="rplan" hidden></div>
+  <div class="csr lk" id="rplan" hidden><BetPlan /></div>
 </div>
 <div id="csmode"></div><div class="cpull"></div></div>
 <div id="psheet" class="hcard" role="dialog" aria-label="Player card"><div id="cbhead"><b>Settings</b><button data-k="setback">Flip back</button></div><div id="cbtabs"></div><div id="pfront"></div><div id="profbody"></div><div id="cbsig"><i id="cbname"></i><span id="cbver"></span></div><div class="cpull"></div></div></div>
@@ -107,3 +103,5 @@
     <div><label for="s_mus">Music</label><select id="s_mus"><option value="off">Off</option><option value="on">On</option></select></div><div><label for="s_xmas">Seasonal effects</label><select id="s_xmas"><option value="off">Off</option><option value="on">On</option></select></div><div><label for="s_xshk">Shake gestures</label><select id="s_xshk"><option value="off">Off</option><option value="on">On</option></select></div><div><label for="s_xcol">Practice coins</label><select id="s_xcol"><option value="off">Off</option><option value="on">On</option></select></div>
   </div>
 </div></div>
+<Tips />
+<Ring />

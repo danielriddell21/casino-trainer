@@ -33,8 +33,7 @@ export var SHOPI: any={
 
 export var SHOP={own:{},eq:{felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',art:'plain',look:'classic',fm:'a'}};
 
-export function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k){b.dataset['s'+k]=SHOP.eq[k]});b.classList.toggle('artx',SHOP.eq.art!=='plain');b.classList.toggle('lkx',SHOP.eq.look!=='classic');clubName();if(app.Friends){app.Friends.look()}
-  $('bgr').innerHTML=blStop(SHOP.eq.ball).map(function(x){return'<stop offset="'+x[1]+'%" stop-color="'+x[0]+'"/>'}).join('');$('ball').setAttribute('stroke',(BLS[SHOP.eq.ball]||BLS.ivory)[3]);if(typeof buildWheel==='function'&&$('wheel')){buildWheel()}}
+export function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k){b.dataset['s'+k]=SHOP.eq[k]});b.classList.toggle('artx',SHOP.eq.art!=='plain');b.classList.toggle('lkx',SHOP.eq.look!=='classic');clubName();if(app.Friends){app.Friends.look()}buildWheel()}
 /* free for everyone: no price and no rule */
 function shFree(c,id){return c!=='fm'&&!shIt(c,id)[2]&&!SHOPU[c+'.'+id]}
 export function owned(c,id){return shFree(c,id)||SHOP.own[c+'.'+id]||((SHOPU[c+'.'+id]||[])[0]==='season'&&uOpen(c,id))||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
@@ -63,7 +62,7 @@ export function showCard(r,s){return faces([{r:r,s:s,shown:true}])[0]}
 export var WHL={wood:['#3b2414','#5a3a1e','#0f4129','#d9b75f'],noir:['#000','#141414','#0a0a0a','#d4af37'],neon:['#03161d','#0b2633','#05121a','#2affd5'],mahogany:['#2a0e08','#6b1f12','#0f3a26','#e0bf63'],sapphire:['#081530','#1a3a7c','#0d2250','#d5dde8'],rose:['#2a1217','#6e3b40','#3f1c23','#f2bba9'],deco:['#0b0b0b','#23201a','#14120e','#e6cb7d'],marble:['#1a1a1e','#3c3b41','#ece7dc','#a87f33'],stars:['#090620','#251a52','#110b30','#c3b4ff']};
 export var BLS={ivory:['#fff','#ececec','#8f8f8f','#0006'],gold:['#fff6cf','#e7c45a','#8a6a14','#fff3c4'],crystal:['#ffffff','#cdeeff','#6fa9c9','#0006'],ruby:['#ffd0d6','#d21f3c','#6b0a18','#fff'],rose:['#fff0ea','#eda893','#a45f50','#fff'],pearl:['#fff','#f6d3e4','#b48fb0','#fff'],jade:['#d9fff0','#3fc79a','#11694c','#fff'],eight:['#fff','#17171a','#000','#fff'],glow:['#fdffe6','#d2ff3a','#8fce00','#f4ffc0']};
 
-function blStop(b){var c=BLS[b]||BLS.ivory;return b==='eight'?[[c[0],0],[c[0],30],[c[1],34],[c[2],100]]:[[c[0],0],[c[1],55],[c[2],100]]}
+export function blStop(b){var c=BLS[b]||BLS.ivory;return b==='eight'?[[c[0],0],[c[0],30],[c[1],34],[c[2],100]]:[[c[0],0],[c[1],55],[c[2],100]]}
 export function blCss(b){return'background:radial-gradient(circle at 35% 35%,'+blStop(b).map(function(x){return x[0]+' '+x[1]*.7+'%'}).join()+') border-box;border:2px solid '+(BLS[b]||BLS.ivory)[3]}
 /* what is drawn on the cone, on a radius of 93 */
 export function whDeco(w){var o='',i,P=function(r,d){var a=d*Math.PI/180;return(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)};

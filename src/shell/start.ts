@@ -10,7 +10,7 @@ import { EVP, coinExpire, milestone, streakLost } from './events.ts';
 import { SHOP, shSeed, shopApply } from '../shop/shop.ts';
 import { initSwipes } from '../shared/swipes.ts';
 import { c2Mine, frLoad, rulesChanged, syncUI } from './settings.ts';
-import { buildLay, buildTrack, buildWheel, rCoach, renderR, setRView } from '../roulette/roulette.ts';
+import { buildLay, buildWheel, rCoach, renderR, setRView } from '../roulette/roulette.ts';
 import { seasonApply } from '../shared/seasons.ts';
 /* career mode: its file loads only once the player has earned the invitation */
 function careerLoad(cb?){if(app.Career){if(cb)cb();return}import('../career/career.ts').then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
@@ -66,7 +66,6 @@ if(!HELD){G.bet=0;previewSeats();if(app.WALLET<10){G.phase='broke'}}
 rulesChanged();
 buildWheel();
 buildLay();
-buildTrack();
 setRView('grid');
 rCoach();
 shSeed();

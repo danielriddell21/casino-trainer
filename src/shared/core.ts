@@ -85,8 +85,6 @@ export function popTitle(t){return t.replace(FMLEAD,'')}
 export function popMood(t){return fmMood(t)}
 export function fmToast(t,md?){t=t.replace(/<svg class="fm"[\s\S]*?<\/svg>\s*/,'');return fm(md||fmMood(t),36)+t.replace(FMLEAD,'')}
 export function tipMood(l,h){if(/class="b"|⚠|✗|var\(--red\)/.test(h)){return'sad'}return/^(Result|Spin|Blackjack)/.test(l)&&h.includes('class="g"')?'wow':'happy'}
-export function fmTip(l,h){var md=tipMood(l,h),x=app.TIPX?app.TIPX(l,md):'';return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+(x?'<div class="bsay">“'+x+'”</div>':'')+'</div></div>'}
-export function fmPan(l,h,md){return'<div class="fmsay">'+fm(md||'happy',48)+'<div class="fmb"><b class="thd">'+l+'</b>'+h+'</div></div>'}
 export function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 export var XQ=[];
 export function xq(f){if($('xmod').hidden&&!WEL)f();else XQ.push(f)}

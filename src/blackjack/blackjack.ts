@@ -1,6 +1,8 @@
 /* The blackjack table: shoe, seats, bets, the hand, the coach and the strategy card. */
 import { BOTN, Engine, RK, SEATS, SU, bestAct, botPlay, dealerDist, dealerStops, info, isPair, legalMoves, natural, outcome, ppResult, probs, rv, shoeOf, sideRes, t3Result } from '../../rules.js';
-import { $, NAME, SET, VERB, chipFly, dealSnd, fire, fmPan, fmTip, gbp, haptic, input, ls, pieces, rnd, saveSet, saveW, sgn, spd, upName, wait, winSnd } from '../shared/core.ts';
+import { $, NAME, SET, VERB, chipFly, dealSnd, fire, gbp, haptic, input, ls, pieces, rnd, saveSet, saveW, sgn, spd, upName, wait, winSnd, tipMood } from '../shared/core.ts';
+import { chipCls } from '../shared/chips.ts';
+import { Screen } from '../shared/screen.svelte.ts';
 import { app } from '../shared/state.svelte.ts';
 import { hCards, hDeck, histBj } from '../history/history.ts';
 import { rbSync, renderR, rlBook, showSideBoxes } from '../roulette/roulette.ts';
@@ -160,35 +162,41 @@ export function renderPlay(){
   $('skiph').hidden=true;
 }
 export function renderCoach(){var c=G.coach,d=$('bdrop'),top=c&&!c.btns;$('rtoast').hidden=true;$('tnote').hidden=true;$('coach').className='';
-  var vis=top&&NAV.g==='bj'&&NAV.v==='play';d.hidden= !vis;var nh=top?fmTip(c.hd||coachHd(),c.html):'';if(d._h!==nh){d._h=nh;d.innerHTML=nh;if(top){dropPlace(d,$('tbl'));dropArm('bdrop',bdropHide)}}
-  var tp=$('tpan');if(tp&&c&&!top&&NAV.g==='bj'&&NAV.v==='play'){var ph=c.hd+c.html+c.btns;if(tp._h!==ph||tp.hidden){panShow($('tbl'),c.hd||'Coach',c.html,c.btns,'wow');tp._h=ph;tp.classList.add('bjp')}}else if(tp&&tp.classList.contains('bjp')){tp.hidden=true;tp.classList.remove('bjp');tp._h=''}
+  var vis=top&&NAV.g==='bj'&&NAV.v==='play';d.hidden= !vis;var nh=top?c.hd+'|'+c.html:'';if(d._h!==nh){d._h=nh;TIPB=top?tipOf(c.hd||coachHd(),c.html):null;tipbox.redraw();if(top){dropPlace(d,$('tbl'));dropArm('bdrop',bdropHide)}}
+  var tp=$('tpan');if(tp&&c&&!top&&NAV.g==='bj'&&NAV.v==='play'){var ph=JSON.stringify([c.hd,c.html,c.btns]);if(tp._h!==ph||tp.hidden){panShow($('tbl'),c.hd||'Coach',c.html,c.btns,'wow');tp._h=ph;tp.classList.add('bjp')}}else if(tp&&tp.classList.contains('bjp')){tp.hidden=true;tp.classList.remove('bjp');tp._h=''}
   $('coach').innerHTML=''}
 var DROPT={};function dropArm(id,fn){clearTimeout(DROPT[id]);var t=SET.tiph||'10';if(t!=='off')DROPT[id]=setTimeout(fn,t*1000)}
 function bdropHide(){if(G.coach&&(G.phase==='bet'||!G.coach.btns)){G.coach=null;renderCoach()}}
+/* the tip that drops down over each table: who speaks, how he looks, and what he says with its bold words */
+export const tipbox=new Screen();
+var TIPR: any=null,TIPB: any=null;
+export function tipNow(g){return g==='bj'?TIPB:TIPR}
+function tipOf(who,text){var mood=tipMood(who,text);return{who:who,text:text,mood:mood,also:app.TIPX?app.TIPX(who,mood):''}}
 export function rmsgHide(){var m=document.getElementById('rmsg');if(m)m.hidden=true}
 function dropPlace(el,host){el._host=host;var r=host&&host.getBoundingClientRect();if(!r||!r.width){return}el.style.setProperty('--dt',Math.round(r.top+8)+'px');el.style.setProperty('--dl',Math.round(r.left+8)+'px');el.style.setProperty('--dr',Math.round(innerWidth-r.right+8)+'px')}
-export function rShow(h,pre,lbl?){var m=document.getElementById('rmsg'),l=pre?'Table':'Coach';if(pre&&pre.includes(' this spin.')){l='Spin'}if(lbl){l=lbl}dropPlace(m,document.querySelector('#s_rp .laywrap'));m.hidden=false;m.innerHTML=fmTip(l,h);dropArm('rmsg',rmsgHide)}
-function dropSetup(){var m=document.getElementById('rmsg'),b=document.createElement('div');if(m){document.body.appendChild(m)}b.id='bdrop';b.className='coach tdrop';b.hidden=true;document.body.appendChild(b);var p=document.createElement('div');p.id='tpan';p.className='coach';p.hidden=true;document.body.appendChild(p)}
+export function rShow(h,pre,lbl?){var m=document.getElementById('rmsg'),l=pre?'Table':'Coach';if(pre&&pre.includes(' this spin.')){l='Spin'}if(lbl){l=lbl}dropPlace(m,document.querySelector('#s_rp .laywrap'));TIPR=tipOf(l,h);tipbox.redraw();m.hidden=false;dropArm('rmsg',rmsgHide)}
 var FAV=ls('ct_fav')||0;
 function tipAmt(){return Math.round((app.WALLET-Math.floor(app.WALLET))*100)/100}
 export function favNext(){tipClose();var on=FAV>0;if(on){FAV--;ls('ct_fav',FAV)}document.body.classList.toggle('fav',on)}
+/* the panel at the foot of a table: a question, and its buttons */
+export const panel=new Screen();
+var PANEL: any=null;
+export function panelNow(){return PANEL}
 export function panShow(host,hd,txt,btns,md?){var p=$('tpan');if(!p||!host){return}var r=host.getBoundingClientRect();p._host=host;p.classList.remove('bjp');p._h='';p.style.setProperty('--pm',Math.round(r.height-16)+'px');
-  p.innerHTML=fmPan(hd,txt,md)+'<div class="row2">'+btns+'</div>';
-  panPlace(p,r)}
+  PANEL={who:hd,text:txt,mood:md||'happy',buttons:btns};panel.redraw();panPlace(p,r)}
 function panPlace(p,r){p.style.setProperty('--pm',Math.round(r.height-16)+'px');p.style.setProperty('--pl',Math.round(r.left+8)+'px');p.style.setProperty('--pr',Math.round(innerWidth-r.right+8)+'px');p.style.setProperty('--pb',Math.round(innerHeight-r.bottom+8)+'px');p.hidden=false}
 function fitTxt(el){if(!el){return;}el.style.fontSize='';el.style.letterSpacing='';var f=Number.parseFloat(getComputedStyle(el).fontSize),n=0;while(n<8&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)){f-=.5;n++;el.style.fontSize=f+'px'}}
 export function fitBars(){fitTxt(document.querySelector('#s_bp .bchips .note'));fitTxt(document.querySelector('#s_rp .rbar .t'))}
 export function fitMine(){var m=$('mine');if(!m){return;}var hs=Array.prototype.slice.call(m.children),g=10*(hs.length-1),f=1;hs.forEach(function(e){e.style.zoom=''});var mr=m.getBoundingClientRect(),sc=m.offsetWidth?mr.width/m.offsetWidth:1,cw=m.clientWidth*sc;g*=sc;for(var n=0;n<3;n++){var w=0;hs.forEach(function(e){w+=e.getBoundingClientRect().width});if(w+g<=cw+1){break;}f=Math.max(.45,f*(cw-g)/w);hs.forEach(function(e){e.style.zoom=f})}}
 export function tipAsk(net,host){if(net>0){tipPan(host)}}
 export function tipPan(host){var f=tipAmt();if(f<=0){return}var a=f<1?Math.round(f*100)+'p':gbp(f);
-  panShow(host,'Dealer','Tip the dealer '+a+'?','<button class="btn" data-k="tipno">Keep it</button><button class="btn pri" data-k="tip">Tip '+a+'</button>')}
+  panShow(host,'Dealer','Tip the dealer '+a+'?',[{k:'tipno',t:'Keep it'},{k:'tip',t:'Tip '+a,pri:true}])}
 
 export function rPlan(){return gbp(Math.max(2,Math.round(app.WALLET*.05)))}
 export function tipClose(){var p=$('tpan');if(p)p.hidden=true}
-function tipBar(g){return g==='bj'?document.querySelector('#ctl .chips'):document.querySelector('#s_rp .rchips')}
-function tipIcons(f){return pieces(f).map(function(v){var p=Math.round(v*100);return'<i class="m'+p+'">'+p+'p</i>'}).join('')}
-function tipOne(g,ok,f){var bar=tipBar(g);if(!bar){return}var k=Math.round(f*100),on=k>0&&ok,b=bar.querySelector('.tipk');bar.classList.toggle('tipon',on);if(!on){if(b){b.remove()}return}if(b&&b.dataset.a===String(k)){return}if(!b){b=document.createElement('button');b.className='tipk';b.dataset.k='tipk';b.dataset.v=g;bar.insertBefore(b,bar.firstChild)}b.dataset.a=k;b.title='Tip the dealer '+k+'p';b.innerHTML=tipIcons(f)}
-export function tipCoins(){var f=tipAmt();tipOne('bj',G.phase==='bet',f);tipOne('rl',!app.RSPIN,f)}
+export const tips=new Screen();
+export function tipsNow(g){var f=tipAmt();return f>0&&(g==='bj'?G.phase==='bet':!app.RSPIN)?{pence:Math.round(f*100),coins:pieces(f).map(function(v){return Math.round(v*100)})}:null}
+export function tipCoins(){tips.redraw()}
 function coachHd(){return G.phase==='bet'?'Table':'Coach'}
 function bjSweep(){var m=SET.ride||'ride',k=G.wk||{m:0};if(m==='auto'){return}var all=m==='clear';if(all||k.m<0){G.bet=0}
   ['pp','top','t3'].forEach(function(x){if(all||!k[x]){app.SIDE[x]=0}});
@@ -198,7 +206,7 @@ function resTag(h){if(!h.res){return''}return'<span class="res '+netCls(h.net)+'
 function bresTxt(bw,ba){if(bw>0){return'<b class="g">+£'+(ba*bw)+'</b>'}return bw<0?'<b class="b">-£'+ba+'</b>':'push'}
 export function bjKeep(){bhPrune();G.bet=Math.min(G.bet,Math.floor(app.WALLET/5)*5);if(G.bet<10){G.bet=0;}if(G.bet+extras()>app.WALLET){app.SIDE={pp:0,top:0,t3:0};app.BEHIND={};app.BEHSIDE={}}app.BSTK=[];G.phase='bet';previewSeats();G.coach=null}
 export function bjBig(){if(SET.level!=='coach'||!canDeal()){return false;}var tot=G.bet+extras();if(tot<=Math.max(app.WALLET*.1,10)){return false;}var adv=Math.max(10,Math.round(app.WALLET*.05/5)*5);
-  G.coach={hd:'Coach',html:gbp(tot)+' is over 10% of your pot on one hand. About 5% a hand ('+gbp(adv)+' here) keeps you in the game longer.',btns:'<button class="btn" data-k="bbigok">Keep bet</button><button class="btn pri" data-k="blow">Lower it</button>'};render();return true}
+  G.coach={hd:'Coach',html:gbp(tot)+' is over 10% of your pot on one hand. About 5% a hand ('+gbp(adv)+' here) keeps you in the game longer.',btns:[{k:'bbigok',t:'Keep bet'},{k:'blow',t:'Lower it',pri:true}]};render();return true}
 export function bjDeal(){G.stk=app.BSTK.slice();app.BSTK=[];var tbr=$('tbl').getBoundingClientRect();G.sp={};['pp','top','t3'].forEach(function(kk){var se=document.querySelector('#mine [data-v="'+kk+'"] .stk');if(se&&app.SIDE[kk]){var rr=se.getBoundingClientRect();G.sp[kk]=[rr.left+rr.width/2-tbr.left,rr.top+rr.height/2-tbr.top]}});void round()}
 /* no chips down at a table with other players: Deal becomes Sit out. They play the hand without you, and nothing is paid, counted or saved */
 export function bjSkip(){return tbT()===0&&app.WALLET>=10&&botN()>0}
@@ -264,7 +272,7 @@ export function offSweep(L,root,sel){if(!L){return}var left=[].map.call(root.que
 export function render(){var n=G.dealer.length,t=$('tbl'),d=G.phase==='done'||G.phase==='broke',C=HADC&&!n?offTake(t,'.card'):null,B=n&&d&&!WASD?offTake(t,'#mine .stk,.sbst>.stk'):null;HADC=n;WASD=d;renderPlay();fitMine();renderCoach();renderCtl();offCards(C,t);offLost(B,t);fire('drawn')}
 async function pause(html,hd){
   var ph=G.phase;G.phase='pause';
-  G.coach={hd:hd||'Coach',html:html,btns:'<button class="btn" data-k="less">'+(SET.explain==='all'?'Mistakes only':'Stop pausing')+'</button><button class="btn pri" data-k="in" data-v="c">Continue</button>'};
+  G.coach={hd:hd||'Coach',html:html,btns:[{k:'less',t:SET.explain==='all'?'Mistakes only':'Stop pausing'},{k:'in',v:'c',t:'Continue',pri:true}]};
   render();await input();G.coach=null;G.phase=ph;render();
 }
 async function round(){
@@ -352,7 +360,7 @@ export async function userDecide(h,o,bst,up){
   G.log.push({cards:tl(h.cards),up:up,a:a,bst:bst,loss:loss*h.bet,ok:a===bst||close});
   if(a!==bst&&!close&&SET.level==='coach'){
     G.phase='confirm';
-    var cb=chartBest(h.cards,up),na=cb&&cb!==bst&&o[cb]===undefined;G.coach={hd:'Coach',html:mkHead(cb,bst,na)+NAME[a]+' costs you about '+gbp(loss*h.bet)+' here on average. '+why(h.cards,up,bst,o)+evMaybe(o,bst,h.bet,a),btns:'<button class="btn" data-k="in" data-v="'+a+'">Keep '+NAME[a].toLowerCase()+'</button><button class="btn pri" data-k="in" data-v="'+bst+'">Use '+NAME[bst].toLowerCase()+'</button>'};
+    var cb=chartBest(h.cards,up),na=cb&&cb!==bst&&o[cb]===undefined;G.coach={hd:'Coach',html:mkHead(cb,bst,na)+NAME[a]+' costs you about '+gbp(loss*h.bet)+' here on average. '+why(h.cards,up,bst,o)+evMaybe(o,bst,h.bet,a),btns:[{k:'in',v:a,t:'Keep '+NAME[a].toLowerCase()},{k:'in',v:bst,t:'Use '+NAME[bst].toLowerCase(),pri:true}]};
     render();a=await input();G.coach=null;
   }else if(!G.coach||!G.coach.pk)G.coach=null;
   G.phase='busy';render();return a;
@@ -478,7 +486,6 @@ export function greedyChips(a){var out=[],d=[100,25,10,5,2];d.forEach(function(x
 export function fitChips(list,amt){var t=0;list.forEach(function(x){t+=x});if(!list.length||!amt)return amt?greedyChips(amt):[];if(t===amt)return list;if(t*2===amt)return list.concat(list);return greedyChips(amt)}
 export function chipsOf(k,v,amt){var src=G.phase==='bet'?app.BSTK:(G.stk||[]);return fitChips(src.filter(function(u){return u[0]===k&&u[1]===v}).map(function(u){return u[2]}),amt)}
 export function stackHTML(list,cs){if(!list.length)return'';var MAX=6,show=list.slice(-MAX),more=list.length-show.length,h='<span class="stk" style="width:'+cs+'px;height:'+(cs+(show.length-1)*3)+'px">';show.forEach(function(v,i){h+='<span class="chip '+chipCls(v)+'" style="width:'+cs+'px;height:'+cs+'px;bottom:'+(i*3)+'px;font-size:'+Math.round(cs*.27)+'px;border-width:'+(cs<26?2:3)+'px">'+(i===show.length-1?'£'+v:'')+'</span>'});if(more)h+='<span class="stkm">+'+more+'</span>';return h+'</span>'}
-export function chipCls(a){return'c'+(a>=100?'100':a>=25?'25':a>=10?'10':a>=5?'5':'2')}
 // ---------- blackjack guide: chart, progress, rules
 function chartEdges(){var R=[...document.querySelectorAll('#chart tr')].map(function(tr){return[...tr.querySelectorAll('td')]});
   function st(r,c){var td=R[r]&&R[r][c];if(!td){return''}if(td.classList.contains('miss')){return'm'}return''}
@@ -508,7 +515,6 @@ export function vbCls(sp){if(sp===null){return''}if(sp>=80){return'g'}return sp<
 
 /* what this area listens for, once the page is there */
 export function init() {
-dropSetup();
 window.addEventListener('resize',function(){setTimeout(function(){var p=$('tpan');if(p&&!p.hidden&&p._host){panPlace(p,p._host.getBoundingClientRect())}document.querySelectorAll('.tdrop').forEach(function(d){if(!d.hidden&&d._host)dropPlace(d,d._host)});fitBars();fitMine()},60)});
 (function(){var q=0;function tag(){q=0;document.querySelectorAll('div[data-k],span[data-k]').forEach(function(e){if(!e.hasAttribute('role')){e.setAttribute('role','button');e.tabIndex=0}})}new MutationObserver(function(){if(!q){q=requestAnimationFrame(tag)}}).observe(document.body,{childList:true,subtree:true});tag();document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName!=='BUTTON'){e.preventDefault();t.click()}})})();
 }
