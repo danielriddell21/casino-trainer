@@ -11,11 +11,11 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const list = d => fs.readdirSync(path.join(root, d)).map(f => `${d}/${f}`);
 const page = read('index.html');
 // index.html asks for these only when they are needed
-const LATER = ['js/career.js', 'js/christmas.js', 'js/friends.js'];
+const LATER = ['js/career.js', 'js/christmas.js', 'js/friends.js', 'js/music.js'];
 
 test('no two functions in the app share a name', () => {
-  // career.js and friends.js keep their names to themselves
-  const shared = list('js').filter(f => !['js/career.js', 'js/friends.js'].includes(f));
+  // career.js, friends.js and music.js keep their names to themselves
+  const shared = list('js').filter(f => !['js/career.js', 'js/friends.js', 'js/music.js'].includes(f));
   const names = shared.flatMap(f => [...read(f).matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]));
   assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });

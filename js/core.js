@@ -114,7 +114,7 @@ function sgn(x){return(x>0?'+':x<0?'-':'')+'£'+Math.abs(x).toLocaleString('en-G
 function upName(u){return u===1?'Ace':String(u)}
 var NAME={H:'Hit',S:'Stand',D:'Double',P:'Split'},VERB={H:'Hits',S:'Stands',D:'Doubles',P:'Splits'};
 // ---------- settings & state
-var DEF={level:'coach',detail:'why',bots:['pro','bad','',''],coach:'warn',explain:'all',tiph:'10',ride:'ride',anim:'on',partage:true,xcol:'on',swipe:'on',snd:'on',xmas:'on'};
+var DEF={level:'coach',detail:'why',bots:['pro','bad','',''],coach:'warn',explain:'all',tiph:'10',ride:'ride',anim:'on',partage:true,xcol:'on',swipe:'on',snd:'on',mus:'on',xmas:'on'};
 var SET=Object.assign({},DEF,ls('ct_set')||{});
 /* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS in rules.js), so the first two players sit in the middle.
    Before v2.1.6 the first nbots of the list played: having that number marks an old save. You always act first, so the old choice of seat goes */

@@ -344,10 +344,25 @@ const starsN=()=>P.flat().concat(ST.sh).reduce((a,b)=>a+b);
 const cur=()=>{const i=P.findIndex(a=>!a[3]);return i<0?7:i};
 const nextM=i=>{const k=P[i].findIndex(s=>!s);return k<0?3:k};
 const later=(f,t)=>timers.push(setTimeout(f,t));
-function scene(id,html){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=null;S=null;side=settle=null;ph.innerHTML=`<section class="sc" id="${id}">${html}</section>`;view=id;}
+function scene(id,html){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=null;S=null;side=settle=null;ph.innerHTML=`<section class="sc" id="${id}">${html}</section>`;view=id;if(id!=='table')tune(tuneOf(id))}
 function pop(html){const o=$('#pop');if(o)o.remove();ph.insertAdjacentHTML('beforeend',`<div id="pop"><div role="dialog" aria-modal="true">${html}</div></div>`)}
 const act={};ph.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)haptic('tap'),act[b.dataset.a]?.(b.dataset.v,b);else if(e.target.id==='sheet')e.target.remove()});
 let G=null,S=null;
+
+/* ---- music: music.js has the tunes, this only says which one fits the screen ('' for none). The first invitation stays silent ---- */
+const MUSIC='js/music.js';let tuneFor='';
+function tune(name){
+ tuneFor=SET.mus==='off'||SET.snd==='off'?'':name;
+ if(window.Music)return tunePlay();
+ if(!tuneFor||document.getElementById('musjs'))return;
+ const s=document.createElement('script');
+ s.id='musjs';
+ s.src=MUSIC;
+ s.onload=tunePlay;
+ s.onerror=()=>s.remove();
+ document.head.append(s)}
+function tunePlay(){const a=tuneFor&&ac();if(a)Music.play(tuneFor,a);else Music.stop()}
+function tuneOf(id){if(id==='shift'||id==='offer')return'venue6';return id==='invite'&&!cur()?'':mapv}
 
 /* ---- invite ---- */
 const RULE='<svg class="rule" viewBox="0 0 120 11" aria-hidden="true"><path d="M0 5.500H48M72 5.500H120" stroke="#b88f35"/><path d="M60 0l5 5.500-5 5.500-5-5.500Z" fill="#8c2230"/></svg>';
@@ -356,7 +371,7 @@ act.seal=()=>{const q=$('#invite');if(q.classList.contains('o1'))return;q.classL
 act.notnow=()=>{unlock();pop(`${seal(0,84,'sl')}<h2>No rush</h2><p>Your invitation is saved in your profile.</p><div class="row"><button class="btn pri" data-a="exit">Show me</button></div>`)};
 act.closepop=()=>$('#pop').remove();
 act.accept=()=>{unlock();const c=cur();ST.let=c;save();if(c>3)return flight(c);mapv='uk';map()};
-act.exit=act.profile=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=S=null;view='';ph.innerHTML='';host.hidden=true;document.querySelector('[data-k=prof]').click()};
+act.exit=act.profile=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=S=null;view='';ph.innerHTML='';host.hidden=true;tune('');document.querySelector('[data-k=prof]').click()};
 function unlock(){ST.on=true;save();extras()}
 /* badges and boss tables join the app's own lists once career mode is open */
 function extras(){ST.got.forEach(own);if(P.some(clean)&&!ST.sec.includes(0))ST.sec.push(0);ST.sec.forEach(secOwn)}
@@ -422,7 +437,7 @@ let side=null,settle=null;
 function slide(x,ms){const a=$('#mv'),w=a.clientWidth,uk=mapv==='uk',off=[0,uk?w:-w];if(!side&&cur()>3){side=document.createElement('div');side.className='mv';a.after(side);mapv=uk?'intl':'uk';drawMap(undefined,side);mapv=uk?'uk':'intl';side.style.transform=`translateX(${off[1]}px)`;side.getBoundingClientRect()}
  [a,side].forEach((e,i)=>{if(e){e.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.3,1)`:'none';e.style.transform=`translateX(${x+off[i]}px)`}})}
 function glide(go){const to=mapv==='uk'?'intl':'uk',ms=pace(260),w=$('#mv').clientWidth,end=go?to:mapv;let x=0;if(go)x=to==='intl'?-w:w;slide(x,ms);if(cur()>3)csDraw(SEG,end==='uk'?0:1);
- settle=()=>{settle=null;if(go){$('#mv').remove();side.id='mv';mapv=to}else side?.remove();side=null;const m=$('#mv');m.style.transition=m.style.transform=''};ms?later(()=>settle?.(),ms):settle()}
+ settle=()=>{settle=null;if(go){$('#mv').remove();side.id='mv';mapv=to;tune(mapv)}else side?.remove();side=null;const m=$('#mv');m.style.transition=m.style.transform=''};ms?later(()=>settle?.(),ms):settle()}
 act.mv=v=>{settle?.();if(v!==mapv)glide(true)};
 const free=e=>e.clientX>22&&e.clientX<innerWidth-22,wide=()=>innerWidth>innerHeight;let t0=0;
 const canGo=d=>cur()>3&&(mapv==='uk'?d<0:d>0);
@@ -465,7 +480,7 @@ function opening(goal){const a=first(),suits=SUITS[goal];if(!suits&&rf()>=KIND)r
  if(suits){if(suits(a)!==suits(b))return suits(a)?a:b;if(rf()>=KIND)return a}
  return worth(b)>worth(a)?b:a}
 function pay(h,d,bet,sp){return bet*outcome(h,d,sp)}
-function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:v.min*20,him:v.min*20,bet:v.min,n:0,prog:0,right:0,moves:0,ph:'bet',hs:[],at:0,de:[],bs:[],msg:''};drawT()}
+function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:v.min*20,him:v.min*20,bet:v.min,n:0,prog:0,right:0,moves:0,ph:'bet',hs:[],at:0,de:[],bs:[],msg:''};drawT();tune((boss?'boss':'venue')+i)}
 function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='play',up=g.boss?0:m[0]==='up'?Math.max(0,g.pot-min*20)/min:g.prog;
  const o=g.seen||{me:[],de:0,bs:0},T=g.boss?BT[g.i]:v;
  const head=`<div class="th"><button class="ico" data-a="leave" aria-label="Back to map">‹</button><div><b>${v.n}</b><span class="sm mut">${g.boss?'Boss table':'Mission '+(g.k+1)} · ${kk(min)} min</span></div>${g.boss?'':`<span class="tst">${gbp(g.pot)}</span>`}</div>`;

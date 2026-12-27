@@ -72,6 +72,22 @@ The full run starts with a win at the first Blackpool table. Going broke at any 
 
 ![Pinned badges and trophies, the trophy page and the popup](../images/secret-badges.png)
 
+## Music
+
+A tune for each map, each casino's missions and each boss, 16 in all, in `music.js`. A boss plays in the style of their casino, only faster and tenser. Dealer shifts and the job offer use the Las Vegas one. They stop when you leave career mode or put the app away, and Career music in Settings turns them off.
+
+| Place | Missions | Boss |
+|---|---|---|
+| Blackpool | Fairground organ waltz | The same organ, gone frantic |
+| Manchester | Northern soul | Showman piano and brass |
+| Edinburgh | Slow air on a whistle and harp | Fast reel with fiddle and pipes |
+| London | Late-night club jazz | Harpsichord, strings and drums |
+| Monte Carlo | Accordion waltz | Tango |
+| Dallas | Porch country with banjo | Western showdown |
+| Las Vegas | Casino big band | Neon synths and brass |
+
+The UK map has an easy travelling tune and the international one a bossa nova. The tunes are written as notes and drawn into a loop on the phone, two bars at a time, so one starts in under a second and there are no audio files to download.
+
 ## Credits
 
 Map shapes: Natural Earth (public domain). Letter font: Pinyon Script (SIL Open Font License).
