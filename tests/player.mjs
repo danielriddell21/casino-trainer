@@ -2,7 +2,7 @@
 // Run: node --test tests/player.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {day, start} from './app.mjs';
+import {day, start, STORE} from './app.mjs';
 
 const app = await start();
 test.after(app.stop);
@@ -315,6 +315,25 @@ test.describe('player', {concurrency: 2}, () => {
     await load(code);
     assert.deepEqual([await b.saved('ct_w'), (await b.saved('ct_bdg'))[0], (await b.saved('ct_me')).id[0], (await b.saved('ct_rq')).n], [1245, 'First steps', 'b', 0]);
     await b.done();
+  });
+
+  test('a progress code that does not fit leaves everything as it was', async () => {
+    const a = await app.open({ct_w: 777, ct_bdg: ['First steps'], ct_day: {...STORE.ct_day, streak: 9}});
+    await a.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); setAsk('paste'); });
+    const all = () => a.ev(() => JSON.stringify(Object.entries(localStorage).sort())), before = await all();
+    const says = await a.ev(() => {
+      const o = {ct_day: '{"streak":5}', ct_bad: JSON.stringify('x'.repeat(6e6)), ct_w: '900'};
+      $('pxt').value = 'nonsense'; pxLoad();
+      const high = $('pxe').offsetHeight;
+      $('pxt').value = 'CT1.' + btoa(JSON.stringify(o));
+      pxLoad();
+      return [$('pxe').hidden, $('pxe').textContent, $('pxe').offsetHeight - high]; // as tall as the usual message
+    });
+    assert.deepEqual(says, [false, 'Too big to save. Nothing changed. Copy it again.', 0]);
+    assert.equal(await all(), before);
+    await a.p.reload(); await a.p.waitForTimeout(600);
+    assert.deepEqual(await a.ev(() => [WALLET, DAY.streak]), [777, 9]);
+    await a.done();
   });
 
   test('a progress code from someone else cannot run anything', async () => {

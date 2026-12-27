@@ -18,6 +18,7 @@ export const MONEY = {
   'apps/blackjack/blackjack.ts': ['saveGS', 'bjStk', 'bjUnpack', 'stkBack', 'bjClear', 'round', 'bjDealOut', 'bjPlayOut', 'finish'],
   'packages/state/core.ts': ['ls', 'lsBad', 'rnd', 'saveW', 'saveSet', 'reward'],
   'apps/shell/daily.ts': ['saveDay'],
+  'apps/shell/settings.ts': ['pxClean', 'pxPut', 'pxSwap', 'pxLoad'],
   'apps/shell/events.ts': ['streakRepair'],
   'apps/practice/practice.ts': ['savePath', 'saveSets'],
   'apps/roulette/roulette.ts': ['placeR', 'rTotal', 'rlBook', 'rOk', 'spinR'],

@@ -57,9 +57,21 @@ function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(
 export function pxOut(){var b=document.querySelector('.nset [data-k=pxout]'),no=function(){setAsk('copy');$('pxt').select()};
   try{navigator.clipboard.writeText(pxCode()).then(function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},2000)},no)}catch{/* no clipboard here: show the code to copy by hand */no()}}
 export function dwFill(v,i){if(v>=25){return'#b8922e'}return i%2?'#b3262c':'#1b1b1b'}
-export function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(!v.startsWith('CT1.')){throw new Error('not a progress code')}o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)})){throw new Error('no progress in code')}
-  Object.keys(o).forEach(function(k){if(typeof o[k]==='string'){o[k]=pxClean(o[k])}})}catch{/* bad code: show the error */$('pxe').hidden=false;return}
-  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&k!=='ct_me')localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(pxGoes(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
+function pxSay(text){$('pxe').textContent=text;$('pxe').hidden=false}
+function pxPut(all){
+  Object.keys(localStorage).filter(k=>k.startsWith('ct_')&&k!=='ct_me').forEach(k=>localStorage.removeItem(k));
+  Object.keys(all).forEach(k=>localStorage.setItem(k,all[k]));
+}
+/* puts the code's progress in place of what is here. If any of it can't be saved, all of what was here comes back. Answers with whether it worked */
+function pxSwap(code){
+  const next: Record<string,string>={ct_noask:'1'},old: Record<string,string>={};
+  Object.keys(code).filter(k=>pxGoes(k)&&k!=='ct_noask'&&typeof code[k]==='string').forEach(k=>{next[k]=code[k]});
+  Object.keys(localStorage).filter(k=>k.startsWith('ct_')&&k!=='ct_me').forEach(k=>{old[k]=localStorage.getItem(k)});
+  try{pxPut(next);return true}catch{/* no room for it */pxPut(old);return false}
+}
+export function pxLoad(){var v=$('pxt').value.trim(),o=null;try{if(!v.startsWith('CT1.')){throw new Error('not a progress code')}o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)})){throw new Error('no progress in code')}
+  Object.keys(o).forEach(function(k){if(typeof o[k]==='string'){o[k]=pxClean(o[k])}})}catch{pxSay('That code doesn\'t look right. Copy it again.');return}
+  if(pxSwap(o)){location.reload()}else{pxSay('Too big to save. Nothing changed. Copy it again.')}}
 // ---------- settings UI
 export function syncUI(){
   $('r_dk').value=app.RULES.decks;$('r_pk').value=app.RULES.peek?1:0;$('r_17').value=app.RULES.h17?1:0;$('r_db').value=app.RULES.dbl;$('r_das').value=app.RULES.das?1:0;$('r_cs').value=app.RULES.csm?1:0;

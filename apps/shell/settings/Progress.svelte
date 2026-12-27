@@ -8,7 +8,8 @@
   <div class="ask">
     <Label name="Paste your code" about="It replaces everything on this phone" />
     <textarea id="pxt" placeholder="CT1.…" aria-label="Your code"></textarea>
-    <p id="pxe" class="note" style="color:var(--red);margin:0 0 8px" hidden>That code doesn't look right. Copy it again.</p>
+    <!-- pxLoad says here what went wrong -->
+    <p id="pxe" class="note" role="alert" style="color:var(--red);margin:0 0 8px" hidden>That code doesn't look right. Copy it again.</p>
     <Buttons of={[{ t: 'Cancel', k: 'setask' }, { t: 'Load it', k: 'pxload' }]} />
   </div>
 {:else if ask === 'copy'}
