@@ -225,14 +225,14 @@ document.addEventListener('click',function(e){
     case'chc':CSEL=v;break;
     case'mename':meName(v);renderSet();break;
     case'pxout':pxOut();break;case'pxload':pxLoad();break;
-    case'resets':var KEEP={ct_set:1,ct_c2:1,ct_r:1,ct_me:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k]&&!/mig$/.test(k))localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
+    case'resets':var KEEP={ct_set:1,ct_c2:1,ct_r:1,ct_me:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k]&&!/mig$/.test(k))localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);void Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
     case'coin':takeCoin(v,b);break;
     case'ptgo':ptGo();break;
     case'reveal':if(REVR){var rr=REVR;REVR=null;rr()}break;
     case'tip':tipDealer();break;
     case'tipno':tipClose();break;
 case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .laywrap'));break;
-    case'rbigok':RBOK=true;spinR();break;
+    case'rbigok':RBOK=true;void spinR();break;
     case'rlow':tipClose();while(RSTK.length>1&&rTotal()>WALLET*.1){var lw=RSTK.pop();(lw.g||[lw]).forEach(function(x){RB[x[0]]-=x[1];if(RB[x[0]]<=0)delete RB[x[0]]})}RSTK=stkKeep(RSTK);renderR();rCoach(rTotal()>WALLET*.1?'One chip is already over 10% of your pot. Pick a smaller chip.':'Lowered to '+gbp(rTotal())+'.');break;
     case'earn':NAV.v='prac';show();break;
     case'dr':drAnswer(v);break;
@@ -245,7 +245,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rt':rtTap(v);break;
     case'rview':setRView(v);break;
     case'rclr':if(!rlShut()){RB={};RSTK=[];RCALL={};renderR();rCoach()}break;
-    case'rspin':spinR();break;
+    case'rspin':void spinR();break;
     case'rclose':$('rmsg').hidden=true;break;
     case'qa':qAnswer(v,b);break;
     case'det':SET.detail=v;saveSet();syncUI();break;
@@ -308,7 +308,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'fxskip':if(FXSK)FXSK();break;
     case'scrgo':FXT=Date.now();scratchOpen();break;
     case'envopen':if(!b.classList.contains('open')){b.classList.add('open');haptic('good');setTimeout(function(){$('envtip').hidden=true;$('msok').hidden=false},700)}break;
-    case'pkon':pushOn();break;case'pkoff':pushOff().then(renderSet);break;
+    case'pkon':pushOn();break;case'pkoff':void pushOff().then(renderSet);break;
     case'dgoal':DAY.goal=+v;saveDay();renderSet();dayUI();if(DAY.cd===today()&&DAY.cnt>=DAY.goal)creditDay('goal');break;
   }
 });

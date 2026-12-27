@@ -11,7 +11,7 @@ import {offSeason} from './season.mjs';
 let down = false, other = {}, asked = [];
 const server = http.createServer(async (q, r) => {
   if (down) { q.socket.destroy(); return; }
-  const {pathname} = new URL(q.url, 'http://x');
+  const {pathname} = new URL(q.url, 'https://x');
   asked.push(pathname);
   const real = await fetch(new URL('.' + q.url, app)), body = other[pathname];
   r.writeHead(body === null ? 404 : real.status, {'content-type': real.headers.get('content-type')}).end(body ?? Buffer.from(await real.arrayBuffer()));

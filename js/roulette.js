@@ -220,7 +220,7 @@ async function wheelGo(n,xd,still){
   var w=$('wheel'),dur=SET.anim==='fast'?2.2:4.6;if(still||SET.anim==='off'){dur=0}
   if(dur){var W0=WANG-360*(SET.anim==='fast'?4:7)-((360-k*st)%360)-jit;$('wov').hidden=false;w.style.transition='none';w.style.transform='rotate('+W0+'deg)';w.getBoundingClientRect();
     w.style.transition='transform '+dur+'s cubic-bezier(.12,.6,.08,1)';w.style.transform='rotate('+WANG+'deg)';var bp=ballAnim(dur,k,st,W0,WANG,xd);fire('wheelTurns');
-    if(xd){await new Promise(function(r){RSP=r;bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');DROPGO=null;DROPARM=false;
+    if(xd){await new Promise(function(r){RSP=r;void bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');DROPGO=null;DROPARM=false;
     $('rhub').textContent=n;$('rhub').style.background=rBg(n);
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}

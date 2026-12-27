@@ -233,10 +233,10 @@ test('back off after 3 ignored pushes, for 7 days', () => {
 
 test('guilt rises with ignored pushes and the second pause is longer', () => {
   let r = rec({ last: DAY0 - 1, streak: 9 });
-  const sends = [], days = [];
+  const sends = [];
   for (let i = 0; i < 30; i++) {
     const d = day({ ...r, last: DAY0 + i - 1 }, i);
-    r = d.rec; sends.push(...d.sends); if (d.sends.length) days.push(i);
+    r = d.rec; sends.push(...d.sends);
   }
   assert.ok(sends.every(s => s.msg.title.startsWith('🎩 ')), 'all signed');
   assert.doesNotMatch(sends[0].msg.body, /seen you/);
