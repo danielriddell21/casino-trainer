@@ -12,7 +12,7 @@ Everything the two Workers need on Cloudflare is written down here, so it can al
 
 ## The secrets
 
-In GitHub: Settings → Secrets and variables → Actions. Both tokens are account-owned ones, and [Cloudflare's page on roles](https://developers.cloudflare.com/workers/authorization/) says what each role can do.
+In GitHub: Settings → Secrets and variables → Actions. [Cloudflare's page on roles](https://developers.cloudflare.com/workers/authorization/) says what each role of a token can do.
 
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`: for everyday deploys, with Workers Editor and nothing else. It can't make or delete a Worker, or open the store directly.

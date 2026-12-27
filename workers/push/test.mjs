@@ -505,17 +505,21 @@ test('wrangler.jsonc lists everything the Worker needs, with the key the app use
 });
 
 test('a deploy that would lose or change something live is stopped', () => {
-  const live = () => [
+  const bindings = () => [
     { name: 'SUBS', type: 'kv_namespace', namespace_id: 'store' },
     { name: 'VAPID_PUBLIC', type: 'plain_text', text: config.vars.VAPID_PUBLIC },
     { name: 'VAPID_PRIVATE', type: 'secret_text' },
   ];
   const { crons } = config.triggers;
-  assert.deepEqual(C.lost(config, live(), crons), []);
-  assert.deepEqual(C.lost(config, [], []), [], 'something missing is put back by the deploy');
-  const other = live(); other[0].name = 'PHONES'; other[1].text = 'another key';
-  assert.deepEqual(C.lost(config, other, crons), ['PHONES (kv_namespace) is not the same in wrangler.jsonc', 'VAPID_PUBLIC (plain_text) is not the same in wrangler.jsonc']);
-  assert.deepEqual(C.lost(config, [...live(), { name: 'ALLOWED_ORIGIN', type: 'plain_text', text: 'x' }], [...crons, '0 0 * * *']), ['ALLOWED_ORIGIN (plain_text) is not the same in wrangler.jsonc', 'the timer 0 0 * * * is not in wrangler.jsonc']);
+  assert.deepEqual(C.lost(config, { bindings: bindings() }, crons), []);
+  assert.deepEqual(C.lost(config, { bindings: [] }, []), [], 'something missing is put back by the deploy');
+  const other = bindings(); other[0].name = 'PHONES'; other[1].text = 'another key';
+  assert.deepEqual(C.lost(config, { bindings: other }, crons), ['PHONES (kv_namespace) is not the same in wrangler.jsonc', 'VAPID_PUBLIC (plain_text) is not the same in wrangler.jsonc']);
+  assert.deepEqual(C.lost(config, { bindings: [...bindings(), { name: 'ALLOWED_ORIGIN', type: 'plain_text', text: 'x' }] }, [...crons, '0 0 * * *']), ['ALLOWED_ORIGIN (plain_text) is not the same in wrangler.jsonc', 'the timer 0 0 * * * is not in wrangler.jsonc']);
+  const on = { bindings: bindings(), observability: { enabled: false, logs: { enabled: true } }, compatibility_date: config.compatibility_date };
+  assert.deepEqual(C.lost(config, on, crons), []);
+  assert.deepEqual(C.lost({ ...config, observability: undefined }, on, crons), ['the logs are on, but not in wrangler.jsonc']);
+  assert.deepEqual(C.lost(config, { ...on, compatibility_date: '2027-01-01' }, crons), ['the compatibility date is 2027-01-01, newer than in wrangler.jsonc']);
 });
 
 test('Set up Cloudflare only makes what is missing', () => {
