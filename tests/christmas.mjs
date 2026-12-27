@@ -127,8 +127,9 @@ test('snow covers every page but never a word, a number or an icon', async () =>
   for (const size of [[375, 667], [393, 737], [852, 393]]) {
     const {p, ev, done} = await open('2026-12-10', GOT, size);
     for (const [g, v] of [['bj', 'play'], ['bj', 'prac'], ['bj', 'hist'], ['rl', 'play'], ['rl', 'prac']]) {
-      await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill);
-      const c = await ev(cover);
+      await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]);
+      // the words still move while a page settles, longer on a slow computer. The snow follows them, so it has to be right once they stand still
+      let c; for (let i = 0; i < 6; i++) { await p.waitForTimeout(450); await ev(fill); c = await ev(cover); if (c.on < 25) { break; } }
       assert.ok(c.share > 0.15 && c.share < 0.8, `${size} ${g} ${v}: ${c.share}`); assert.ok(c.on < 25, `${size} ${g} ${v}: ${c.on} squares on words`);
     }
     await done();
