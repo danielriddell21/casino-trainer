@@ -7,7 +7,9 @@ function sndOn(kind){var m=SET.snd||'on';if(m==='off')return false;if(m==='on')r
 function tone(f,t,d,g,type?,f2?){var a=AC,o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 var NB=null;function noiseBuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*1,AC.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NB}
 function noise(t,d,g,ftype,f,q){var a=AC,s=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain();s.buffer=noiseBuf();fl.type=ftype||'bandpass';fl.frequency.value=f||3000;fl.Q.value=q||1;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(v).connect(a.destination);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
-export function sfx(kind,force?){if(!force&&!sndOn(kind))return;var a=ac();if(!a)return;var t=a.currentTime+.005;try{switch(kind){
+/* before the first tap a phone holds every sound back and plays it late, so there are none until then */
+const untouched = () => navigator.userActivation?.hasBeenActive === false;
+export function sfx(kind,force?){if(untouched()||!force&&!sndOn(kind))return;var a=ac();if(!a)return;var t=a.currentTime+.005;try{switch(kind){
   case'tap':noise(t,.02,.08,'bandpass',2500,2);break;
   case'chip':noise(t,.03,.35,'bandpass',2600,3);noise(t+.035,.03,.22,'bandpass',3200,3);break;
   case'coin':tone(1760,t,.09,.12);tone(2640,t+.01,.07,.06);break;

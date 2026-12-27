@@ -101,9 +101,11 @@ test('two friends play a hand: same cards, both pots right, and it counts as a n
   await a.until(() => G.seats.length === 3); assert.deepEqual(await a.names(), ['You', 'Player 2', 'Marcus']); assert.deepEqual(await b.names(), ['You', 'Player', 'Marcus'], 'the host sits first');
   assert.equal(await a.ev(() => RULES.decks), 8, 'the table has its own rules'); assert.equal(await a.ev(() => ls('ct_r').decks), 6);
   await a.spot(2); await b.spot(3); await a.until(() => document.querySelector('#seats').textContent.includes('£30'));
+  await a.ev(() => { window.heard = []; const real = sfx; window.sfx = k => { heard.push(k); real(k); }; });
   await a.deal(); await a.until(() => document.querySelector('#ctl').textContent.includes('Waiting')); await b.deal();
   await a.until(() => ['act', 'busy', 'done'].includes(G.phase) && G.dealer.length);
   await stand(a, b);
+  assert.ok(await a.ev(() => heard.includes('good') || isNat(you().hands[0].cards)), 'your turn chimes');
   assert.equal(await cardsOf(a), await cardsOf(b));
   for (const [x, w] of [[a, 200], [b, 500]]) {
     const r = await x.ev(() => [WALLET, HS[0][2], HS.length, GS.hands, ls('ct_w'), ls('ct_fr').b]);

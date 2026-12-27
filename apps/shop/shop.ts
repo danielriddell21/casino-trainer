@@ -1,6 +1,6 @@
 /* The shop: what there is, its window, buying and what unlocks what. */
 import { bestAct, Engine } from '@casino/rules';
-import { $, app, faces, FMD, fmEq, fmOpen, gbp, haptic, ls, parts, prizeCount, prizeRule, prizeWon, saveW, Screen, tune, walFmt, xmod } from '@casino/state';
+import { $, app, faces, FMD, fmEq, fmOpen, gbp, haptic, ls, parts, prizeCount, prizeRule, prizeWon, saveW, Screen, sfx, tune, walFmt, xmod } from '@casino/state';
 import { unlocked } from './Popups.svelte';
 
 /* ---------- shop ---------- */
@@ -124,7 +124,7 @@ export function uOpen(c,id){if(c==='fm'){return fmOpen(id)}if(SHOPI[c].it[0][0]=
 function uTxt(c,id){if(c==='fm'){return FMD[id][4]}var q=SHOPU[c+'.'+id];if(q[0]==='season'){return prizeRule(q[1])[0]}return q[0]==='unit'?'Pass '+parts.practice.UNITS[q[1]].n:q[0]==='streak'?q[1]+'-day streak':q[1]+' badge'}
 export function shSeed(){if(ls('ct_shmig')){return}var seen=ls('ct_shu')||[];Object.keys(SHOPU).forEach(function(k){var a=k.split('.');if(uOpen(a[0],a[1])&&!seen.includes(k)){seen.push(k)}});ls('ct_shu',seen);ls('ct_shmig',1)}
 export function shCheck(){shRules();var seen=ls('ct_shu')||[],k=Object.keys(SHOPU).find(function(k){var a=k.split('.');return!seen.includes(k)&&uOpen(a[0],a[1])});if(!k){return}
-  var a=k.split('.'),x=SHOPI[a[0]].it.find(function(i){return i[0]===a[1]});seen.push(k);ls('ct_shu',seen);if(SHOP.own[k]||!x[2]){return}app.FMPOP=true;haptic('win');
+  var a=k.split('.'),x=SHOPI[a[0]].it.find(function(i){return i[0]===a[1]});seen.push(k);ls('ct_shu',seen);if(SHOP.own[k]||!x[2]){return}app.FMPOP=true;haptic('win');sfx('win');
   xmod(unlocked,{c:a[0],id:a[1],name:x[1],kind:SHOPI[a[0]].n,price:x[2]})}
 
 /* what this area listens for, once the page is there */

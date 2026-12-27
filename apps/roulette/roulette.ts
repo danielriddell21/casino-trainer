@@ -1,6 +1,6 @@
 /* The roulette table: board, wheel, called bets and the bet plan. */
 import { botSpin, EVEN, isRed, retFor } from '@casino/rules';
-import { $, app, c2Look, chipCls, fire, gbp, haptic, ls, parts, rnd, rollStart, rollStop, saveW, Screen, SET, sgn, spd, winSnd } from '@casino/state';
+import { $, app, c2Look, chipCls, fire, gbp, haptic, ls, parts, rnd, rollStart, rollStop, saveW, Screen, SET, sfx, sgn, spd, winSnd } from '@casino/state';
 
 export var RBT='n';
 export var SPL=null;
@@ -182,7 +182,7 @@ var TSEC={};
 function placeGroup(list,label,cb?){
   if(rlShut()){return}var tot=0;list.forEach(function(x){tot+=x[1]});
   if(rTotal()+tot>app.WALLET){rCoach('<span class="b">Not enough in the pot for that.</span>');return}
-  list.forEach(function(x){app.RB[x[0]]=(app.RB[x[0]]||0)+x[1]});if(cb)app.RCALL[cb]=(app.RCALL[cb]||0)+tot;app.RSTK.push({g:list,cb:cb,tot:tot});renderR();
+  list.forEach(function(x){app.RB[x[0]]=(app.RB[x[0]]||0)+x[1]});if(cb)app.RCALL[cb]=(app.RCALL[cb]||0)+tot;app.RSTK.push({g:list,cb:cb,tot:tot});sfx('chip');renderR();
   rCoach('<b>'+label+'</b>: '+list.length+' bets, £'+tot+' total.');
 }
 export function rtTap(v){
@@ -205,7 +205,7 @@ export function placeR(k){
   var rroom=app.WALLET-rTotal();if(app.RCHIP>rroom){var rf=[100,25,10,5,2].find(function(c){return c<=rroom});if(rf){app.RCHIP=rf}}
   var amt=app.RCHIP,note='';if(k[0]!=='n'&&k[0]!=='m'&&(app.RB[k]||0)+amt<10)note='Outside bets are £10 minimum. Add another £'+(10-(app.RB[k]||0)-amt)+' before you spin.';
   if(rTotal()+amt>app.WALLET){rCoach('<span class="b">Not enough in the pot for that.</span>');return}
-  app.RB[k]=(app.RB[k]||0)+amt;app.RSTK.push([k,amt]);renderR();rCoach(note);
+  app.RB[k]=(app.RB[k]||0)+amt;app.RSTK.push([k,amt]);sfx('chip');renderR();rCoach(note);
 }
 function rNet(net){return net?'<b class="'+parts.blackjack.netCls(net)+'">'+sgn(net)+'</b>':'Break even'}
 /* pays the bets on the layout for number n and writes the spin down. Also used on opening, for a spin the app was closed on */

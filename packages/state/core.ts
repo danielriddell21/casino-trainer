@@ -167,16 +167,23 @@ export function give(v){if(app.PEND){var r=app.PEND;app.PEND=null;r(v)}}
 /* what this area listens for, once the page is there */
 /* takes away or puts back the switches that make iPhone buzz */
 export let hapSync: () => void;
+/* gives every button under root an iPhone switch to tap, now and later. buttons: how to find them */
+export let hapWatch: (root: HTMLElement, buttons: string) => void;
 
 export function init() {
 (function(){var v=document.getElementById('walv');if(v&&window.MutationObserver){new MutationObserver(walFit).observe(v,{childList:true,characterData:true,subtree:true});walFit()}})();
 (function(){
   function add(el){if(el.__hp||el instanceof SVGElement||el.tagName==='SELECT'||el.tagName==='INPUT')return;el.__hp=1;
     if(getComputedStyle(el).position==='static')el.style.position='relative';
-    var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l)}
+    var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l);
+    /* its own click follows the button's, and nobody else should hear the same tap twice */
+    l.firstElementChild.addEventListener('click',function(e){e.stopPropagation()})}
   function off(){return SET.hap==='off'}
-  function scan(root){if(off()){return;}if(root.matches&&root.matches('[data-k]')){add(root);}if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
-  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){scan(m.target);return}m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n)})})}).observe(document.body,{childList:true,subtree:true,attributeFilter:['data-k']});
-  hapSync=function(){if(off()){document.querySelectorAll('.hpl').forEach(function(l){if(l.parentNode){l.parentNode.__hp=0;}l.remove()});return}scan(document.body);add(document.getElementById('wov'))};hapSync();
+  const watched: [HTMLElement, string][] = [];
+  function scan(root,buttons){if(off()){return;}if(root.matches(buttons)){add(root);}root.querySelectorAll(buttons).forEach(add)}
+  hapWatch=function(root,buttons){watched.push([root,buttons]);scan(root,buttons);
+    new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){scan(m.target,buttons);return}m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n,buttons)})})}).observe(root,{childList:true,subtree:true,attributeFilter:['data-k','data-x','data-a']})};
+  hapWatch(document.body,'[data-k],[data-x]');
+  hapSync=function(){if(off()){watched.forEach(function(w){w[0].querySelectorAll('.hpl').forEach(function(l: any){if(l.parentNode){l.parentNode.__hp=0;}l.remove()})});return}watched.forEach(function(w){scan(w[0],w[1])});add(document.getElementById('wov'))};hapSync();
 })();
 }

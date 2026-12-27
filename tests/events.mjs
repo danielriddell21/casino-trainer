@@ -75,6 +75,27 @@ test.describe('events', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('bonuses sound as they open, a wheel slows down, and scratching is silent', async () => {
+    const a = await app.open();
+    await a.ev(() => { window.heard = []; const real = sfx; window.sfx = k => { heard.push([k, performance.now()]); real(k); }; });
+    const heard = () => a.ev(() => heard.splice(0));
+    const show = async (kind, button) => { await a.ev(kind => evShow(kind, 2, 'One from the house', 10, false), kind); await a.p.waitForTimeout(300); await heard(); if (button) await a.tap(button); };
+    await show('chip', 'gflip'); assert.deepEqual((await heard()).map(h => h[0]), ['chip']);
+    await a.ev(() => xclose());
+    await show('envelope'); await a.ev(() => envOpen()); assert.deepEqual((await heard()).map(h => h[0]), ['deal']);
+    await a.ev(() => xclose());
+    await show('scratch');
+    const c = await a.p.locator('#scc').boundingBox();
+    await a.p.mouse.move(c.x + 5, c.y + 8); await a.p.mouse.down(); await a.p.mouse.move(c.x + 90, c.y + 8, {steps: 12}); await a.p.mouse.up();
+    assert.deepEqual(await heard(), []);
+    await a.ev(() => xclose());
+    await show('wheel', 'mwspin'); await a.p.locator('#xmod [data-k=mscol]').waitFor();
+    const ticks = (await heard()).filter(h => h[0] === 'tick').map(h => h[1]);
+    assert.ok(ticks.length > 8, ticks.length + ' ticks');
+    assert.ok(ticks.at(-1) - ticks.at(-2) > 2 * (ticks[2] - ticks[1]), 'the last ones are further apart');
+    await a.done();
+  });
+
   test('gold chip turns over, then cashes in; a big prize lights the lucky badge', async () => {
     const a = await app.open(FAST), was = await pot(a);
     await a.ev(() => evShow('chip', 25, 'One from the house', 50, false));
