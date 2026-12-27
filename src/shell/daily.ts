@@ -8,7 +8,7 @@ import { NAV, PSC, show } from './nav.ts';
 import { msPending } from './start.ts';
 import { app } from '../shared/state.svelte.ts';
 import { SHOP, SHOPI, owned, shAll, shOpen, uOpen } from '../shop/shop.ts';
-import { renderSet, setLine, setSw } from './settings.ts';
+import { renderSet } from './settings.ts';
 
 export var DAY: any={last:0,streak:0,best:0,goal:20,cnt:0,cd:0,wu:0,dbl:0,ms:{},hist:[]};
 export var WARM=null;
@@ -75,10 +75,10 @@ export function pushOn(){if(!pushOK()){return}
    .catch(function(e){evToast(e&&e.message==='denied'?'Reminders need notifications allowed in iPhone Settings':'Could not turn on reminders')})}
 export function pushOff(){var s=null;return pushState().then(function(sub){s=sub;return sub?pushPost('/unsubscribe',{endpoint:sub.endpoint}):null}).catch(function(){return null})
   .then(function(){return s?s.unsubscribe():null}).catch(function(){return null}).then(function(){PSUB=false;PLAST=null})}
-export function pushRow(){if(!pushShow()){return''}
-  if(!pushOK()){return setLine('Reminders','Open the Home Screen app to turn these on','')}
+/* what the Reminders row in Settings shows: '' when this phone can't have them, 'home' when it could from the Home Screen */
+export function pushRow(){if(!pushShow()){return''}if(!pushOK()){return'home'}
   if(PSUB===null){void pushState().then(function(s){PSUB=!!s;renderSet()})}
-  return setSw(!!PSUB,'Reminders','',PSUB?'pkoff':'pkon','')}
+  return PSUB?'on':'off'}
 /* notification taps open ./?n=<type> */
 function pushHint(){var n=null;try{var u=new URL(location.href);n=u.searchParams.get('n');if(n!==null){u.searchParams.delete('n');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){n=null;console.warn('Notification link ignored',e)}return PUSHN.has(n)?n:null}
 export function pushWarm(n){return n==='warmup'||n==='streak'||n==='comeback'}

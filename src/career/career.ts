@@ -1,12 +1,13 @@
 /* Career mode: a secret story played on its own page. index.html loads this only for players who have unlocked it.
    Map shapes: Natural Earth (public domain). Letter font: Pinyon Script (SIL Open Font License). */
-import { SET, haptic, ls, rnd, saveW, tipMood } from '../shared/core.ts';
-import { FMD, FMHAT, FMSK, FMSS, fm, fmEq, fmFace, fmSide } from '../shared/floor-managers.ts';
+import { SET, haptic, ls, rnd, saveW } from '../shared/core.ts';
+import { FMD, FMHAT, fm, fmBosses, fmEq, fmFace, fmSide } from '../shared/floor-managers.ts';
 import { SHOP, SHOPI, SHOPU, shAll, shRules, shopApply } from '../shop/shop.ts';
 import { app } from '../shared/state.svelte.ts';
 import { ac, sfx } from '../shared/sound.ts';
 import { BADGES } from '../practice/practice.ts';
-import { PSC, csAt, csDraw, csSlide } from '../shell/nav.ts';
+import { PSC } from '../shell/nav.ts';
+import { csAt, csDraw, csSlide } from '../shared/switch.ts';
 import { addSwipe } from '../shared/swipes.ts';
 import * as Rules from '../../rules.js';
 import { Engine } from '../../rules.js';
@@ -236,7 +237,7 @@ const BD={
  ruby:{d:['',0,'','','','cb6','','#b3182b','#1b1b24','#8e2a14',3.5,'','','','<path d="M-31 25l2 4 4.500.4-3.400 3 1 4.400-4.100-2.300-4 2.300 1-4.400-3.400-3 4.500-.4ZM31 25l2 4 4.500.4-3.400 3 1 4.400-4.100-2.300-4 2.300 1-4.400-3.400-3 4.500-.4Z" fill="#ffd34d"/><circle cx="17" cy="21" r="1.600" fill="#5a2a1a"/><path d="M-40 55L-14 43M40 55L14 43" stroke="#ffd34d" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/>',''],back:'<path d="M-24 -24Q-54 -8 -46 18Q-54 36 -38 46Q-26 54 -14 40H14Q26 54 38 46Q54 36 46 18Q54 -8 24 -24Z" fill="#c23a1c"/><path d="M-40 4Q-46 22 -38 36M40 4Q46 22 38 36" stroke="#e8683c" stroke-width="3" fill="none" stroke-linecap="round"/>',skin:['#F0C3A2','#d79a78']}};
 const LINES2={kit:['Sweet! Told you it was a good spot.','Never mind, sugar. Next hand.','Kit here! Free candyfloss, honest dealing.'],sonny:['Now that\'s a groove.','Easy. Every set has a slow number.','I\'ll look after your table. Got a good feeling about you.'],munro:['As the numbers predicted.','Variance. Perfectly healthy.','I\'ll observe, and I will be taking notes.'],ashby:['Oh, well played.','Chin up. One doesn\'t sulk.','A pleasure to serve, now that you\'ve cleaned me out.'],comte:['Magnifique!','Bof. It is only one hand.','I never show my face. For you, I show up.'],ruby:['Yee-haw, look at you!','Shake it off, partner.','You beat me fair. I\'ll ride along with you.']};
 /* a won boss joins the app's own floor managers; before that they only exist in career mode */
-['fm','fmFace'].forEach((f,k)=>{const old=window[f],mark=k?'url(#gfc)">':'aria-hidden="true">';window[f]=function(m,px,who){who=who||fmEq();const b=BD[who];if(!b)return old(m,px,who);const had=FMD[who];FMD[who]=b.d;let s=old(m,px,who);if(!had)delete FMD[who];if(b.skin)s=s.replaceAll(FMSK,b.skin[0]).replaceAll(FMSS,b.skin[1]);const i=s.indexOf(mark)+mark.length;return s.slice(0,i)+(b.back||'')+s.slice(i)}});
+fmBosses(BD);
 app.TIPX=(l,md)=>{const L=LINES2[fmEq()];return L&&l==='Result'?md==='wow'?L[0]:md==='sad'?L[1]:'':''};
 const mgr=i=>V[i]?.boss[0],mgrN=i=>i===3?'Old-school gent':V[i]?.boss[1];
 function join(i){const k=mgr(i);if(!k)return;SHOP.own['fm.'+k]=1;if('bl'.includes(k)){FMD[k][2]='';FMD[k][15]='You beat me fair and square. I\'ll run your floor now.';return}if(FMD[k])return;const d=BD[k].d;d[0]=mgrN(i);d[4]='Beat '+d[0];d[15]=LINES2[k][2];FMD[k]=d;SHOPI.fm.it.push([k,d[0],0,'#1f5e3b','',V[i].c]);const seen=ls('ct_fmu')||[];if(!seen.includes(k)){seen.push(k);ls('ct_fmu',seen)}}
@@ -299,7 +300,6 @@ const BADGE=[['🎪','Pier pressure','Beat Candyfloss Kit in Blackpool'],['🎤'
 const SEC=[['🧤','Clean gloves','Three stars at every table in one casino'],['🎧','No earpiece','Win every table in one casino with the coach off'],['🏃','Quick exit','Clean out a boss before the tenth hand'],['','Not a scratch','Clear a casino without going broke, losing to its boss or walking out while down'],['','Same crew','Beat all seven bosses with the same floor manager'],['','Gambler Mastermind','All 28 tables in order: coach off, one floor manager, never broke']];
 const CB=['background:repeating-linear-gradient(115deg,#fff4f8 0 6px,#ee6c9d 6px 12px)','background:linear-gradient(#0000 0 80%,#e8d9c4 80%) 0 0/100% 8px,linear-gradient(90deg,#a24a32 0 88%,#e8d9c4 88%) 0 0/14px 100%','background:repeating-linear-gradient(0deg,#d8b84a99 0 1.500px,#0000 1.500px 9px,#0b1c3899 9px 15px),repeating-linear-gradient(90deg,#d8b84a99 0 1.500px,#0000 1.500px 9px,#0b1c3899 9px 15px),#2c6a4a','background:radial-gradient(circle,#e0bf63 0 1.800px,#0000 2.300px) 0 0/9px 9px,#4a1530','background:repeating-conic-gradient(from 45deg,#f5efe2 0 25%,#2a55b0 0 50%) 0 0/14px 14px','background:repeating-conic-gradient(#1b1b24 0 15deg,#e0bf63 15deg 30deg)','background:radial-gradient(circle at 50% 50%,#ffd34d 0 3px,#0000 4px),repeating-radial-gradient(circle at 50% 50%,#2b1b5e 0 5px,#ff4fa3 5px 6.500px,#2b1b5e 6.500px 11px,#35d6ff 11px 12.500px)','background:repeating-linear-gradient(45deg,#0e0e12 0 5px,#c8202f 5px 7px)'].map(x=>x+'!important');
 const CHP=i=>{const[c,e,t]=[['#e2447c','#fff4f8','#fff'],['#27407e','#e8c078','#fff'],['#2c6a4a','#d8b84a','#fff'],['#4b2a7a','#e0bf63','#fff'],['#f5efe2','#2a55b0','#1a2a5a'],['#16161c','#ffd34d','#ffd34d'],['#2b1b5e','#35d6ff','#fff'],['#a81b29','#f3d77a','#fff']][i];return`background:${c}!important;border-color:${e}!important;color:${t}!important`};
-const FELT=['kit','sonny','munro','ashby','comte','ruby','legend','pitboss'];
 const ST=Object.assign({on:false,P:null,job:false,sh:[0,0,0,0],got:[],sec:[]},ls('ct_career')||{});
 /* progress on the secret rewards. nc: tables won with the coach off (bits), cl: tables cleared in a row in each casino, cr: who ran the floor at each boss, n and w: how far the full run is, and with whom */
 ST.x=Object.assign({nc:[0,0,0,0,0,0,0],cl:[0,0,0,0,0,0,0],cr:['','','','','','',''],n:0,w:''},ST.x);

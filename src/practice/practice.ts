@@ -177,7 +177,7 @@ export var QKEY='';
 
 export function qkSet(v){QKEY=v;quiz.redraw()}
 function qShort(t){var a='What does ',b=' pay?',c='Chance that ',d=' wins on one spin?';if(t.startsWith(a)&&t.endsWith(b)&&t.length>=a.length+b.length){return t.slice(a.length,-b.length)+' payout'}if(t.startsWith(c)&&t.endsWith(d)&&t.length>=c.length+d.length){return t.slice(c.length,-d.length)+' chance'}return t}
-function croupQ(){var n=1+rnd(36),p=rcR(n),bets=[],used={};
+function croupQ(){var n=1+rnd(36),p=rcR(n),bets=[];
   var opts=[['n'+n,35]];var nb=[];for(var q=1;q<=36;q++)if(adj(n,q))nb.push(q);
   if(nb.length){var o=nb[rnd(nb.length)];opts.push(['m'+Math.min(n,o)+'-'+Math.max(n,o),17])}
   var cl=p.c===2?1:p.c,rr=p.r<12?p.r:p.r-1,b0=3*rr-2+cl;opts.push(['m'+[b0,b0+1,b0+3,b0+4].join('-'),8]);

@@ -1,7 +1,8 @@
 /* What tells a swipe from a tap, and the two cards that are pulled down. */
 import { app } from './state.svelte.ts';
 import { $, SET, fire, haptic, setSel } from './core.ts';
-import { CARDS, NAV, PGT, PSC, csRender, gameGo, pageSwipe, pgEl, segDraw } from '../shell/nav.ts';
+import { CARDS, NAV, PGT, PSC, gameGo, pageSwipe, pgEl, segDraw } from '../shell/nav.ts';
+import { csRender } from '../shell/strategy-card.ts';
 import { PBACK, SFLIP, renderSet, setFlip } from '../shell/settings.ts';
 import { WEL } from '../shell/welcome.ts';
 import { pcDraw } from '../shell/player-card.ts';

@@ -10,7 +10,6 @@ import { badgeNow, celebrate, dwLbl } from '../shell/events.ts';
 import { app } from '../shared/state.svelte.ts';
 import { renderSet, syncUI } from '../shell/settings.ts';
 import { dtStack, pushSoon } from '../shell/daily.ts';
-import { fm } from '../shared/floor-managers.ts';
 import { pcDraw } from '../shell/player-card.ts';
 import { sfx } from '../shared/sound.ts';
 import { G, fitMine, render } from '../blackjack/blackjack.ts';

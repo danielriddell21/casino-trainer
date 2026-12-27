@@ -3,11 +3,13 @@
    Your pot stays on this phone: it moves by what the server's copy of it moved (S.b), so chips won in Practice are never lost, and closing the app never undoes a hand.
    S, kept in ct_fr while you have a seat: c code, n your number there, b the server's copy of your pot when last seen, p that pot before this hand, f the last round counted */
 import { join as joinPop, leaveTable, vote } from './Popups.svelte';
-import { $, SET, VERB, c2Look, c2Put, gbp, haptic, ls, saveW, wait, xclose, xmod } from '../shared/core.ts';
+import './friends.css';
+import { table } from './Sheet.svelte';
+import { $, SET, VERB, c2Put, gbp, haptic, ls, saveW, wait, xclose, xmod } from '../shared/core.ts';
 import { app } from '../shared/state.svelte.ts';
 import { evToast } from '../shell/events.ts';
-import { ARR, BOTD, BOTT, G, bhPrune, bjBig, bjKeep, canDeal, coolTick, extras, favNext, finish, isNat, legal, render, renderCoach, rmsgHide, seatOpen, seatSeen, sideEdge, tbT, tipClose, userDecide, you } from '../blackjack/blackjack.ts';
-import { c2Deal, c2Mine, me, rulesChanged, setLab, syncUI } from '../shell/settings.ts';
+import { BOTD, BOTT, G, bhPrune, bjBig, bjKeep, canDeal, coolTick, extras, favNext, finish, isNat, legal, render, renderCoach, rmsgHide, seatOpen, seatSeen, sheetShow, sideEdge, tbT, tipClose, userDecide, you } from '../blackjack/blackjack.ts';
+import { c2Deal, c2Mine, me, rulesChanged, syncUI } from '../shell/settings.ts';
 import { SHOP, shopApply } from '../shop/shop.ts';
 import { pinAll } from '../shell/player-card.ts';
 import { rOk, rWarn, rbSync, renderR, rlLand, wheelGo } from '../roulette/roulette.ts';
@@ -288,12 +290,12 @@ function turn(v){
 // ---------- the table on screen
 function look(){if(!on||!V){return}['cb','felt','fd'].forEach(k=>{if(V.look[k]){document.body.dataset['s'+k]=V.look[k]}})}
 function main(){
-  const no=t=>'<button class="btn" data-k="deal" disabled>'+t+'</button>';
+  const no=t=>({t,k:'deal',off:true});
   if(!up){return no('Reconnecting…')}
   if(G.phase==='bet'){
-    if(tbT()){return'<button class="btn pri" data-k="deal"'+(canDeal()?'':' disabled')+'>Deal</button>'}
-    if(app.WALLET<10){return'<button class="btn pri" data-k="earn">Practice'+ARR+'</button>'}
-    return V.players.length>1?'<button class="btn" data-k="deal">Sit out</button>':no('Deal')}
+    if(tbT()){return{t:'Deal',k:'deal',pri:true,off:!canDeal()}}
+    if(app.WALLET<10){return{t:'Practice',k:'earn',pri:true}}
+    return V.players.length>1?{t:'Sit out',k:'deal'}:no('Deal')}
   if(V.phase==='act'){const p=V.players.find(x=>x.n===V.turn.n);return no(p.n===V.me?'Your turn':p.name+"'s turn")}
   return no(V.phase==='bet'?'Waiting…':'Next hand soon');
 }
@@ -306,19 +308,18 @@ function clock(){
   const h='<b>'+S.c+'</b>'+(run?'<i'+(me&&s<6?' class="low"':'')+'>'+s+'</i>':'');if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label','Table '+S.c)}
 }
 setInterval(()=>{if(on){clock()}},250);
-function rows(){return'<div class="hd" style="margin-top:14px">Or a friend</div><div class="grp seatwho"><button class="srw" data-k="frhost">'+setLab('Host a table','You get a code to share')+'<span class="val">+</span></button><button class="srw" data-k="frjoin">'+setLab('Join with a code',"Sit at a friend's table")+'<span class="val">+</span></button></div>'}
-// roulette has no seats to look at, so the sheet says who is here and which colour is theirs
-function who(){
-  const C=colours(),boss=V.host===V.me&&V.phase==='bet',row=(p,t)=>'<span class="frwho"><i class="rbd" style="'+c2Look(C[p.n])+'"></i>'+setLab(p.n===V.me?'You':p.name,p.bot?BOTT[p.bot]:p.n===V.host?'Host':'')+'</span><span class="val">'+t+'</span>';
-  return'<div class="grp seatwho" style="margin-top:14px">'+V.players.slice().sort((a,b)=>Number(b.n===V.me)-Number(a.n===V.me)).map(p=>p.bot&&boss?'<button class="srw" data-k="seatadd" data-v="'+p.at+'">'+row(p,'Change')+'</button>':p.n===V.me?'<div class="srw">'+row(p,tag(p))+'</div>':'<button class="srw" data-k="seatv" data-v="'+p.name+'">'+row(p,tag(p)+' ›')+'</button>').join('')+
-    (boss&&V.players.length<5?'<button class="srw" data-k="seatadd" data-v="'+SEATS.find(i=>!V.players.some(p=>p.at===i))+'">'+setLab('Add a bot','')+'<span class="val">+</span></button>':'')+'</div>'}
+// everyone at the table, you first. The host can change a bot; anyone else opens their player card
+function people(boss){
+  const C=colours();
+  return V.players.slice().sort((a,b)=>Number(b.n===V.me)-Number(a.n===V.me)).map(p=>{
+    const own=p.n===V.me,swap=p.bot&&boss,to=swap?{k:'seatadd',v:p.at,tag:'Change'}:own?{tag:tag(p)}:{k:'seatv',v:p.name,tag:tag(p)+' ›'};
+    return{name:own?'You':p.name,colour:C[p.n],is:p.bot?BOTT[p.bot]:p.n===V.host?'Host':'',...to}});
+}
 // at: the seat that was tapped, when the host can change who sits there
 function sheet(at?){
-  app.SPN='';const boss=V.host===V.me&&V.phase==='bet'&&at!==undefined,p=boss?V.players.find(x=>x.at===at):null;let h=wheel()&&!boss?who():'';
-  if(boss&&!p){h='<div class="hd" style="margin-top:14px">Or add a bot</div><div class="grp seatwho">'+Object.keys(BOTT).map(t=>'<button class="srw" data-k="frbot" data-v="'+at+'|'+t+'">'+setLab(BOTT[t],BOTD[t])+'<span class="val">+</span></button>').join('')+'</div>'}
-  if(p&&p.bot){h='<div class="grp seatwho" style="margin-top:14px"><button class="srw" data-k="frbot" data-v="'+at+'|">'+setLab(p.name,BOTT[p.bot])+'<span class="val">Remove</span></button></div>'}
-  $('seatpop').querySelector('.spc').innerHTML='<div class="hd">Your table</div><div class="note" style="margin:0">At blackjack, friends tap a + seat, then Join with a code</div><div class="frcode">'+S.c+'</div><div class="row2"><button class="btn" data-k="frleave">'+(inHand()?'Leave after this '+round():'Leave table')+'</button><button class="btn pri" data-k="frshare">Share code</button></div>'+h+'<button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Close</button>';
-  $('seatpop').hidden=false;
+  app.SPN='';const free=V.host===V.me&&V.phase==='bet',boss=free&&at!==undefined,p=boss?V.players.find(x=>x.at===at):null,who=wheel()&&!boss;
+  sheetShow(table,{code:S.c,leave:inHand()?'Leave after this '+round():'Leave table',people:who?people(free):null,empty:who&&free&&V.players.length<5?SEATS.find(i=>!V.players.some(p=>p.at===i)):undefined,
+    bots:boss&&!p?Object.keys(BOTT).map(t=>({v:at+'|'+t,name:BOTT[t],about:BOTD[t]})):null,bot:p&&p.bot?{v:at+'|',name:p.name,about:BOTT[p.bot]}:null});
 }
 function share(){
   const t='Join my table in Casino Trainer. At the blackjack table, tap a + seat, then Join with a code: '+S.c;
@@ -349,6 +350,5 @@ function tap(k,v){
   if(!wheel()&&['spot','bundo','clr','blow','bhspot','bhundo','bhclr'].includes(k)){if(G.phase!=='bet'){return true}setTimeout(()=>{if(on&&G.phase==='bet'){send({k:'bet',b:myBets()})}},0)}
   return false;
 }
-document.head.insertAdjacentHTML('beforeend','<style>#frbar{position:absolute;top:8px;left:8px;z-index:3;display:flex;flex:none;gap:7px;align-items:center;height:30px;padding:0 10px;border:1px solid rgba(224,191,99,.55);border-radius:15px;background:rgba(0,0,0,.35);color:var(--gold);font-family:inherit;letter-spacing:.06em}#s_rp #frbar{position:static}.frwho{flex:1;display:flex;align-items:center;gap:10px;min-width:0}#seatpop .frwho+.val{font-size:13.5px}#seatpop .seatwho .srw+.srw{border-top:1px solid var(--line)}.frwho .rbd{flex:none;width:18px;height:18px}.frvote{display:flex;justify-content:space-between;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.3)}.frvote i{font-style:normal;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}#frbar i{font-style:normal;color:var(--ink);min-width:15px;text-align:right;font-variant-numeric:tabular-nums}#frbar i.low{color:var(--red)}.frcode{margin:12px 0;text-align:center;font-size:38px;font-weight:900;letter-spacing:.2em;text-indent:.2em;color:var(--gold);user-select:text;-webkit-user-select:text}.frc{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);font-family:inherit;font-size:26px;font-weight:800;line-height:1.2;text-align:center;letter-spacing:.25em;text-transform:uppercase}</style>');
-app.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,rows:rows,seats:seats,look:look,get boss(){return V.host===V.me&&V.phase==='bet'},hosts:n=>n===V.host,pins(){if(up){send({k:'pins',v:pinAll()})}}};
+app.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,seats:seats,look:look,get boss(){return V.host===V.me&&V.phase==='bet'},hosts:n=>n===V.host,pins(){if(up){send({k:'pins',v:pinAll()})}}};
 if(S){dial()}

@@ -1,18 +1,19 @@
 /* The header, the bottom bar, swiping between pages, the pull-down cards, and what every button does. */
-import { PLACE, PQ, PTW, Q, QKEY, SETS, UNIT, badgeCheck, bankCoins, begin, chalPop, drAnswer, drEval, drShow, hdet, inG, lockPick, newDrill, newQ, pathOf, pathSheet, plcEnd, plcStart, pracUI, ptGate, ptGo, ptWaitSet, qAnswer, qkSet, runStop, saveSets, setFull, setPop, special, stormStart, sudStart, today, unitBegin, unitCard, unitEnd } from '../practice/practice.ts';
-import { $, HSW, NAME, SET, WAITR, fbOn, fire, gbp, give, haptic, ls, reward, saveSet, saveW, setSel, takeCoin, upName, xclose } from '../shared/core.ts';
+import { PLACE, PTW, Q, QKEY, SETS, UNIT, badgeCheck, bankCoins, begin, chalPop, drAnswer, drEval, drShow, hdet, inG, lockPick, newDrill, newQ, pathOf, pathSheet, plcEnd, plcStart, pracUI, ptGate, ptGo, ptWaitSet, qAnswer, qkSet, runStop, saveSets, setFull, setPop, stormStart, sudStart, today, unitBegin, unitCard, unitEnd } from '../practice/practice.ts';
+import { $, HSW, SET, WAITR, fbOn, fire, gbp, give, haptic, ls, reward, saveSet, saveW, setSel, takeCoin, xclose } from '../shared/core.ts';
 import { SHOP, SHOPI, shAll, shBuy, shOpen, shPick, shShut, shUndo, shUse } from '../shop/shop.ts';
 import { PBACK, SFLIP, frOn, meName, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
 import { app } from '../shared/state.svelte.ts';
-import { RBETS, addSwipe, curPanel, follow, noA, snapBack, swapAnim } from '../shared/swipes.ts';
+import { addSwipe, curPanel, follow, noA, snapBack, swapAnim } from '../shared/swipes.ts';
 import { WEL, welAid, welEnd, welStep } from './welcome.ts';
-import { G, GS, bhOff, bhTap, bjBig, bjDeal, bjKeep, bjSkip, canDeal, drawChart, edgePct, extras, fitBars, fitMine, greedyChips, legal, offClear, previewSeats, render, renderCoach, saveGS, seatOpen, seatSet, showFree, showSeat, sideEdge, tbT, tipClose, tipDealer, tipPan, tl, why, you } from '../blackjack/blackjack.ts';
+import { G, GS, bhOff, bhTap, bjBig, bjDeal, bjKeep, bjSkip, canDeal, edgePct, extras, fitBars, fitMine, greedyChips, offClear, previewSeats, render, renderCoach, saveGS, seatOpen, seatSet, showFree, showSeat, sideEdge, tbT, tipClose, tipDealer, tipPan, you } from '../blackjack/blackjack.ts';
 import { HW, HWT, hTurn, histDay, histGo, histOpen, histRender, histRound, hwkSwipe, hwkTo } from '../history/history.ts';
 import { LZ, PLN, RBT, SPL, insideTap, placeR, rCoach, rTotal, rbSync, renderPlan, renderR, rlShut, rtTap, setRView, skipSpin, spinR, splClear, stkKeep } from '../roulette/roulette.ts';
-import { Engine, bestAct, info, isPair, rv } from '../../rules.js';
-import { FXSK, chipFlip, envOpen, MSLAB, RAIN, SLM, dwLbl, dwSpin, evPrac, evTab, evToast, fxHold, lvlSet, noMoney, scratchOpen, slPull, streakRepair, wheelSpin, wspd } from './events.ts';
+import { FXSK, chipFlip, envOpen, MSLAB, RAIN, SLM, dwSpin, evPrac, evTab, evToast, fxHold, lvlSet, noMoney, scratchOpen, slPull, streakRepair, wheelSpin } from './events.ts';
 import { DAY, WARM, creditDay, dayUI, pushOff, pushOn, saveDay, warmAsk, warmDone, warmStart } from './daily.ts';
 import { pcDraw, pinGet, pinSet } from './player-card.ts';
+import { csRender, drawChart } from './strategy-card.ts';
+import { csSlide } from '../shared/switch.ts';
 import { bootRest } from './start.ts';
 
 export function dh(){if(!app.DH)app.DH=ls('ct_dh')||{};var td=today(),e=app.DH[td]||(app.DH[td]={bn:0,bc:0,bx:0,qn:0,qc:0,sp:0,sx:0});var ks=Object.keys(app.DH).map(Number).sort(function(a,b){return a-b});while(ks.length>30){delete app.DH[ks.shift()]}return e}
@@ -58,7 +59,7 @@ export function gameGo(g){shShut();if(!(frOn()&&app.Friends.game(g))){NAV.g=g}sh
 /* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it */
 export function segDraw(p,drag?){var s=document.querySelector('.seg');s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5)}
 /* swipe the page: the page follows the finger and the chip rolls with it */
-export function pageSwipe(el){var t0=0,x0=0;addSwipe(el,{axis:'x',slop:22,ok:function(e){t0=e.timeStamp;return pgFree(e)&&e.clientX>22&&e.clientX<innerWidth-22},
+export function pageSwipe(el){var t0=0;addSwipe(el,{axis:'x',slop:22,ok:function(e){t0=e.timeStamp;return pgFree(e)&&e.clientX>22&&e.clientX<innerWidth-22},
   move:function(d){var i=pgIdx(),j=i+(d<0?1:-1),can=j>=0&&j<3;follow(pgEl(),d,can);cancelAnimationFrame(CRAF);chipDraw(i-Math.max(-1,Math.min(1,d/Math.min(innerWidth,600)))*(can?1:.12))},
   end:function(d,e){var i=pgIdx(),j=i+(d<0?1:-1),fast=Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45;
     if((Math.abs(d)<70&&!fast)||j<0||j>2){snapBack(pgEl());chipTo(i);return}haptic('tap');pgGo(j)}})}
@@ -98,45 +99,6 @@ function holdLift(){var p=1-Math.min.apply(null,CARDS.map(function(c){return c.y
   HCHIP.style.transform='translateY('+-HCHIP.up*p/.55+'px)'}
 export function cardsShut(){CARDS.forEach(function(c){if(c.y<1){c.to(1)}})}
 
-function csSeg(k,l){return'<div class="cs">'+l.map(function(x){return'<button data-k="'+k+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
-/* the hand on the table, whoever's turn it is */
-function csHand(){if(NAV.v==='play'){var y=G.seats.find(function(x){return x.you}),h=G.cur&&y&&y.hands.includes(G.cur.h)?G.cur.h:y&&y.hands[0];
-    if(['bet','done','broke'].includes(G.phase)||!h||y.sit||h.cards.length<2||!G.dealer.length||info(h.cards).t>20){return null}
-    if(G.phase==='act'){return{c:h.cards,u:G.cur.up,b:G.best,o:G.opts}}
-    var u=rv(G.dealer[0].r),two=h.cards.length===2,o=legal(h.cards,u,{dbl:two&&(!h.split||app.RULES.das),split:isPair(h.cards)&&y.hands.length<4&&!h.aces});return{c:h.cards,u:u,b:bestAct(o),o:o}}
-  if(NAV.v==='prac'&&app.DR&&!PTW&&(special()||SETS.bj)){if(PQ.amt===null){PQ.lk=true}return{c:app.DR.p,u:rv(app.DR.d.r),b:app.DR.best}}return null}
-function csMark(h){var v=h.c.map(function(c){return rv(c.r)}),t=v.reduce(function(a,b){return a+b},0),ace=v.includes(1)&&t+10<=21;
-  if(v.length===2&&v[0]===v[1]){app.CHSEC='P'}else{app.CHSEC=ace?'S':'H'}
-  return app.CHSEC==='P'?(v[0]===1?'A,A':v[0]+','+v[0]):ace?'A,'+(t-1):t<=8?'5-8':t>=17?'17+':String(t)}
-var CSTXT={H:['Hard hands','No Ace, or an Ace that has to count as 1.'],S:['Soft hands','An Ace counting as 11. One more card can’t bust you.'],P:['Pairs','Two cards of the same value.']};
-/* the space above the chart explains one square: the one you tapped, or your hand if there is one */
-function csTell(t,b,c,u,o){var d=SET.detail||'why',x=d!=='maths'?'':Object.keys(o).filter(function(a){return a!==b}).map(function(a){return NAME[a]+' '+gbp((o[b]-o[a])*10)}).join(', ');
-  return'<h4>'+t+' vs '+upName(u)+'<b class="t a'+b+'">'+NAME[b]+'</b></h4><p>'+why(c,u,b)+(x?'<br><b>Cost per £10:</b> '+x+'.':'')+'</p>'}
-export function csRender(open){var b=$('csbody'),H=null,lab='',at='',h='';b.dataset.d=SET.detail||'why';
-  if(NAV.g==='bj'){H=csHand();if(open){app.CHCOL=0;app.CSEL=null;if(H){csMark(H)}}$('csch').hidden=$('cskey').hidden=false;$('cspay').hidden=true;app.chartDirty=true;drawChart();document.querySelectorAll('#chsec button').forEach(function(b){b.classList.toggle('on',b.dataset.v===app.CHSEC)});
-    if(H){lab=csMark2(H);var hu=H.u===11?1:H.u;at=lab+'|'+hu+'|';h=csTell('Your '+tl(H.c).toLowerCase().replace('aces','Aces'),H.b,H.c,hu,H.o||Engine(hu,app.RULES,app.RULES.peek,H.c.map(function(c){return rv(c.r)})).options(H.c.map(function(c){return rv(c.r)})))}
-    if(app.CSEL){var p=app.CSEL.split('|'),u=+p[1],c=p[2].split(',').map(Number),o=Engine(u,app.RULES,app.RULES.peek,c).options(c);h=csTell((app.CHSEC==='H'?'Hard ':'')+p[0],bestAct(o),c.map(function(x,i){return{r:x===1?'A':String(x),s:'♠♥'[i]}}),u,o)}
-    document.querySelectorAll('#chart td').forEach(function(d){var v=d.dataset.v,me=!!at&&v.indexOf(at)===0,on=app.CSEL?v===app.CSEL:me;d.classList.toggle('me',me);d.classList.toggle('sel',on);if(on){d.parentNode.firstChild.classList.add('sel');$('chart').rows[0].cells[d.cellIndex].classList.add('sel')}});
-    b.innerHTML=h||'<h4>'+CSTXT[app.CHSEC][0]+'</h4><p>'+CSTXT[app.CHSEC][1]+' Tap a square to see why.</p>'}
-  else{if(NAV.v==='prac'&&Q&&PQ.amt===null&&(special()||SETS.rl)){PQ.lk=true}$('csch').hidden=$('cskey').hidden=true;$('cspay').hidden=false;if(open){app.RCSEC='pay'}if(open){app.CSEL=null}b.innerHTML=csBet(RBETS.find(function(x){return x[0]===app.CSEL}))||'<h4>Roulette card</h4><p>'+(app.RCSEC==='pay'?'Tap a bet to see what £10 wins. ':'')+(SET.partage?'Zero gives half back on 1 to 1 bets.':'Zero loses every 1 to 1 bet.')+'</p>';
-    $('rpay').innerHTML='<tr><th>Bet</th><th>Pays</th><th>Numbers of 37</th></tr>'+RBETS.slice(0,10).map(function(x){return'<tr data-k="rlkp" data-v="'+x[0]+'"'+(app.CSEL===x[0]?' class="sel"':'')+'><td>'+x[1]+'</td><td>'+x[3]+' to 1</td><td>'+x[2]+'</td></tr>'}).join('');
-    $('rpay').style.visibility=app.RCSEC==='pay'?'':'hidden';if(app.RCSEC==='plan'&&$('rplan').hidden){renderPlan()}$('rplan').hidden=app.RCSEC!=='plan';document.querySelectorAll('#rcsec button').forEach(function(x){x.classList.toggle('on',x.dataset.v===app.RCSEC)})}
-  csModes()}
-function csBet(b){if(!b||app.RCSEC!=='pay'){return''}var em=b[3]===1,d=SET.detail||'why';
-  return'<h4>'+b[1]+'<b class="t aP">'+b[3]+' to 1</b></h4><p>£10 wins £'+b[3]*10+', and your £10 comes back too.'+(d==='short'?'':' It covers '+b[2]+' of the 37 numbers. '+(em&&SET.partage?'If zero lands, you get £5 back.':em?'Zero loses it.':b[2]<5?'You can include zero in it.':'Zero loses it.'))+(d==='maths'?'<br>It wins '+(b[2]/37*100).toFixed(1)+'% of the time and costs about '+(em&&SET.partage?'14p':'27p')+' per £10 on average.':'')+'</p>'}
-function csMark2(h){var k=app.CHSEC,l=csMark(h),s=app.CHSEC;app.CHSEC=k;return s===k?l:'none'}
-function csModes(){var m=$('csmode');if(!m.firstChild){m.innerHTML='<div class="csg">'+csSeg('lvl',[['coach','Coach'],['score','Score'],['clean','Clean']])+csSeg('det',[['short','Short'],['why','Why'],['maths','Maths']])+'</div>';m.querySelectorAll('.cs').forEach(csSlide)}
-  m.querySelectorAll('.cs').forEach(function(c){csDraw(c,csAt(c))})}
-export function csAt(c){if(c.at){return c.at()}var b=[...c.children],v={lvl:SET.level,det:SET.detail||'why',hsec:app.HSEC}[b[0].dataset.k];return Math.max(0,b.findIndex(function(x){return x.dataset.v===v}))}
-export function csDraw(c,p,drag?){c.style.setProperty('--sp',p);c.classList.toggle('drag',!!drag);[].forEach.call(c.children,function(b,i){var on=i===Math.round(p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
-/* drag a switch: the two along the bottom of the card, and Rounds / Over time, which stands up in landscape. Always on, like the chip bar */
-export function csSlide(c){var m=null,n=c.children.length-1;c.addEventListener('pointerdown',function(e){if(e.button||e.isPrimary===false){return}var v=getComputedStyle(c).flexDirection==='column';m={id:e.pointerId,v:v,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,a:csAt(c),p:csAt(c),mv:false}});
-  addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}m.lx=e.clientX;m.ly=e.clientY;var dx=m.v?e.clientY-m.y:e.clientX-m.x,dy=m.v?e.clientX-m.x:e.clientY-m.y,o=Math.round(m.p);if(!m.mv){if(Math.abs(dx)<8||Math.abs(dy)>Math.abs(dx)){return}m.mv=true}
-    m.p=Math.max(-.04,Math.min(n+.04,m.a+dx/((m.v?c.offsetHeight:c.offsetWidth)/(n+1))));csDraw(c,m.p,true);if(Math.round(m.p)!==o){haptic('tick')}},true);
-  /* letting go anywhere counts, and so does the phone taking the touch away: it settles where the finger got to */
-  function up(e){if(!m||e.pointerId!==m.id){return}var q=m,ok=e.type==='pointerup';m=null;var dx=(ok?e.clientX:q.lx)-q.x,dy=(ok?e.clientY:q.ly)-q.y,x=dx;if(q.v){dx=dy;dy=x}if(!q.mv&&(Math.abs(dx)<=(q.v?18:30)||Math.abs(dy)>Math.abs(dx))){return}var j=Math.max(0,Math.min(n,Math.round(q.p)));if(j===q.a&&Math.abs(dx)>(q.v?18:30)){j=Math.max(0,Math.min(n,j+(dx>0?1:-1)))}/* a short swipe moves one */
-    csDraw(c,j);if(j!==q.a){app.SWIPED=0;c.children[j].click()}app.SWIPED=Date.now()}
-  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);}
 export let CSC;
 /* player card: the frame you equip in the Shop is the colour of the card */
 export let PSC;
@@ -157,7 +119,6 @@ export function show(){offClear();pracUI();setTimeout(function(){fitBars();fitMi
   ls('ct_nav',NAV);window.scrollTo(0,0);histTab(NAV.v==='hist');navIcons();if(Math.abs(CP-pgIdx())>.001){chipTo(pgIdx())}
   fire('shown');
 }
-var resetArm=false;
 
 /* what this area listens for, once the page is there */
 export function init() {

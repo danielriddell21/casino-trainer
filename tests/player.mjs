@@ -285,8 +285,8 @@ test.describe('player', {concurrency: 2}, () => {
     const a = await app.open();
     await page(a, 'rl', 'play');
     for (const [half, says] of [[true, /you get £5 back/], [false, /Zero loses it/]]) {
-      assert.match(await a.ev(half => { SET.partage = half; return csBet(RBETS.find(x => x[3] === 1)); }, half), half ? says : /Zero loses it|£10 wins/);
-      assert.match(await a.ev(() => { const d = SET.detail; delete SET.detail; const t = csBet(RBETS.find(x => x[3] === 1)) + qZero(0); csModes(); SET.detail = d; return t; }), half ? /half back/ : /every outside bet loses/);
+      assert.match(await a.ev(half => { SET.partage = half; return csBet(RBETS.find(x => x[3] === 1)).html; }, half), half ? says : /Zero loses it|£10 wins/);
+      assert.match(await a.ev(() => { const d = SET.detail; delete SET.detail; const t = csBet(RBETS.find(x => x[3] === 1)).html + qZero(0); csModes(); SET.detail = d; return t; }), half ? /half back/ : /every outside bet loses/);
     }
     await a.done();
   });

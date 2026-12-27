@@ -3,7 +3,7 @@ import { $, SET, c2Look, fire, gbp, haptic, ls, rnd, saveW, sgn, spd, winSnd } f
 import { app } from '../shared/state.svelte.ts';
 import { EVEN, botSpin, isRed, retFor } from '../../rules.js';
 import { frOn } from '../shell/settings.ts';
-import { G, chipsOf, stackHTML, coolTick, favNext, fitBars, fitChips, netCls, offSweep, offTake, others, panShow, pmSign, rPlan, rShow, rmsgHide, stm, tipAsk, tipClose, vbCls } from '../blackjack/blackjack.ts';
+import { coolTick, favNext, fitBars, fitChips, netCls, offSweep, offTake, others, panShow, pmSign, rPlan, rShow, rmsgHide, stm, tipAsk, tipClose, vbCls } from '../blackjack/blackjack.ts';
 import { chipCls } from '../shared/chips.ts';
 import { Screen } from '../shared/screen.svelte.ts';
 import { hNet, histRl } from '../history/history.ts';
@@ -271,17 +271,6 @@ export function rlLand(n,tot,ws,stk0){
     if(n===0&&!SET.partage&&Object.keys(app.RB).some(function(b){return EVEN[b]}))pre+='<div class="note">Zero is how the house wins. Some tables give half back on even-money bets. Ask.</div>';
   }
   var lw=document.querySelector('#s_rp .laywrap'),of=offTake(lw,'.stk,.rbd,#tchips circle'),bots=rbSettle(n);rSweep(n);if(bots){pre+='<div class="note">'+bots+'</div>'}setTimeout(function(){if(app.RBNEW&&!app.RSPIN){rbSync(true);renderR()}},SET.anim==='off'?0:2200*spd());if(rTotal(app.RB)>app.WALLET){app.RB={};app.RCALL={}}app.RSTK=stkKeep(stk0);app.RSPIN=false;RSPT=Date.now();renderR();offSweep(of,lw,'.stk,.rbd,#tchips circle');rCoach(pre);if(!fr){tipAsk(net,document.querySelector('#s_rp .laywrap'))}
-}
-export function showSideBoxes(){
-  var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return app.SIDE[k]});
-  if(!ks.length||SET.anim==='off'){sel.hidden=true;return}
-  sel.className='sanim';sel.innerHTML=ks.map(function(k){return'<div class="sa" data-sk="'+k+'"><div class="sl2">'+{pp:'Pairs',top:'Top 3',t3:'21+3'}[k]+'</div>'+stackHTML(chipsOf('spot',k,app.SIDE[k]),26)+'<div class="rs">…</div></div>'}).join('');
-  sel.hidden=false;var tb=$('tbl').getBoundingClientRect(),bc=document.querySelector('#mine .spot.pl');
-  if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop,els=ks.map(function(k){return sel.querySelector('[data-sk="'+k+'"]')});
-    els.forEach(function(e,i){e.style.left=(cx+(i-(els.length-1)/2)*46-e.offsetWidth/2)+'px';e.style.top=(cy-e.offsetHeight/2)+'px'})}
-  ks.forEach(function(k){var bx=sel.querySelector('[data-sk="'+k+'"]'),st=bx.querySelector('.stk'),p=G.sp&&G.sp[k];if(!p||!st)return;var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
-    bx.style.animation='none';bx.style.transition='none';bx.style.transform='translate('+dx+'px,'+dy+'px)';bx.style.opacity='.0';bx.getBoundingClientRect();
-    bx.style.transition='transform calc(.55s*var(--spd)) cubic-bezier(.3,.7,.3,1),opacity calc(.3s*var(--spd))';bx.style.transform='none';bx.style.opacity='1'});
 }
 var BALLEND=false;
 function cbz(x1,y1,x2,y2){function c(a1,a2,t){return 3*a1*t*(1-t)*(1-t)+3*a2*t*t*(1-t)+t*t*t}return function(x){if(x<=0)return 0;if(x>=1)return 1;var lo=0,hi=1,t=x;for(var i=0;i<30;i++){t=(lo+hi)/2;if(c(x1,x2,t)<x)lo=t;else hi=t}return c(y1,y2,t)}}

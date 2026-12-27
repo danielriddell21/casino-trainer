@@ -74,8 +74,8 @@ function fmBody(d){if(d[11].includes('snow')){return'<path d="M-46 58 Q-46 36 -1
 function fmHat(d,own){return own&&seasonHat(d)||FMHAT[d[5]](d[6])}
 function fmSvg(m,who,own){var d=FMD[who]||FMD.a,f=d[11],dots=f.includes('dots'),mm=FMHT[m]===undefined?'happy':m;
   return fmBody(d)+fmHead(d,f)+d[13]+fmBrows(mm,d[9],d[10])+fmEyes(mm,dots)+(f.includes('nonose')?'':'<path d="M1 9 Q5 16 0 18" stroke="'+FMSS+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>')+fmMouth(mm,f.includes('low'))+d[14]+(mm==='smug'&&f.includes('shades')?FMSHADES:'')+(mm==='watch'?fmWatch(d[8]):'')+(mm==='proud'?fmSpark():'')+'<g transform="'+FMHT[mm]+'">'+fmHat(d,own)+'</g>'}
-export function fmFace(m,px,who?){var d=FMD[who||fmEq()]||FMD.a,f=d[11],mm=FMHT[m]===undefined?'happy':m;return'<svg class="fm" viewBox="-45 -42 90 90" style="width:'+px+'px;height:'+px+'px" aria-hidden="true"><clipPath id="gfc"><circle cx="0" cy="10" r="39"/></clipPath><g clip-path="url(#gfc)">'+fmHead(d,f)+d[13]+fmBrows(mm,d[9],d[10])+fmEyes(mm,f.includes('dots'))+(f.includes('nonose')?'':'<path d="M1 9 Q5 16 0 18" stroke="'+FMSS+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>')+fmMouth(mm,f.includes('low'))+d[14]+'</g></svg>'}
-export function fm(m,px,who?){px=px||22;return'<svg class="fm" viewBox="-50 -92 100 150" style="width:'+(px*100/150).toFixed(1)+'px;height:'+px+'px" aria-hidden="true">'+fmSvg(m,who||fmEq(),!who)+'</svg>'}
+function fmFaceOf(m,px,who?){var d=FMD[who||fmEq()]||FMD.a,f=d[11],mm=FMHT[m]===undefined?'happy':m;return'<svg class="fm" viewBox="-45 -42 90 90" style="width:'+px+'px;height:'+px+'px" aria-hidden="true"><clipPath id="gfc"><circle cx="0" cy="10" r="39"/></clipPath><g clip-path="url(#gfc)">'+fmHead(d,f)+d[13]+fmBrows(mm,d[9],d[10])+fmEyes(mm,f.includes('dots'))+(f.includes('nonose')?'':'<path d="M1 9 Q5 16 0 18" stroke="'+FMSS+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>')+fmMouth(mm,f.includes('low'))+d[14]+'</g></svg>'}
+function fmOf(m,px,who?){px=px||22;return'<svg class="fm" viewBox="-50 -92 100 150" style="width:'+(px*100/150).toFixed(1)+'px;height:'+px+'px" aria-hidden="true">'+fmSvg(m,who||fmEq(),!who)+'</svg>'}
 export function fmEq(){var e=SHOP.eq.fm||'a';return fmOpen(e)?e:'a'}
 export function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='push'){return PSUB===true}if(d[2]==='unit'){return PATH.done.includes(d[3])}if(d[2]==='streak'){return(DAY.best||0)>=d[3]}if(!app.BGOT){app.BGOT=ls('ct_bdg')||[]}return app.BGOT.includes(d[3])}
 
@@ -87,3 +87,11 @@ export function fmCheck(){if(app.FMPOP||WEL||DAY.wu!==today()||WARM||UNIT||PLACE
 export function init() {
 SHOPI.fm={n:'Floor manager',it:Object.keys(FMD).map(function(k){return[k,FMD[k][0],FMD[k][1],'#1f5e3b']})};
 }
+/* career mode's bosses. They are drawn like any floor manager, from their own row (d), some with something behind them (back) and another skin (skin).
+   Until one is won and joins, his row is only in FMD while he is drawn, so nothing else can find him */
+var BOSSES=null;
+export function fmBosses(B){BOSSES=B}
+function fmDraw(draw,mark,m,px,who){var b=BOSSES&&BOSSES[who=who||fmEq()];if(!b){return draw(m,px,who)}
+  var had=FMD[who],s,i;FMD[who]=b.d;s=draw(m,px,who);if(!had){delete FMD[who]}if(b.skin){s=s.replaceAll(FMSK,b.skin[0]).replaceAll(FMSS,b.skin[1])}i=s.indexOf(mark)+mark.length;return s.slice(0,i)+(b.back||'')+s.slice(i)}
+export function fmFace(m,px,who?){return fmDraw(fmFaceOf,'url(#gfc)">',m,px,who)}
+export function fm(m,px,who?){return fmDraw(fmOf,'aria-hidden="true">',m,px,who)}
