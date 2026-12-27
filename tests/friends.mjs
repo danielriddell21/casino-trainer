@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
-import {TIME} from '../workers/tables/room.js';
+import {Room, TIME} from '../workers/tables/room.js';
 
 globalThis.WebSocketRequestResponsePair ??= class { constructor(ask, answer) { Object.assign(this, {ask, answer}); } };
 const {Table} = await import('../workers/tables/worker.js');
@@ -435,12 +435,13 @@ test('a hand of your own is finished before you sit down, and chips put down are
   await a.done(); await b.done();
 });
 
-test('the table says no, or goes: every reason is said, and an unfinished bet comes back', async () => {
+test('the table says no, or goes: every reason is said, and an unfinished bet comes back', async t => {
+  t.mock.method(Room.prototype, 'draw', () => ({r: '5', s: '♠'})); // the table deals: a blackjack would end the hand before the bet can be left unfinished
   times(); const said = (x, t) => x.until(t => [...document.querySelectorAll('.dtoast,#xmod')].some(e => !e.hidden && e.textContent.includes(t)), t);
   const sock = net => net.tables.get('K7PQM').socks.findLast(s => !s.shut);
   for (const [code, why, says] of [[4000, '', 'open on another screen'], [4001, 'table full', 'That table is full'], [4001, 'join', "Couldn't join that table"], [4002, '', 'open it again to update'], [4004, '', 'Your table has closed']]) {
     const net = cloud(), a = await phone(net); await a.host();
-    if (code === 4004) { await a.ev(() => { draw = () => ({r: '5', s: '♠'}); }); await a.spot(2); await a.deal(); await a.until(() => WALLET < 200 && ls('ct_fr').p > ls('ct_fr').b); }
+    if (code === 4004) { await a.spot(2); await a.deal(); await a.until(() => WALLET < 200 && ls('ct_fr').p > ls('ct_fr').b); }
     sock(net).ws.close({code, reason: why});
     await said(a, says); await a.until(() => !window.Friends.on);
     assert.equal(await a.ev(() => WALLET), 200, says);
