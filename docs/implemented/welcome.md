@@ -8,6 +8,7 @@ A one-off welcome for the v2 layout. Players coming from v1 get "Grand reopening
 
 - **Invitation**: the floor manager on a curtained stage above a short list, with Skip and Show me.
 - **Tour**: sixteen short steps on the real app, one action each. Drag the chip to Practice, see the suggested set (Smart mix) and the drills, drag it on to History. There: go back a week (arrow or swipe), tap a day, tap a hand and close it, slide to Over time, then one step for each graph (right moves is left out in Clean mode). Still on History, pull down the strategy card, then the player card, which you swipe over to Settings and back. From there tap Shop, tap an item to try it on, see it in the window, and see what a locked one needs. Nothing can be bought, used or set on the way. The rest is dimmed and can't be tapped, and a ghost finger shows each move.
+- **With a mouse (v2.4.4)**: the same sixteen steps say click where a phone says drag, pull or swipe, and the hand points at what to click: the page's name in the bar, the card, ⚙ and Flip back. `m` on a step in `WST` holds the words. The other gestures still work.
 - **Example rounds**: History is empty for anyone new to v2, so the tour shows a made-up month and says so (`hDemo`, in `HX`). They are never saved or counted, and go when the tour ends.
 - **End**: returning players get "You've got it" and Let's play. New players go to the notifications ask, if it applies, then the warm-up.
 

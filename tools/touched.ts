@@ -27,7 +27,7 @@ export const AREAS: [RegExp, string][] = [
   [/^apps\/career\//, 'career music card shop'],
   [/^apps\/shell\/friends\//, `${FRIENDS} seats`],
   [/^apps\/shell\/christmas\//, 'christmas'],
-  [/^apps\/shell\/(welcome\.ts|Tour\.svelte|styles\/welcome\.css)$/, 'welcome'],
+  [/^apps\/shell\/(welcome\.ts|Tour\.svelte|styles\/welcome\.css)$/, 'welcome mouse'],
   [/^apps\/shell\/(strategy-card\.ts|StrategyCard\.svelte|styles\/strategy-card\.css)$/, 'explain chart gestures landscape practice portrait'],
   [/^apps\/shell\/(player-card\.ts|PlayerCard\.svelte|card\/.*|styles\/player-card\.css)$/, 'card gestures settings landscape career portrait'],
   [/^apps\/shell\/(settings\.ts|settings\/.*|styles\/settings\.css)$/, 'settings seats player reminders card gestures portrait'],

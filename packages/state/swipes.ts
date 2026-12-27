@@ -63,6 +63,10 @@ export function addSwipe(el: HTMLElement | null, o: Swipe) {
     if (!lock) {
       if (Math.abs(dx) < SL && Math.abs(dy) < SL) return;
       lock = swLock(o, dx, dy) ? 'me' : 'no';
+      /* a finger stays with what it touched, but a mouse has to be held on to, or letting go outside is never heard */
+      if (lock === 'me' && e.pointerType === 'mouse') {
+        el?.setPointerCapture(pid);
+      }
       if (lock === 'me' && o.start) {
         o.start(e);
       }
@@ -73,6 +77,11 @@ export function addSwipe(el: HTMLElement | null, o: Swipe) {
   }
   el.addEventListener('pointermove', e => {
     if (!act || e.pointerId !== pid) return;
+    /* a mouse that let go outside before the swipe began */
+    if (e.pointerType === 'mouse' && !e.buttons) {
+      act = false;
+      return;
+    }
     if (app.RINGON) {
       act = false;
       return;
