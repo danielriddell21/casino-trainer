@@ -45,6 +45,7 @@
 
 <div class="gh" data-sec="feel">Feel</div>
 <div class="grp">
+  <Pick {on} id="s_text" name="Text size" of={[['normal', 'Normal'], ['large', 'Large']]} about="Tips, popups and Settings" />
   <Pick {on} id="s_anim" name="Animations" of={[['on', 'On'], ['fast', 'Fast'], off]} about="Tap the table or wheel to skip" />
   <Toggle {v} id="s_snd" name="Sounds" />
   {#if on.music}<Toggle {v} id="s_mus" name="Music" />{/if}

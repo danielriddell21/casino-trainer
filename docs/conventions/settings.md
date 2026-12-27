@@ -12,6 +12,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Explain other players (`explain`) | Every move, Mistakes, Off | Off: bots play without pausing. |
 | After a hand or spin (`ride`) | Let it ride, Clear, Auto rebet | Let it ride: winning and pushed bets stay, lost ones are swept (`bjSweep`, `rSweep`; half back on zero counts as lost). Clear: every bet comes off. Auto rebet: the whole bet goes back on. Lives in the Table section. |
 | Tips hide after (`tiph`) | 10s, 5s, 2s, Never | How long a tip stays. Never: it stays until tapped or the next hand or spin. |
+| Text size (`text`) | Normal, Large | Large: tips, panels, popups, the words on the strategy card and the Settings list grow by 15 to 20% (`apps/shell/styles/text-size.css`). Tables keep their size, so they still fit. |
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. The iPhone's Reduce Motion does the same (`motionOff()`, and `pace()` for how long a movement takes, in `packages/state/core.ts`). |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
 | Sounds (`snd`) | On, Off | Game sounds only: cards, chips, the ball, coins, ticks for switches, and chimes for answers, prizes and your turn. The list is in [sounds and haptics](../implemented/sounds-and-haptics.md). Until v2.4.1 it could also be If no haptics, the default before v2.0.0: at the start `ct_sndmig` moves the old default to On, and a player who had picked it gets On or Off, whichever they were hearing. |

@@ -265,8 +265,8 @@ export function takeCoin(id: string, el: Element) {
     g.remove();
   }, 100);
 }
-export const APPV = '2.4.6';
-export const BUILD = 1;
+export const APPV = '2.4.5';
+export const BUILD = 6;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
@@ -565,6 +565,7 @@ const DEF = {
   coach: 'warn',
   explain: 'all',
   tiph: '10',
+  text: 'normal',
   ride: 'ride',
   anim: 'on',
   partage: true,
@@ -626,6 +627,7 @@ export function pace(time: number) {
 
 export function applyAnim() {
   document.body.classList.toggle('noanim', SET.anim === 'off');
+  document.body.classList.toggle('bigtext', SET.text === 'large');
   document.documentElement.style.setProperty('--spd', spd());
 }
 

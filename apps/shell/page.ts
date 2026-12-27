@@ -26,5 +26,6 @@ export const STYLES = [
   'shell/styles/settings.css',
   'shell/styles/landscape.css',
   'shell/styles/upright.css',
+  'shell/styles/text-size.css',
   'shell/styles/mouse.css',
 ];

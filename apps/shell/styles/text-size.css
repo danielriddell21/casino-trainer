@@ -1,0 +1,7 @@
+/* Settings > Text size: Large. What you read grows, the tables don't. Only the insides are scaled, so every box stays where it was put and each one scrolls if its words no longer fit.
+   A section's name in Settings grows by font size, because the tabs measure where it is */
+.bigtext :is(.tdrop,#tpan)>*,.bigtext #profbody .grp,.bigtext #csbody>*{zoom:1.2}.bigtext .nset .gh{font-size:20.4px}
+.bigtext .nset .srw .l{min-width:0;flex:1}.bigtext .nset .srw .l b{white-space:normal}.bigtext .nset .sws{zoom:.834}
+.bigtext .cmod{padding:12px}.bigtext .cmod>div,.bigtext .cmod>dialog{zoom:1.15;max-height:calc((100dvh - 24px)/var(--zt,1)/1.15);overflow-y:auto}
+.bigtext #csbody{height:auto;min-height:70px}
+@media (max-width:359px){.bigtext .slm{zoom:.82}}

@@ -33,7 +33,7 @@ test('sounds are on by default; Off stays off and the old default moves once', a
 });
 test('every row saves what you pick', async () => {
   const {p, ev, row, pick, done} = await settings();
-  for (const [k, v, key] of [['s_ride', 'auto', 'ride'], ['s_lvl', 'score', 'level'], ['s_det', 'maths', 'detail'], ['s_exp', 'off', 'explain'], ['s_tiph', '2', 'tiph'], ['s_anim', 'fast', 'anim']]) {
+  for (const [k, v, key] of [['s_ride', 'auto', 'ride'], ['s_lvl', 'score', 'level'], ['s_det', 'maths', 'detail'], ['s_exp', 'off', 'explain'], ['s_tiph', '2', 'tiph'], ['s_text', 'large', 'text'], ['s_anim', 'fast', 'anim']]) {
     await row(k); await pick(k, v);
     assert.equal(await ev(key => ls('ct_set')[key], key), v, key);
     assert.equal(await ev(k => document.querySelectorAll('#profbody [data-k=setrow][aria-expanded=true]').length === 1 && document.querySelector(`#profbody [data-v="${k}"] .val`).textContent, k), await ev(([k, v]) => document.querySelector(`#profbody [data-v="${k}|${v}"]`).textContent, [k, v]), 'the row shows its value');
@@ -52,6 +52,30 @@ test('every row saves what you pick', async () => {
   await pick('s_c2', '#1f9aa0'); assert.equal(await ev(() => ls('ct_c2')), '#1f9aa0');
   await row('dgoal'); await p.click('#profbody [data-k=dgoal][data-v="40"]'); assert.equal(await ev(() => ls('ct_day').goal), 40);
   await done();
+});
+
+test('large text makes the words bigger, fits every phone, and leaves the tables alone', async () => {
+  for (const size of [[320, 568], [375, 667], [393, 852], [852, 393]]) {
+    const {p, ev, done} = await settings({ct_nav: {g: 'rl', v: 'play'}}, size);
+    const read = async text => {
+      await ev(text => { SET.text = text; SET.detail = 'maths'; saveSet(); syncUI(); }, text);
+      await p.click('#cbtabs button >> nth=2'); await p.waitForTimeout(600);
+      const set = await ev(() => { const b = $('profbody'); return {row: b.querySelector('.srw').getBoundingClientRect().height, wide: b.scrollWidth - b.clientWidth, jump: b.querySelector('[data-sec=feel]').getBoundingClientRect().top - b.getBoundingClientRect().top}; });
+      const rest = await ev(() => {
+        const at = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].join(); };
+        slotShow(1, 10, true); const box = document.querySelector('#xmod>div'), r = box.getBoundingClientRect(), slot = document.querySelector('.slm').getBoundingClientRect();
+        const popup = {fits: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && slot.left >= r.left && slot.right <= r.right, title: document.querySelector('#xmod .xh').getBoundingClientRect().height};
+        $('xmod').hidden = true; rShow('Zero is the house edge.');
+        return {popup, tip: document.querySelector('#rmsg .thd').getBoundingClientRect().height, table: at('#lay') + at('#s_rp .row3')};
+      });
+      return {...set, ...rest};
+    };
+    const now = await read('normal'), big = await read('large'), at = size.join('x');
+    assert.ok(big.tip > now.tip * 1.1 && big.popup.title > now.popup.title * 1.1 && big.row > now.row * 1.1, `${at} grows ${JSON.stringify([now, big])}`);
+    assert.ok(big.popup.fits && big.wide <= 0 && Math.abs(big.jump) < 30, `${at} fits ${JSON.stringify(big)}`);
+    assert.equal(big.table, now.table, `${at} table`);
+    await done();
+  }
 });
 
 test('your £2 colour says when it matches a chip set you wear', async () => {

@@ -15,6 +15,7 @@
     s_exp: ['all', 'mistakes', 'off'],
     s_tiph: ['10', '5', '2', 'off'],
     s_ride: ['ride', 'clear', 'auto'],
+    s_text: ['normal', 'large'],
     s_anim: ['on', 'fast', 'off'],
     s_hap: ['on', 'off'],
     s_swp: ['on', 'off'],

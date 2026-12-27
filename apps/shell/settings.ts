@@ -355,6 +355,7 @@ export function syncUI() {
   $('s_exp').value = SET.explain;
   $('s_tiph').value = SET.tiph || '10';
   $('s_ride').value = SET.ride || 'ride';
+  $('s_text').value = SET.text || 'normal';
   $('s_anim').value = SET.anim;
   $('s_hap').value = SET.hap || 'on';
   $('s_snd').value = SET.snd || 'on';
@@ -441,6 +442,7 @@ export function init() {
     's_exp',
     's_tiph',
     's_ride',
+    's_text',
     's_anim',
     's_hap',
     's_snd',
@@ -458,6 +460,7 @@ export function init() {
       SET.explain = $('s_exp').value;
       SET.tiph = $('s_tiph').value;
       SET.ride = $('s_ride').value;
+      SET.text = $('s_text').value;
       SET.anim = $('s_anim').value;
       SET.hap = $('s_hap').value;
       hapSync();
