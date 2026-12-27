@@ -3,7 +3,7 @@
 import type { Plugin } from 'vite';
 
 // these keep their names to themselves: they use ones the rest of the app has too
-const PRIVATE = /\/(career|music|friends)\.ts$/;
+const PRIVATE = /\/(career\/[^/]+|friends)\.ts$/;
 
 export function forTests(): Plugin {
   return {

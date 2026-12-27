@@ -512,7 +512,7 @@ test('trophies have their own side of the card, and a beaten boss talks at the t
   assert.match(await tell(0), /Won from .* in /);
   assert.match(await tell(7), /Handed over by The Legend/);
   assert.match(await tell(8), /Clear a casino without/);
-  const says = await p.evaluate(() => { SHOP.eq.fm = 'kit'; return [fmTip('Result', '<b class="g">Won £10</b>'), fmTip('Result', '<b class="b">Lost £10</b>'), fmTip('Coach', 'Hit')].map(t => /class="bsay"/.test(t)); });
+  const says = await p.evaluate(() => { SHOP.eq.fm = 'kit'; return [tipOf('Result', '<b class="g">Won £10</b>'), tipOf('Result', '<b class="b">Lost £10</b>'), tipOf('Coach', 'Hit')].map(t => !!t.also); });
   assert.deepEqual(says, [true, true, false]);
   assert.ok(await p.evaluate(() => ['kit', 'sonny', 'munro', 'ashby', 'comte', 'ruby', 'b', 'l'].every(k => fm('happy', 60, k).includes('<path'))));
   assert.deepEqual(errs, []);

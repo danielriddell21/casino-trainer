@@ -17,7 +17,7 @@
     <b class={on.pot.length > 8 ? 'l' : undefined}>{on.pot}</b>
     <span>{on.title}</span>
   </div>
-  {@html on.career}
+  {#if on.career}{@render on.career.what(on.career.props)}{/if}
 </div>
 <div class="pb">
   <button class="pbx" data-k="pcs" data-v="s">

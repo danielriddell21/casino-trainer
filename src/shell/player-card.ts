@@ -11,7 +11,7 @@ import { SHOP, SHOPI } from '../shop/shop.ts';
 import { Screen } from '../shared/screen.svelte.ts';
 import { shTitle } from './nav.ts';
 
-/* ---- front of the player card: PCS is the part that is open ('' the card, s streak, p badges, t trophies), PCP what is picked in it. career.js fills PCAR ---- */
+/* ---- front of the player card: PCS is the part that is open ('' the card, s streak, p badges, t trophies), PCP what is picked in it. career.ts fills PCAR ---- */
 var PGIFT={scratch:['🎟️','Scratch card'],chip:['🪙','Gold chip'],wheel:['🎡','Bonus wheel'],env:['✉️','Floor manager envelope']};
 
 /* how far a badge is: [now, target, how to write it], or null when it can't be counted */
@@ -47,7 +47,7 @@ var FACES={
     return{streak:pcDays(s),days:days,name:name,about:about}},
   p:function(){if(app.PCP===null){app.PCP=Math.max(0,BADGES.indexOf(bNext()))}var all=BADGES.map(pcBadge),b=BADGES[app.PCP];
     return{count:pcCount(),all:all,open:all[app.PCP],far:bGot(b)?null:pcFar(b),pinned:pinAll().includes('b'+b[1])}},
-  t:function(){var t=app.PCAR.trophies(app.PCP);return{count:t.n+(t.n===1?' trophy':' trophies'),all:t.all,open:t.i,about:t.tell,card:t.card,pinned:pinAll().includes('t'+t.i)}}};
+  t:function(){var t=app.PCAR.trophies(app.PCP);return{count:t.n+(t.n===1?' trophy':' trophies'),open:t.i,what:t.what,props:t.props,pinned:pinAll().includes('t'+t.i)}}};
 export const front=new Screen();
 var FRONT: any=null;
 export function frontNow(){return FRONT}

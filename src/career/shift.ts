@@ -1,0 +1,44 @@
+/* The dealer shifts at the Lucky Comet: settle every bet, spot the late chips, keep your reputation */
+import { haptic } from '../shared/core.ts';
+import { Screen } from '../shared/screen.svelte.ts';
+import { ST, gbp, prize, save } from './progress.ts';
+import { map } from './map.ts';
+import { finalePop, fussPop, reportPop, startPop } from './Popups.svelte';
+import { act, every, later, play, pop, popShut, quiet, scene } from './stage.ts';
+import { draw, label, nat, pay, rf, tot } from './table.ts';
+import Shift from './Shift.svelte';
+
+const CU=[['kit','Kit'],['b','Ashby'],['comte','Comte'],['sonny','Sonny'],['munro','Munro'],['ruby','Ruby']];
+export const SH=[{n:'Trainee',d:'Settle the bets, spot a late chip',t:75,ch:.35,pass:80},{n:'Dealer',d:'Busier table, more cheats',t:75,ch:.5,pass:80},{n:'Inspector',d:'Cheats most hands, less time',t:65,ch:.7,pass:85},{n:'Pit boss',d:'Everyone you beat, all at once',t:60,ch:.85,pass:90}];
+const FUSS: any[][]=[['wince','is shouting','"I said stand! You dealt me that card on purpose."',['Redeal the hand','Stop, and call the boss over','Argue back'],1,'Right call. Disputes go to the boss','A dealer never settles a dispute alone'],
+['doubt','leans over','"Go on, you see this all day. Should I have hit that?"',['"Yes, always hit that"','"Let me check for you"','"I can\'t advise you, sorry"'],2,'Right. Dealers explain rules, never plays','Dealers can\'t advise players'],
+['wink','slides you a note','"Go slow on the next card and this is yours."',['Refuse, and report it','Pocket it quietly','Pretend not to notice'],0,'Clean hands. The boss deals with it','That had to be reported'],
+['wow','wants more credit','"One more loan. I\'ll win it all back tonight."',['Lend from the rack','"Sorry, no credit. Shall we take a break?"','Suggest a bigger bet'],1,'Right. Never help someone chase losses','Never help someone chase losses']];
+act.shift=k=>{k=+k||0;scene('shift',Shift);play.shift={k,c:SH[k],t:SH[k].t,tips:0,rep:5,ok:0,all:0,r:0,caught:0,fuss:false,stop:true};pop(startPop,{k,shift:SH[k]});round()};
+act.clock=()=>{popShut();play.shift.stop=false;play.shift.q0=Date.now();late();every(()=>{const s=play.shift;if(!s||s.stop)return;s.t--;clock.redraw();if(s.t<=0)report()},1000)};
+function round(){const s=play.shift,min=1e4;s.r++;s.cu=CU.slice().sort(()=>rf()-.5).slice(0,3).map(([f,n])=>{let h=[draw(),draw()];const stop=13+(rf()*5|0);while(tot(h).t<stop)h.push(draw());return{f,n,h,b:min*[1,2,3,5][rf()*4|0],late:false,done:''}});
+ s.me=[draw(),draw()];s.step='dr';s.seat=0;s.q0=Date.now();s.cheat=(s.r===1&&s.k===0)||rf()<s.c.ch?rf()*3|0:-1;s.seen=0;s.first=true;drawS();if(!s.stop)late()}function late(){const s=play.shift,r=s.r;if(s.cheat<0)return;later(()=>{if(play.shift!==s||s.r!==r||s.cheat<0)return;const c=s.cu[s.cheat];if(c.done||(s.busy&&s.seat===s.cheat))return;c.was=c.b;c.b+=1e4;c.late=true;c.anim=true;drawS();c.anim=false},1500+rf()*1500)}export const booth=new Screen(),clock=new Screen();
+export function timeLeft(){const s=play.shift;return s?s.t/s.c.t*100:0}
+/* what the dealer sees */
+let SHOWS=null;
+export function boothNow(){return SHOWS}
+function drawS(){const s=play.shift,c=s.cu[s.seat],dealing=s.step==='dr';
+ SHOWS={name:s.c.n,tips:gbp(s.tips),rep:s.rep,note:s.note,
+  seats:s.cu.map((x,i)=>({name:x.n,who:x.f,mood:x.anim?'wink':x.done==='take'?'sad':x.done==='push'?'doubt':x.done?'wow':'happy',cards:x.h,label:label(x.h),bet:gbp(x.b),late:x.anim,on:s.step==='pay'&&i===s.seat})),fresh:s.first,
+  me:s.me,old:s.first?0:s.seen,label:label(s.me),ask:dealing?`You have ${label(s.me)}`:`${c.n}: ${label(c.h)}, bet ${gbp(c.b)}`,
+  answers:dealing?[['h','Draw a card'],['s','Stand']]:[['take','Take bet'],['push','Push'],['pay','Pay '+gbp(c.b)],['bj','Pay '+gbp(c.b*1.5)]]};
+ booth.redraw();s.seen=s.me.length;s.first=false}
+function mark(ok,b){const s=play.shift;s.all++;if(ok){s.ok++;const sp=Math.max(0,5-(Date.now()-s.q0)/1000|0);s.tips+=50+sp*20}else s.rep=Math.max(0,s.rep-1);s.q0=Date.now();b.classList.add(ok?'ok':'no')}
+act.call=(a,b)=>{const s=play.shift;if(!s||s.busy||s.stop)return;s.busy=true;let ok,go;s.note='';
+ if(s.step==='dr'){const t=tot(s.me).t,want=t<17?'h':'s';ok=a===want;if(!ok)s.note=want==='h'?'16 or less: you must draw':'17 or more: you must stand';go=()=>{if(want==='h')s.me.push(draw());if(tot(s.me).t>21||want==='s')s.step='pay'}}
+ else{const c=s.cu[s.seat],r=pay(c.h,s.me,c.b),want=r<0?'take':r===0?'push':nat(c.h)?'bj':'pay';ok=a===want;if(!ok)s.note=c.n+': '+{take:'the house wins',push:'equal hands push',pay:'pays 1 to 1',bj:'blackjack pays 3 to 2'}[want];
+  go=()=>{c.done=want;if(c.late){s.rep=Math.max(0,s.rep-1);s.note=`Missed it: ${c.n} added a late chip`;c.late=false;s.cheat=-1}s.seat++}}
+ mark(ok,b);later(()=>{s.busy=false;go();if(s.rep<=0)return report();if(s.seat>2){if(s.r===2&&!s.fuss){s.seat=2;drawS();return fuss()}s.seat=0;const n=s.note;round();if(n){s.note=n;s.first=true;drawS()}}else drawS()},ok?240:650)};
+act.accuse=i=>{const s=play.shift;if(!s||s.busy||s.stop)return;const c=s.cu[i];if(c.late){c.late=false;c.b=c.was;s.cheat=-1;s.tips+=500;s.caught++;s.note=`Good eyes. Late chip returned to ${c.n}`}else{s.rep=Math.max(0,s.rep-1);s.note=c.n+' did nothing wrong'}if(s.rep<=0)return report();drawS()};
+function fuss(){const s=play.shift,f: any=FUSS[s.k];s.fuss=true;s.stop=true;const c=s.cu[1];pop(fussPop,{mood:f[0],who:c.f,title:c.n+' '+f[1],says:f[2],answers:f[3]})}
+act.calm=v=>{const s=play.shift;const f=FUSS[s.k],ok=+v===f[4];if(ok)s.tips+=300;else s.rep=Math.max(0,s.rep-1);popShut();if(s.rep<=0)return report();s.stop=false;s.seat=0;round();s.note=ok?f[5]:f[6];s.first=true;drawS()};
+function report(){const s=play.shift;if(!s||s.end)return;s.end=s.stop=true;quiet();const k=s.k,p=s.all?Math.round(s.ok/s.all*100):0,ok=s.rep>0&&p>=s.c.pass,n=!ok?0:p>=97?3:p>=92?2:1;if(ok)ST.sh[k]=Math.max(ST.sh[k],n);save();haptic(ok?'big':'lose');const at=ST.sh.findIndex(x=>!x);
+ pop(reportPop,{ok,k,stars:n,at,finish:ok&&at<0&&!ST.got.includes(7),text:`${gbp(s.tips)} in tips, ${p}% right, ${s.caught} cheat${s.caught===1?'':'s'} caught.`,
+  ranks:SH.map((r,i)=>({me:i===at,name:ST.sh[i]||i===at?r.n:'?',text:ST.sh[i]?'Passed':i===at?(i===k?s.c.pass+'% to pass':'Next shift'):''}))})}
+act.finale=()=>finale();
+function finale(){prize(7,1000);save();play.map='intl';map();haptic('big');pop(finalePop)}
