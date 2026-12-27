@@ -1,6 +1,6 @@
 <!-- Popups at a table with friends -->
 <script module lang="ts">
-  import { Popup } from '@casino/ui';
+  import { Buttons, Popup } from '@casino/ui';
 
   export { join, leaveTable, vote };
 </script>
@@ -9,14 +9,14 @@
   <Popup id={bad ? 'frbad' : undefined} title={bad || 'Join a table'} mood={bad ? 'sad' : 'happy'}>
     {#snippet say()}<p>{bad ? 'Check with your friend, then try again.' : `Type the 5-letter code from your friend. You join as ${name}.`}</p>{/snippet}
     <input id="frc" class="frc" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Table code" aria-invalid={!!bad} value={code} />
-    <div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="frgo">Join</button></div>
+    <Buttons of={[{ t: 'Cancel', k: 'xclose' }, { t: 'Join', k: 'frgo', pri: true }]} />
   </Popup>
 {/snippet}
 
 {#snippet leaveTable({ g, game })}
   <Popup title="Leave your table?">
     {#snippet say()}<p>Only the host can move the table to {game}. To play it now, leave first.</p>{/snippet}
-    <div class="row2"><button class="btn" data-k="xclose">Stay</button><button class="btn pri" data-k="frout" data-v={g}>Leave table</button></div>
+    <Buttons of={[{ t: 'Stay', k: 'xclose' }, { t: 'Leave table', k: 'frout', v: g, pri: true }]} />
   </Popup>
 {/snippet}
 
@@ -26,9 +26,9 @@
     <!-- friends.ts counts the seconds down -->
     <div class="frvote"><b>{yes} of {all} said yes</b><i></i></div>
     {#if host}
-      <button class="btn" data-k="frstay" style="width:100%">Cancel</button>
+      <Buttons of={[{ t: 'Cancel', k: 'frstay' }]} />
     {:else}
-      <div class="row2"><button class="btn" data-k="frno">No, stay</button><button class="btn pri" data-k="fryes">Yes, change</button></div>
+      <Buttons of={[{ t: 'No, stay', k: 'frno' }, { t: 'Yes, change', k: 'fryes', pri: true }]} />
     {/if}
   </Popup>
 {/snippet}

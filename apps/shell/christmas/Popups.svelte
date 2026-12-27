@@ -1,7 +1,7 @@
 <!-- Christmas's popups: the cracker, the presents, and asking to use motion -->
 <script module lang="ts">
   import { parts } from '@casino/state';
-  import { Manager, Popup } from '@casino/ui';
+  import { Buttons, Manager, Popup } from '@casino/ui';
   import { bangNow, pulled } from './christmas.ts';
 
   export { cracker, joke, motion, presents, won };
@@ -10,7 +10,7 @@
 {#snippet motion()}
   <Popup title="Snowed in?" mood="wink">
     {#snippet say()}<p>Shake your phone and it all slides off. It asks to use motion first. The switch is in Settings.</p>{/snippet}
-    <div class="row2"><button class="btn" data-x="shkno">Not now</button><button class="btn pri" data-x="shkyes">Continue</button></div>
+    <Buttons of={[{ t: 'Not now', x: 'shkno' }, { t: 'Continue', x: 'shkyes', pri: true }]} />
   </Popup>
 {/snippet}
 
@@ -18,7 +18,7 @@
   <Popup title="Pull a cracker?">
     {#snippet say()}<p>That win earns you one. Grab an end.</p>{/snippet}
     <div class="xck" id="xck">{@html art}{#if (pulled.now, bangNow())}<span class="bang">BANG!</span>{/if}</div>
-    <button class="btn pri" data-x="pull" style="width:100%">Pull</button>
+    <Buttons of={[{ t: 'Pull', x: 'pull', pri: true }]} />
   </Popup>
 {/snippet}
 
@@ -26,7 +26,7 @@
   <Popup title={a ? "I'm here all week" : 'The hat suits me'} mood={a ? 'wink' : 'proud'}>
     {#snippet say()}<p>{a ? `${won} fell out too. It's yours.` : "And there's a joke in here."}</p>{/snippet}
     <div class="xslip"><span>{q}</span><b id="xans">{a}</b></div>
-    <button class="btn pri" data-x={a ? 'crack' : 'joke'} style="width:100%">{a ? `Collect ${won}` : 'Go on…'}</button>
+    <Buttons of={[{ t: a ? `Collect ${won}` : 'Go on…', x: a ? 'crack' : 'joke', pri: true }]} />
   </Popup>
 {/snippet}
 
@@ -39,13 +39,9 @@
     <span><parts.shop.ItemPicture c="cel" id="snow" /><b>Snowfall</b></span>
     <span><span class="shp" style="background:#0f2f20;font-size:34px">☃️</span><b>Badge</b></span>
   </div>
-  <div class="row2"><button class="btn" data-x="dlater">Keep my look</button><button class="btn pri" data-x="dwear">Use them all</button></div>
+  <Buttons of={[{ t: 'Keep my look', x: 'dlater' }, { t: 'Use them all', x: 'dwear', pri: true }]} />
 {/snippet}
 
 {#snippet won({ c, id, name, why })}
-  <div style="text-align:center"><span class="xwp"><parts.shop.ItemPicture {c} {id} /></span></div>
-  <Popup title="Unlocked: {name}" center>
-    {#snippet say()}<p style="text-align:center">{why}: done. It's yours to keep.</p>{/snippet}
-    <div class="row2"><button class="btn" data-x="dlater">Later</button><button class="btn pri" data-x="wear" data-v="{c}.{id}">Use it</button></div>
-  </Popup>
+  <parts.shop.Unlocked {c} {id} {name} says="{why}: done. It's yours to keep." width={118} buttons={[{ t: 'Later', x: 'dlater' }, { t: 'Use it', x: 'wear', v: `${c}.${id}`, pri: true }]} />
 {/snippet}

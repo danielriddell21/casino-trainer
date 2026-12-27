@@ -1,6 +1,6 @@
 <!-- Under the table: Hit, Stand, Double and Split while a hand is played, and the chips with Undo, Clear and Deal between hands -->
 <script lang="ts">
-  import { Arrow } from '@casino/ui';
+  import { ChipPicker, TableButtons } from '@casino/ui';
   import TipCoins from './TipCoins.svelte';
   import { tips, tipsNow } from './blackjack.ts';
   let { bar } = $props();
@@ -14,14 +14,10 @@
     <div class="bchips" style="margin-top:0">
       <span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">{bar.total}</b><br /><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span>
       <div class="chips">
-        {#each bar.chips as c}<button data-k="bchip" data-v={c.v} class={c.on ? `c${c.v} on` : `c${c.v}`} disabled={c.off} title={c.v === 2 ? 'Not used at this table (£10 minimum)' : undefined}>£{c.v}</button>{/each}
+        <ChipPicker of={bar.chips} k="bchip" />
         {#if tip}<TipCoins g="bj" {tip} />{/if}
       </div>
     </div>
-    <div class="row3" style="grid-template-columns:1fr 1fr 1.6fr;margin-top:14px">
-      <button class="btn" data-k="bundo" disabled={!bar.undo}>Undo</button>
-      <button class="btn" data-k="clr" disabled={!bar.clear}>Clear</button>
-      <button class={bar.go.pri ? 'btn pri' : 'btn'} data-k={bar.go.k} disabled={bar.go.off}>{bar.go.t}{#if bar.go.k === 'earn'}<Arrow />{/if}</button>
-    </div>
+    <TableButtons undo={{ k: 'bundo', off: !bar.undo }} clear={{ k: 'clr', off: !bar.clear }} go={bar.go} style="margin-top:14px" />
   {/if}
 </div>

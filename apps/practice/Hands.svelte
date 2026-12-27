@@ -1,7 +1,7 @@
 <!-- Blackjack practice: one hand at a time against one dealer card -->
 <script lang="ts">
   import { NAME } from '@casino/state';
-  import { Card } from '@casino/ui';
+  import { Buttons, Cards } from '@casino/ui';
   import TableExtras from './TableExtras.svelte';
   import Top from './Top.svelte';
   import { drill, drillNow, hand, handNow } from './practice.ts';
@@ -14,9 +14,9 @@
     <div>
       <div class="tbl dtbl">
         <div class="lab">Dealer</div>
-        <div class="cards" id="dr_d">{#each cards?.dealer as face (face.card)}<Card {face} />{/each}</div>
+        <Cards of={cards?.dealer} id="dr_d" />
         <div class="lab" style="margin-top:14px">You</div>
-        <div class="cards" id="dr_p">{#each cards?.mine as face (face.card)}<Card {face} />{/each}</div>
+        <Cards of={cards?.mine} id="dr_p" />
         <div style="text-align:center"><span class="tot" id="dr_t">{cards?.total}</span></div>
         <TableExtras />
       </div>
@@ -28,7 +28,7 @@
       <div class="fbw" id="fbw">
         <!-- the coach's own sentences, with their bold words -->
         <div class={said.look} id="fb">{@html said.html}</div>
-        <button class="btn pri" id="drnx" data-k="drnx" style="width:100%;margin-top:8px" hidden={!said.next}>{said.next || 'Next hand'}</button>
+        <Buttons of={[{ t: said.next || 'Next hand', id: 'drnx', k: 'drnx', pri: true }]} top={8} hidden={!said.next} />
       </div>
     </div>
   </div>

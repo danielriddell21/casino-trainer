@@ -38,7 +38,7 @@ const hand = async p => { // one real hand on the normal table, always standing
 // plays whatever career screen is up, the way a perfect player would, by reading the cards on screen
 const BOT = () => {
   const $ = s => document.getElementById('career').shadowRoot.querySelector(s), all = (e, s) => [...e.querySelectorAll(s)];
-  const read = e => all(e, '.card').map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+  const read = e => all(e, '.card').map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
   const num = e => +e.textContent.replace(/[^\d]/g, '');
   const total = h => { let t = 0, a = 0; for (const c of h) { t += c.r === 'A' ? 11 : 'TJQK'.includes(c.r) ? 10 : +c.r; a += c.r === 'A'; } while (t > 21 && a) { t -= 10; a--; } return t; };
   if ($('#pop')) return 'pop';
@@ -535,7 +535,7 @@ test('the dealer shift: every mistake is explained, and too many end it', {timeo
   for (let i = 0; i < 60 && !await has(p, '#pop h2'); i++) {
     const step = await p.evaluate(() => {
       const r = document.getElementById('career').shadowRoot, b = [...r.querySelectorAll('[data-a=call]')];
-      const read = e => [...e.querySelectorAll('.card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const read = e => [...e.querySelectorAll('.card')].map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
       const seat = r.querySelector('.cust .on'), me = read(r.querySelector('.felt > .zone'));
       const right = seat ? {[-100]: 'take', 0: 'push', 100: 'pay', 150: 'bj'}[Career.pay(read(seat), me, 100)] : null;
       if (right) { b.find(x => x.dataset.v !== right).click(); return 'wrong ' + right; }
@@ -600,7 +600,7 @@ test('the dealer shift: drawing wrong and blaming honest players is explained, a
   const notes = [];
   for (let i = 0; i < 12 && !await has(p, '#pop h2'); i++) {
     const text = await p.evaluate(i => {
-      const r = document.getElementById('career').shadowRoot, me = [...r.querySelectorAll('.felt > .zone .card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const r = document.getElementById('career').shadowRoot, me = [...r.querySelectorAll('.felt > .zone .card')].map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
       const drawing = !r.querySelector('.cust .on');
       if (i && drawing) r.querySelector(`[data-a=call][data-v=${Rules.info(me).t < 17 ? 's' : 'h'}]`).click();
       else r.querySelector('[data-a=accuse]').click();

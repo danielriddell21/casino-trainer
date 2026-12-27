@@ -16,5 +16,5 @@
   {/if}
 </span>
 {#if of.hot}<span class="dhot">🔥×2 · {of.hot}</span>{/if}
-{#if of.gold}<span class="dhot" style="color:#ffd76a">✨×5</span>{/if}
+{#if of.gold}<span class="dhot" style="color:var(--spark)">✨×5</span>{/if}
 <GoalRing of={of.goal} />

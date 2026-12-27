@@ -1,6 +1,6 @@
 <!-- What a tapped seat opens: who could sit there, or the player who does, with the felt for betting behind them -->
 <script module lang="ts">
-  import { Cards, Colour, Label, Manager, Stack } from '@casino/ui';
+  import { Buttons, Cards, ChipPicker, Colour, Label, Manager, Stack } from '@casino/ui';
 
   export { free, player };
 </script>
@@ -19,7 +19,7 @@
       {@render add('frjoin', undefined, 'Join with a code', "Sit at a friend's table")}
     </div>
   {/if}
-  <button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Cancel</button>
+  <Buttons of={[{ t: 'Cancel', k: 'spclose' }]} top={10} />
 {/snippet}
 
 {#snippet card(c)}
@@ -44,7 +44,7 @@
   <p class={b.wrong ? 'bhn b' : 'bhn'}>{#if b.wrong}{b.wrong}{:else}<b>{b.name} plays, you win or lose with them.</b>{' '}{b.about}{/if}</p>
   <div class="bhr">
     <span>Behind {b.name}<b>£{b.total}</b></span>
-    <div class="chips">{#each b.chips as c}<button data-k="bhchip" data-v={c.v} class={c.on ? `c${c.v} on` : `c${c.v}`} aria-pressed={c.on}>£{c.v}</button>{/each}</div>
+    <div class="chips"><ChipPicker of={b.chips} k="bhchip" pressed /></div>
   </div>
   <div class="bhb"><button class="btn" data-k="bhundo" disabled={!b.undo}>Undo</button><button class="btn" data-k="bhclr" disabled={!b.total}>Clear</button><button class="btn pri" data-k="bhdone">Done</button></div>
 {/snippet}
@@ -61,20 +61,14 @@
     {/each}
   </div>
   <p class="bhn">{#each h.lines as l, i}{#if i}<br />{/if}{@html l}{/each}</p>
-  <div class="row2">
-    {#if h.again}
-      <button class="btn" data-k="spclose">Close</button><button class="btn pri" data-k="bhnew">Bet behind</button>
-    {:else}
-      <button class="btn" data-k="spclose" style="grid-column:1/-1">Close</button>
-    {/if}
-  </div>
+  <Buttons of={h.again ? [{ t: 'Close', k: 'spclose' }, { t: 'Bet behind', k: 'bhnew', pri: true }] : [{ t: 'Close', k: 'spclose' }]} top={8} />
 {/snippet}
 
 {#snippet player({ who, bet, hand })}
   <div class={bet || hand ? 'pcs' : 'pcs one'}>
     {@render card(who)}
     <div class="pcb">
-      {#if bet}{@render betting(bet)}{:else if hand}{@render playing(hand)}{:else}<button class="btn" data-k="spclose" style="width:100%">Close</button>{/if}
+      {#if bet}{@render betting(bet)}{:else if hand}{@render playing(hand)}{:else}<Buttons of={[{ t: 'Close', k: 'spclose' }]} />{/if}
     </div>
   </div>
 {/snippet}

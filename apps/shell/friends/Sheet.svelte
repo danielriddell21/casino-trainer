@@ -1,7 +1,7 @@
 <!-- Your table with friends: its code, who is here and which colour is theirs, and for the host the bots in the empty seats -->
 <script module lang="ts">
   import { c2Look } from '@casino/state';
-  import { Label } from '@casino/ui';
+  import { Buttons, Label } from '@casino/ui';
 
   export { table };
 </script>
@@ -18,7 +18,7 @@
   <div class="hd">Your table</div>
   <div class="note" style="margin:0">At blackjack, friends tap a + seat, then Join with a code</div>
   <div class="frcode">{code}</div>
-  <div class="row2"><button class="btn" data-k="frleave">{leave}</button><button class="btn pri" data-k="frshare">Share code</button></div>
+  <Buttons of={[{ t: leave, k: 'frleave' }, { t: 'Share code', k: 'frshare', pri: true }]} />
   {#if people}
     <!-- roulette has no seats to look at, so the sheet says who is here -->
     <div class="grp seatwho" style="margin-top:14px">
@@ -35,5 +35,5 @@
   {#if bot}
     <div class="grp seatwho" style="margin-top:14px">{@render row('frbot', bot.v, bot.name, bot.about, 'Remove')}</div>
   {/if}
-  <button class="btn" data-k="spclose" style="width:100%;margin-top:10px">Close</button>
+  <Buttons of={[{ t: 'Close', k: 'spclose' }]} top={10} />
 {/snippet}

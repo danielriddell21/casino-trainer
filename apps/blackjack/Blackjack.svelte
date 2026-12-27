@@ -1,6 +1,6 @@
 <!-- The blackjack table: the numbers for this visit, the felt with everyone's cards and chips, and the buttons under it -->
 <script lang="ts">
-  import { Cards } from '@casino/ui';
+  import { Cards, Stats } from '@casino/ui';
   import Controls from './Controls.svelte';
   import Mine from './Mine.svelte';
   import Seat from './Seat.svelte';
@@ -10,9 +10,7 @@
 </script>
 
 <section id="s_bp" class="panel">
-  <div class="sbar" id="gst">
-    {#each bar.stats as s}<div><b class={s.look}>{s.v}</b>{s.t}</div>{/each}
-  </div>
+  <Stats of={bar.stats} id="gst" />
   <div class="two">
     <div>
       <div class="tbl" id="tbl">

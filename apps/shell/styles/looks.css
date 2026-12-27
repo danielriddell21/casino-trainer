@@ -25,7 +25,7 @@ body[data-sce=brass] :is(.chip,.rch,.chips button){border:3px solid #b5893a!impo
 body[data-scoin=blackgold] .rcoin{filter:brightness(.55) contrast(1.3)}body[data-scoin=blackgold] .pcoin,body[data-scoin=blackgold] .flyk,body[data-scoin=blackgold] .tipk i{filter:brightness(.55) contrast(1.3)}
 body[data-scf=ivory] .card:not(.back){background:#f7f0dc;color:#2a2a2a;font-family:Georgia,'Times New Roman',serif;box-shadow:inset 0 0 0 2px #d4af37,0 2px 6px rgba(0,0,0,.35)}body[data-scf=ivory] .card.red{color:#a3201c}
 body[data-sce=double] :is(.chip,.rch,.chips button){border-style:double!important;border-width:4px!important}body[data-sce=double] .stk .chip{border-width:3px!important}
-body[data-sce=goldrim] .chip[style^="width:16px"],body[data-sce=goldrim] .chip[style^="width:20px"]{border-width:2px!important;box-shadow:none!important}body[data-sce=goldrim] :is(.chip,.rch,.chips button){border:3px solid #e0bf63!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.4)}
+body[data-sce=goldrim] .chip[style^="width:16px"],body[data-sce=goldrim] .chip[style^="width:20px"]{border-width:2px!important;box-shadow:none!important}body[data-sce=goldrim] :is(.chip,.rch,.chips button){border:3px solid var(--brass)!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.4)}
 /* ---- Christmas rewards, kept all year */
 .cfx.snow{border-radius:0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' viewBox='-12 -12 24 24' stroke='white' stroke-width='2' stroke-linecap='round' fill='none'><g><path d='M0 -11V11M-3.5 -9L0 -5.5L3.5 -9M-3.5 9L0 5.5L3.5 9'/><path transform='rotate(60)' d='M0 -11V11M-3.5 -9L0 -5.5L3.5 -9M-3.5 9L0 5.5L3.5 9'/><path transform='rotate(120)' d='M0 -11V11M-3.5 -9L0 -5.5L3.5 -9M-3.5 9L0 5.5L3.5 9'/></g></svg>") center/contain no-repeat;animation-timing-function:cubic-bezier(.3,.1,.6,1);filter:drop-shadow(0 1px 1px rgba(0,20,15,.35))}.cfx.snow.dot{background:radial-gradient(circle,#fff 35%,rgba(255,255,255,0) 72%)}
 body[data-scoin=snow] :is(.pcoin,.flyk,.rcoin,.tipk i){filter:saturate(.86) brightness(1.06)}
@@ -41,7 +41,7 @@ body[data-sfelt]:not([data-sfelt=green]) #tsvg>rect{fill:rgba(0,0,0,.18)}body[da
 body[data-sfelt=navy] .tbl,body[data-sfelt=navy] #s_rp .laywrap,body[data-sfelt=navy] .gfelt{background:radial-gradient(120% 90% at 50% 10%,#1a2f5e,#08122a);border-color:#d4af37!important}
 body[data-scb=blue] .card.back{background:repeating-linear-gradient(45deg,#1d3f78 0 5px,#2b5aa5 5px 10px)}
 body[data-scb=green] .card.back{background:repeating-linear-gradient(45deg,#14532f 0 5px,#1f6a3e 5px 10px)}
-body[data-scb=gold] .card.back{background:repeating-linear-gradient(45deg,#9a7418 0 5px,#e0bf63 5px 10px)}
+body[data-scb=gold] .card.back{background:repeating-linear-gradient(45deg,#9a7418 0 5px,var(--brass) 5px 10px)}
 body[data-scb=deco] .card.back{background:repeating-conic-gradient(from 45deg,#111 0 25%,#d4af37 0 50%) 0 0/12px 12px}
 body[data-scb=diamond] .card.back{background:linear-gradient(135deg,#bfe8ff,#5fb3e8 40%,#e9f7ff 60%,#7cc4f0)}
 body[data-scb=royale] .card.back{background:repeating-linear-gradient(90deg,#7a1020 0 5px,#f4efe4 5px 7px,#111 7px 12px,#f4efe4 12px 14px)}

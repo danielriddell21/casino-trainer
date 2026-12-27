@@ -1,5 +1,7 @@
 /* Colours, the page frame, buttons, and the floor managers' small faces. Everything else builds on it. */
-:root{--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:#e0bf63;--line:rgba(255,255,255,.14);--pan:rgba(0,0,0,.26);--red:#ff8b82;--ok:#86e0ac;--spd:1;color-scheme:dark}
+@import '@casino/ui/basics.css';
+/* the colours by name. --gold is the one a sheet may change; --brass never does. Pictures (svg and shop items) keep their own */
+:root{--brass:#e0bf63;--on-gold:#2a1f05;--spark:#ffd76a;--paper:#fffdf6;--felt-light:#1e6d48;--felt-dark:#0f4129;--wood:#3b2414;--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:var(--brass);--line:rgba(255,255,255,.14);--pan:rgba(0,0,0,.26);--red:#ff8b82;--ok:#86e0ac;--spd:1;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -14,8 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b2419;color:var(--ink);font:inherit}
 .pan{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .note{color:var(--mut);font-size:12.5px;margin:8px 0 0}
-.btn{padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:700}
-.btn.pri{background:var(--gold);color:#2a1f05;border-color:var(--gold)}
+.btn{padding:12px 8px;background:rgba(255,255,255,.08)}
 .btn:disabled{opacity:.3}
 .g{color:var(--ok)}.b{color:var(--red)}
 [hidden]{display:none!important}

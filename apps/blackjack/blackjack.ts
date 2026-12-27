@@ -200,7 +200,7 @@ function renderCtl(){
   if(bet||p==='done'||p==='broke')app.CM='bet';else if(p!=='busy')app.CM='act';
   CTL={stats:[{v:GS.hands,t:'hands'},{v:pmSign(GS.net)+stm(GS.net),t:'net',look:netCls(GS.net)},{v:SET.level==='clean'||gp===null?'-':gp+'%',t:'right moves',look:rmCls(gp)}],
     moves:app.CM==='act'?['H','S','D','P'].map(function(a){return{k:a,t:NAME[a],best:glow&&a===G.best,off:!act||o[a]===undefined}}):null,
-    total:gbp(tbT()),chips:[2,5,10,25,100].map(function(v){return{v:v,on:app.CHIPB===v,off:!open||v===2}}),undo:bet&&app.BSTK.length,clear:open&&tbT()>0,go:bjMain(p,bet)};
+    total:gbp(tbT()),chips:[2,5,10,25,100].map(function(v){return{v:v,on:app.CHIPB===v,off:!open||v===2,title:v===2?'Not used at this table (£10 minimum)':undefined}}),undo:bet&&app.BSTK.length,clear:open&&tbT()>0,go:bjMain(p,bet)};
   controls.redraw();tipCoins();fitBars();
 }
 /* the table is cleared the way a dealer does it, on copies above the page, so the next hand or spin never waits. A season can follow the same path ('swept').

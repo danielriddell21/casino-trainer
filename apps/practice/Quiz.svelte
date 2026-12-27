@@ -1,5 +1,6 @@
 <!-- Roulette practice: a question, then its answers or a keypad -->
 <script lang="ts">
+  import { Buttons } from '@casino/ui';
   import TableExtras from './TableExtras.svelte';
   import Top from './Top.svelte';
   import { quiz, quizNow } from './practice.ts';
@@ -25,7 +26,7 @@
       </div>
       <div class="fbw" id="qfbw">
         <div class={q.look} id="qfb">{@html q.said}</div>
-        <button class="btn pri" data-k="qnx" id="qnx" style="width:100%;margin-top:8px" hidden={!q.done}>Next question</button>
+        <Buttons of={[{ t: 'Next question', k: 'qnx', id: 'qnx', pri: true }]} top={8} hidden={!q.done} />
       </div>
     </div>
   </div>

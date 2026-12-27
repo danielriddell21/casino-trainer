@@ -1,7 +1,7 @@
 <!-- The roulette table -->
 <script lang="ts">
   import { parts } from '@casino/state';
-  import { Arrow } from '@casino/ui';
+  import { ChipPicker, Stats, TableButtons } from '@casino/ui';
   import Layout from './Layout.svelte';
   import Track from './Track.svelte';
   import { layout, ncls, table, tableNow, viewNow } from './roulette.ts';
@@ -9,9 +9,7 @@
 </script>
 
 <section id="s_rp" class="panel" hidden>
-  <div class="sbar" id="rst">
-    {#each on.stats as s}<div><b class={s.look}>{s.v}</b>{s.t}</div>{/each}
-  </div>
+  <Stats of={on.stats} id="rst" />
   <div class="two">
     <div>
       <div class="laywrap">
@@ -34,14 +32,10 @@
         <span class="t">On table <b id="rtot">{on.total}</b><br />£2 a number · £10 outside</span>
         <div class={tip ? 'rchips tipon' : 'rchips'}>
           {#if tip}<parts.blackjack.TipCoins g="rl" {tip} />{/if}
-          {#each [2, 5, 10, 25, 100] as v}<button class="rch c{v}{on.chip === v ? ' on' : ''}" data-k="rchip" data-v={v} disabled={on.shut || on.broke}>£{v}</button>{/each}
+          <ChipPicker of={[2, 5, 10, 25, 100].map(v => ({ v, on: on.chip === v, off: on.shut || on.broke }))} k="rchip" look="rch" />
         </div>
       </div>
-      <div class="row3" style="grid-template-columns:1fr 1fr 1.6fr">
-        <button class="btn" data-k="rundo" disabled={on.shut || !on.any}>Undo</button>
-        <button class="btn" data-k="rclr" disabled={on.shut || !on.any}>Clear</button>
-        <button class={on.go.pri ? 'btn pri' : 'btn'} id="rspin" data-k={on.go.k} style="font-size:16px" disabled={on.go.off}>{on.go.t}{#if on.go.k === 'earn'}<Arrow />{/if}</button>
-      </div>
+      <TableButtons undo={{ k: 'rundo', off: on.shut || !on.any }} clear={{ k: 'rclr', off: on.shut || !on.any }} go={on.go} id="rspin" size="16px" />
     </div>
   </div>
 </section>

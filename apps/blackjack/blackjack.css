@@ -1,14 +1,12 @@
 /* The blackjack table: cards, seats, spots, chips and the coach. */
-.tbl{position:relative;border-radius:22px;padding:12px 8px 14px;background:radial-gradient(120% 90% at 50% 10%,#1e6d48,#0f4129);border:6px solid #3b2414;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4);min-height:0;user-select:none;-webkit-user-select:none}
+.tbl{position:relative;border-radius:22px;padding:12px 8px 14px;background:radial-gradient(120% 90% at 50% 10%,var(--felt-light),var(--felt-dark));border:6px solid var(--wood);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4);min-height:0;user-select:none;-webkit-user-select:none}
 .arc{text-align:center;color:rgba(255,255,255,.5);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 4px}
 .zone{display:flex;flex-direction:column;align-items:center;height:110px;position:relative}
-.cards{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4);--cw:54px}
-.card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.12);background:#fffdf6;color:#151515;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.45);flex:none}
+.cards{--cw:54px}
 .cards .card+.card{margin-left:calc(var(--cw)*-.4)}
-.card .cr{position:absolute;left:calc(var(--cw)*.08);top:calc(var(--cw)*.05);font-weight:800;font-size:calc(var(--cw)*.3);line-height:1;text-align:center}
-.card .cs{position:absolute;right:calc(var(--cw)*.08);bottom:calc(var(--cw)*.04);font-size:calc(var(--cw)*.44);line-height:1}
-.card.red{color:#c3262e}
-.card.back{background:repeating-linear-gradient(45deg,#7d1824 0 5px,#9b2533 5px 10px);border:3px solid #fffdf6}
+.card .cr{left:calc(var(--cw)*.08);top:calc(var(--cw)*.05);font-weight:800;font-size:calc(var(--cw)*.3);text-align:center}
+.card .cs{right:calc(var(--cw)*.08);bottom:calc(var(--cw)*.04);font-size:calc(var(--cw)*.44)}
+.card.back{background:repeating-linear-gradient(45deg,#7d1824 0 5px,#9b2533 5px 10px);border:3px solid var(--paper)}
 .card.in{animation:deal calc(.3s*var(--spd)) cubic-bezier(.2,.8,.3,1) both}
 .card.flip{animation:flip calc(.35s*var(--spd)) ease-out both}
 .noanim .card,.skipping .card{animation:none!important}
@@ -16,7 +14,7 @@
 .noanim #shop,.noanim .sh,.noanim .fbw,.noanim .panel,.noanim .two,.noanim #chart,.noanim #lay,.noanim #track,.noanim #seats{transition:none!important;animation:none!important}
 @keyframes deal{from{transform:translate(90px,-150px) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
-.tot{display:inline-block;margin-top:5px;padding:1px 9px;border-radius:999px;background:rgba(0,0,0,.42);font-size:13px;font-weight:700}
+.tot{margin-top:5px;background:rgba(0,0,0,.42)}
 .seats{display:flex;gap:5px;justify-content:center;margin:12px 0 6px}
 .seat{flex:1;min-width:0;max-width:118px;min-height:98px;align-self:flex-start;overflow:visible;padding:6px 3px 5px;border-radius:12px;background:rgba(0,0,0,.22);border:1.5px solid transparent;text-align:center;position:relative}
 .seat.on{border-color:var(--gold)}
@@ -30,7 +28,7 @@
 .seat .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .ty{font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .cards{--cw:28px;margin-top:4px}
-.lbl{position:absolute;left:50%;top:-12px;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:translateX(-50%);background:var(--gold);color:#2a1f05;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap;animation:pop calc(.25s*var(--spd)) both;z-index:2}
+.lbl{position:absolute;left:50%;top:-12px;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:translateX(-50%);background:var(--gold);color:var(--on-gold);font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap;animation:pop calc(.25s*var(--spd)) both;z-index:2}
 @keyframes pop{from{transform:translate(-50%,6px);opacity:0}}
 .mine{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;height:190px;overflow:hidden}
 .hand{text-align:center;padding:6px;border-radius:12px;border:1.5px solid transparent;align-self:flex-start}
@@ -66,7 +64,7 @@
 #tpan.bjp:not([hidden]){display:flex;flex-direction:column;max-height:calc(var(--pm,70vh)/var(--z,1))}#tpan.bjp>.fmsay{overflow:auto;min-height:0;flex:0 1 auto}#tpan.bjp>.row2{flex:none}
 #tpan{position:fixed;z-index:30;left:var(--pl,8px);right:var(--pr,8px);bottom:var(--pb,8px);margin:0;background:#0c0f09;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 body.fav #s_bp .tbl,body.fav #s_rp .laywrap{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(224,191,99,.55)}
-body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling lucky";position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:8;padding:0 9px;border-radius:999px 999px 0 0;background:var(--gold);color:#2a1f05;font-size:10px;line-height:14px;font-weight:800;white-space:nowrap;pointer-events:none}
+body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feeling lucky";position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:8;padding:0 9px;border-radius:999px 999px 0 0;background:var(--gold);color:var(--on-gold);font-size:10px;line-height:14px;font-weight:800;white-space:nowrap;pointer-events:none}
 .coach .hd{color:var(--gold);font-weight:800;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
 .evs{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums}
 .ctl{margin-top:10px}
@@ -90,7 +88,7 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .rtog{display:flex;gap:6px;margin:0 0 6px}
 .rtog button{flex:1;padding:6px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-weight:700;font-size:13px;color:var(--mut)}
 .rtog button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(224,191,99,.12)}
-.track{padding:6px;border-radius:12px;background:#0f4129;border:4px solid #3b2414;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+.track{padding:6px;border-radius:12px;background:var(--felt-dark);border:4px solid var(--wood);display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
 .track[hidden]{display:none!important}
 #tsvg{width:100%;display:block}
 #tsvg [data-k]{cursor:pointer}

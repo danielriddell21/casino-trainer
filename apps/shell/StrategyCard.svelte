@@ -2,6 +2,7 @@
 <script lang="ts">
   import { UPS } from '@casino/rules';
   import { app, csSlide, parts, RBETS } from '@casino/state';
+  import { Pills } from '@casino/ui';
   import { card, cardNow, chartNow } from './strategy-card.ts';
   const on = $derived((card.now, cardNow())), rows = $derived((card.now, chartNow()));
   const pick = $derived((card.now, { sec: app.CHSEC, col: app.CHCOL, page: app.RCSEC }));
@@ -12,8 +13,6 @@
   const head = (u, i) => [pick.col === u && 'hc', i === column && 'sel'].filter(Boolean).join(' ') || undefined;
 </script>
 
-{#snippet tab(k, v, t, open)}<button data-k={k} data-v={v} class={v === open ? 'on' : undefined}>{t}</button>{/snippet}
-
 <!-- csDraw() slides these -->
 {#snippet choice(k, of)}<div class="cs" {@attach csSlide}>{#each of as [v, t]}<button data-k={k} data-v={v}>{t}</button>{/each}</div>{/snippet}
 
@@ -23,7 +22,7 @@
     <p>{@html on.tell.html}</p>
   </div>
   <div id="csch" class="cspg" hidden={!on.bj}>
-    <div class="pls" id="chsec">{@render tab('chsec', 'H', 'Hard', pick.sec)}{@render tab('chsec', 'S', 'Soft', pick.sec)}{@render tab('chsec', 'P', 'Pairs', pick.sec)}</div>
+    <Pills of={[['H', 'Hard'], ['S', 'Soft'], ['P', 'Pairs']]} value={pick.sec} k="chsec" box="chsec" />
     <table class="ch" id="chart">
       <tbody>
         {#if rows.length}
@@ -40,7 +39,7 @@
     <div><span><i class="aDs">Ds</i>Double or stand</span><span><i class="kw">2</i>Weak spot</span><span><i class="km"></i>Mastered</span></div>
   </div>
   <div id="cspay" class="cspg" hidden={on.bj}>
-    <div class="pls" id="rcsec">{@render tab('rcsec', 'pay', 'Payouts', pick.page)}{@render tab('rcsec', 'plan', 'Bet plan', pick.page)}</div>
+    <Pills of={[['pay', 'Payouts'], ['plan', 'Bet plan']]} value={pick.page} k="rcsec" box="rcsec" />
     <table id="rpay" style:visibility={pick.page === 'pay' ? undefined : 'hidden'}>
       <tbody>
         <tr><th>Bet</th><th>Pays</th><th>Numbers of 37</th></tr>

@@ -8,6 +8,7 @@
   import Row from './Row.svelte';
   import Toggle from './Toggle.svelte';
   import { NAMES } from '@casino/rules';
+  import { Pills } from '@casino/ui';
   let { on } = $props();
   const v = $derived(on.value), off = ['off', 'Off'], coach = 'Also on your strategy card';
   const ride = $derived({ ride: 'Winning bets stay, lost ones are swept', clear: 'Every bet comes off the table', auto: 'Your whole bet goes back on' }[v.s_ride]);
@@ -21,7 +22,7 @@
   <Row {on} k="bots" name="Other players" value={on.bots || 'None'}>
     <div class="srw">
       <div class="l"><b>How many</b></div>
-      <div class="pls">{#each ['0', '1', '2', '3', '4'] as n}<button data-k="sv" data-v="s_nb|{n}" class={String(on.bots) === n ? 'on' : undefined}>{n}</button>{/each}</div>
+      <Pills of={['0', '1', '2', '3', '4'].map(n => [n, n])} value={String(on.bots)} id="s_nb" />
     </div>
     <small class="setn">Tap a seat at the blackjack table to choose who plays.</small>
   </Row>
@@ -59,7 +60,7 @@
   <Row {on} k="name" name="Table name" value={on.name || 'None'}>
     <div class="op">
       <small>What friends will see at a shared table</small>
-      <div class="pls nms">{#each NAMES as n}<button data-k="mename" data-v={n} class={n === on.name ? 'on' : undefined}>{n}</button>{/each}</div>
+      <Pills of={NAMES.map(n => [n, n])} value={on.name} k="mename" look="nms" />
     </div>
   </Row>
   <Reminders on={on.reminders} />
