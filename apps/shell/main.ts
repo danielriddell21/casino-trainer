@@ -19,5 +19,21 @@ import { start } from './start.ts';
 join('shell', contract);
 mount(App, { target: document.body });
 flushSync();
-[core, sound, seasons, swipes, parts.shop.init, floorManagers, daily, welcome, parts.practice.init, parts.history.init, parts.blackjack.init, parts.roulette.init, settings, nav].forEach(init => init());
+
+[
+  core,
+  sound,
+  seasons,
+  swipes,
+  parts.shop.init,
+  floorManagers,
+  daily,
+  welcome,
+  parts.practice.init,
+  parts.history.init,
+  parts.blackjack.init,
+  parts.roulette.init,
+  settings,
+  nav,
+].forEach(init => init());
 start();

@@ -3,18 +3,20 @@
   import { UPS } from '@casino/rules';
   import { app, csSlide, parts, RBETS } from '@casino/state';
   import { Pills } from '@casino/ui';
-  import { card, cardNow, chartNow } from './strategy-card.ts';
-  const on = $derived((card.now, cardNow())), rows = $derived((card.now, chartNow()));
+  import { card, cardNow, chartNow, type Square } from './strategy-card.ts';
+  const on = $derived((card.now, cardNow()));
+  const rows = $derived((card.now, chartNow()));
   const pick = $derived((card.now, { sec: app.CHSEC, col: app.CHCOL, page: app.RCSEC }));
   /* the picked square, or else your own hand, with its row and column */
-  const isMe = d => !!on.me && d.v.indexOf(on.me) === 0, isSel = d => (on.sel ? d.v === on.sel : isMe(d));
+  const isMe = (d: Square) => !!on.me && d.v.startsWith(on.me);
+  const isSel = (d: Square) => (on.sel ? d.v === on.sel : isMe(d));
   const column = $derived(rows.flatMap(r => r.cells.map((d, i) => (isSel(d) ? i : -1))).find(i => i >= 0));
-  const colour = d => d.look + (isMe(d) ? ' me' : '') + (isSel(d) ? ' sel' : '');
-  const head = (u, i) => [pick.col === u && 'hc', i === column && 'sel'].filter(Boolean).join(' ') || undefined;
+  const colour = (d: Square) => d.look + (isMe(d) ? ' me' : '') + (isSel(d) ? ' sel' : '');
+  const head = (u: number, i: number) => [pick.col === u && 'hc', i === column && 'sel'].filter(Boolean).join(' ') || undefined;
 </script>
 
 <!-- csDraw() slides these -->
-{#snippet choice(k, of)}<div class="cs" {@attach csSlide}>{#each of as [v, t]}<button data-k={k} data-v={v}>{t}</button>{/each}</div>{/snippet}
+{#snippet choice(k: string, of: string[][])}<div class="cs" {@attach csSlide}>{#each of as [v, t]}<button data-k={k} data-v={v}>{t}</button>{/each}</div>{/snippet}
 
 <div id="csheet" class="hcard" role="dialog" aria-label="Strategy card">
   <div id="csbody" data-d={on.detail}>

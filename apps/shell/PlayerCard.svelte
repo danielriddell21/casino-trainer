@@ -8,7 +8,7 @@
   import Settings from './settings/Settings.svelte';
   import { front, frontNow } from './player-card.ts';
   import { SSECS, settings, settingsNow } from './settings.ts';
-  const SIDES = { '': Front, s: Streak, p: Badges, t: Trophies };
+  const SIDES: Record<string, typeof Front> = { '': Front, s: Streak, p: Badges, t: Trophies };
   const on = $derived((front.now, frontNow())), back = $derived((settings.now, settingsNow()));
 </script>
 

@@ -3,13 +3,13 @@
 
 export const LEFT_OUT = [
   // Not possible in a test browser
-  ['apps/shell/settings.ts', "if('serviceWorker' in navigator&&/github", "catch(function(){})})}", 'only runs on the live address'],
+  ['apps/shell/settings.ts', "if ('serviceWorker' in navigator && /github", '.catch(() => {});\n    });\n  }', 'only runs on the live address'],
   ['packages/state/core.ts', '} else {\n      setTimeout(() => {\n        f.remove();', '}, 1200);\n    }', 'for browsers that cannot animate, which are too old to run the app'],
   ['apps/blackjack/blackjack.ts', 'if (!bsx) continue;', 'continue;', 'a safety net: bhPrune has already taken off bets behind a player who left'],
   ['apps/blackjack/blackjack.ts', ': `Lost £${x.am}`', '`Lost £${x.am}`', 'only if the bet circle is missing from the table'],
   ['apps/blackjack/blackjack.ts', ': `${x.res[0]} `', '`${x.res[0]} `', 'the same'],
   ['apps/career/progress.ts', "sn = ls('ct_shu') || []", '|| []', 'a safety net: the shop writes ct_shu when the app opens'],
-  ['apps/shell/friends/friends.ts', "if(tries===5&&on", 'return}', 'loads the page again, and with it goes the note of what ran'],
+  ['apps/shell/friends/friends.ts', 'if (tries === 5 && on', 'return;\n  }', 'loads the page again, and with it goes the note of what ran'],
 ];
 
 // Code that handles money or saves: every part of it runs

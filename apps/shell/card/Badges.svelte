@@ -9,7 +9,11 @@
 <Head small="Your badges" big={on.count} sub />
 <div class="pa">
   <div class="pcg" style="--n:{Math.ceil(on.all.length / 6)}">
-    {#each on.all as b, i}<button data-k="pcp" data-v={i} class="pin{b.got ? ' got' : ''}{b === on.open ? ' sel' : ''}" aria-label="{b.name}{b.got ? ', earned' : ''}"><span>{b.icon}</span></button>{/each}
+    {#each on.all as b, i}
+      <button data-k="pcp" data-v={i} class="pin{b.got ? ' got' : ''}{b === on.open ? ' sel' : ''}" aria-label="{b.name}{b.got ? ', earned' : ''}">
+        <span>{b.icon}</span>
+      </button>
+    {/each}
   </div>
 </div>
 <div class="pb">
