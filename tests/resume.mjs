@@ -2,21 +2,12 @@
 // Run: node --test tests/resume.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 import {offSeason} from './season.mjs';
 
-// over http, as in real life: from a file, Chromium can reload a page before it has kept what was just saved
-const server = http.createServer((q, r) => {
-  const f = {'/': 'index.html', '/career.js': 'career.js', '/rules.js': 'rules.js'}[q.url];
-  if (!f) { r.writeHead(404).end(); return; }
-  r.writeHead(200, {'content-type': (f.endsWith('js') ? 'text/javascript' : 'text/html') + ';charset=utf-8'}).end(fs.readFileSync(new URL('../' + f, import.meta.url)));
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const page = `http://127.0.0.1:${server.address().port}/`;
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); server.closeAllConnections(); });
+test.after(() => browser.close());
 
 async function open(set = {}, more = {}) {
   const ctx = await browser.newContext({viewport: {width: 393, height: 737}, hasTouch: true, isMobile: true, reducedMotion: 'reduce'}), p = await ctx.newPage(), errs = [];

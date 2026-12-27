@@ -67,7 +67,12 @@ function xGl(go){if(XGL!==null){if(go){go()}return XGL}var c=document.createElem
   /* iPhone drops it when the app goes to the background: build it again and repaint */
   c.addEventListener('webglcontextlost',function(e){e.preventDefault()});c.addEventListener('webglcontextrestored',function(){up();for(var k in XSN){XSN[k].dirty=true}CARDS.forEach(function(q){if(q.xs){q.xs.dirty=true}})});return XGL}
 function xBlur(a,o,W,H){var t=xBlur.t;if(!t||t.length!==a.length){t=xBlur.t=new Float32Array(a.length)}var x,y,i,L=W*H;for(y=0;y<H;y++){for(x=0;x<W;x++){i=y*W+x;t[i]=(6*a[i]+4*(a[x?i-1:i]+a[x<W-1?i+1:i])+a[x>1?i-2:i]+a[x<W-2?i+2:i])/16}}for(i=0;i<L;i++){o[i]=(6*t[i]+4*(t[i<W?i:i-W]+t[i+W<L?i+W:i])+t[i<2*W?i:i-2*W]+t[i+2*W<L?i+2*W:i])/16}}
-function xPaint(S){var w=Math.round(S.w*XRES),h=Math.round(S.h*XRES),L=xGl(),g=L&&L.g,k,i;if(g&&g.isContextLost()){return}if(S.c.width!==w||S.c.height!==h){/* resizing a canvas empties it, and a phone may show that frame: draw a new one and leave the old in place until it is up */if(S.up){var was=S.c;S.c=was.cloneNode();was.after(S.c);setTimeout(function(){was.remove()},90)}S.up=true;S.c.width=w;S.c.height=h}k=S.c.getContext('2d');
+/* and sometimes it never gives it back: after a second and a half the painter is built afresh. Until then the page stays marked as unpainted */
+var XLOST=0;
+function xLost(S){S.dirty=true;XLOST=XLOST||performance.now();if(performance.now()-XLOST>1500){XLOST=0;XGL=null}}
+/* career mode covers the whole app: the snow under it rests, and a finger there doesn't touch it */
+function xCover(){var c=$('career');return!!c&&!c.hidden}
+function xPaint(S){var w=Math.round(S.w*XRES),h=Math.round(S.h*XRES),L=xGl(),g=L&&L.g,k,i;if(g&&g.isContextLost()){xLost(S);return}XLOST=0;if(S.c.width!==w||S.c.height!==h){/* resizing a canvas empties it, and a phone may show that frame: draw a new one and leave the old in place until it is up */if(S.up){var was=S.c;S.c=was.cloneNode();was.after(S.c);setTimeout(function(){was.remove()},90)}S.up=true;S.c.width=w;S.c.height=h}k=S.c.getContext('2d');
   if(!L){var t=S.lo||(S.lo=document.createElement('canvas'));t.width=S.W;t.height=S.H;var q=t.getContext('2d'),m=q.createImageData(S.W,S.H);for(i=0;i<S.d.length;i++){m.data[i*4]=240;m.data[i*4+1]=246;m.data[i*4+2]=253;m.data[i*4+3]=245*xSt((S.d[i]-.2)/.4)}q.putImageData(m,0,0);k.clearRect(0,0,w,h);k.imageSmoothingQuality='high';k.drawImage(t,0,0,w,h);return}
   if(L.c.width<w||L.c.height<h){L.c.width=Math.max(w,L.c.width);L.c.height=Math.max(h,L.c.height)}g.viewport(0,L.c.height-h,w,h);var n=S.d.length,A=S.b1,B,C;if(!A||A.length!==n){A=S.b1=new Float32Array(n);S.b2=new Float32Array(n);S.b3=new Float32Array(n*3)}B=S.b2;C=S.b3;xBlur(S.d,A,S.W,S.H);xBlur(A,B,S.W,S.H);for(i=0;i<n;i++){C[i*3]=A[i]}xBlur(B,B,S.W,S.H);for(i=0;i<n;i++){C[i*3+2]=B[i];B[i]=Math.min(1,A[i])+.55*Math.max(0,Math.min(1.8,A[i]-1))}xBlur(B,B,S.W,S.H);xBlur(B,B,S.W,S.H);xBlur(B,B,S.W,S.H);for(i=0;i<n;i++){C[i*3+1]=B[i]}g.texImage2D(g.TEXTURE_2D,0,g.RGB16F,S.W,S.H,0,g.RGB,g.FLOAT,C);g.uniform2f(L.u.S,S.w,S.h);g.uniform1f(L.u.K,XLN);g.uniform2f(L.u.G,S.W,S.H);var f=S.sr||[0,0];g.uniform3f(L.u.F,f[0],f[1],(S.sf||0)*S.X);g.drawArrays(g.TRIANGLES,0,3);
   k.globalCompositeOperation='copy';k.drawImage(L.c,0,0,w,h,0,0,w,h);k.globalCompositeOperation='source-over'}
@@ -187,7 +192,7 @@ function xTurn(){var k=xKey(),was=XCUR;if(k===XCUR){return}if(was){XOPEN=false}i
 function xSlide(S,x){var l=S.lx||0,f=Math.abs(x-l);S.mv=true;S.lx=x;S.mvs('transition','none');S.mvs('transform','translateX('+x+'px)');XV=[Math.max(-420,Math.min(420,(x-l)*22)),0];S.shake(f/700,null,.5);XV=[0,0]}
 var XL=0,XG=0,XY=0,XCP=0;
 (function(){XFC=xCv('xair',21);XPAR=xCv('xair',78);var od=0;
-  function loop(n){if(!xmOn()){XRUN=false;return}requestAnimationFrame(loop);if(document.hidden||n-XL<12){return}var dt=Math.min(.1,(n-XL)/1000);XL=n;xAir(dt);if(!$('shop').hidden){return}od+=dt;if(od>.03){xFall(od);od=0}var S=xPage();
+  function loop(n){if(!xmOn()){XRUN=false;return}requestAnimationFrame(loop);if(document.hidden||n-XL<12){return}var dt=Math.min(.1,(n-XL)/1000);XL=n;xAir(dt);if(!$('shop').hidden||xCover()){return}od+=dt;if(od>.03){xFall(od);od=0}var S=xPage();
     /* a phone that can't keep up gets a coarser picture, not a jerky one */
     xAvaRun(dt);if(S.dirty||XP.length){XSL=XSL*.95+dt*.05;if(XSL>.036&&XRES>1){XRES=Math.max(1,XRES-.5);XSL=0;S.dirty=true}}S.ease(dt);if(!S.mv&&S.sk&&!XP.length){S.sk=Math.max(0,S.sk-dt)}if(Math.abs(CP-XCP)>.004){XCP=CP;var ch=$('cchip').getBoundingClientRect(),nv=document.querySelector('.nav'),cx=ch.left+ch.width/2;slid(nv,cx,ch.width/2+4);if(!LZ.matches&&!S.mv){S.brush(cx,nv.getBoundingClientRect().top-4,15)}}var pop=!$('xmod').hidden||!$('wov').hidden,up=null;
     CARDS.forEach(function(c){var X=c.xs;if(c.y>=1){if(c.xb){for(var u in XSN){XSN[u].unplow();XSN[u].fast=6}S.fresh()}c.xb=null;return}up=c;if(!X){X=xSheet(c)}if(!c.xb){var q=X.host.style,k=[q.transform,q.visibility];q.transform='none';q.visibility='visible';X.sync();X.ease(1);X.grow(.5);q.transform=k[0];q.visibility=k[1]}var r=X.host.getBoundingClientRect();if(c.xb===null||c.xb===undefined||Math.abs(r.bottom-c.xb)>.5){X.shake(c.xb?Math.min(.2,Math.abs(r.bottom-c.xb)/1500):0,null,.45);S.plow(r,!c.xb||r.bottom>c.xb);c.xb=r.bottom;c.rest=0}else if(++c.rest===2){S.unplow()}});
@@ -210,7 +215,7 @@ var XL=0,XG=0,XY=0,XCP=0;
   swapAnim=function(get,dir,cb){var S=xPage();if(!xmOn()||SET.anim==='off'||get()!==pgEl()){sa0(get,dir,cb);return}var w=Math.min(innerWidth,600),x=dir*-w*.6;xSlide(S,S.lx||0);S.shake(.15,null,.5);S.mvs('transition','transform .16s ease-in,opacity .16s');S.mvs('transform','translateX('+x+'px)');S.mvs('opacity',0);
     sa0(get,dir,function(){cb();S.lx=0;S.mv=false;var N=xPage(),c=N.c;N.mvs('transition','none');N.mvs('transform','translateX('+dir*w*.45+'px)');N.mvs('opacity',0);N.mv=true;c.getBoundingClientRect();N.mvs('transition','transform .26s cubic-bezier(.2,.8,.3,1),opacity .2s');N.mvs('transform','');N.mvs('opacity','');setTimeout(function(){N.mvs('transition','');N.mv=false;N.lx=0;xSync()},300)})};
   /* a finger leaves a trail, whatever else it is doing */
-  function on(t){var h=t.closest&&t.closest('.hcard');if(h){return CARDS.map(function(c){return c.xs}).find(function(x){return x&&x.host===h})}return t.closest&&t.closest('#shop,.cmod,.sheet,.tdrop,#tpan,.nav,#wov')?null:xPage()}
+  function on(t){var h=t.closest&&t.closest('.hcard');if(h){return CARDS.map(function(c){return c.xs}).find(function(x){return x&&x.host===h})}return t.closest&&t.closest('#shop,#career,.cmod,.sheet,.tdrop,#tpan,.nav,#wov')?null:xPage()}
   /* a thumb or the rolling chip pushes the snow off the switch it slides on */
   function slid(e,x,w){var B=e.closest('.nav')&&!LZ.matches?xBars()[0]:xPage(),r=e.getBoundingClientRect();for(var y=r.top-4;y<r.bottom+5;y+=10){B.brush(x,y,Math.min(22,w))}}
   var f=null;addEventListener('pointerdown',function(e){f=xmOn()&&e.isPrimary!==false?{x:e.clientX,y:e.clientY,S:on(e.target),sl:e.target.closest&&e.target.closest('.seg,.pls,.nav'),t:0,id:e.pointerId}:null},true);
@@ -227,7 +232,7 @@ function xGust(){if(!xmOn()){return}var S=xPage();if(S.W){for(var i=1;i<9;i++){s
 
 /* ---- shake the phone and all the snow on the page slides off the bottom, bar and open card too. It starts to settle again after a few seconds */
 var XAV=null,XAVT=0;
-function xAva(){var S=xPage();if(XAV||!S.W||!xmOn()||WEL||!$('xmod').hidden||!$('wov').hidden||!$('shop').hidden){return false}
+function xAva(){var S=xPage();if(XAV||!S.W||!xmOn()||WEL||!$('xmod').hidden||!$('wov').hidden||!$('shop').hidden||xCover()){return false}
   var L=[S].concat(xBars(),CARDS.filter(function(c){return c.y<1&&c.xs}).map(function(c){return c.xs})).filter(function(s){return s.W});if(!L.some(function(s){return!s.bar&&s.d.reduce(function(a,v){return a+(v>.42?1:0)},0)>s.d.length*.04})){return false}
   L.forEach(function(s){s.unplow();s.dr=[]});XHOLD=Date.now()+5000;XAVT=Date.now()+45e3;haptic('big');
   if(xStill()){L.forEach(xBare);xAvaWon()}else{XAV={L:L,t:0,y:0,s:SET.anim==='fast'?.45:.85}}return true}

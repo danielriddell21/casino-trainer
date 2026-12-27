@@ -2,28 +2,18 @@
 // Run: node --test tests/music.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const TYPES = {html: 'text/html', js: 'text/javascript'};
-const FILES = ['index.html', 'rules.js', 'career.js', 'music.js'];
-const server = http.createServer((q, r) => {
-  const name = q.url === '/' ? 'index.html' : q.url.slice(1);
-  if (!FILES.includes(name)) { r.writeHead(404).end(); return; }
-  r.writeHead(200, {'content-type': TYPES[name.split('.')[1]] + ';charset=utf-8'}).end(fs.readFileSync(new URL('../' + name, import.meta.url)));
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const page = `http://127.0.0.1:${server.address().port}/`;
 const browser = await pw.chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
-test.after(async () => { await browser.close(); server.close(); });
+test.after(() => browser.close());
 
 const NAMES = ['uk', 'intl', ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => ['venue' + i, 'boss' + i])];
 
 async function alone() {
   const p = await browser.newPage();
-  await p.addScriptTag({path: new URL('../music.js', import.meta.url).pathname});
+  await p.addScriptTag({url: page + 'music.js'});
   return p;
 }
 
@@ -67,6 +57,37 @@ test('every tune is as loud as the others, never too loud, and loops for its who
     }
     await p.close();
   }));
+});
+
+test('a tune starts on its first piece, then its loop follows on time, and going back to it needs no drawing', {timeout: 60000}, async () => {
+  const p = await alone();
+  await p.evaluate(() => {
+    window.started = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (at, from) {
+      if (this.context instanceof AudioContext) started.push({at, loop: this.loop, node: this});
+      return start.call(this, at, from);
+    };
+    window.phone = new AudioContext();
+    Music.play('boss2', phone);
+  });
+  const looping = n => p.waitForFunction(n => started.filter(s => s.node.loop).length === n, n);
+  await looping(1);
+  const r = await p.evaluate(() => ({first: started[0].at, loopAt: started.at(-1).at, parts: started.length - 1, seconds: Music.lineup('boss2').seconds}));
+  assert.equal(r.parts, 16, 'every two bars are a piece');
+  assert.ok(Math.abs(r.loopAt - r.first - r.seconds) < 0.001, 'the loop comes in just as the first time round ends');
+  await p.evaluate(() => Music.play('boss0', phone));
+  await looping(2);
+  await p.evaluate(() => { started.length = 0; Music.play('boss2', phone); });
+  await looping(1);
+  assert.equal(await p.evaluate(() => started.length), 1, 'kept from before');
+  await p.evaluate(() => Music.play('venue0', phone));
+  await looping(2);
+  await p.evaluate(() => { started.length = 0; Music.play('boss0', phone); });
+  await p.waitForFunction(() => started.length > 0);
+  assert.equal(await p.evaluate(() => started[0].node.loop), false, 'only the last two are kept');
+  assert.equal(await p.evaluate(async () => (await Music.draw('boss2')).numberOfChannels), 2);
+  await p.close();
 });
 
 async function career(store = {}) {

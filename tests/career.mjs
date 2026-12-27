@@ -2,24 +2,10 @@
 // Run: node --test tests/career.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// served over http, because Chromium can lose a file:// page's localStorage on reload
-const FILES = {'/': ['index.html', 'text/html'], '/career.js': ['career.js', 'text/javascript'], '/rules.js': ['rules.js', 'text/javascript']};
-const server = http.createServer((q, r) => {
-  const f = FILES[q.url];
-  if (!f) { r.writeHead(404).end(); return; }
-  r.writeHead(200, {'content-type': f[1] + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f[0])));
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-test.after(() => { server.close(); server.closeAllConnections(); });
-const page = `http://127.0.0.1:${server.address().port}/`;
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
 
 const READY = {hands: 210, net: 10500, dec: 300, ok: 285, cost: 5};
@@ -200,7 +186,8 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
     }
     assert.equal(await p.evaluate(() => WALLET), 2000);
     assert.ok(await p.evaluate(() => window.CAUGHT > 0), 'late chips were spotted');
-    await tap(p, '#pop [data-a=exit]');
+    await tap(p, '#pop [data-a=closepop]'); assert.equal(await has(p, '#pop'), false);
+    await tap(p, '[data-a=profile]');
     assert.equal(await p.locator('.tsh i').count(), 8, 'eight trophies');
     // everything won stays after a reload, and can be worn
     await p.evaluate(() => { Object.assign(SHOP.eq, {fm: 'ruby', fd: 'munro', cb: 'legend', chips: 'ashby', title: 'house', frame: 'marquee'}); ls('ct_shop', SHOP); });
@@ -431,4 +418,118 @@ test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
     }
   }));
   assert.deepEqual(bad, []);
+}));
+
+/* a player who has cleared the first `n` casinos; `let` is the last invitation they answered */
+const upTo = (n, more = {}) => ({ct_w: 1000, ct_career: {on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 3, 3, 3] : [0, 0, 0, 0]), let: n, seen: n, job: false, sh: [0, 0, 0, 0], got: [...new Array(n).keys()], ...more}});
+
+test('letters from abroad fly there: the boarding pass, the flight and the casino', {timeout: 60000}, () => withBrowser(async b => {
+  await Promise.all([[4, 'Monte Carlo'], [5, 'Dallas'], [6, 'Las Vegas']].map(async ([n, city]) => {
+    const {ctx, p, errs} = await open(b, {store: upTo(n, {let: n - 1})});
+    await p.evaluate(n => { SET.anim = n === 5 ? 'on' : 'off'; }, n);
+    await profile(p, '.cgc');
+    assert.equal(await view(p), 'invite', city);
+    await tap(p, '.env'); await p.clock.runFor(2500);
+    await tap(p, '[data-a=accept]');
+    assert.equal(await view(p), 'flight');
+    assert.match(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('.pass').textContent), new RegExp(city));
+    await tap(p, '[data-a=board]');
+    for (let i = 0; i < 20 && !await has(p, '#sheet'); i++) await p.clock.runFor(500);
+    assert.ok(await has(p, '#sheet'), 'the casino opens on landing');
+    assert.equal((await saved(p, 'ct_career')).let, n);
+    await tap(p, '[data-a=shut], #sheet [data-a=shut]').catch(() => p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#sheet').click()));
+    assert.equal(await has(p, '#sheet'), false);
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }));
+}));
+
+test('with the job taken, Las Vegas opens the shifts, and its tables are still there', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [2, 0, 0, 0]})});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="6"]');
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('#sheet [data-a=shift]:not(:disabled)').length), 2, 'the shift passed and the next one');
+  await tap(p, '#sheet [data-a=tables]');
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelectorAll('#sheet [data-a=play]:not(:disabled)').length), 4);
+  assert.deepEqual(errs, []);
+}));
+
+test('the hand counter at a boss table fills up as the hands go by', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[3, 3, 3, 0], ...new Array(6).fill([0, 0, 0, 0])], let: 0, seen: 0, job: false, sh: [0, 0, 0, 0], got: []}}});
+  await profile(p, '.cgc');
+  await p.clock.runFor(1000);
+  await tap(p, '.pin, [data-a=venue]');
+  await tap(p, '[data-a=play][data-v="0,3"]');
+  const bar = () => p.evaluate(() => { const e = document.getElementById('career').shadowRoot.querySelector('.vs .tot'); return [e.textContent, e.style.getPropertyValue('--n')]; });
+  assert.deepEqual(await bar(), ['Hand 1 of 10', '10%']);
+  // the money at the top is on the same side as the hand it belongs to, and the two hands sit level
+  await tap(p, '[data-a=deal]');
+  const at = await p.evaluate(() => { const R = document.getElementById('career').shadowRoot, x = q => [...R.querySelectorAll(q)].map(e => e.textContent.startsWith('You')); return {money: x('.vs > div'), seats: x('.seat'), tops: [...R.querySelectorAll('.duel .cards')].map(e => Math.round(e.getBoundingClientRect().top))}; });
+  assert.deepEqual(at.money, at.seats); assert.equal(at.tops[0], at.tops[1]);
+  for (let i = 0; i < 200 && (await bar())[0] !== 'Hand 3 of 10'; i++) { await p.evaluate(BOT); await p.clock.runFor(700); }
+  assert.deepEqual(await bar(), ['Hand 3 of 10', '30%']);
+  assert.deepEqual(errs, []);
+}));
+
+test('trophies have their own side of the card, and a beaten boss talks at the table', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [1, 1, 1, 1], got: [0, 1, 2, 3, 4, 5, 6, 7], sec: [3, 4]})});
+  await p.evaluate(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet .tsh').click(); });
+  const tell = i => p.evaluate(i => { document.querySelector(`#psheet .tcase [data-v="${i}"]`).click(); return document.querySelector('#psheet').innerText; }, i);
+  assert.match(await tell(0), /Won from .* in /);
+  assert.match(await tell(7), /Handed over by The Legend/);
+  assert.match(await tell(8), /Clear a casino without/);
+  const says = await p.evaluate(() => { SHOP.eq.fm = 'kit'; return [fmTip('Result', '<b class="g">Won £10</b>'), fmTip('Result', '<b class="b">Lost £10</b>'), fmTip('Coach', 'Hit')].map(t => /class="bsay"/.test(t)); });
+  assert.deepEqual(says, [true, true, false]);
+  assert.ok(await p.evaluate(() => ['kit', 'sonny', 'munro', 'ashby', 'comte', 'ruby', 'b', 'l'].every(k => fm('happy', 60, k).includes('<path'))));
+  assert.deepEqual(errs, []);
+}));
+
+test('a save from before Dallas was added gets it, unplayed', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: {ct_career: {on: true, P: new Array(6).fill([3, 3, 3, 3]), let: 5, seen: 4, job: true, sh: [1, 1, 0, 0], got: [0, 1, 2, 3, 4, 5]}}});
+  await profile(p, '.cgc');
+  await p.clock.runFor(1500);
+  const s = await saved(p, 'ct_career');
+  assert.deepEqual([s.P.length, s.P[5], s.got.includes(5), s.job], [7, [0, 0, 0, 0], false, false]);
+  assert.deepEqual(errs, []);
+}));
+
+test('the dealer shift: every mistake is explained, and too many end it', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [1, 0, 0, 0]})});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="6"]'); await tap(p, '#sheet [data-a=shift][data-v="1"]'); await tap(p, '[data-a=clock]');
+  const seen = new Set();
+  for (let i = 0; i < 60 && !await has(p, '#pop h2'); i++) {
+    const step = await p.evaluate(() => {
+      const r = document.getElementById('career').shadowRoot, b = [...r.querySelectorAll('[data-a=call]')];
+      const read = e => [...e.querySelectorAll('.card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const seat = r.querySelector('.cust .on'), me = read(r.querySelector('.felt > .zone'));
+      const right = seat ? {[-100]: 'take', 0: 'push', 100: 'pay', 150: 'bj'}[Career.pay(read(seat), me, 100)] : null;
+      if (right) { b.find(x => x.dataset.v !== right).click(); return 'wrong ' + right; }
+      const t = Rules.info(me).t; b.find(x => x.dataset.v === (t < 17 ? 'h' : 's')).click(); return 'draw';
+    });
+    seen.add(step);
+    await p.clock.runFor(700);
+  }
+  assert.ok([...seen].some(s => s.startsWith('wrong')));
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Sent home early');
+  assert.deepEqual(errs, []);
+}));
+
+test('out of chips ends the mission, and it can be started again', {timeout: 90000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(1)});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]');
+  for (let i = 0; i < 1500 && !await has(p, '#pop h2'); i++) {
+    await p.evaluate(() => {
+      const r = document.getElementById('career').shadowRoot, on = s => [...r.querySelectorAll(s)].filter(b => !b.disabled);
+      const deal = on('[data-a=deal]')[0], chip = on('.chips button').at(-1), hit = on('[data-a=mv1][data-v=h]')[0];
+      if (deal) { chip?.click(); on('[data-a=deal]')[0]?.click(); } else hit?.click();
+    });
+    await p.clock.runFor(700);
+  }
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Out of chips');
+  await tap(p, '#pop [data-a=play]');
+  assert.equal(await has(p, '#pop'), false);
+  assert.equal((await saved(p, 'ct_career')).P[0][0], 3, 'the stars stay');
+  assert.deepEqual(errs, []);
 }));

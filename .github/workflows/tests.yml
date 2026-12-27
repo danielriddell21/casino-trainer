@@ -18,7 +18,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/rules.mjs workers/tables/test.mjs workers/push/test.mjs
+      - run: node --test tests/conventions.mjs
+      - name: Run, noting what is covered
+        run: |
+          mkdir -p "$RUNNER_TEMP/cover/node"
+          NODE_V8_COVERAGE="$RUNNER_TEMP/cover/node" node --test tests/rules.mjs workers/tables/test.mjs workers/push/test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cover-rules
+          path: ${{ runner.temp }}/cover
+          retention-days: 1
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -32,6 +41,8 @@ jobs:
           - card career music resume
           - christmas landscape friends
           - welcome
+          - events reminders
+          - blackjack roulette player
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,7 +62,31 @@ jobs:
       - name: Run
         env:
           SUITES: ${{ matrix.suites }}
+          COVER: ${{ runner.temp }}/cover
         run: |
+          mkdir -p "$COVER"
           failed=
-          for s in $SUITES; do node --test "tests/$s.mjs" || failed="$failed $s"; done
+          for s in $SUITES; do
+            # noting coverage makes the layout test several times slower, and it only looks
+            [ "$s" = landscape ] && note= || note=$COVER
+            COVER=$note node --test "tests/$s.mjs" || failed="$failed $s"
+          done
           if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cover-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/cover
+          retention-days: 1
+  coverage:
+    needs: [rules, app]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/cover
+          merge-multiple: true
+      - run: node tests/coverage.mjs --read "$RUNNER_TEMP/cover"

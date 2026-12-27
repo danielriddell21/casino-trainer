@@ -205,3 +205,35 @@ test('only the app\'s own address gets in', async () => {
   assert.equal((await call('/t/new', { 'CF-Connecting-IP': '192.0.2.1' }, 'POST')).status, 200); const many = await call('/t/new', {}, 'POST'); assert.equal(many.status, 429); assert.ok(many.headers.get('Access-Control-Allow-Origin'), 'so the app can read it'); assert.equal(keys[1], '192.0.2.1');
   assert.equal((await call('/t/ABCDE', { Upgrade: 'websocket' })).status, 400); assert.equal((await call('/t/' + r.code)).status, 400);
 });
+test('a real connection: accepted, refused when the table is full, closed when it does not exist', async () => {
+  const { t, state, join } = await server(), taken = [], pair = globalThis.WebSocketPair, Res = globalThis.Response;
+  globalThis.WebSocketPair = class { constructor() { this[0] = new Sock(); this[1] = new Sock(); } };
+  globalThis.Response = class extends Res { constructor(b, o = {}) { super(b, { ...o, status: o.status === 101 ? 200 : o.status }); this.real = o.status; } }; // Node has no 101
+  try {
+    state.acceptWebSocket = s => taken.push(s); const connect = () => t.fetch(new Request('https://table/K7PQM'));
+    assert.equal((await connect()).real, 101); assert.equal(taken[0].bye, 4004);
+    await t.fetch(new Request('https://table/make')); await connect(); assert.equal(taken[1].bye, undefined);
+    state.getWebSockets = () => new Array(12).fill(new Sock()); assert.equal((await connect()).real, 429);
+  } finally { globalThis.WebSocketPair = pair; globalThis.Response = Res; }
+  assert.ok(join);
+});
+test('a broken line marks the player away, a sixth friend is turned down, and closing tells who is left', async () => {
+  const { t, join } = await server(); await t.alarm(); await t.fetch(new Request('https://table/make'));
+  const L = []; for (let i = 1; i <= 5; i++) { L.push(await join(i)); }
+  assert.equal((await join(6)).bye, 4001);
+  await t.webSocketError(L[1]); assert.equal(L[0].last.players.find(p => p.n === 2).on, false);
+  await t.webSocketClose(new Sock()); // somebody who never joined
+  L[0].send = () => { throw new Error('closing'); }; await t.webSocketMessage(L[2], '{"k":"bet","b":{"main":10}}'); assert.equal(L[2].last.players.find(p => p.n === 3).bets.main, 10, 'one dead line does not stop the rest');
+  t.room.over = () => true; t.room.due = 0; await t.alarm(); assert.equal(L[2].bye, 4004);
+});
+test('codes: five tries, then it gives up; joining goes to the table with that code', async () => {
+  let made = 0, went = ''; const env = { MAKES: { limit: async () => ({ success: true }) }, TABLES: { idFromName: c => c, get: c => ({ fetch: async q => { if (q.url.endsWith('/make')) { made++; return new Response('', { status: 409 }); } went = c; return new Response('in'); } }) } };
+  const call = (p, o, method = 'GET') => worker.fetch(new Request('https://t.example' + p, { method, headers: { Origin: 'https://danielriddell21.github.io', ...o } }), env);
+  assert.equal((await call('/t/new', {}, 'POST')).status, 503); assert.equal(made, 5);
+  assert.equal(await (await call('/t/K7PQM', { Upgrade: 'websocket' })).text(), 'in'); assert.equal(went, 'K7PQM');
+});
+test('side bets come off with a hand under the minimum, and the bots wait for the round', () => {
+  const r = table(2); assert.equal(ask(r, 'p0', { k: 'bet', b: { main: 2, pp: 5 } }), ''); assert.equal(ask(r, 'p1', { k: 'bet', b: { main: 10 } }), '');
+  r.trim(r.get('p0')); assert.deepEqual(r.get('p0').bets, {}); assert.deepEqual(r.moves(), {});
+  assert.equal(ask(r, 'p0', { k: 'bet' }), ''); go(r, ['p0', 'p1']); if (r.phase !== 'bet') { assert.equal(ask(r, 'p0', { k: 'bots', v: NONE }), 'finish this round first'); }
+});

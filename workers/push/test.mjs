@@ -308,6 +308,9 @@ test('sync stores a clean record and the second identical sync does not write', 
   assert.equal(env.SUBS.puts, 1);
   const stored = JSON.parse([...env.SUBS.m.values()][0]);
   assert.deepEqual(stored.own, ['felt.blue']);
+  const two = Object.keys(W.SALE_ITEMS).sort((a, b) => b.localeCompare(a)).slice(0, 3), env2 = { SUBS: new KV() };
+  await post(env2, '/sync', body({ own: two }));
+  assert.deepEqual(JSON.parse([...env2.SUBS.m.values()][0]).own, two.toReversed(), 'always in the same order');
   r = await post(env, '/sync', body());
   assert.equal(r.status, 200);
   assert.equal(env.SUBS.puts, 1, 'no second write');
@@ -392,4 +395,43 @@ test('cron drops records that keep failing or stopped syncing', async () => {
     for (let i = 0; i < 8; i++) await W.run(env, at(0, '20:59'));
   } finally { globalThis.fetch = realFetch; }
   assert.equal(env.SUBS.m.size, 0, [...env.SUBS.m.keys()].join());
+});
+
+test('the address the app calls: only the app may read the answer, and the timer runs the reminders', async () => {
+  const env = { SUBS: new KV() }, call = (method, origin, b) => W.default.fetch(new Request('https://w.example/sync', { method, headers: { Origin: origin }, body: b && JSON.stringify(b) }), env);
+  const mine = 'https://danielriddell21.github.io', allowed = r => r.headers.get('Access-Control-Allow-Origin');
+  const pre = await call('OPTIONS', mine);
+  assert.deepEqual([pre.status, allowed(pre)], [204, mine]);
+  const now = Math.floor(Date.now() / DAY), ok = await call('POST', mine, body({ last: now }));
+  assert.deepEqual([ok.status, allowed(ok), ok.headers.get('Content-Type')], [200, mine, 'application/json']);
+  assert.equal(allowed(await call('POST', 'https://evil.example', body({ last: now }))), null);
+  assert.equal(await (await call('GET', mine)).text(), 'Casino Trainer notifications');
+  let job = null;
+  env.SUBS.m.set('s:old', JSON.stringify({ sub: {} })); // from before items were sent: left alone until the app syncs
+  W.default.scheduled({}, env, { waitUntil: p => { job = p; } });
+  await job;
+  assert.ok(env.SUBS.m.has('s:old'));
+});
+
+test('long lists of phones are read page by page, and a full service takes nobody new', async () => {
+  const seen = [], pages = { undefined: ['a'], two: ['b'] };
+  const SUBS = { list: async ({ cursor }) => ({ keys: pages[cursor].map(name => ({ name })), list_complete: cursor === 'two', cursor: 'two' }), get: async k => { seen.push(k); return null; } };
+  await W.run({ SUBS }, T0);
+  assert.deepEqual(seen, ['a', 'b']);
+  const full = { list: async ({ cursor }) => ({ keys: new Array(100000), list_complete: cursor === 'two', cursor: 'two' }), get: async () => null, put: async () => assert.fail('nothing is stored') };
+  assert.equal((await post({ SUBS: full }, '/sync', body())).status, 429);
+});
+
+test('words for one of a thing, and prizes past day 30', () => {
+  const said = [];
+  for (let i = 0; i < 400; i++) {
+    const r = rec({ last: DAY0, streak: 4, coinN: 1, coinExp: at(0, '23:59'), open: Object.keys(W.SALE_ITEMS), own: [], first: DAY0 - 30 });
+    r.sub = { ...r.sub, endpoint: r.sub.endpoint + i };
+    said.push(...day(r, 0).sends.map(s => s.msg.body));
+  }
+  assert.ok(said.some(s => s.startsWith('1 uncollected coin expires soon')));
+  assert.ok(said.some(s => / for \d+ hours?\./.test(s)));
+  for (const [s, prize] of [[29, /an envelope/], [59, /a bonus wheel/], [89, /an envelope/], [119, /a scratch card/], [149, /a gold chip/]]) {
+    assert.match(day(rec({ last: DAY0, streak: s }), 0).sends.map(x => x.msg.body).join(' '), prize, `day ${s + 1}`);
+  }
 });

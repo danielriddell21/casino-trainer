@@ -3,8 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-
-const page = new URL('../index.html', import.meta.url).href;
+import {page} from './serve.mjs';
 
 test('the pot counter follows the chips and coins', async () => {
   const browser = await pw.chromium.launch();

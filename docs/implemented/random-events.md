@@ -32,4 +32,4 @@ Coach off only: Coach mode has no random events, in Play or Practice, and builds
 - The scratch card hides its prize until scratched or revealed. The gold chip shows the equipped floor manager's face, flips over when tapped, and a second tap cashes it in.
 - Coin rain (v1.7.3): 4 to 10 coins that add up to the prize (`EVRN`). Tap or swipe to grab; a finger grabs any coin within 30px. Each coin vanishes half a second after it lands (v1.7.5).
 - The daily spin, streak rewards (their wheel still pays £50 to £150) and flash sales are separate.
-- A casino trick (comps that keep you playing): listed under the tricks in `AGENTS.md`. Only practice chips, and the odds of the games don't change.
+- A casino trick (comps that keep you playing): listed under the tricks in `docs/conventions/coaching-and-tricks.md`. Only practice chips, and the odds of the games don't change.

@@ -2,10 +2,9 @@
 // Run: node --test tests/friends.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 import {TIME} from '../workers/tables/room.js';
 
 globalThis.WebSocketRequestResponsePair ??= class { constructor(ask, answer) { Object.assign(this, {ask, answer}); } };
@@ -13,17 +12,8 @@ const {Table} = await import('../workers/tables/worker.js');
 const REAL = {...TIME};
 const times = (t = {}) => Object.assign(TIME, REAL, {bot: 60, pay: 900, grace: 200, look: 700, spin: 500}, t);
 
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url)), JS = new Set(['rules.js', 'friends.js']);
-const server = http.createServer((q, r) => {
-  const f = q.url.slice(1);
-  if (JS.has(f)) { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(read(f)); return; }
-  if (f === '') { r.setHeader('content-type', 'text/html'); r.end(read('index.html')); return; }
-  r.statusCode = 404; r.end();
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const page = `http://127.0.0.1:${server.address().port}/`;
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); });
+test.after(() => browser.close());
 
 // ---------- Cloudflare's part: one Table for each code, its storage, its connections and its alarm
 class Sock {
@@ -347,3 +337,101 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     await a.done(); await b.done();
   });
 }
+
+test('sharing the code: the share sheet, the clipboard, or just the code', async () => {
+  times(); const net = cloud(), a = await phone(net); await a.host();
+  const share = async f => { await a.ev(f); await a.ev(() => { document.querySelectorAll('.dtoast').forEach(t => t.remove()); }); await a.p.tap('#frbar'); await a.p.tap('[data-k=frshare]'); await a.p.waitForTimeout(100); await a.p.tap('[data-k=spclose]'); return a.ev(() => [window.shared, document.querySelector('.dtoast')?.innerText ?? '']); };
+  assert.match((await share(() => { navigator.share = async x => { window.shared = x.text; throw new Error('closed'); }; }))[0], /K7PQM$/);
+  assert.match((await share(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.shared = t; }}}); }))[1], /Code copied/);
+  assert.match((await share(() => { navigator.clipboard.writeText = async () => { throw new Error('no'); }; }))[1], /Your code is K7PQM/);
+  await a.done();
+});
+
+test('when a table cannot be opened, it says why', async () => {
+  times(); const net = cloud();
+  for (const [answer, says] of [[{status: 429, body: ''}, /That is a lot of tables/], [{status: 500, body: ''}, /Couldn't open a table/], [null, /Couldn't open a table/]]) {
+    const a = await phone(net); await a.p.route('**/t/new', r => answer ? r.fulfill({...answer, headers: {'Access-Control-Allow-Origin': '*'}}) : r.abort());
+    await a.p.tap('[data-k=seatadd]'); await a.p.tap('[data-k=frhost]'); await a.p.locator('.dtoast', {hasText: says}).waitFor();
+    assert.equal(await a.ev(() => window.Friends.on), false); a.errs.length = 0; await a.done();
+  }
+  const a = await phone(net); await a.p.route('**/t/new', async r => { await new Promise(ok => { setTimeout(ok, 1000); }); await r.fallback(); });
+  await a.p.tap('[data-k=seatadd]'); await a.p.tap('[data-k=frhost]'); await a.p.locator('.dtoast', {hasText: 'Opening a table'}).waitFor(); await a.until(() => window.Friends.on); await a.done();
+});
+
+test('the host adds a bot from the roulette sheet, and a big bet still asks first', async () => {
+  times(); const net = cloud(), a = await phone(net, {seed: {ct_w: 200}, set: {level: 'coach'}}); await a.host(); await toWheel(a);
+  await a.p.tap('#frbar'); await a.p.tap('#seatpop [data-k=seatadd]'); await a.p.tap('[data-k=frbot][data-v$="|pro"]'); await a.until(() => G.seats.length === 2);
+  await a.p.tap('#frbar'); await a.p.tap('#seatpop button[data-k=seatadd]'); await a.p.locator('#seatpop .srw', {hasText: 'Remove'}).waitFor(); await a.p.tap('[data-k=spclose]');
+  await a.ev(() => { rmsgHide(); window.RCHIP = 100; placeR('red'); }); await a.p.tap('#rspin'); await a.p.locator('[data-k=rbigok]').tap(); await a.until(() => RS.spins === 1); await a.done();
+});
+
+test('a bet the table refuses comes off again', async () => {
+  times(); const net = cloud(), a = await phone(net); await a.host();
+  const say = why => a.ev(why => { document.querySelectorAll('.dtoast').forEach(t => t.remove()); window.LINE.dispatchEvent(new MessageEvent('message', {data: JSON.stringify({no: why})})); return [...document.querySelectorAll('.dtoast')].map(t => t.innerText).join(); }, why);
+  await a.ev(() => { const send = WebSocket.prototype.send; WebSocket.prototype.send = function (x) { window.LINE = this; return send.call(this, x); }; });
+  await a.spot(); await a.until(() => window.LINE);
+  assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => G.phase), 'bet');
+  assert.match(await say('they just said no'), /They just said no/);
+  await a.done();
+});
+
+test('asking for things in the middle of a hand: they wait until it is over', async () => {
+  times({pay: 1500}); const net = cloud(), a = await phone(net), b = await phone(net);
+  await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
+  await a.spot(1); await b.spot(1); await a.deal(); await b.deal();
+  await a.until(() => ['act', 'busy'].includes(G.phase) && G.dealer.length);
+  const said = (x, t) => x.until(t => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes(t)), t);
+  assert.equal(await a.ev(() => window.Friends.game('rl')), true);
+  await said(a, 'Your friends are asked after this hand');
+  assert.equal(await a.ev(() => window.Friends.tap('again', '') && G.bet > 0), true, 'the next hand comes by itself');
+  await b.ev(() => window.Friends.tap('frleave', ''));
+  await said(b, 'You leave after this hand');
+  for (const x of [a, b]) await x.ev(() => { setInterval(() => { if (G.phase === 'act') document.querySelector('#ctl [data-v=S]')?.click(); }, 30); });
+  await b.until(() => !window.Friends.on);
+  assert.equal(await b.ev(() => GS.hands), 1, 'the hand still counts');
+  await a.done(); await b.done();
+});
+
+test('a hand of your own is finished before you sit down, and chips put down are there after a restart', async () => {
+  times(); const net = cloud(), a = await phone(net), b = await phone(net, {set: {anim: 'fast'}});
+  await a.host(); await a.spot(2); await a.until(() => ls('ct_fr').b >= 0); await a.p.waitForTimeout(300);
+  await a.open(); await a.until(() => window.Friends.on);
+  await a.until(() => G.bet === 20);
+  await b.ev(() => { draw = () => ({r: '5', s: '♠'}); G.bet = 10; render(); round(); }); await b.phase('act');
+  await b.ev(() => window.Friends.tap('frjoin', '')); await b.p.fill('#frc', 'K7PQM'); await b.p.tap('[data-k=frgo]');
+  await b.p.waitForTimeout(700);
+  assert.deepEqual(await b.ev(() => [window.Friends.on, G.phase]), [false, 'act']);
+  await b.ev(() => give('S')); await b.until(() => window.Friends.on);
+  assert.equal(await b.ev(() => GS.hands), 1);
+  await a.done(); await b.done();
+});
+
+test('the table says no, or goes: every reason is said, and an unfinished bet comes back', async () => {
+  times(); const said = (x, t) => x.until(t => [...document.querySelectorAll('.dtoast,#xmod')].some(e => !e.hidden && e.textContent.includes(t)), t);
+  const sock = net => net.tables.get('K7PQM').socks.findLast(s => !s.shut);
+  for (const [code, why, says] of [[4000, '', 'open on another screen'], [4001, 'table full', 'That table is full'], [4001, 'join', "Couldn't join that table"], [4002, '', 'open it again to update'], [4004, '', 'Your table has closed']]) {
+    const net = cloud(), a = await phone(net); await a.host();
+    if (code === 4004) { await a.ev(() => { draw = () => ({r: '5', s: '♠'}); }); await a.spot(2); await a.deal(); await a.until(() => WALLET < 200 && ls('ct_fr').p > ls('ct_fr').b); }
+    sock(net).ws.close({code, reason: why});
+    await said(a, says); await a.until(() => !window.Friends.on);
+    assert.equal(await a.ev(() => WALLET), 200, says);
+    a.errs.length = 0; await a.done();
+  }
+});
+
+test('the table keeps its own rules and half back; a move it missed is asked for again', async () => {
+  times({turn: 60000}); const net = cloud(), a = await phone(net); await a.host();
+  const said = t => a.until(t => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes(t)), t);
+  await a.ev(() => { $('r_dk').value = 2; $('r_dk').onchange(); }); await said('A shared table has its own rules');
+  assert.equal(await a.ev(() => $('r_dk').value), '8');
+  await a.ev(() => { $('zr').value = '0'; $('zr').onchange(); }); assert.equal(await a.ev(() => $('zr').value), '1');
+  const s = net.tables.get('K7PQM').socks.at(-1), no = why => s.ws.send(JSON.stringify({no: why}));
+  for (let i = 0; i < 20 && !await a.ev(() => G.phase === 'act'); i++) { await a.phase('bet'); await a.spot(1); await a.deal(); await a.until(() => ['act', 'done'].includes(G.phase)); }
+  s.t0 = 1; net.tables.get('K7PQM').deaf = true;
+  await a.ev(() => document.querySelector('#ctl [data-v=S]').click()); await a.until(() => G.phase !== 'act');
+  net.tables.get('K7PQM').deaf = false; no('not your turn'); await a.phase('act');
+  await a.ev(() => document.querySelector('#ctl [data-v=S]').click()); await a.until(() => ['done', 'bet'].includes(G.phase));
+  const n = net.tables.get('K7PQM').socks.length; await a.phase('bet'); no('not at this table');
+  await a.p.waitForTimeout(600); assert.ok(net.tables.get('K7PQM').socks.length > n, 'it sits down again');
+  await a.done();
+});

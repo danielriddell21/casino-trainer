@@ -2,20 +2,10 @@
 // and the screen fits. Run: node --test tests/history.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
-// Served over http: Chromium can lose file:// storage on a reload
-const server = http.createServer((q, r) => { if (q.url === '/rules.js') { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(rules); return; } if (q.url === '/') { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); } else { r.statusCode = 404; r.end(); } });
-await new Promise(r => server.listen(0, '127.0.0.1', r));
-test.after(() => { server.closeAllConnections(); server.close(); });
-const page = `http://127.0.0.1:${server.address().port}/`;
 const SHOTS = process.env.SHOTS;
 
 async function open(browser, [w, h], hist) {
@@ -115,6 +105,8 @@ test('sessions, days, the game switch and clean mode', {timeout: 60000}, async (
     assert.equal(await p.locator('.hsr').count(), 1);
     assert.equal(await p.locator('.hsr em').count(), 1);
     await day.click(); assert.equal(await p.locator('.hwks .on').count(), 0, 'tapped again, the week is back');
+    await day.click(); await turn(-1); assert.equal(await p.locator('.hwks .on').count(), 0, 'and so it is after turning to another week'); await turn(1);
+    assert.equal(await p.evaluate(() => hHead(['b', 0, 0, [['', 10, 'Win'], ['', 10, 'Lose']]])), 'Split, won 1 of 2');
     await p.click('[data-k=hsec][data-v=time]');
     assert.equal(await p.locator('.hsc section').count(), 2);
     assert.match(await p.locator('.hsc').innerText(), /Net, last 30 days\s*\+£20[^]*Right moves\s*0%/);
