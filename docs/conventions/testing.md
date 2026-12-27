@@ -8,7 +8,7 @@
 - **Coverage:** every function runs, at least 95% of each area runs, and all of the code that handles money and saves runs. GitHub fails a push that drops below that. `node tests/coverage.mjs` measures it here and lists every gap; name suites after it to run only those. What may be missed, and why, is in `tests/left-out.mjs`: only code that can't run in a test browser.
 - **New test file:** start from `tests/app.mjs` (`phone` opens the app as a phone, `start` adds helpers and a player who has seen the welcome) and `tests/serve.mjs` (the app's address).
 - **By eye:** drive the page with Playwright at 393x737 and in landscape (852x393) and check for page errors. Exercise both games, Practice, Settings and the drop-the-ball and dealer-reveal taps.
-- **After a push:** SonarCloud has no new issues and the live site serves the new commit.
+- **After a push:** the app goes live only when every test has passed, about 8 minutes later. SonarCloud has no new issues and the live site serves the new commit.
 
 ## Rules the tests lean on
 

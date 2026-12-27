@@ -72,6 +72,15 @@ test('GitHub runs every test file', () => {
   assert.deepEqual(files.filter(f => !not.includes(f) && !new RegExp(`\\b${f}\\b`).test(runs)), []);
 });
 
+test('the app goes live only after the tests pass', () => {
+  const live = read('.github/workflows/deploy-app.yml'), on = live.slice(live.indexOf('\non:'), live.indexOf('\npermissions:'));
+  assert.match(on, /workflow_run:\n +workflows: \[Tests\]\n +types: \[completed\]\n +branches: \[trunk\]/);
+  assert.doesNotMatch(on, /\bpush:/);
+  assert.match(live, /workflow_run\.conclusion == 'success'/);
+  assert.match(live, /workflow_run\.head_sha == github\.sha/);
+  assert.match(read('.github/workflows/tests.yml'), /^name: Tests$/m);
+});
+
 test('every moment a file joins in with is one the app announces, and is described in core.ts', () => {
   const all = code.map(read).join('\n');
   const names = re => [...new Set([...all.matchAll(re)].map(m => m[1]))].sort(byName);

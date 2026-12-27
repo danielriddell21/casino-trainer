@@ -27,4 +27,4 @@ npm run build:test  # the build the tests use, then: node --test tests/shop.mjs
 npm run build       # what goes live, in dist/
 ```
 
-A push to `trunk` is built and put on GitHub Pages by `.github/workflows/deploy-app.yml`.
+A push to `trunk` runs every test (`.github/workflows/tests.yml`). When they pass, `deploy-app.yml` beside it builds the app and puts it on GitHub Pages; when one fails, players keep the version they have.

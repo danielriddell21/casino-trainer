@@ -1,8 +1,11 @@
 name: Deploy app
 
-# Builds the app and puts it on GitHub Pages: a push to trunk is live for every player. Settings, Pages, Source has to be "GitHub Actions".
+# Builds the app and puts it on GitHub Pages: a push to trunk is live for every player once all of its tests pass. Settings, Pages, Source has to be "GitHub Actions".
+# Started by hand it doesn't wait for the tests.
 on:
-  push:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
     branches: [trunk]
   workflow_dispatch:
 
@@ -17,7 +20,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/trunk'
+    # the commit that was tested has to be the newest one, so running old tests again never puts an old version back
+    if: github.ref == 'refs/heads/trunk' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == github.sha))
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
