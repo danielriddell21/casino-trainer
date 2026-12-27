@@ -121,6 +121,7 @@ test.describe('player', {concurrency: 2}, () => {
     await a.p.locator('[data-k=coin]').first().waitFor({state: 'attached'});
     await a.ev(() => { const b = document.querySelector('[data-k=coin][data-v=one]'); b.click(); takeCoin('one', b); });
     assert.deepEqual([await a.ev(() => WALLET), (await a.saved('ct_coins')).length], [501, 1], 'a coin is only paid once');
+    await a.p.waitForTimeout(200);
     await a.done();
   });
 
@@ -215,6 +216,8 @@ test.describe('player', {concurrency: 2}, () => {
     await a.until(() => WALLET === 510);
     await a.until(() => /3-day streak|3 days/i.test($('xmod').innerText));
     assert.equal((await a.saved('ct_day')).streak, 3);
+    await a.ev(() => { xclose(); DAY.last = today() - 1; DAY.streak = 2; DAY.ms = {}; $('xmod').hidden = true; creditDay('right'); });
+    await a.until(() => !$('xmod').hidden && /3.day/i.test($('xmod').innerText));
     await a.done();
   });
 
@@ -253,8 +256,38 @@ test.describe('player', {concurrency: 2}, () => {
     await a.ev(() => reward(2, 'Bonus'));
     assert.match(await a.text('.ftx'), /Bonus \+£2/);
     await a.until(() => !document.querySelector('.ftx'));
+    await a.ev(() => { const q = getComputedStyle; getComputedStyle = e => e === document.documentElement ? {getPropertyValue: () => ''} : q(e); reward(0, '', $('s_bp')); getComputedStyle = q; });
+    await a.until(() => !document.querySelector('.flyk'));
+    assert.equal(await a.ev(() => WALLET), 502, 'a reward of nothing changes nothing');
     await a.ev(() => { BDAY = today() - 1; DAY.wu = DAY.ask = 0; document.dispatchEvent(new Event('visibilitychange')); });
     await a.until(() => /Daily warm-up/.test($('xmod').innerText));
+    await a.ev(() => { window.risk = 0; riskBanner = () => { risk++; }; xclose(); });
+    await a.until(() => risk > 0);
+    await a.done();
+  });
+
+  test('a save that is damaged or cannot be read counts as none', async () => {
+    const a = await app.open({ct_hist: {}, ct_shop: [], ct_w: 'lots'});
+    assert.deepEqual(await a.ev(() => [HS.length, WALLET, typeof SHOP.own]), [0, 200, 'object']);
+    assert.deepEqual(await a.ev(() => { localStorage.setItem('ct_x', '{half'); const bad = ls('ct_x'); Storage.prototype.setItem = () => { throw new Error('full'); }; return [bad, ls('ct_x', 1)]; }), [null, null]);
+    await a.done();
+  });
+
+  test('settings that were never saved show their defaults', async () => {
+    const a = await app.open({ct_setc: {bj: {m: 'nopeek'}}});
+    const now = await a.ev(() => { for (const k of ['detail', 'tiph', 'ride', 'hap', 'snd', 'swipe', 'xdrop', 'xrev', 'xcol', 'xmas']) delete SET[k]; syncUI(); return ['s_det', 's_tiph', 's_ride', 's_hap', 's_snd', 's_swp', 's_xdrop', 's_xrev', 's_xcol', 's_xmas'].map(i => $(i).value); });
+    assert.deepEqual(now, ['why', '10', 'ride', 'on', 'on', 'off', 'off', 'off', 'on', 'on']);
+    assert.equal(await a.ev(() => { SETS.bj = {m: 'nopeek'}; RULES.peek = true; rulesChanged(); return SETS.bj; }), null, 'no no-peek practice at a table that peeks');
+    await a.done();
+  });
+
+  test('the roulette side of the strategy card, with and without half back on zero', async () => {
+    const a = await app.open();
+    await page(a, 'rl', 'play');
+    for (const [half, says] of [[true, /you get £5 back/], [false, /Zero loses it/]]) {
+      assert.match(await a.ev(half => { SET.partage = half; return csBet(RBETS.find(x => x[3] === 1)); }, half), half ? says : /Zero loses it|£10 wins/);
+      assert.match(await a.ev(() => { const d = SET.detail; delete SET.detail; const t = csBet(RBETS.find(x => x[3] === 1)) + qZero(0); csModes(); SET.detail = d; return t; }), half ? /half back/ : /every outside bet loses/);
+    }
     await a.done();
   });
 });

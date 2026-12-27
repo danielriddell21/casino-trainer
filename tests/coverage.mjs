@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = ['index.html', 'rules.js', 'career.js', 'christmas.js', 'friends.js', 'workers/push/worker.js', 'workers/tables/worker.js', 'workers/tables/room.js'];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
 // Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
-const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'portrait', 'landscape'];
+const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'portrait', 'landscape'];
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
 const read = process.argv[2] === '--read' && path.resolve(process.argv[3]);
 const asked = read ? [] : process.argv.slice(2);
@@ -67,7 +67,7 @@ for (const f of fs.existsSync(node) ? fs.readdirSync(node) : []) {
 // Code left out on purpose counts as neither run nor missed. An entry that no longer matches the app has to go
 const wrong = [], skip = Object.fromEntries(FILES.map(f => [f, new Uint8Array(text[f].length)]));
 for (const [file, from, to, why] of LEFT_OUT) {
-  const a = text[file].indexOf(from), b = a < 0 ? -1 : text[file].indexOf(to, a + (from === to ? 0 : from.length));
+  const a = text[file].indexOf(from), b = a < 0 ? -1 : text[file].indexOf(to, a + Math.max(0, from.length - to.length));
   if (b < 0 || text[file].indexOf(from, a + 1) >= 0) wrong.push(`left-out.mjs: "${from.slice(0, 60)}" (${why}) is not in ${file} exactly once`);
   else skip[file].fill(1, a, b + to.length);
 }

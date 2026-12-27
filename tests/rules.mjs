@@ -18,6 +18,11 @@ test('strategy: the squares everybody knows', () => {
   for (const [v, up, m] of [[[8, 8], 6, 'P'], [[8, 8], 10, 'H'], [[1, 1], 6, 'P'], [[1, 1], 1, 'H'], [[10, 10], 6, 'S'], [[5, 5], 6, 'D'], [[10, 6], 10, 'H'], [[10, 2], 4, 'S'], [[10, 2], 3, 'H'], [[5, 6], 6, 'D'], [[5, 6], 10, 'H'], [[1, 7], 6, 'D'], [[1, 7], 9, 'H'], [[1, 2], 5, 'D']]) assert.equal(move(v, up), m, v + ' against ' + up);
   assert.equal(move([5, 6], 10, {...HOUSE, peek: true}), 'D');
 });
+test('without the cards in play, the odds are those of an endless shoe', () => {
+  const o = R.Engine(10, HOUSE, false).options([10, 6]), one = R.Engine(10, {...HOUSE, decks: 0}, false, [10, 6]).options([10, 6]);
+  assert.equal(R.bestAct(o), 'H'); assert.equal(R.bestAct(one), 'H');
+  assert.ok(Math.abs(o.H - one.H) < .01);
+});
 test('what each result pays', () => {
   for (const [a, d, split, w] of [['A♠ K♠', '9♠ 9♥', false, 1.5], ['A♠ K♠', 'A♥ K♥', false, 0], ['A♠ K♠', '9♠ 9♥', true, 1], ['7♠ 7♥ 7♦', 'A♥ K♥', false, -1], ['K♠ 9♥', 'K♦ 9♦', false, 0], ['K♠ 2♥', 'K♦ 6♦ 9♠', false, 1], ['K♠ 6♥ 9♣', 'K♦ 6♦ 9♠', false, -1], ['K♠ 8♥', 'K♦ 9♦', false, -1]]) assert.equal(R.outcome(hand(a), hand(d), split), w, a + ' against ' + d);
   const stops = [[17, false, true, true], [17, true, true, false], [17, true, false, true], [18, true, true, true], [16, false, false, false]];

@@ -2,20 +2,10 @@
 // Run: node --test tests/welcome.mjs   (SHOTS=dir saves a picture of every step)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-// served over http: Chromium can drop a file:// page's localStorage on a quick reload, and these tests reload to check it stays seen
-const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
-const server = http.createServer((q, a) => { if (q.url === '/rules.js') { a.setHeader('content-type', 'text/javascript;charset=utf-8'); a.end(rules); return; } if (q.url === '/') { a.setHeader('content-type', 'text/html'); } else { a.statusCode = 404; } a.end(q.url === '/' ? html : ''); });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const page = `http://127.0.0.1:${server.address().port}/`;
-test.after(() => server.close());
 const SHOTS = process.env.SHOTS;
 
 async function app(size, seed, fn) {

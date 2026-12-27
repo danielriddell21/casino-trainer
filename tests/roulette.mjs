@@ -195,6 +195,12 @@ test.describe('roulette', {concurrency: 2}, () => {
     await a.toast(/last spin landed on 1: \+£10/);
     assert.equal(await a.ev(() => WALLET), 510);
     await a.done();
+    a = await app.open({ct_stake: {g: 'rl', a: 20, n: 1, b: {red: 10, black: 10}}, ct_w: 480}, {wait: 1700});
+    await a.toast(/last spin landed on 1: break even/);
+    await a.done();
+    a = await app.open({ct_stake: {g: 'bj', a: 10}, ct_w: 490}, {wait: 1700});
+    await a.toast(/£10 back: the last hand never finished/);
+    await a.done();
     a = await app.open({ct_stake: {g: 'rl', a: 10}, ct_w: 490}, {wait: 1700});
     await a.toast(/£10 back: the last spin never finished/);
     assert.equal(await a.ev(() => WALLET), 500);
@@ -209,6 +215,16 @@ test.describe('roulette', {concurrency: 2}, () => {
     assert.ok(await a.ev(() => document.querySelectorAll('#lay .cand').length) > 0);
     await a.ev(() => document.querySelector('#lay [data-v=red]').click());
     assert.deepEqual(await a.ev(() => [SPL, document.querySelectorAll('#lay .sel,#lay .cand').length, Object.keys(RB)]), [null, 0, ['red']]);
+    await a.done();
+  });
+
+  test('a called bet is spun whole, and a second tap on Spin right after does nothing', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off'}});
+    await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); RB = {n1: 5, n2: 5}; RCALL = {'cb:x': 10}; RSTK = [{g: [['n1', 5], ['n2', 5]], cb: 'cb:x', tot: 10}]; });
+    assert.equal(await a.ev(async () => { RSPT = Date.now(); await spinR(); return WALLET; }), 500);
+    await a.ev(() => { RSPT = 0; window.kept = null; const f = rlLand; rlLand = (n, t, w, s) => { kept = s; return f(n, t, w, s); }; spinR(); });
+    await a.until(() => kept);
+    assert.deepEqual(await a.ev(() => kept), [{g: [['n1', 5], ['n2', 5]], cb: 'cb:x', tot: 10}]);
     await a.done();
   });
 });

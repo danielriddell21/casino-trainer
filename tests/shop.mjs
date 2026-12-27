@@ -1,22 +1,12 @@
 // The shop: buying, undo, trying on, unlock rules, career mode staying secret, and every size fitting. Run: node --test tests/shop.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const server = http.createServer((q, r) => {
-  const f = {'/': 'index.html', '/career.js': 'career.js', '/rules.js': 'rules.js'}[q.url];
-  if (!f) { r.writeHead(404).end(); return; }
-  r.writeHead(200, {'content-type': (f.endsWith('js') ? 'text/javascript' : 'text/html') + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f)));
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); server.closeAllConnections(); });
+test.after(() => browser.close());
 
 // First steps badge: Ocean blue (£60) can be bought; Royal purple is still locked
 const STORE = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 500, ct_bdg: ['First steps'], ct_set: {anim: 'off'}};
@@ -31,7 +21,7 @@ async function open(store = {}, size = [393, 737]) {
     localStorage.setItem('seeded', '1');
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v));
   }, {...STORE, ...store});
-  await p.goto(`http://127.0.0.1:${server.address().port}/`);
+  await p.goto(page);
   if (store.ct_career) await p.waitForFunction(() => window.Career);
   await p.waitForTimeout(900);
   const go = k => p.evaluate(k => shOpen(k), k);
@@ -82,6 +72,13 @@ test.describe('shop', {concurrency: 4}, () => {
       if (v === 'hist') await p.keyboard.press('Escape'); else await p.click('#shx');
       assert.deepEqual(await p.evaluate(() => [$('shop').hidden, NAV.g, NAV.v, PSC.y >= 1, ...['.wrap', '.nav', '#hang'].map(q => document.querySelector(q).inert)]), [true, g, v, true, false, false, false]);
     }
+    await done();
+  });
+
+  test('a floor manager can be bought and given back', async () => {
+    const {p, done} = await open();
+    const r = await p.evaluate(() => { const was = fmEq(), st = x => shSt('fm', x[0]); WALLET = 1e5; shUndo(); shOpen('fm.b'); const id = SHOPI.fm.it.find(x => st(x).pz && !st(x).lk && !st(x).own)[0]; shPick('fm.' + id); shBuy(); const on = fmEq() === id, paid = 1e5 - WALLET; shUndo(); return [on, paid > 0, fmEq() === was, WALLET]; });
+    assert.deepEqual(r, [true, true, true, 1e5]);
     await done();
   });
 

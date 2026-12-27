@@ -1,22 +1,12 @@
 // The front of the player card: streak stamps, badges, trophies, career mode staying secret, and every size fitting. Run: node --test tests/card.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const server = http.createServer((q, r) => {
-  const f = {'/': 'index.html', '/career.js': 'career.js', '/rules.js': 'rules.js'}[q.url];
-  if (!f) { r.writeHead(404).end(); return; }
-  r.writeHead(200, {'content-type': (f.endsWith('js') ? 'text/javascript' : 'text/html') + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f)));
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); server.closeAllConnections(); });
+test.after(() => browser.close());
 
 const DAY0 = 864e5, today = () => { const d = new Date(now()); return Math.floor((d - d.getTimezoneOffset() * 60000) / DAY0); };
 const streak = (n, x = {}) => ({last: today(), streak: n, best: Math.max(n, 9), goal: 20, cnt: 12, cd: today(), wu: today(), ask: today(), dw: today(), dbl: 0, ms: {3: 1}, hist: Array.from({length: n}, (_, i) => today() - i), ...x});
@@ -30,7 +20,7 @@ async function open(store = {}, size = [393, 737]) {
   p.on('pageerror', e => errs.push(e.message));
   await offSeason(p);
   await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ...store});
-  await p.goto(`http://127.0.0.1:${server.address().port}/`);
+  await p.goto(page);
   if (store.ct_career) await p.waitForFunction(() => window.Career);
   await p.waitForTimeout(500);
   await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; document.querySelectorAll('.dtoast').forEach(x => x.remove()); });

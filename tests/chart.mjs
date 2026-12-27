@@ -2,12 +2,10 @@
 // Run: node --test tests/chart.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
 const LOOKS = ['classic', 'clear', 'vintage', 'midnight', 'blueprint', 'neon'];
 const SHOTS = process.env.SHOTS; // a folder to save a picture of each look in
 

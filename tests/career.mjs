@@ -2,24 +2,10 @@
 // Run: node --test tests/career.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// served over http, because Chromium can lose a file:// page's localStorage on reload
-const FILES = {'/': ['index.html', 'text/html'], '/career.js': ['career.js', 'text/javascript'], '/rules.js': ['rules.js', 'text/javascript']};
-const server = http.createServer((q, r) => {
-  const f = FILES[q.url];
-  if (!f) { r.writeHead(404).end(); return; }
-  r.writeHead(200, {'content-type': f[1] + ';charset=utf-8'}).end(fs.readFileSync(path.join(root, f[0])));
-});
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-test.after(() => { server.close(); server.closeAllConnections(); });
-const page = `http://127.0.0.1:${server.address().port}/`;
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
 
 const READY = {hands: 210, net: 10500, dec: 300, ok: 285, cost: 5};

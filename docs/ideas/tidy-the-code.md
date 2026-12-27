@@ -6,8 +6,8 @@ Split `index.html` (515 KB, about 700 functions that can all see each other) int
 
 ## Steps
 
-1. **Tests first.** Reach the agreed coverage (`node tests/coverage.mjs`) while the code is still as it is, so the tests describe today's app. On v2.2.1 they run 90% of it, and 233 of 2,313 functions never run: mostly random events (15%), the daily wheel (8%), the casino tricks (29%) and reminders (55%).
-2. **One test server.** Many test files have their own, with a fixed list of files. Give them one that serves the repo.
+1. **Tests first.** Done: every function runs, 99% of the code, and all of what handles money and saves (`docs/conventions/testing.md`).
+2. **One test server.** Done: `tests/serve.mjs`.
 3. **Fix and drop.** The two lists below, each fix with a test that failed before it.
 4. **Styles** move to `css/`, in the same order. Colours, text sizes, corners and layers get names in one place: today there are about 520 colours and 40 text sizes.
 5. **Scripts** move to `js/`: core, blackjack, roulette, practice, shop, history, player card, settings, welcome, daily (warm-up, streak, nudges and reminders), events, floor managers, navigation, and starting the app last. Only moves.

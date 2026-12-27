@@ -2,18 +2,12 @@
 // Run: node --test tests/christmas.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
 import {shift} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url));
-const FILES = {'/': ['text/html; charset=utf-8', read('index.html')], '/christmas.js': ['text/javascript; charset=utf-8', read('christmas.js')], '/rules.js': ['text/javascript; charset=utf-8', read('rules.js')]};
-const server = http.createServer((q, r) => { const f = FILES[q.url]; if (f) { r.setHeader('content-type', f[0]); r.end(f[1]); } else { r.statusCode = 404; r.end(); } });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); });
+test.after(() => browser.close());
 
 const PAST = {ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_pnask: 1, ct_set: {explain: 'off'}};
 async function open(date, store = {}, [width, height] = [393, 737]) {
@@ -29,7 +23,7 @@ async function open(date, store = {}, [width, height] = [393, 737]) {
   }, {...PAST, ...store});
   await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; }); // no permission to ask for, unless a test puts it back
   await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
-  await p.goto(`http://127.0.0.1:${server.address().port}/`);
+  await p.goto(page);
   await p.waitForTimeout(600);
   const ev = (f, a) => p.evaluate(f, a);
   const title = async t => { await p.waitForFunction(t => !$('xmod').hidden && $('xmod').querySelector('.xh')?.textContent.includes(t), t); };

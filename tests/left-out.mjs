@@ -18,9 +18,17 @@ export const LEFT_OUT = [
   ['index.html', "case'resetw':", 'break;', 'no button does this; the tidy-up deletes it'],
   ['index.html', "case'rre':", "break;case", 'no button does this; the tidy-up deletes it'],
 
+  ['index.html', "function(e){e.textContent={coach:'Hints", '[SET.level]}', DEAD],
+  ['friends.js', 'quit(){', 'leave()}}', DEAD],
+
   // Not possible in a test browser
   ['index.html', "if('serviceWorker' in navigator&&/github", "catch(function(){})})}", 'only runs on the live address'],
   ['index.html', 'catch(e){return Math.floor(Math.random()*n)}', '}', 'every phone we support has crypto'],
+  ['index.html', 'else setTimeout(function(){f.remove()},1200)', 'else setTimeout(function(){f.remove()},1200)', 'for browsers that cannot animate, which are too old to run the app'],
+  ['index.html', 'if(!bsx)continue;', 'continue;', 'a safety net: bhPrune has already taken off bets behind a player who left'],
+  ['index.html', ":x.res?x.res[0]+' +£'", "'Lost £'+x.am", 'only if the bet circle is missing from the table'],
+  ['career.js', "sn=ls('ct_shu')||[]", '||[]', 'a safety net: the shop writes ct_shu when the app opens'],
+  ['friends.js', "if(tries===5&&on", 'return}', 'loads the page again, and with it goes the note of what ran'],
 ];
 
 // Code that handles money or saves: every part of it runs

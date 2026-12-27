@@ -49,13 +49,14 @@ test.describe('reminders', {concurrency: 2}, () => {
 
   test('the switch in Settings turns them on and off', async () => {
     const old = (id, days) => ({id, a: 1, x: 40, y: 40, ts: now() - days * 864e5});
-    const a = await app.open({ct_coins: [old('a', 1), old('b', 3), old('c', 9)], ct_bdg: ['First steps']}, {before: phone, arg: {perm: 'granted'}});
+    const a = await app.open({ct_coins: [old('a', 1), old('b', 3), old('c', 9)], ct_bdg: ['First steps'], ct_shop: {own: {'felt.blue': 1, 'felt.none': 0}}}, {before: phone, arg: {perm: 'granted'}});
     await settings(a);
     await a.p.locator('.nset [data-k=pkon]').waitFor();
     await a.ev(() => document.querySelector('.nset [data-k=pkon]').click());
     await a.p.locator('.nset [data-k=pkoff]').waitFor();
     const body = await a.ev(() => PU.sent.find(s => s[0] === '/sync')[1]);
     assert.deepEqual([body.streak, body.last, body.sub.endpoint], [1, day(), 'https://push.test/1']);
+    assert.deepEqual(body.own, ['felt.blue']);
     assert.ok(body.open.length > 0, 'the items a sale may name');
     assert.ok(Math.abs(body.coinExp - now() - 4 * 864e5) < 6e4, 'the coin that goes first');
     await a.ev(() => document.querySelector('.nset [data-k=pkoff]').click());
@@ -178,7 +179,7 @@ test.describe('reminders', {concurrency: 2}, () => {
 
   test('a push service that fails leaves reminders off, with no error', async () => {
     const a = await app.open({}, {before: phone, arg: {perm: 'granted', asked: 1, on: 1}});
-    await a.ev(async () => { PU.sub.unsubscribe = async () => { throw new Error('no service'); }; await pushOff(); });
+    await a.ev(async () => { PU.sub.unsubscribe = async () => { throw new Error('no service'); }; window.fetch = async () => { throw new Error('offline'); }; await pushOff(); });
     assert.equal(await a.ev(() => PSUB), false);
     assert.equal(await a.ev(() => { navigator.serviceWorker.ready = Promise.reject(new Error('gone')); return pushState(); }), null);
     await a.done();

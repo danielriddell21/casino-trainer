@@ -244,10 +244,14 @@ test.describe('blackjack', {concurrency: 2}, () => {
 
   test('lost bets go to the dealer one after another, and the bets behind others go with them', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'fast', explain: 'off', ride: 'clear', bots: ['pro', 'bad', '', '']}});
-    await a.ev(() => { const n = others().map(o => o.name); G.bet = 10; BEHIND = {[n[0]]: 10, [n[1]]: 10}; draw = () => ({r: '10', s: '♠'}); render(); window.paths = 0; const f = offPlay; offPlay = (L, ...r) => { if (L.length > 1 && L.every(o => o.who)) paths++; return f(L, ...r); }; const u = userDecide; userDecide = async () => 'S'; finish = (was => () => { G.dealer = [{r: '10', s: '♠'}, {r: 'A', s: '♠'}]; return was(); })(finish); round(); });
+    await a.ev(() => { const n = others().map(o => o.name); G.bet = 10; BEHIND = {[n[0]]: 10, [n[1]]: 10}; draw = () => ({r: '10', s: '♠'}); render(); window.paths = 0; const f = offPlay; offPlay = (L, ...r) => { if (L.length > 1 && L.every(o => o.who)) paths++; return f(L, ...r); }; const u = userDecide; userDecide = async () => 'S'; window.fin = finish; finish = (was => () => { G.dealer = [{r: '10', s: '♠'}, {r: 'A', s: '♠'}]; return was(); })(finish); round(); });
     await a.until(() => G.phase === 'done' || G.phase === 'bet');
     await a.until(() => paths > 0);
     assert.equal(await a.ev(() => WALLET), 470);
+    // one of them wins: that bet stays where it is, the other goes
+    await a.ev(() => { SET.ride = 'ride'; G.phase = 'bet'; const n = others().map(o => o.name); G.bet = 10; BEHIND = {[n[0]]: 10, [n[1]]: 10}; finish = () => { G.dealer = [{r: '10', s: '♠'}, {r: '9', s: '♠'}]; G.seats.forEach((s, i) => { s.hands[0].cards = [{r: '10', s: '♠'}, {r: s.name === n[0] ? 'K' : '7', s: '♠'}]; }); return fin(); }; round(); });
+    await a.until(() => G.phase === 'done' && GS.hands === 2);
+    await a.p.waitForTimeout(500);
     await a.done();
   });
 
@@ -262,6 +266,34 @@ test.describe('blackjack', {concurrency: 2}, () => {
     assert.match(poor, /can’t double now: not enough in the pot/);
     assert.match(rare, /The chart says Hit; this is a rare exception/);
     assert.equal(same, '<b>Basic strategy says Hit.</b> ');
+    await a.done();
+  });
+
+  test('the pot stays right in the rare corners of a hand', async () => {
+    const a = await table({level: 'score', bots: ['pro', '', '', ''], explain: 'off', anim: 'fast'}, {ct_w: 40});
+    const name = await a.ev(() => others()[0].name);
+    // their side bet loses, and the hand leaves too little to play on
+    await a.stack('T♠9♠9♦7♥5♣T♦');
+    await a.ev(n => { botAct = () => 'S'; BEHSIDE = {[n]: {pp: 10}, Nobody: {pp: 0}}; G.bet = 30; render(); round(); }, name);
+    await a.phase('act');
+    assert.equal(await a.ev(() => G.sideNet), -10);
+    await a.play('S');
+    await a.phase('broke');
+    assert.equal(await a.ev(() => WALLET), 0);
+    // nothing is dealt that cannot be paid for, and a new number of decks brings a new shoe
+    assert.deepEqual(await a.ev(async () => { G.phase = 'bet'; BEHSIDE = {}; G.bet = 10; await round(); return [G.phase, WALLET]; }), ['bet', 0]);
+    await a.ev(() => { WALLET = 100; BEHIND = {}; G.bet = 10; RULES.decks = 2; RULES.csm = false; render(); round(); });
+    await a.until(() => SHOEDK === 2 && WALLET === 90);
+    await a.done();
+  });
+
+  test('a peeking dealer with a ten looks for the ace', async () => {
+    const a = await table({level: 'score'}, {ct_r: {decks: 8, peek: true, h17: false, dbl: 'any', das: true, csm: true}});
+    await a.stack('T♠K♠9♥A♦');
+    await a.bet(10, 'main');
+    await a.tap('deal');
+    await a.phase('done');
+    assert.match(await a.coach(), /has blackjack/);
     await a.done();
   });
 });

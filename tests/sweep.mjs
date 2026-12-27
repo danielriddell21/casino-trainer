@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { offSeason } from './season.mjs';
 import pw from './pw.mjs';
-const URL = new globalThis.URL('../index.html', import.meta.url).href;
+import {page} from './serve.mjs';
 
 test('old cards, lost bets and losing chips are gathered up, once, without holding up play', async t => {
-  const b = await pw.chromium.launch({ args: ['--allow-file-access-from-files'] });
+  const b = await pw.chromium.launch();
   t.after(() => b.close());
   const errs = [];
   async function open(set) {
@@ -14,7 +14,7 @@ test('old cards, lost bets and losing chips are gathered up, once, without holdi
     p.on('pageerror', e => errs.push(e.message));
     await offSeason(p);
     await p.addInitScript(s => { for (const [k, v] of Object.entries({ ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_w: 640, ct_set: s })) localStorage.setItem(k, JSON.stringify(v)) }, { level: 'clean', explain: 'off', ...set });
-    await p.goto(URL); await p.waitForTimeout(500);
+    await p.goto(page); await p.waitForTimeout(500);
     return p;
   }
   // a finished hand on the table, a lost bet, then the first draw of the next one
