@@ -1,4 +1,5 @@
 /* Opens the app. The areas start listening in this order: where two of them want the same tap, the first one here has it. */
+import { flushSync, mount } from 'svelte';
 import './styles/base.css';
 import './styles/header.css';
 import './styles/coins.css';
@@ -18,6 +19,7 @@ import './styles/sheets.css';
 import './styles/player-card.css';
 import './styles/settings.css';
 import './styles/landscape.css';
+import App from './App.svelte';
 import { init as core } from './shared/core.ts';
 import { init as sound } from './shared/sound.ts';
 import { init as seasons } from './shared/seasons.ts';
@@ -33,5 +35,7 @@ import { init as settings } from './shell/settings.ts';
 import { init as nav } from './shell/nav.ts';
 import { start } from './shell/start.ts';
 
+mount(App, { target: document.body });
+flushSync();
 [core, sound, seasons, swipes, shop, floorManagers, daily, welcome, practice, blackjack, roulette, settings, nav].forEach(init => init());
 start();
