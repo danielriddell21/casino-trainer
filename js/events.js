@@ -158,4 +158,4 @@ function xNum(k){var v=xR()[k];return k==='day'?(xR().y===xYear()&&v?v.length:0)
 function xWon(k){return(xR().got||[]).includes(k)}
 function badgeNow(){BCT=0;badgeCheck();pcDraw()}
 /* starts it, or stops it when the season ends or the setting is turned off */
-function xmApply(){if(window.Xmas){Xmas.apply()}else if(xmOn()&&!$('xmjs')){var s=document.createElement('script');s.id='xmjs';s.src='js/christmas.js';s.onerror=function(){s.remove()};document.head.appendChild(s)}}
+function xmApply(){if(window.Xmas){Xmas.apply()}else if(xmOn()&&!$('xmjs')){var s=document.createElement('script');s.id='xmjs';s.src=fileAddress('js/christmas.js');s.onerror=function(){s.remove()};document.head.appendChild(s)}}

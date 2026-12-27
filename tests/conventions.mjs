@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {stamped} from '../tools/stamp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const list = d => fs.readdirSync(path.join(root, d)).map(f => `${d}/${f}`);
 const page = read('index.html');
-// index.html asks for these only when they are needed
-const LATER = ['js/career.js', 'js/christmas.js', 'js/friends.js', 'js/music.js'];
+// loaded only when they are needed
+const LATER = page.match(/<meta name="later" content="([^"]+)"/)[1].split(' ').map(a => a.split('?')[0]);
 
 test('no two functions in the app share a name', () => {
   // career.js, friends.js and music.js keep their names to themselves
@@ -46,9 +47,6 @@ test('GitHub runs every test file', () => {
   assert.deepEqual(files.filter(f => !not.includes(f) && !new RegExp(`\\b${f}\\b`).test(runs)), []);
 });
 
-test('offline mode keeps every style and script', () => {
-  const kept = read('sw.js');
-  const miss = [...list('css'), ...list('js')].filter(f => !kept.includes(`'${path.basename(f, path.extname(f))}'`));
-  assert.deepEqual(miss, []);
-  assert.ok(kept.includes("'rules.js'"));
+test('every address carries the fingerprint of its file, or phones would keep the old one', () => {
+  assert.equal(page, stamped(page), 'run: node tools/stamp.mjs');
 });

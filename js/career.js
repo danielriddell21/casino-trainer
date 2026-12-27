@@ -350,14 +350,14 @@ const act={};ph.addEventListener('click',e=>{const b=e.target.closest('[data-a]'
 let G=null,S=null;
 
 /* ---- music: music.js has the tunes, this only says which one fits the screen ('' for none). The first invitation stays silent ---- */
-const MUSIC='js/music.js';let tuneFor='';
+let tuneFor='';
 function tune(name){
  tuneFor=SET.mus==='off'||SET.snd==='off'?'':name;
  if(window.Music)return tunePlay();
  if(!tuneFor||document.getElementById('musjs'))return;
  const s=document.createElement('script');
  s.id='musjs';
- s.src=MUSIC;
+ s.src=fileAddress('js/music.js');
  s.onload=tunePlay;
  s.onerror=()=>s.remove();
  document.head.append(s)}

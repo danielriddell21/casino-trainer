@@ -1,4 +1,8 @@
 /* Money, saving, haptics, popups and the settings in force. Everything else leans on it. */
+/* the address, fingerprint included, of a file that index.html lists as loaded later */
+function fileAddress(file) {
+  return document.querySelector('meta[name=later]').content.split(' ').find(a => a.startsWith(file));
+}
 function fbOn(id,on){var w=$(id);if(on){var n=document.querySelector('.nav');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}w.classList.toggle('on',on)}
 var HSW=null;
 function walFit(){var v=document.getElementById('walv');if(!v){return}var n=v.textContent.length,fs='';if(n>7){fs='14px'}if(n>8){fs='12px'}v.style.fontSize=fs}

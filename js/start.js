@@ -1,7 +1,7 @@
 /* Opens the app: brings back what was saved, draws the first page and starts the clocks. Loads last. */
 setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2000)dayUI()},1000);
 /* career mode: its file loads only once the player has earned the invitation */
-function careerLoad(cb){if(window.Career){if(cb)cb();return}var s=document.createElement('script');s.src='js/career.js';s.onload=function(){if(cb)cb()};document.head.appendChild(s)}
+function careerLoad(cb){if(window.Career){if(cb)cb();return}var s=document.createElement('script');s.src=fileAddress('js/career.js');s.onload=function(){if(cb)cb()};document.head.appendChild(s)}
 function careerOk(){return GS.hands>=200&&GS.dec>0&&GS.ok/GS.dec>=.9&&GS.net>=10000}
 function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||PSC.y<1||!['bet','done'].includes(G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}Career.ask()},1900)})}
 setInterval(ptBar,250);setInterval(tipCoins,400);

@@ -92,7 +92,7 @@ function rulesChanged(){npoSync();
 }
 /* friends.js runs the shared table */
 function frOn(){return!!(window.Friends&&Friends.on)}
-function frLoad(){var s=document.createElement('script');s.id='frjs';s.src='js/friends.js';s.onerror=function(){s.remove()};document.head.appendChild(s)}
+function frLoad(){var s=document.createElement('script');s.id='frjs';s.src=fileAddress('js/friends.js');s.onerror=function(){s.remove()};document.head.appendChild(s)}
 ['r_dk','r_pk','r_17','r_db','r_das','r_cs'].forEach(function(i){$(i).onchange=function(){if(frOn()){syncUI();evToast('🎩 A shared table has its own rules');return}
   RULES={decks:+$('r_dk').value,peek:$('r_pk').value==='1',h17:$('r_17').value==='1',dbl:$('r_db').value,das:$('r_das').value==='1',csm:$('r_cs').value==='1'};ls('ct_r',RULES);rulesChanged()}});
 ['s_lvl','s_det','s_exp','s_tiph','s_ride','s_anim','s_hap','s_snd','s_mus','s_swp','s_xdrop','s_xrev','s_xcol','s_xmas','zr'].forEach(function(i){$(i).onchange=function(){

@@ -42,7 +42,7 @@ jobs:
           - christmas landscape friends
           - welcome
           - events reminders
-          - blackjack roulette player
+          - blackjack roulette player offline
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

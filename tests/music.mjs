@@ -97,7 +97,7 @@ async function career(store = {}) {
   p.errs = [];
   p.asked = [];
   p.on('pageerror', e => p.errs.push(e.message));
-  p.on('request', r => { if (r.url().endsWith('music.js')) p.asked.push(r.url()); });
+  p.on('request', r => { if (r.url().includes('/music.js')) p.asked.push(r.url()); });
   await offSeason(p);
   await p.addInitScript(s => {
     const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ...s, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', ''], ...s.ct_set}};

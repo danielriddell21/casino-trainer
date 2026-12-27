@@ -18,6 +18,6 @@ export const shift = (p, ms) => p.addInitScript(ms => {
 export async function offSeason(p) {
   if (BACK) await shift(p, BACK);
   if (!XMAS) return;
-  await p.route('**/christmas.js', r => r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(js, 'utf8').replace('function xPaint(S){', '$&return;') + "document.head.insertAdjacentHTML('beforeend', '<style>.xsnow,.xair{visibility:hidden}</style>');"}));
+  await p.route('**/christmas.js*', r => r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(js, 'utf8').replace('function xPaint(S){', '$&return;') + "document.head.insertAdjacentHTML('beforeend', '<style>.xsnow,.xair{visibility:hidden}</style>');"}));
   await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; localStorage.setItem('ct_xday', '2026'); if (!localStorage.getItem('ct_bdg')) localStorage.setItem('ct_bdg', '["Merry Christmas"]'); });
 }

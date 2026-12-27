@@ -290,9 +290,9 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
 
 test('without a connection the season stays away, and is tried again later', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
-  await p.route('**/christmas.js', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
+  await p.route('**/christmas.js*', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
   assert.deepEqual(await ev(() => [!!window.Xmas, !!document.getElementById('xmjs')]), [false, false]);
-  await p.unroute('**/christmas.js'); await ev(() => xmApply()); await p.waitForFunction(() => window.Xmas);
+  await p.unroute('**/christmas.js*'); await ev(() => xmApply()); await p.waitForFunction(() => window.Xmas);
   await done();
 });
 });
