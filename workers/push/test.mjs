@@ -493,10 +493,10 @@ const C = await import('./check.mjs'), { missing } = await import('../setup/miss
 const config = C.readConfig();
 
 test('wrangler.jsonc lists everything the Worker needs, with the key the app uses and no private key', async () => {
-  const file = C.readConfig(), optional = ['ALLOWED_ORIGIN', 'VAPID_SUBJECT'];
+  const file = C.readConfig(), optional = new Set(['ALLOWED_ORIGIN', 'VAPID_SUBJECT']);
   const used = new Set([...src.matchAll(/env\.([A-Z_]+)/g)].map(m => m[1]));
   const listed = [...file.kv_namespaces.map(k => k.binding), ...Object.keys(file.vars), ...file.secrets.required];
-  assert.deepEqual([...used].filter(n => !listed.includes(n) && !optional.includes(n)), [], 'the Worker reads something the file leaves out');
+  assert.deepEqual([...used].filter(n => !listed.includes(n) && !optional.has(n)), [], 'the Worker reads something the file leaves out');
   assert.deepEqual(listed.filter(n => !used.has(n)), [], 'the file lists something the Worker never reads');
   const app = await readFile(new URL('../../apps/shell/daily.ts', import.meta.url), 'utf8');
   assert.equal(file.vars.VAPID_PUBLIC, /PUSHCFG\s*=\s*\{\s*url:\s*'[^']+',\s*key:\s*'([^']+)'/.exec(app)[1]);
