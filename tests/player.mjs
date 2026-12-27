@@ -1,0 +1,299 @@
+// What a player does around the games: the keyboard, unit cards, coins on the table, sounds and celebrations, moving progress and starting again.
+// Run: node --test tests/player.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {day, start} from './app.mjs';
+
+const app = await start();
+test.after(app.stop);
+
+const page = (a, g, v) => a.ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]);
+
+test.describe('player', {concurrency: 2}, () => {
+  test('blackjack plays from the keyboard', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off', explain: 'off', bots: ['', '', '', '']}}), key = k => a.p.keyboard.press(k);
+    await a.ev(() => { G.bet = 10; render(); window.said = []; const u = userDecide; userDecide = (h, ...r) => u(h, ...r).then(m => { said.push(m); return m; }); draw = () => ({r: '5', s: '♠'}); });
+    await key('Enter');
+    await a.until(() => document.querySelector('#s_bp [data-k=in][data-v=S]:not(:disabled)'));
+    await key('h');
+    await a.until(() => said.length === 1 && document.querySelector('#s_bp [data-k=in][data-v=S]:not(:disabled)'));
+    await key('Control+s');
+    assert.deepEqual(await a.ev(() => said), ['H'], 'shortcuts of the browser are left alone');
+    await key('s');
+    await a.until(() => G.phase === 'done' && said.length === 2);
+    assert.deepEqual(await a.ev(() => said), ['H', 'S']);
+    await a.done();
+  });
+
+  test('practice and roulette from the keyboard', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off'}}), key = k => a.p.keyboard.press(k);
+    await a.ev(() => { NAV.g = 'bj'; NAV.v = 'prac'; show(); begin('bj', 'all'); });
+    await a.p.locator('#s_bd [data-k=dr][data-v=S]:visible').waitFor();
+    await key('s');
+    assert.equal(await a.ev(() => DR.locked), true);
+    await a.p.locator('#drnx:visible').waitFor();
+    await key('Enter');
+    await a.until(() => !DR.locked);
+
+    await a.ev(() => { NAV.g = 'rl'; show(); begin('rl', 'mix'); });
+    await a.until(() => { newQ(); return Q && !Q.kp && document.querySelector('#qopts [data-k=qa]'); });
+    await key('1');
+    assert.equal(await a.ev(() => Q.done), true);
+    await a.p.locator('#qnx:visible').waitFor();
+    await key(' ');
+    await a.until(() => !Q.done);
+    await a.ev(() => { begin('rl', 'croup'); });
+    await a.until(() => { newQ(); return Q?.kp && document.querySelector('[data-k=qkey]'); });
+    for (const k of ['1', '2', 'Backspace', '7']) await key(k);
+    assert.equal(await a.ev(() => QKEY), '17');
+    await key('Enter');
+    assert.equal(await a.ev(() => Q.done), true);
+
+    await a.ev(() => { runStop(); NAV.v = 'play'; show(); RB = {red: 10}; RSTK = [['red', 10]]; renderR(); });
+    const before = await a.ev(() => GS.spins ?? HS.length);
+    await key('Enter');
+    await a.until(n => (GS.spins ?? HS.length) > n, before);
+    await a.done();
+  });
+
+  test('Escape closes what is on top, one thing at a time', async () => {
+    const a = await app.open(), key = k => a.p.keyboard.press(k);
+    await a.ev(() => xmod('<div class="xh">Hello</div><button class="btn pri" data-k="xclose">Nice</button>'));
+    await key('Enter');
+    assert.equal(await a.ev(() => $('xmod').hidden), true, 'Enter presses the main button');
+    await a.ev(() => xmod('<div class="xh">Hello</div><button class="btn" data-k="xclose">Nice</button>'));
+    await key('Escape');
+    assert.equal(await a.ev(() => $('xmod').hidden), true);
+    await a.ev(() => shOpen());
+    await key('Escape');
+    assert.equal(await a.ev(() => $('shop').hidden), true);
+    await a.ev(() => { $('hround').hidden = false; });
+    await key('Escape');
+    assert.equal(await a.ev(() => $('hround').hidden), true);
+    await a.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); });
+    assert.equal(await a.ev(() => PBACK), true);
+    await key('Escape');
+    assert.equal(await a.ev(() => PBACK), false, 'Settings turns back to the player card first');
+    await key('Escape');
+    await a.until(() => PSC.y >= 1);
+    await a.done();
+  });
+
+  test('every unit of the path has a card with its rules', async () => {
+    for (const peek of [false, true]) {
+      const a = await app.open();
+      const cards = await a.ev(peek => {
+        RULES.peek = peek; rulesChanged();
+        return ['bj', 'rl'].flatMap(g => pathOf(g).U.map((u, i) => {
+          unitCard(g, i);
+          if (u.k) u.k().forEach(k => { if (!/^[HSP]\d+(\|\d+)?$/.test(k)) throw new Error(k); });
+          return [u.n, $('xmod').innerText];
+        }));
+      }, peek);
+      for (const [n, t] of cards) { assert.ok(t.includes(n)); assert.doesNotMatch(t, /undefined|NaN/); }
+      const say = n => cards.find(c => c[0] === n)[1];
+      assert.match(say('Low totals & doubles'), /11: .*double/i);
+      assert.match(say('Pairs'), /A,A/);
+      assert.match(say('No-peek exceptions'), peek ? /This table peeks/ : /No hole card/);
+      await a.done();
+    }
+  });
+
+  test('passing the last unit finishes the path', async () => {
+    const a = await app.open();
+    const t = await a.ev(() => {
+      const P = pathOf('bj').P, U = pathOf('bj').U;
+      P.done = U.map((u, i) => i).slice(0, -1); P.u = U.length - 1;
+      NAV.g = 'bj'; NAV.v = 'prac'; show();
+      UNIT = {g: 'bj', u: U.length - 1, n: 10, c: 10, i: 10, p: []};
+      unitEnd();
+      return $('xmod').innerText;
+    });
+    assert.match(t, /Path complete/);
+    await a.done();
+  });
+
+  test('coins left on the table are taken one by one', async () => {
+    const coin = (id, v) => ({id, a: v, x: 40, y: 40, ts: Date.now()});
+    const a = await app.open({ct_coins: [coin('one', 1), coin('two', .5)]});
+    await page(a, 'bj', 'prac');
+    await a.ev(() => { begin('bj', 'all'); });
+    await a.p.locator('[data-k=coin]').first().waitFor({state: 'attached'});
+    await a.ev(() => { const b = document.querySelector('[data-k=coin][data-v=one]'); b.click(); takeCoin('one', b); });
+    assert.deepEqual([await a.ev(() => WALLET), (await a.saved('ct_coins')).length], [501, 1], 'a coin is only paid once');
+    await a.p.waitForTimeout(200);
+    await a.done();
+  });
+
+  test('every sound plays, and none when they are off', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
+    const names = await a.ev(() => {
+      const names = [...String(sfx).matchAll(/case\s*'(\w+)'/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
+      window.notes = 0;
+      AudioContext.prototype.createGain = function () { notes++; return plain.call(this); };
+      return names.filter(n => { const was = notes; sfx(n); return notes === was; });
+    });
+    assert.deepEqual(names, [], 'these made no sound');
+    assert.equal(await a.ev(() => { SET.snd = 'off'; const was = notes; sfx('win'); return notes - was; }), 0);
+    await a.done();
+  });
+
+  test('every celebration plays and clears itself up', async () => {
+    const a = await app.open();
+    const n = await a.ev(async () => {
+      const out = {};
+      for (const [id] of SHOPI.cel.it) {
+        SHOP.eq.cel = id; celebrate(true);
+        await new Promise(r => setTimeout(r, 60));
+        out[id] = document.querySelectorAll('.cfx').length;
+        document.querySelectorAll('.cfx').forEach(e => e.remove());
+        await new Promise(r => setTimeout(r, 750));
+        document.querySelectorAll('.cfx').forEach(e => e.remove());
+      }
+      SHOP.eq.cel = 'confetti'; celebrate(true);
+      return out;
+    });
+    for (const [id, k] of Object.entries(n)) assert.equal(k > 0, id !== 'none', id);
+    await a.until(() => !document.querySelector('.cfx'));
+    await a.done();
+  });
+
+  /* The page is about to load again: the load is stopped, so what it left behind can be read */
+  const stay = a => a.p.route('**/*', r => r.request().isNavigationRequest() ? r.abort('aborted') : r.continue());
+
+  test('a progress code replaces everything but who this phone is', async () => {
+    const a = await app.open({ct_w: 1245, ct_bdg: ['First steps'], ct_me: {id: 'a'.repeat(32), name: ''}});
+    const code = await a.ev(() => pxCode());
+    await a.done();
+    const b = await app.open({ct_w: 200, ct_me: {id: 'b'.repeat(32), name: ''}, ct_rq: {n: 5}});
+    await b.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); setAsk('paste'); });
+    const load = v => b.ev(v => { $('pxt').value = v; pxLoad(); return $('pxe').hidden; }, v);
+    assert.equal(await load('nonsense'), false);
+    assert.equal(await load('CT1.' + btoa('{"ct_w":"5"}')), false, 'a code with no progress in it');
+    assert.equal(await b.ev(() => WALLET), 200);
+    await stay(b);
+    await load(code);
+    assert.deepEqual([await b.saved('ct_w'), (await b.saved('ct_bdg'))[0], (await b.saved('ct_me')).id[0], (await b.saved('ct_rq')).n], [1245, 'First steps', 'b', 0]);
+    await b.done();
+  });
+
+  test('starting again clears progress and keeps settings, goal and £2 colour', async () => {
+    const a = await app.open({ct_w: 1245, ct_c2: '#2f8a3c', ct_bdg: ['First steps'], ct_day: {wu: day(), last: day(), streak: 9, goal: 40, dw: day(), ask: day()}});
+    await a.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); setAsk('reset'); });
+    assert.match(await a.text('.nset .ask'), /Everything goes/);
+    await stay(a);
+    await a.ev(() => document.querySelector('.nset [data-k=resets]').click());
+    assert.deepEqual([await a.saved('ct_w'), await a.saved('ct_bdg'), await a.saved('ct_c2'), await a.saved('ct_day')], [null, null, '#2f8a3c', {goal: 40}]);
+    assert.equal((await a.saved('ct_set')).level, 'score');
+    await a.p.waitForTimeout(1700);
+    await a.done();
+  });
+
+  test('the strategy card explains any square, for the hand in practice too', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', detail: 'maths', anim: 'off'}});
+    await page(a, 'bj', 'prac');
+    await a.ev(() => { begin('bj', 'all'); CSC.open(); csRender(true); });
+    assert.match(await a.text('#csbody'), /Your .* vs [\s\S]*Cost per £10/);
+    await a.ev(() => { CHSEC = 'H'; csRender(false); document.querySelector('#chart td[data-k=chc]').click(); });
+    await a.until(() => /Hard/.test($('csbody').innerText));
+    await page(a, 'rl', 'prac');
+    await a.ev(() => { runStop(); begin('rl', 'mix'); csRender(true); CSEL = 'red'; csRender(false); });
+    assert.match(await a.text('#csbody'), /Red/);
+    await a.done();
+  });
+
+  test('a player from an older version gets the new defaults once', async () => {
+    const a = await app.open({ct_srmig: null, ct_swmig: null, ct_sndmig: null, ct_pmig: null, ct_c2: '#6b6b6b', ct_set: {level: 'score', snd: 'fallback', friends: 1, partage: false}, ct_wk: {'H12|2': [4, 2, 1], 'H16|10': [6, 0, 5]}});
+    assert.deepEqual(await a.ev(() => [SET.snd, SET.swipe, SET.partage, SET.friends, $('s_c2').value]), ['on', 'on', true, undefined, '#8a8f98']);
+    const sr = await a.saved('ct_sr');
+    assert.deepEqual([sr['H12|2'].b, sr['H12|2'].d - day(), sr['H16|10'].b, sr['H16|10'].d - day()], [0, 0, 1, 1], 'a missed hand is due now, a known one tomorrow');
+    await a.done();
+  });
+
+  test('the warm-up pays £10, and a day that is a milestone gets its own popup', async () => {
+    const a = await app.open({ct_day: {wu: 0, last: day(1), streak: 2, goal: 20, dw: day(), ask: day()}});
+    await a.ev(() => { WARM = {i: 13, day: today(), p: []}; warmDone(); });
+    await a.until(() => WALLET === 510);
+    await a.until(() => /3-day streak|3 days/i.test($('xmod').innerText));
+    assert.equal((await a.saved('ct_day')).streak, 3);
+    await a.ev(() => { xclose(); DAY.last = today() - 1; DAY.streak = 2; DAY.ms = {}; $('xmod').hidden = true; creditDay('right'); });
+    await a.until(() => !$('xmod').hidden && /3.day/i.test($('xmod').innerText));
+    await a.done();
+  });
+
+  test('a random bonus shows itself a moment after the hand', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off'}});
+    assert.equal(await a.ev(() => { Object.assign(EVP, {e: 20, b: 5}); evOff = () => false; Math.random = () => 0; return evPick(); }), true);
+    await a.until(() => !$('xmod').hidden || document.querySelector('.dtoast'));
+    assert.ok(await a.ev(() => EVP.e) < 20, 'it comes out of what the player has lost');
+    await a.done();
+  });
+
+  test('coin rain ends by itself and says what you caught', async () => {
+    const a = await app.open();
+    await a.ev(() => { coinRain(1, 3); RAIN.add(document.querySelector('.rcoin')); });
+    await a.p.waitForTimeout(5400);
+    await a.toast(/You grabbed £1/);
+    assert.deepEqual(await a.ev(() => [WALLET, RAIN, document.querySelectorAll('.rainl').length]), [501, null, 0]);
+    await a.done();
+  });
+
+  test('copying the progress code: the button says so, and without a clipboard the code is shown', async () => {
+    const a = await app.open();
+    await a.ev(() => { window.ok = true; Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { window.copied = t; if (!ok) throw new Error('no'); }}}); SET.anim = 'off'; PSC.open(); setFlip(true); setAsk(''); pxOut(); });
+    await a.until(() => document.querySelector('.nset [data-k=pxout]').textContent === 'Copied ✓');
+    assert.match(await a.ev(() => copied), /^CT1\./);
+    await a.until(() => document.querySelector('.nset [data-k=pxout]').textContent === 'Copy');
+    await a.ev(() => { ok = false; pxOut(); });
+    await a.until(() => $('pxt') && $('pxt').value.startsWith('CT1.'));
+    await a.done();
+  });
+
+  test('small things: haptics buzz when switched on, a reward floats up and goes, a new day asks for the warm-up', async () => {
+    const a = await app.open();
+    await a.ev(() => { window.buzz = []; haptic = k => buzz.push(k); setSel('s_hap', 'on'); });
+    await a.until(() => buzz.includes('good'));
+    await a.ev(() => reward(2, 'Bonus'));
+    assert.match(await a.text('.ftx'), /Bonus \+£2/);
+    await a.until(() => !document.querySelector('.ftx'));
+    await a.ev(() => { const q = getComputedStyle; getComputedStyle = e => e === document.documentElement ? {getPropertyValue: () => ''} : q(e); reward(0, '', $('s_bp')); getComputedStyle = q; });
+    await a.until(() => !document.querySelector('.flyk'));
+    assert.equal(await a.ev(() => WALLET), 502, 'a reward of nothing changes nothing');
+    await a.ev(() => { BDAY = today() - 1; DAY.wu = DAY.ask = 0; document.dispatchEvent(new Event('visibilitychange')); });
+    await a.until(() => /Daily warm-up/.test($('xmod').innerText));
+    await a.ev(() => { window.risk = 0; riskBanner = () => { risk++; }; xclose(); });
+    await a.until(() => risk > 0);
+    await a.done();
+  });
+
+  test('a save that is damaged or cannot be read counts as none', async () => {
+    const a = await app.open({ct_hist: {}, ct_shop: [], ct_w: 'lots'});
+    assert.deepEqual(await a.ev(() => [HS.length, WALLET, typeof SHOP.own]), [0, 200, 'object']);
+    assert.deepEqual(await a.ev(() => { localStorage.setItem('ct_x', '{half'); const bad = ls('ct_x'); Storage.prototype.setItem = () => { throw new Error('full'); }; return [bad, ls('ct_x', 1)]; }), [null, null]);
+    await a.done();
+  });
+
+  test('settings that were never saved show their defaults', async () => {
+    const a = await app.open({ct_setc: {bj: {m: 'nopeek'}}});
+    const now = await a.ev(() => { for (const k of ['detail', 'tiph', 'ride', 'hap', 'snd', 'swipe', 'xdrop', 'xrev', 'xcol', 'xmas']) delete SET[k]; syncUI(); return ['s_det', 's_tiph', 's_ride', 's_hap', 's_snd', 's_swp', 's_xdrop', 's_xrev', 's_xcol', 's_xmas'].map(i => $(i).value); });
+    assert.deepEqual(now, ['why', '10', 'ride', 'on', 'on', 'off', 'off', 'off', 'on', 'on']);
+    assert.equal(await a.ev(() => { SETS.bj = {m: 'nopeek'}; RULES.peek = true; rulesChanged(); return SETS.bj; }), null, 'no no-peek practice at a table that peeks');
+    await a.done();
+  });
+
+  test('the roulette side of the strategy card, with and without half back on zero', async () => {
+    const a = await app.open();
+    await page(a, 'rl', 'play');
+    for (const [half, says] of [[true, /you get £5 back/], [false, /Zero loses it/]]) {
+      assert.match(await a.ev(half => { SET.partage = half; return csBet(RBETS.find(x => x[3] === 1)); }, half), half ? says : /Zero loses it|£10 wins/);
+      assert.match(await a.ev(() => { const d = SET.detail; delete SET.detail; const t = csBet(RBETS.find(x => x[3] === 1)) + qZero(0); csModes(); SET.detail = d; return t; }), half ? /half back/ : /every outside bet loses/);
+    }
+    await a.done();
+  });
+
+  test('big wins and losses are written like the pot, with a comma', async () => {
+    const a = await app.open();
+    assert.deepEqual(await a.ev(() => [sgn(1234.5), sgn(-1e6), sgn(0), sgn(10)]), ['+£1,234.50', '-£1,000,000.00', '£0.00', '+£10.00']);
+    await a.done();
+  });
+});

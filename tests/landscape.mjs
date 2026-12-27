@@ -2,12 +2,9 @@
 // the tabs sit in the header, controls stay on screen and clear of the stats, and nothing throws. Run: node --test tests/landscape.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-
-const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
+import {page} from './serve.mjs';
 
 // iPhone SE, 15 and Pro Max sideways, iPad, laptops, 1080p
 const SIZES = [[667, 375], [852, 393], [932, 430], [1180, 820], [1280, 800], [1440, 900], [1920, 1080]];

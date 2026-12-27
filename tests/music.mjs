@@ -1,0 +1,187 @@
+// Career mode's music: every tune is written correctly and sounds, and the right one plays on each screen.
+// Run: node --test tests/music.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {offSeason} from './season.mjs';
+import pw from './pw.mjs';
+import {page} from './serve.mjs';
+
+const browser = await pw.chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
+test.after(() => browser.close());
+
+const NAMES = ['uk', 'intl', ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => ['venue' + i, 'boss' + i])];
+
+async function alone() {
+  const p = await browser.newPage();
+  await p.addScriptTag({url: page + 'js/music.js'});
+  return p;
+}
+
+test('there is a tune for every map, casino and boss, and every bar adds up', async () => {
+  const p = await alone();
+  const {names, wrong} = await p.evaluate(() => {
+    const wrong = [];
+    for (const [name, t] of Object.entries(Music.TUNES)) {
+      for (const [k, s] of Object.entries(t.sections)) {
+        const bars = Music.melodyOf(s.melody);
+        if (bars.length !== s.chords.split(' ').length) wrong.push(`${name} ${k}: ${bars.length} bars of melody`);
+        bars.forEach((b, i) => { if (b.steps !== t.bar / t.unit) wrong.push(`${name} ${k} bar ${i + 1}: ${b.steps} steps`); });
+      }
+      const steps = [...t.comp.flatMap(c => c.steps), ...t.bass.steps, ...Object.values(t.drums).flat()];
+      if (t.mix.lead.length !== t.form.length || t.mix.comp.length !== t.comp.length) wrong.push(`${name}: a part has no loudness`);
+      if (!steps.every(s => /^[xoRw0-9.]*$/.test(s))) wrong.push(`${name}: an unknown step`);
+    }
+    return {names: Object.keys(Music.TUNES), wrong};
+  });
+  assert.deepEqual(names.sort((x, y) => x.localeCompare(y)), [...NAMES].sort((x, y) => x.localeCompare(y)));
+  assert.deepEqual(wrong, []);
+  await p.close();
+});
+
+test('every tune is as loud as the others, never too loud, and loops for its whole length', {timeout: 180000}, async () => {
+  await Promise.all([0, 1, 2, 3].map(async lane => {
+    const p = await alone();
+    for (const name of NAMES.filter((_, i) => i % 4 === lane)) {
+      const r = await p.evaluate(async name => {
+        let parts = 0;
+        const b = await Music.draw(name, () => { parts++; });
+        const d = b.getChannelData(0);
+        let sum = 0, top = 0;
+        for (const x of d) { sum += x * x; top = Math.max(top, Math.abs(x)); }
+        return {parts, rms: Math.sqrt(sum / d.length), top, seconds: b.duration, want: Music.lineup(name).seconds};
+      }, name);
+      assert.ok(r.parts > 5, name + ' comes in parts, so it can start early');
+      assert.ok(r.rms > 0.08 && r.rms < 0.22, `${name} loudness ${r.rms}`);
+      assert.ok(r.top < 2.4, `${name} peak ${r.top}`); // played at 0.4
+      assert.ok(Math.abs(r.seconds - r.want) < 0.001, name + ' length');
+    }
+    await p.close();
+  }));
+});
+
+test('a tune starts on its first piece, then its loop follows on time, and going back to it needs no drawing', {timeout: 60000}, async () => {
+  const p = await alone();
+  await p.evaluate(() => {
+    window.started = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (at, from) {
+      if (this.context instanceof AudioContext) started.push({at, loop: this.loop, node: this});
+      return start.call(this, at, from);
+    };
+    window.phone = new AudioContext();
+    Music.play('boss2', phone);
+  });
+  const looping = n => p.waitForFunction(n => started.filter(s => s.node.loop).length === n, n);
+  await looping(1);
+  const r = await p.evaluate(() => ({first: started[0].at, loopAt: started.at(-1).at, parts: started.length - 1, seconds: Music.lineup('boss2').seconds}));
+  assert.equal(r.parts, 16, 'every two bars are a piece');
+  assert.ok(Math.abs(r.loopAt - r.first - r.seconds) < 0.001, 'the loop comes in just as the first time round ends');
+  await p.evaluate(() => Music.play('boss0', phone));
+  await looping(2);
+  await p.evaluate(() => { started.length = 0; Music.play('boss2', phone); });
+  await looping(1);
+  assert.equal(await p.evaluate(() => started.length), 1, 'kept from before');
+  await p.evaluate(() => Music.play('venue0', phone));
+  await looping(2);
+  await p.evaluate(() => { started.length = 0; Music.play('boss0', phone); });
+  await p.waitForFunction(() => started.length > 0);
+  assert.equal(await p.evaluate(() => started[0].node.loop), false, 'only the last two are kept');
+  assert.equal(await p.evaluate(async () => (await Music.draw('boss2')).numberOfChannels), 2);
+  await p.close();
+});
+
+async function career(store = {}) {
+  const ctx = await browser.newContext({viewport: {width: 393, height: 737}, hasTouch: true, reducedMotion: 'reduce'});
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(10000);
+  p.errs = [];
+  p.asked = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  p.on('request', r => { if (r.url().includes('/music.js')) p.asked.push(r.url()); });
+  await offSeason(p);
+  await p.addInitScript(s => {
+    const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ...s, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', ''], ...s.ct_set}};
+    for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
+  }, store);
+  await p.goto(page);
+  return p;
+}
+const enter = async p => {
+  await p.waitForFunction(() => window.Career);
+  await p.evaluate(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet .cgc').click(); });
+};
+const tap = (p, sel) => p.evaluate(s => document.getElementById('career').shadowRoot.querySelector(s).click(), sel);
+const plays = (p, name) => p.waitForFunction(n => window.Music?.playing() === n, name);
+const P = n => Array.from({length: 7}, (_, i) => i < n ? [3, 3, 3, 3] : [3, 3, 3, 0]);
+
+test('each screen has its own tune, and leaving career mode stops it', {timeout: 60000}, async () => {
+  const p = await career({ct_career: {on: true, P: P(4), let: 4, seen: 4, got: [0, 1, 2, 3]}});
+  assert.equal(p.asked.length, 0, 'not loaded before it is needed');
+  await enter(p);
+  await plays(p, 'intl');
+  await tap(p, '[data-a=mv][data-v=uk]');
+  await plays(p, 'uk');
+  await tap(p, '[data-a=venue][data-v="1"]');
+  await tap(p, '[data-a=play][data-v="1,0"]');
+  await plays(p, 'venue1');
+  await tap(p, '[data-a=leave]');
+  await plays(p, 'uk'); // back to the map it was opened from
+  await tap(p, '[data-a=venue][data-v="4"]');
+  await tap(p, '[data-a=play][data-v="4,3"]');
+  await plays(p, 'boss4');
+  await tap(p, '[data-a=leave]');
+  await tap(p, '[data-a=profile]');
+  await plays(p, '');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('it stops while the app is out of sight, and comes back', {timeout: 60000}, async () => {
+  const p = await career({ct_career: {on: true}});
+  await enter(p);
+  await plays(p, 'uk');
+  const hide = on => p.evaluate(h => {
+    Object.defineProperty(document, 'hidden', {configurable: true, get: () => h});
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, on);
+  await hide(true);
+  await plays(p, '');
+  await hide(false);
+  await plays(p, 'uk');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('the switch turns it off, and shows only once career mode is open', {timeout: 60000}, async () => {
+  const row = p => p.evaluate(() => { document.querySelector('[data-k=prof]').click(); setFlip(true); return document.getElementById('profbody').textContent.includes('Career music'); });
+  const [none, quiet, on, muted] = await Promise.all([career(), career({ct_career: {on: true}, ct_set: {snd: 'off'}}), career({ct_career: {on: true}}), career({ct_career: {on: true}, ct_set: {mus: 'off'}})]);
+  assert.equal(await row(none), false, 'a secret before the invitation');
+  assert.equal(await row(quiet), false, 'nothing to switch with all sounds off');
+  assert.equal(await row(on), true);
+  await on.evaluate(() => setSel('s_mus', 'off'));
+  assert.equal(await on.evaluate(() => JSON.parse(localStorage.getItem('ct_set')).mus), 'off');
+  for (const p of [quiet, muted]) {
+    await enter(p);
+    await p.waitForTimeout(500);
+    assert.equal(p.asked.length, 0, 'switched off, it is not even loaded');
+  }
+  for (const p of [none, quiet, on, muted]) {
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});
+
+test('without a connection the music and shared tables stay away, and the music is asked for again on the next screen', {timeout: 60000}, async () => {
+  const p = await career({ct_career: {on: true, P: P(4), let: 4, seen: 4, got: [0, 1, 2, 3]}});
+  for (const f of ['music', 'friends']) await p.route(`**/js/${f}.js*`, r => r.abort());
+  await p.reload();
+  await p.waitForFunction(() => !document.getElementById('frjs'));
+  await enter(p);
+  await p.waitForFunction(() => !document.getElementById('musjs'));
+  assert.deepEqual(await p.evaluate(() => [!!window.Music, frOn()]), [false, false]);
+  await p.unroute('**/js/music.js*');
+  await tap(p, '[data-a=mv][data-v=uk]');
+  await plays(p, 'uk');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

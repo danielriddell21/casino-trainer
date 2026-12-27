@@ -36,7 +36,7 @@ function dial(){
     pong=0;if(e.data==='pong'){return}
     const m=JSON.parse(e.data);if(m.no){refused(m.no);return}
     if(!up){up=true;tries=0;clearTimeout(retry)}
-    m.at=performance.now();due=m.at+m.left;Q.push(m);run()};
+    m.at=performance.now();due=m.at+m.left;Q.push(m);void run()};
   w.onclose=e=>{closed(e.code,e.reason)};
 }
 function lost(){
@@ -57,7 +57,7 @@ function refused(why){
   if(why==='not enough chips'){toast('The table only knows the '+gbp(S.b)+' you sat down with. Leave and join again to bring more');if(on&&wheel()){chips(mine(V).bets);renderR()}else if(on){G.phase='bet';render()}}
   else if(why==='they just said no'){toast('They just said no. Give it a moment')}
   // a move the table didn't take: ask for it again
-  else if(V&&V.phase==='act'&&asked){asked='';Q.push(V);run()}
+  else if(V&&V.phase==='act'&&asked){asked='';Q.push(V);void run()}
   else if(why==='not at this table'||why==='join first'){dial()}
 }
 // asks if the line is still there. No answer in 2.5 seconds: dial again
@@ -103,7 +103,7 @@ async function run(){
   busy=false;
 }
 function sit(){
-  on=true;SIDE.ga=0;BEHIND={};BEHSIDE={};BSTK=[];RULES=Object.assign({},TABLE);zero=SET.partage;SET.partage=true;rulesChanged();syncUI();sessionStorage.removeItem('fr_re');
+  on=true;BEHIND={};BEHSIDE={};BSTK=[];RULES=Object.assign({},TABLE);zero=SET.partage;SET.partage=true;rulesChanged();syncUI();sessionStorage.removeItem('fr_re');
   if(!S.n){NAV.v='play'}
   if(say==='host'){say='';sheet()}else if(!S.n){toast('You joined table '+S.c)}
 }
@@ -124,7 +124,7 @@ async function play(v){
 function pot(m){const d=m.pot-S.b;S.b=m.pot;if(V.phase!=='act'&&V.phase!=='spin'){S.p=m.pot}if(d){WALLET=Math.max(0,WALLET+d);saveW()}keep()}
 // the table has changed game, or you have just sat down: its page, with a clean layout
 function move(old){
-  G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0,ga:0});backed({});BSTK=[];if(old){$('seatpop').hidden=true}G.phase='bet';G.out=false;G.coach=null;PEND=null;asked='';RB={};RCALL={};RSTK=[];sent='{}';tipClose();
+  G.bet=0;Object.assign(SIDE,{pp:0,top:0,t3:0});backed({});BSTK=[];if(old){$('seatpop').hidden=true}G.phase='bet';G.out=false;G.coach=null;PEND=null;asked='';RB={};RCALL={};RSTK=[];sent='{}';tipClose();
   if(wheel()){RHIST=V.spins.slice()}
   seats();if(NAV.v==='play'){show()}
   if(old&&old.game!==V.game){toast('The table moved to '+GAME[V.game])}
@@ -143,7 +143,7 @@ async function spin(v,m,fresh,old){
   chips(m.bets);if(!old||old.phase==='bet'||fresh){theirs()}
   if(v.phase==='spin'){pot(m)}
   const tot=sum(m.bets),ws=tot?rWarn(RB,tot):[],stk=RSTK.map(e=>e.g?{g:e.g.slice(),cb:e.cb,tot:e.tot}:e.slice());
-  RBOK=false;tipClose();rmsgHide();RSPIN=true;if(tot){coolTick(tot);favNext();RLAST={...RB};RLASTCALL={...RCALL}}renderR();
+  RBOK=false;tipClose();rmsgHide();RSPIN=true;if(tot){coolTick(tot);favNext();RLAST={...RB}}renderR();
   // a phone that comes back late sees the number, not the spin
   await wheelGo(v.n,false,v.phase==='pay'||document.hidden||v.at+v.left-performance.now()<3000);
   if(!on){RSPIN=false;renderR();return}
@@ -271,7 +271,7 @@ const key=v=>{if(!v.turn){return''}const H=v.players.find(p=>p.n===v.turn.n).han
 function turn(v){
   const t=v.turn,h=you().hands[t.h],u=rv(G.dealer[0].r),o=legal(h.cards,u,{dbl:v.can.includes('D'),split:v.can.includes('P')}),k=key(v);
   asked=k;haptic('good');if(NAV.g!=='bj'||NAV.v!=='play'){toast('Your turn at the table')}
-  userDecide(h,o,bestAct(o),u).then(a=>{if(asked===k&&!send({k:'act',v:a,r:v.round,h:t.h,c:h.cards.length})){asked=''}});
+  void userDecide(h,o,bestAct(o),u).then(a=>{if(asked===k&&!send({k:'act',v:a,r:v.round,h:t.h,c:h.cards.length})){asked=''}});
 }
 
 // ---------- the table on screen
@@ -339,6 +339,6 @@ function tap(k,v){
   return false;
 }
 document.head.insertAdjacentHTML('beforeend','<style>#frbar{position:absolute;top:8px;left:8px;z-index:3;display:flex;flex:none;gap:7px;align-items:center;height:30px;padding:0 10px;border:1px solid rgba(224,191,99,.55);border-radius:15px;background:rgba(0,0,0,.35);color:var(--gold);font-family:inherit;letter-spacing:.06em}#s_rp #frbar{position:static}.frwho{flex:1;display:flex;align-items:center;gap:10px;min-width:0}#seatpop .frwho+.val{font-size:13.5px}#seatpop .seatwho .srw+.srw{border-top:1px solid var(--line)}.frwho .rbd{flex:none;width:18px;height:18px}.frvote{display:flex;justify-content:space-between;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.3)}.frvote i{font-style:normal;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}#frbar i{font-style:normal;color:var(--ink);min-width:15px;text-align:right;font-variant-numeric:tabular-nums}#frbar i.low{color:var(--red)}.frcode{margin:12px 0;text-align:center;font-size:38px;font-weight:900;letter-spacing:.2em;text-indent:.2em;color:var(--gold);user-select:text;-webkit-user-select:text}.frc{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);font-family:inherit;font-size:26px;font-weight:800;line-height:1.2;text-align:center;letter-spacing:.25em;text-transform:uppercase}</style>');
-window.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,rows:rows,seats:seats,look:look,get boss(){return V.host===V.me&&V.phase==='bet'},hosts:n=>n===V.host,pins(){if(up){send({k:'pins',v:pinAll()})}},quit(){if(S){leave()}}};
+window.Friends={away:90000,get on(){return on},get at(){return V.game},get c2(){return V?colours()[V.me]:''},own:()=>({...SET,partage:zero}),others:others,game:game,shut:shut,board:board,tap:tap,main:main,rows:rows,seats:seats,look:look,get boss(){return V.host===V.me&&V.phase==='bet'},hosts:n=>n===V.host,pins(){if(up){send({k:'pins',v:pinAll()})}}};
 if(S){dial()}
 })();

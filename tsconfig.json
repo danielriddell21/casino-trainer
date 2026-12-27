@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2024",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": [],
+    "strict": false,
+    "moduleDetection": "legacy"
+  },
+  "files": ["rules.js", "tests/globals.d.ts"],
+  "include": ["js/*.js"]
+}

@@ -7,10 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import pw from './pw.mjs';
-
+import {page} from './serve.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const page = 'file://' + path.resolve(here, '../index.html');
 const dir = path.join(here, 'portrait');
 const UPDATE = !!process.env.UPDATE;
 

@@ -2,18 +2,12 @@
 // Run: node --test tests/christmas.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
 import {shift} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url));
-const FILES = {'/': ['text/html; charset=utf-8', read('index.html')], '/christmas.js': ['text/javascript; charset=utf-8', read('christmas.js')], '/rules.js': ['text/javascript; charset=utf-8', read('rules.js')]};
-const server = http.createServer((q, r) => { const f = FILES[q.url]; if (f) { r.setHeader('content-type', f[0]); r.end(f[1]); } else { r.statusCode = 404; r.end(); } });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); });
+test.after(() => browser.close());
 
 const PAST = {ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_pnask: 1, ct_set: {explain: 'off'}};
 async function open(date, store = {}, [width, height] = [393, 737]) {
@@ -29,7 +23,7 @@ async function open(date, store = {}, [width, height] = [393, 737]) {
   }, {...PAST, ...store});
   await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; }); // no permission to ask for, unless a test puts it back
   await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
-  await p.goto(`http://127.0.0.1:${server.address().port}/`);
+  await p.goto(page);
   await p.waitForTimeout(600);
   const ev = (f, a) => p.evaluate(f, a);
   const title = async t => { await p.waitForFunction(t => !$('xmod').hidden && $('xmod').querySelector('.xh')?.textContent.includes(t), t); };
@@ -50,7 +44,7 @@ test.describe('christmas', {concurrency: 3}, () => {
 test('it runs from 1 December to 5 January, and outside it nothing is loaded', async () => {
   for (const [d, on] of [['2026-11-30', false], ['2026-12-01', true], ['2027-01-05', true], ['2027-01-06', false]]) {
     const {p, ev, title, asked, done} = await open(d);
-    assert.equal(asked.includes('/christmas.js'), on, d);
+    assert.equal(asked.includes('/js/christmas.js'), on, d);
     assert.equal(await p.locator('.xsnow').count() > 0, on, d);
     assert.equal(await ev(() => fmHat(FMD.a, true) !== FMHAT[FMD.a[5]](FMD.a[6])), on, 'the hat, ' + d);
     if (on) { await title('Merry Christmas'); } else { await p.waitForTimeout(1600); assert.equal(await ev(() => $('xmod').hidden), true, d); assert.equal(await ev(() => ls('ct_xday')), null); }
@@ -115,7 +109,7 @@ test('five days played win the gingerbread felt, across New Year, and last year 
   await c.p.click('#mine .spot.mn'); await c.p.click('[data-k=deal]');
   await c.p.waitForFunction(() => (ls('ct_xrw').got || []).includes('day')); await c.done();
   c = await open('2027-12-02', {...GOT, ct_xrw: {y: 2026, day: [1220, 1224, 1231, 101]}});
-  assert.equal(await c.ev(() => xNum('day')), 0); await c.done();
+  assert.equal(await c.ev(() => prizeCount('day')), 0); await c.done();
 });
 
 test('Seasonal effects off stops everything, earns Bah humbug, and on brings it back', async () => {
@@ -174,9 +168,9 @@ const deep = () => { const S = xPage(); return S.d.reduce((a, v) => a + (v > 0.4
 test('shaking the phone clears the snow on every page and wins Avalanche; a nudge does nothing', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
   // the slide takes about a second, longer on a slow computer. It has to be over, because a shake during it does nothing
-  const gone = async left => { for (let i = 0; i < 40; i++) { await p.waitForTimeout(200); if (await left() < 0.01 && await ev(() => !XAV)) { return true; } } return false; };
+  const gone = async left => { for (let i = 1; i <= 100; i++) { await p.waitForTimeout(200); if (await ev(() => !XAV)) { if (await left() < 0.01) { return true; } if (i % 20 === 0) { await ev(shakes, 6); } } } return false; };
   await ev(fill); await ev(shakes, 2); await p.waitForTimeout(1200); assert.ok(await ev(deep) > 0.15, 'two pushes are not a shake');
-  await p.waitForTimeout(700); await ev(() => { window.S0 = shkOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
+  await p.waitForTimeout(700); await ev(() => { window.S0 = shakeOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
   await ev(f => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x: i % 2 ? f : -f, y: 0, z: 0}})); }, 8); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.15, 'nor is walking');
   for (const [g, v] of [['bj', 'play'], ['rl', 'play'], ['bj', 'prac'], ['bj', 'hist']]) {
     await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill); assert.ok(await ev(deep) > 0.1);
@@ -197,14 +191,127 @@ test('iPhone is asked for motion only from the popup or the switch, never when t
   const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
   for (const [say, tap, on, asks] of [['granted', 'shkyes', true, 1], ['denied', 'shkyes', false, 1], ['granted', 'shkno', false, 0]]) {
     const {p, ev, title, tapx, done} = await open('2026-12-10', GOT); await p.addInitScript(ios, say); await p.reload();
-    await title('Snowed in?'); assert.equal(await ev(() => shkOn()), false); await tapx(tap); await p.waitForTimeout(200);
-    assert.deepEqual(await ev(() => [shkOn(), ASKS]), [on, asks], say + ' ' + tap);
+    await title('Snowed in?'); assert.equal(await ev(() => shakeOn()), false); await tapx(tap); await p.waitForTimeout(200);
+    assert.deepEqual(await ev(() => [shakeOn(), ASKS]), [on, asks], say + ' ' + tap);
     await p.reload(); await p.waitForTimeout(2700); assert.equal(await ev(() => $('xmod').hidden), true, 'the popup comes once');
     await p.click('#mine .spot.mn'); await p.click('#mine .spot.mn');
-    assert.deepEqual(await ev(() => [ASKS, shkOn(), $('s_xshk').value]), [0, false, 'off'], 'opening the app and tapping about never asks');
+    assert.deepEqual(await ev(() => [ASKS, shakeOn(), $('s_xshk').value]), [0, false, 'off'], 'opening the app and tapping about never asks');
     await ev(() => setSel('s_xshk', 'on')); await p.waitForTimeout(100);
-    assert.deepEqual(await ev(() => [ASKS, shkOn(), $('s_xshk').value]), [1, say === 'granted', say === 'granted' ? 'on' : 'off'], 'the switch asks, and shows the answer');
+    assert.deepEqual(await ev(() => [ASKS, shakeOn(), $('s_xshk').value]), [1, say === 'granted', say === 'granted' ? 'on' : 'off'], 'the switch asks, and shows the answer');
     await done();
   }
 });
+
+test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared table', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_hist: Array.from({length: 40}, (_, i) => ['r', Math.floor(new Date('2026-12-10T11:00:00') / 1000) - i * 12000, 10, i % 37, {red: 10}, 1, 0.27])});
+  const finger = await p.context().newCDPSession(p);
+  const swipe = async (x, y, dx, dy = 0) => { const t = (type, i) => finger.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: x + dx * i, y: y + dy * i}]}); await t('touchStart', 0); for (let i = 1; i <= 8; i++) { await t('touchMove', i / 8); await p.waitForTimeout(16); } await t('touchEnd', 1); };
+  const settled = v => p.waitForFunction(v => NAV.v === v && !xPage().mv && !new DOMMatrix(getComputedStyle(xPage().c).transform).m41, v);
+  await ev(fill); await swipe(250, 160, -30); await settled('play'); // let go early: back where it was
+  await swipe(300, 160, -200); await settled('prac'); // the next page brings its own snow
+  await ev(() => { NAV.g = 'rl'; NAV.v = 'hist'; show(); }); await p.waitForTimeout(500); await ev(fill);
+  await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
+  assert.ok(await ev(() => moved > 0), 'a list takes its snow along');
+  await ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); }); await p.waitForTimeout(500); await ev(fill);
+  const [was, now] = await ev(async () => { const S = xPage(), sum = () => S.d.reduce((a, v) => a + v, 0), was = sum(); fire('swept', u => [60 + 250 * u, 300], .3, 20); await new Promise(r => { setTimeout(r, 700); }); return [was, sum()]; });
+  assert.ok(now < was, 'cards on their way off plough through it');
+  await done();
+});
+
+test('a spinning wheel flings its snow off', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500});
+  await ev(() => { NAV.g = 'rl'; show(); RB = {}; renderR(); spinR(); }); await p.waitForFunction(() => XWH && XWH.P.length > 0);
+  const n = await ev(() => XWH.P.length); await p.waitForFunction(n => !XWH || XWH.P.length < n, n); await p.waitForFunction(() => !RSPIN, null, {timeout: 20000}); await p.waitForFunction(() => !XWH);
+  await done();
+});
+
+test('crackers come with a blackjack or your number, and pull apart by hand', async () => {
+  const {p, ev, title, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_set: {explain: 'off', anim: 'off', level: 'score', bots: ['', '', '', '']}});
+  await ev(() => { const c = [['A', '♠'], ['9', '♦'], ['K', '♠']], more = draw; draw = () => { const x = c.shift(); return x ? {r: x[0], s: x[1]} : more(); }; G.bet = 10; render(); document.querySelector('#ctl [data-k=deal]').click(); });
+  await title('Pull a cracker');
+  const box = await p.locator('#xck').boundingBox(), x = box.x + 60, y = box.y + box.height / 2;
+  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 15, y); assert.match(await ev(() => document.querySelector('#xck .l').style.transform), /translateX\(-/);
+  await p.mouse.up(); assert.equal(await ev(() => document.querySelector('#xck .l').style.transform), '', 'let go early: it closes again');
+  await p.mouse.down(); await p.mouse.move(x - 40, y, {steps: 4}); await p.mouse.up(); await title('The hat suits me');
+  await ev(() => { xclose(); NAV.g = 'rl'; show(); RB = {n7: 2}; rSweep(7); }); await title('Pull a cracker');
+  await done();
+});
+
+test('a phone that only measures weight shakes too, and a lost picture is painted again', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  await ev(fill);
+  await ev(() => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {accelerationIncludingGravity: {x: i % 2 ? 40 : -40, y: 9.8, z: 0}})); });
+  await p.waitForFunction(() => ls('ct_bdg').includes('Avalanche'));
+  await ev(() => { window.painted = 0; const S = xPage(), d = S.draw; S.draw = () => { if (S.dirty) painted++; d.call(S); }; const x = XGL.g.getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 100); });
+  await p.waitForFunction(() => !XGL.g.isContextLost() && painted > 0);
+  await p.setViewportSize({width: 430, height: 800}); await p.waitForTimeout(600);
+  assert.equal(await p.locator('.xsnow').count() > 0, true);
+  await done();
+});
+
+test('snow comes back after career mode, even if the phone never returns the painter, and a finger there leaves it be', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_career: {on: true}});
+  await p.waitForFunction(() => window.Career && window.XRDY && XGL); await ev(fill);
+  const lying = () => ev(() => xPage().d.reduce((a, b) => a + b, 0));
+  await ev(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet .cgc').click(); });
+  await p.waitForFunction(() => xCover() && PSC.y >= 1); await p.waitForTimeout(700); // what was under way has settled
+  const before = await lying();
+  await p.mouse.move(60, 200); await p.mouse.down(); await p.mouse.move(330, 600, {steps: 12}); await p.mouse.up();
+  assert.equal(await lying(), before, 'it rests while career mode is open');
+  await ev(() => { window.lost = XGL; XGL.g.getExtension('WEBGL_lose_context').loseContext(); document.getElementById('career').shadowRoot.querySelector('[data-a=profile]').click(); });
+  await ev(() => PSC.to(1));
+  await p.waitForFunction(() => XGL && XGL !== lost && !XGL.g.isContextLost() && !xPage().dirty, null, {timeout: 15000});
+  await done();
+});
+
+test('a phone without the painter gets plain snow', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT); await p.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : f.call(this, t, ...a); }; });
+  await p.reload(); await p.waitForFunction(() => window.XRDY); await p.waitForTimeout(500); await ev(fill); await p.waitForTimeout(300);
+  assert.ok(await ev(() => { const c = xPage().c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some((v, i) => i % 4 === 3 && v > 100); }));
+  await done();
+});
+
+test('fresh snow on a page left for a while, and the cards shed theirs when touched', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500});
+  await ev(fill);
+  await ev(() => { NAV.v = 'prac'; show(); }); await p.waitForTimeout(300);
+  await ev(() => { window.fresh = 0; Object.values(XSN).forEach(S => { if (S.gone) S.gone -= 5000; const f = S.fresh; S.fresh = () => { fresh++; return f.call(S); }; }); NAV.v = 'play'; show(); });
+  await p.waitForFunction(() => fresh > 0);
+  await ev(() => PSC.open()); await p.waitForTimeout(900);
+  await ev(() => { window.shook = 0; CARDS.forEach(c => { if (c.xs) { const f = c.xs.shake; c.xs.shake = function (...a) { shook++; return f.apply(this, a); }; } }); follow($('psheet') || document.body, 40, true); });
+  assert.ok(await ev(() => shook) > 0, 'a card that turns shakes its snow');
+  await ev(() => { const h = document.querySelector('.hcard'), r = h.getBoundingClientRect(); for (const t of ['pointerdown', 'pointermove', 'pointerup']) h.dispatchEvent(new PointerEvent(t, {bubbles: true, isPrimary: true, clientX: r.left + 40, clientY: r.top + 60})); });
+  await ev(() => { shkNo(); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.waitForFunction(() => /No motion access/.test(document.querySelector('.dtoast')?.textContent));
+  await p.waitForFunction(() => !document.querySelector('.dtoast'));
+  assert.equal(await ev(() => SET.xshk), 'off');
+  await done();
+});
+
+test('without a connection the season stays away, and is tried again later', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  await p.route('**/christmas.js*', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
+  assert.deepEqual(await ev(() => [typeof xApply === 'function', !!document.getElementById('season-christmas')]), [false, false]);
+  await p.unroute('**/christmas.js*'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
+  await done();
+});
+});
+
+test('another season only needs its line in the list and its file', async () => {
+  const {p, ev, asked, done} = await open('2026-07-20', GOT);
+  await p.route('**/js/summer.js*', r => r.fulfill({contentType: 'text/javascript', body: "window.HEARD = []; hook('season', () => HEARD.push(!!seasonNow())); hook('dealing', () => HEARD.push('dealing')); fire('season');"}));
+  await ev(() => {
+    document.querySelector('meta[name=later]').content += ' js/summer.js?v=1';
+    SEASONS.push({id: 'summer', file: 'js/summer.js', on: d => d.getMonth() === 6, year: d => d.getFullYear(), save: 'ct_summer', prizes: {swim: ['Swim twice', 2, 'felt.green']}, hat: () => '<g id="straw"/>', worn: ''});
+    seasonApply();
+  });
+  await p.waitForFunction(() => window.HEARD);
+  assert.ok(!asked.includes('/js/christmas.js'));
+  assert.equal(await ev(() => fmHat(FMD.a, true)), '<g id="straw"/>');
+  await ev(() => { round(); });
+  assert.deepEqual(await ev(() => HEARD), [true, 'dealing']);
+  assert.deepEqual(await ev(() => { seasonSave('summer', 'swim', 1); return [prizeCount('swim'), prizeWon('swim'), JSON.parse(localStorage.getItem('ct_summer')), localStorage.getItem('ct_xrw')]; }), [1, false, {swim: 1}, null]);
+  await ev(() => { SET.xmas = 'off'; seasonApply(); });
+  assert.deepEqual(await ev(() => HEARD.at(-1)), false);
+  await done();
 });

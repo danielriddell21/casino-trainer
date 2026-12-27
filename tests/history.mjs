@@ -2,20 +2,10 @@
 // and the screen fits. Run: node --test tests/history.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
-// Served over http: Chromium can lose file:// storage on a reload
-const server = http.createServer((q, r) => { if (q.url === '/rules.js') { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(rules); return; } if (q.url === '/') { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); } else { r.statusCode = 404; r.end(); } });
-await new Promise(r => server.listen(0, '127.0.0.1', r));
-test.after(() => { server.closeAllConnections(); server.close(); });
-const page = `http://127.0.0.1:${server.address().port}/`;
 const SHOTS = process.env.SHOTS;
 
 async function open(browser, [w, h], hist) {
@@ -115,6 +105,8 @@ test('sessions, days, the game switch and clean mode', {timeout: 60000}, async (
     assert.equal(await p.locator('.hsr').count(), 1);
     assert.equal(await p.locator('.hsr em').count(), 1);
     await day.click(); assert.equal(await p.locator('.hwks .on').count(), 0, 'tapped again, the week is back');
+    await day.click(); await turn(-1); assert.equal(await p.locator('.hwks .on').count(), 0, 'and so it is after turning to another week'); await turn(1);
+    assert.equal(await p.evaluate(() => hHead(['b', 0, 0, [['', 10, 'Win'], ['', 10, 'Lose']]])), 'Split, won 1 of 2');
     await p.click('[data-k=hsec][data-v=time]');
     assert.equal(await p.locator('.hsc section').count(), 2);
     assert.match(await p.locator('.hsc').innerText(), /Net, last 30 days\s*\+£20[^]*Right moves\s*0%/);
@@ -162,6 +154,25 @@ test('days before rounds were saved: old totals on the graphs, unknown net, no i
     assert.match(await txt(), /\+£10[^]*Right moves\s*61%/); // 25 of 41
     assert.equal(await p.locator('.hsc circle').count(), 3);
     await p.click('#g_rl'); assert.match(await txt(), /House edge a spin\s*£0\.25[^]*Estimate/); assert.doesNotMatch(await txt(), /practice|v2/);
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+});
+
+test('daily totals keep the newest 30 days', {timeout: 60000}, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {p, errs} = await open(browser, [393, 737]);
+    const [kept, want, saved] = await p.evaluate(() => {
+      // 40 days, and one so old that its number has fewer digits, which an alphabetical sort would keep
+      const old = {}, t = today(), row = {bn: 1, bc: 1, bx: 0, qn: 0, qc: 0, sp: 0, sx: 0};
+      for (let d = 40; d > 0; d--) old[t - d] = row;
+      old[9999] = row;
+      ls('ct_dh', old); DH = null;
+      dh(); dhSave();
+      return [Object.keys(DH).map(Number), Array.from({length: 30}, (_, i) => t - 29 + i), Object.keys(ls('ct_dh')).length];
+    });
+    assert.deepEqual(kept, want);
+    assert.equal(saved, 30);
     assert.deepEqual(errs, []);
   } finally { await browser.close(); }
 });

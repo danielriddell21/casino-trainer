@@ -2,20 +2,9 @@
 // Run: node --test tests/practice.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
-
-// served over http: on file:// a reload can lose what localStorage has just saved
-const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
-const server = http.createServer((q, r) => { if (q.url === '/rules.js') { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(rules); return; } if (q.url === '/') { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.end(); } });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-test.after(() => server.close());
-const page = `http://127.0.0.1:${server.address().port}/`;
+import {page} from './serve.mjs';
 
 // Opens the app with today's warm-up and wheel done, so nothing pops up over Practice.
 async function app(fn, seed = {}) {
@@ -183,3 +172,15 @@ test('a set saved by an older version carries on, and coins left on the table ca
   assert.equal(await ev(() => WALLET), w + 12.5);
   assert.equal(await p.locator('[data-k=bank]').count(), 0);
 }, {ct_setc: {n: 3, c: 2, coins: 4}, ct_coins: [{id: '1', a: 10, x: 9, y: 20, ts: now()}, {id: '2', a: 2.5, x: 9, y: 60, ts: now()}]}));
+
+test('the smart mix brings back what is due, the least known hands first', () => app(async ({ev}) => {
+  const picked = await ev(() => {
+    const due = b => ({b, d: today(), n: 3, m: 1});
+    SR = {'H16|10': due(3), 'S18|9': due(1), 'P8|10': due(2), 'H12|2': due(4), 'H15|7': due(5)};
+    SETS.bj = {m: 'smart', u: 0, n: 0, c: 0, coins: 0, p: []}; RECENT = [];
+    rnd = () => 0;
+    newDrill();
+    return [DR.p.map(c => c.r).sort(), DR.d.r];
+  });
+  assert.deepEqual(picked, [['7', 'A'], '9']);
+}));

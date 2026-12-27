@@ -2,20 +2,10 @@
 // Run: node --test tests/welcome.mjs   (SHOTS=dir saves a picture of every step)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
+import {page} from './serve.mjs';
 
-// served over http: Chromium can drop a file:// page's localStorage on a quick reload, and these tests reload to check it stays seen
-const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
-const server = http.createServer((q, a) => { if (q.url === '/rules.js') { a.setHeader('content-type', 'text/javascript;charset=utf-8'); a.end(rules); return; } if (q.url === '/') { a.setHeader('content-type', 'text/html'); } else { a.statusCode = 404; } a.end(q.url === '/' ? html : ''); });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const page = `http://127.0.0.1:${server.address().port}/`;
-test.after(() => server.close());
 const SHOTS = process.env.SHOTS;
 
 async function app(size, seed, fn) {
@@ -138,7 +128,8 @@ test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app(
 }));
 
 test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
-  for (const step of [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) await app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
+  const steps = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const leave = step => app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
     if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8 || i === 9) HSEC = 'time'; HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
     if (step < 0) await tap('[data-k=welskip]');
     else { // Skip asks first, a double tap doesn't leave, and Keep going stays on the step
@@ -153,6 +144,7 @@ test('skip works on the invitation and on every step, and it stays skipped', {ti
     assert.equal(await ev(() => WEL + document.querySelectorAll('#wdim,#wsay').length), 0);
     await load(); assert.equal(await says(), '');
   });
+  while (steps.length) await Promise.all(steps.splice(0, 3).map(leave));
 });
 
 test('starts from any page and either game, and waits for today\'s other popups', {timeout: 60000}, () => app([393, 737], {...OLD, ct_nav: {g: 'rl', v: 'hist'}, ct_day: {...DAY, wu: DAY.wu - 1, ask: 0}}, async ({p, ev, tap, drag, says}) => {

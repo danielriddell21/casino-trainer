@@ -17,4 +17,4 @@ Progress is saved in your browser and never leaves your device. To move it betwe
 
 ## Development
 
-It's a single static page (`index.html`) with no build step. Open it locally or serve the folder with any static server. GitHub Pages serves it from the `trunk` branch root.
+It's a single static page (`index.html`, with its scripts in `js/` and styles in `css/`) with no build step. Serve the folder with any static server, and run `node tools/stamp.mjs` after changing a script or style. GitHub Pages serves it from the `trunk` branch root.

@@ -84,7 +84,7 @@ h1,h2,p{margin:0}
 .chips{display:flex;gap:8px;justify-content:center;min-height:52px}
 .chips button{width:52px;height:52px;border-radius:50%;border:4px dashed #fff;font-weight:800;font-size:13px;color:#fff;padding:0;box-shadow:0 3px 6px #0007}
 .chips button[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold)}.chips button:disabled{opacity:.35}
-.vs{display:flex;align-items:center;gap:8px}.vs>div{flex:1;font-size:13px;font-weight:700}.vs>div:last-child{text-align:right}.vs strong{display:block;font-size:18px}
+.vs{display:flex;align-items:center;gap:8px}.vs>div{flex:1;font-size:13px;font-weight:700}.vs>div:last-child{text-align:right}.vs strong{display:block;font-size:18px}.vs>.tot{padding:3px 14px;background:linear-gradient(90deg,#8a6a1f var(--n),#000a 0)}
 /* pop */
 #pop{position:absolute;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:20px}
 #pop>div{width:100%;max-width:330px;background:#0c3423;border:1px solid var(--gold);border-radius:20px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center}
@@ -189,7 +189,7 @@ h1,h2,p{margin:0}
 @media(orientation:portrait) and (min-height:661px){#pop>div:has(.loot)>.fm{height:72px!important}.loot>div{padding:6px 4px!important}}
 /* split hands */
 .hs{display:flex;justify-content:center;gap:10px}.hd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 4px;border-radius:12px;border:1.5px solid transparent}.hd.on{border-color:var(--gold);background:#0004}
-.duel .two{gap:2px}.duel .two .hd{padding:2px 1px}.duel .two .cards{--cw:26px}.duel .two :is(.tot,.bet){font-size:12px;padding-inline:5px}
+.duel .hs:not(.two)>.hd{padding:0;border:0}.duel .two{gap:2px}.duel .two .hd{padding:2px 1px}.duel .two .cards{--cw:26px}.duel .two :is(.tot,.bet){font-size:12px;padding-inline:5px}
 /* Hit, Stand, Double, Split sit as on the main table, and take the same height as the chips and Deal, so the felt never moves */
 .four{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.four .btn{min-height:47px;padding:0 4px;font-size:16px}
 @media(orientation:landscape){#table>.four{gap:8px}}
@@ -263,6 +263,7 @@ const FDB=[
 `${sv(120,120,'<g fill="#fff"><circle cx="14" cy="20" r="1" opacity=".5"/><circle cx="62" cy="9" r=".8" opacity=".4"/><circle cx="98" cy="40" r="1.200" opacity=".55"/><circle cx="36" cy="66" r=".8" opacity=".4"/><circle cx="80" cy="92" r="1" opacity=".5"/><circle cx="12" cy="104" r=".9" opacity=".4"/></g>')},radial-gradient(circle at 0 0,#0000 0 52px,#ffd34d26 56.4px,#ffd34db0 57.2px 58.8px,#ffd34d26 59.6px,#0000 64px 68px,#4fdcff26 72.4px,#4fdcffb0 73.2px 74.8px,#4fdcff26 75.6px,#0000 80px 84px,#ff5fb026 88.4px,#ff5fb0b0 89.2px 90.8px,#ff5fb026 91.6px,#0000 96px) no-repeat,radial-gradient(circle at 100% 0,#0000 0 52px,#ffd34d26 56.4px,#ffd34db0 57.2px 58.8px,#ffd34d26 59.6px,#0000 64px 68px,#4fdcff26 72.4px,#4fdcffb0 73.2px 74.8px,#4fdcff26 75.6px,#0000 80px 84px,#ff5fb026 88.4px,#ff5fb0b0 89.2px 90.8px,#ff5fb026 91.6px,#0000 96px) no-repeat,radial-gradient(circle at 0 100%,#0000 0 52px,#ffd34d26 56.4px,#ffd34db0 57.2px 58.8px,#ffd34d26 59.6px,#0000 64px 68px,#4fdcff26 72.4px,#4fdcffb0 73.2px 74.8px,#4fdcff26 75.6px,#0000 80px 84px,#ff5fb026 88.4px,#ff5fb0b0 89.2px 90.8px,#ff5fb026 91.6px,#0000 96px) no-repeat,radial-gradient(circle at 100% 100%,#0000 0 52px,#ffd34d26 56.4px,#ffd34db0 57.2px 58.8px,#ffd34d26 59.6px,#0000 64px 68px,#4fdcff26 72.4px,#4fdcffb0 73.2px 74.8px,#4fdcff26 75.6px,#0000 80px 84px,#ff5fb026 88.4px,#ff5fb0b0 89.2px 90.8px,#ff5fb026 91.6px,#0000 96px) no-repeat,linear-gradient(#0a062e55,#0a062e10)`,
 `repeating-linear-gradient(90deg,#0000 0 13px,#e0bf634d 13px 14px) 50% 0,linear-gradient(90deg,#0004,#0000 22%,#0000 78%,#0004)`];
 const fdo=i=>`<i aria-hidden="true" style='position:absolute;inset:0;z-index:-1;border-radius:inherit;background:${FDB[i]}'></i>`;
+/** @type {(i: number, gift: any[]) => any[]} */
 const shopItem=(i,[c,id,n])=>[id,n,0,c==='fd'?'#1e6d48':c==='title'?'':c==='frame'?'#b3182b':'#14402b',c==='fd'?`<i class="fdp" style='right:auto;bottom:auto;width:250%;height:250%;transform:scale(.4);transform-origin:0 0;background:${FDB[i]}'></i>`:c==='cb'?`<i class="card back" style="width:30px;height:42px;border-width:2px;${CB[i]}"></i>`:c==='chips'?`<i class="chip" style="width:36px;height:36px;font-style:normal;${CHP(i)}">£10</i>`:'',V[Math.min(i,6)].c];
 const spk=k=>`<svg width="56" height="46" viewBox="0 0 64 56">${k===0?[...Array(12)].map((_,i)=>`<path d="M32 28V6" transform="rotate(${i*30} 32 28)" stroke="#7ab0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 4"/>`).join(''):k===1?[...Array(16)].map((_,i)=>`<circle cx="${6+(i*23)%54}" cy="${5+(i*17)%46}" r="${2+i%3}" fill="#ffd76a"/>`).join(''):[[8,6],[22,2],[36,8],[52,4],[14,20],[30,20],[46,20],[8,34],[24,36],[40,34],[56,36]].map(([x,y])=>`<path d="M${x} ${y}v9" stroke="#ffd76a" stroke-width="3.500" stroke-linecap="round"/>`).join('')}</svg>`;
 const xpic=g=>({pastel:'<span class="tch" style="background:#f3a6b8;border-color:#fff;color:#26203a">£5</span>',sparks:spk(1),fireworks:spk(0),goldrain:spk(2),diamond:'<span class="tcb" style="background:linear-gradient(135deg,#bfe8ff,#5fb3e8 40%,#e9f7ff 60%,#7cc4f0)"></span>',gold:'<span class="tsw" style="background:#7a6020"></span>'})[g[1]]||`<span class="tcf" style="background:${SHOPI.cf.it.find(x=>x[0]===g[1])[3]}">${SHOPI.cf.it.find(x=>x[0]===g[1])[4]}</span>`;
@@ -279,6 +280,8 @@ const LET=[['A small game','by the seaside','Doors open at','Your first £100 in
 ['One table left,','and it\'s mine','Come and find me at','Minimum bet £10,000. No hard feelings']];
 const seal=(i,s,c='')=>{const w=WAX[i],d=`color-mix(in srgb,${w} 62%,#000)`,l=`color-mix(in srgb,${w} 62%,#fff)`;return`<svg class="${c||'wx'}" ${s?`width="${s}" height="${s}"`:''} viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3C60 1 66 8 75 10C86 13 88 22 92 31C98 41 95 48 96 57C96 69 88 74 82 82C74 92 64 91 54 96C43 99 36 92 27 90C16 87 13 78 8 69C2 60 5 51 4 42C4 30 12 26 18 18C26 8 38 8 50 3Z" fill="${`color-mix(in srgb,${w} 84%,#000)`}"/><path d="M50 9C60 7 66 14 73 16C82 19 83 27 87 34C91 42 89 49 90 56C89 66 82 70 77 77C70 85 62 84 54 89" fill="none" stroke="${l}" stroke-width="3" stroke-linecap="round" opacity=".75"/><circle cx="50" cy="50" r="31" fill="${w}" stroke="${d}" stroke-width="3"/><text x="49" y="66" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="50" fill="${d}" stroke="${d}" stroke-width="1.500">${INI[i]}</text><text x="48" y="64.500" text-anchor="middle" font-family="Pinyon Script,cursive" font-size="50" fill="${l}">${INI[i]}</text></svg>`};
 const waits=()=>{const c=cur();return c>0&&c<7&&(ST.let||0)<c};
+/** icon, name, what for
+    @type {[string, string, string][]} */
 const BADGE=[['🎪','Pier pressure','Beat Candyfloss Kit in Blackpool'],['🎤','Encore','Beat Sonny Mills in Manchester'],['🥃','Second opinion','Beat Dr Munro in Edinburgh'],['🏛️','Old money','Beat Lord Ashby in London'],['👑','Coup de grâce','Beat Le Comte in Monte Carlo'],['🤠','Last one standing','Beat Ruby Vance in Dallas'],['☄️','End of the legend','Beat The Legend in Las Vegas'],['🔑','Both sides of the table','Finish career mode']];
 /* secret rewards for how a casino is beaten, after the bonus challenges of a good heist game: three badges, then three trophies (KEEP 8 to 10). Nothing shows until one is earned */
 const SEC=[['🧤','Clean gloves','Three stars at every table in one casino'],['🎧','No earpiece','Win every table in one casino with the coach off'],['🏃','Quick exit','Clean out a boss before the tenth hand'],['','Not a scratch','Clear a casino without going broke, losing to its boss or walking out while down'],['','Same crew','Beat all seven bosses with the same floor manager'],['','Gambler Mastermind','All 28 tables in order: coach off, one floor manager, never broke']];
@@ -344,10 +347,25 @@ const starsN=()=>P.flat().concat(ST.sh).reduce((a,b)=>a+b);
 const cur=()=>{const i=P.findIndex(a=>!a[3]);return i<0?7:i};
 const nextM=i=>{const k=P[i].findIndex(s=>!s);return k<0?3:k};
 const later=(f,t)=>timers.push(setTimeout(f,t));
-function scene(id,html){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=null;S=null;side=settle=null;ph.innerHTML=`<section class="sc" id="${id}">${html}</section>`;view=id;}
+function scene(id,html){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=null;S=null;side=settle=null;ph.innerHTML=`<section class="sc" id="${id}">${html}</section>`;view=id;if(id!=='table')tune(tuneOf(id))}
 function pop(html){const o=$('#pop');if(o)o.remove();ph.insertAdjacentHTML('beforeend',`<div id="pop"><div role="dialog" aria-modal="true">${html}</div></div>`)}
 const act={};ph.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)haptic('tap'),act[b.dataset.a]?.(b.dataset.v,b);else if(e.target.id==='sheet')e.target.remove()});
 let G=null,S=null;
+
+/* ---- music: music.js has the tunes, this only says which one fits the screen ('' for none). The first invitation stays silent ---- */
+let tuneFor='';
+function tune(name){
+ tuneFor=SET.mus==='off'||SET.snd==='off'?'':name;
+ if(window.Music)return tunePlay();
+ if(!tuneFor||document.getElementById('musjs'))return;
+ const s=document.createElement('script');
+ s.id='musjs';
+ s.src=fileAddress('js/music.js');
+ s.onload=tunePlay;
+ s.onerror=()=>s.remove();
+ document.head.append(s)}
+function tunePlay(){const a=tuneFor&&ac();if(a)Music.play(tuneFor,a);else Music.stop()}
+function tuneOf(id){if(id==='shift'||id==='offer')return'venue6';return id==='invite'&&!cur()?'':mapv}
 
 /* ---- invite ---- */
 const RULE='<svg class="rule" viewBox="0 0 120 11" aria-hidden="true"><path d="M0 5.500H48M72 5.500H120" stroke="#b88f35"/><path d="M60 0l5 5.500-5 5.500-5-5.500Z" fill="#8c2230"/></svg>';
@@ -356,7 +374,7 @@ act.seal=()=>{const q=$('#invite');if(q.classList.contains('o1'))return;q.classL
 act.notnow=()=>{unlock();pop(`${seal(0,84,'sl')}<h2>No rush</h2><p>Your invitation is saved in your profile.</p><div class="row"><button class="btn pri" data-a="exit">Show me</button></div>`)};
 act.closepop=()=>$('#pop').remove();
 act.accept=()=>{unlock();const c=cur();ST.let=c;save();if(c>3)return flight(c);mapv='uk';map()};
-act.exit=act.profile=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=S=null;view='';ph.innerHTML='';host.hidden=true;document.querySelector('[data-k=prof]').click()};
+act.exit=act.profile=()=>{timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];G=S=null;view='';ph.innerHTML='';host.hidden=true;tune('');document.querySelector('[data-k=prof]').click()};
 function unlock(){ST.on=true;save();extras()}
 /* badges and boss tables join the app's own lists once career mode is open */
 function extras(){ST.got.forEach(own);if(P.some(clean)&&!ST.sec.includes(0))ST.sec.push(0);ST.sec.forEach(secOwn)}
@@ -391,7 +409,9 @@ let cam,flyTo=0;const eu=()=>cur()<5&&!(flyTo>4);
 function camera(w,h){const c=mapv==='uk'?{x0:-8.4,x1:2.2,y0:58.8,y1:49.8}:eu()?{x0:-13,x1:21,y0:59.5,y1:37}:{x0:-169,x1:39,y0:72,y1:14};
  const wd=w>h,lo=wd&&h<520,ukv=mapv==='uk',top=wd?(lo?(ukv?14:56):56):66,bot=view==='flight'?(lo?190:wd?170:215):wd?(ukv?20:lo?96:60):108,hh=Math.max(120,h-top-bot),a=my(c.y0),b=my(c.y1),s=Math.min(w/(c.x1-c.x0),hh/(b-a));
  const cx=(c.x0+c.x1)/2,cy=(a+b)/2;cam={s,x:cx-w*(lo&&ukv?.62:.5)/s,y:cy-(top+hh/2)/s,w:w/s,h:h/s}}
+/** @type {(at: any[]) => number[]} */
 const xy=([a,b])=>[(a-cam.x)*cam.s,(my(b)-cam.y)*cam.s];
+/** @type {[number, number]} */
 const LHR=[-.13,51.5];
 function arc(p,q,k){const m=[(p[0]+q[0])/2,(p[1]+q[1])/2-k];return{d:`M${p}Q${m} ${q}`,at:t=>[0,1].map(i=>(1-t)**2*p[i]+2*t*(1-t)*m[i]+t*t*q[i]),an:t=>Math.atan2(2*(1-t)*(m[1]-p[1])+2*t*(q[1]-m[1]),2*(1-t)*(m[0]-p[0])+2*t*(q[0]-m[0]))*180/Math.PI}}
 function drawMap(fly,box=$('#mv')){if(!box)return;const w=box.clientWidth,h=box.clientHeight;camera(w,h);const uk=mapv==='uk',c=cur(),OFF={0:[-14,-8],1:[10,7],4:eu()?[0,0]:[9,24],5:w<700?[14,16]:[4,6],6:w<700?[-10,-10]:[0,0]},pp=i=>{const p=xy(V[i].at),o=OFF[i]||[0,0];return[p[0]+o[0],p[1]+o[1]]};
@@ -406,7 +426,7 @@ function drawMap(fly,box=$('#mv')){if(!box)return;const w=box.clientWidth,h=box.
  if(fresh)later(()=>{ST.seen=c;save();haptic('good')},900);
  const far=(d)=>`<svg class="geo far" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#1d6a4c" stroke="#0a3b3a" stroke-width="${1.2/cam.s}"/></svg>`;
  const near=d=>`<path d="${d}" fill="#07302c" transform="translate(${2.5/cam.s} ${4/cam.s})"/><path d="${d}" fill="#2f8f60" stroke="#8fe0ae" stroke-width="${1.4/cam.s}" stroke-linejoin="round"/>`;
- box.innerHTML=far(uk?GEO.near:GEO.rest)+`<svg class="geo" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${uk?near(GEO.uk):(eu()?'':near(GEO.hi.us))+near(GEO.hi.fr)+near(eu()?GEO.uk:GEO.hi.uk)}</svg><svg class="geo" aria-hidden="true">${uk?[0,1,2].filter(i=>i<c).map(i=>route(i,i+1,1)).join(''):[[A1,c>=4],[A2,c>=5],[A3,c>=6]].filter(x=>x[1]).map(([a,on])=>`<path d="${a.d}" fill="none" stroke="#e0bf63" stroke-width="3" stroke-dasharray="7 7" opacity="${on?1:.4}"/>`).join('')}${tease}</svg>${pins}${uk?'':`<div id="pl">${PLANE}</div>`}`;
+ box.innerHTML=far(uk?GEO.near:GEO.rest)+`<svg class="geo" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${uk?near(GEO.uk):(eu()?'':near(GEO.hi.us))+near(GEO.hi.fr)+near(eu()?GEO.uk:GEO.hi.uk)}</svg><svg class="geo" aria-hidden="true">${uk?[0,1,2].filter(i=>i<c).map(i=>route(i,i+1,1)).join(''):/** @type {any[][]} */([[A1,c>=4],[A2,c>=5],[A3,c>=6]]).filter(x=>x[1]).map(([a,on])=>`<path d="${a.d}" fill="none" stroke="#e0bf63" stroke-width="3" stroke-dasharray="7 7" opacity="${on?1:.4}"/>`).join('')}${tease}</svg>${pins}${uk?'':`<div id="pl">${PLANE}</div>`}`;
  if(!uk){const pl=box.querySelector('#pl'),put=(a,t)=>{const p=a.at(t);pl.style.left=p[0]+'px';pl.style.top=p[1]+'px';pl.style.transform=`rotate(${a.an(t)}deg)`};
   if(fly!==undefined){const a=AA[fly-4],T=still()?1:pace(fly===5?3200:1800),t0=performance.now();const f=n=>{if(!pl.isConnected)return;const t=Math.min(1,(n-t0)/T);put(a,t<.5?2*t*t:1-2*(1-t)**2);t<1?requestAnimationFrame(f):landed(fly)};requestAnimationFrame(f)}
   else view==='flight'?put(AA[flyTo-4],flyTo===6?.35:.04):c>=5?put(A2,.5):put(A1,c>4?1:.5);
@@ -422,7 +442,7 @@ let side=null,settle=null;
 function slide(x,ms){const a=$('#mv'),w=a.clientWidth,uk=mapv==='uk',off=[0,uk?w:-w];if(!side&&cur()>3){side=document.createElement('div');side.className='mv';a.after(side);mapv=uk?'intl':'uk';drawMap(undefined,side);mapv=uk?'uk':'intl';side.style.transform=`translateX(${off[1]}px)`;side.getBoundingClientRect()}
  [a,side].forEach((e,i)=>{if(e){e.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.3,1)`:'none';e.style.transform=`translateX(${x+off[i]}px)`}})}
 function glide(go){const to=mapv==='uk'?'intl':'uk',ms=pace(260),w=$('#mv').clientWidth,end=go?to:mapv;let x=0;if(go)x=to==='intl'?-w:w;slide(x,ms);if(cur()>3)csDraw(SEG,end==='uk'?0:1);
- settle=()=>{settle=null;if(go){$('#mv').remove();side.id='mv';mapv=to}else side?.remove();side=null;const m=$('#mv');m.style.transition=m.style.transform=''};ms?later(()=>settle?.(),ms):settle()}
+ settle=()=>{settle=null;if(go){$('#mv').remove();side.id='mv';mapv=to;tune(mapv)}else side?.remove();side=null;const m=$('#mv');m.style.transition=m.style.transform=''};ms?later(()=>settle?.(),ms):settle()}
 act.mv=v=>{settle?.();if(v!==mapv)glide(true)};
 const free=e=>e.clientX>22&&e.clientX<innerWidth-22,wide=()=>innerWidth>innerHeight;let t0=0;
 const canGo=d=>cur()>3&&(mapv==='uk'?d<0:d>0);
@@ -454,24 +474,33 @@ const cards=(h,old=0)=>h.map((c,i)=>`<span class="card ${'♥♦'.includes(c.s)?
 const label=(h,sp)=>{const x=tot(h);return nat(h)&&!sp?'Blackjack':x.t>21?x.t+' bust':(x.soft&&x.t<21?'Soft ':'')+x.t};
 /* the app's own engine, on its default rules, so career mode and the coach never disagree */
 const CR={decks:8,peek:false,h17:false,dbl:'any',das:true},n10=val;
-function best(h,up,can){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a);return{m:m.toLowerCase(),ok:a=>o[m]-o[a.toUpperCase()]<.005}}
+function best(h,up,can){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a);return{m:m.toLowerCase(),v:o[m],ok:a=>o[m]-o[a.toUpperCase()]<.005}}
+/* career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first are helped:
+   they are dealt twice, and the second set counts if it suits a mission for doubles or soft hands and the first doesn't, or, one hand in four, if it is the better one.
+   Every card after that is a plain draw, so the coach's advice stays right */
+const KIND=.25,BOTH={d:true,p:true};
+const SUITS={dbl:o=>!nat(o.me)&&best(o.me,o.up,BOTH).m==='d',soft:o=>!nat(o.me)&&tot(o.me).soft};
+const first=()=>({me:[draw(),draw()],up:draw()}),worth=o=>nat(o.me)?1.5:best(o.me,o.up,BOTH).v;
+function opening(goal){const a=first(),suits=SUITS[goal];if(!suits&&rf()>=KIND)return a;const b=first();
+ if(suits){if(suits(a)!==suits(b))return suits(a)?a:b;if(rf()>=KIND)return a}
+ return worth(b)>worth(a)?b:a}
 function pay(h,d,bet,sp){return bet*outcome(h,d,sp)}
-function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:v.min*20,him:v.min*20,bet:v.min,n:0,prog:0,right:0,moves:0,ph:'bet',hs:[],at:0,de:[],bs:[],msg:''};drawT()}
+function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:v.min*20,him:v.min*20,bet:v.min,n:0,prog:0,right:0,moves:0,ph:'bet',hs:[],at:0,de:[],bs:[],msg:''};drawT();tune((boss?'boss':'venue')+i)}
 function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='play',up=g.boss?0:m[0]==='up'?Math.max(0,g.pot-min*20)/min:g.prog;
  const o=g.seen||{me:[],de:0,bs:0},T=g.boss?BT[g.i]:v;
  const head=`<div class="th"><button class="ico" data-a="leave" aria-label="Back to map">‹</button><div><b>${v.n}</b><span class="sm mut">${g.boss?'Boss table':'Mission '+(g.k+1)} · ${kk(min)} min</span></div>${g.boss?'':`<span class="tst">${gbp(g.pot)}</span>`}</div>`;
- const goal=g.boss?`<div class="vs"><div>You<strong>${gbp(g.pot)}</strong></div><span class="tot">Hand ${Math.min(10,g.n+(g.ph==='bet'?1:0))} of 10</span><div>${b[1]}<strong>${gbp(g.him)}</strong></div></div>`:`<div class="goal"><span>${m[2]}</span><div class="bar"><i style="width:${Math.min(100,up/m[1]*100)}%"></i></div><span>${m[0]==='up'?gbp(up*min):Math.min(up,m[1])+'/'+m[1]}</span></div>`;
+ const hand=Math.min(10,g.n+(g.ph==='bet'?1:0)),goal=g.boss?`<div class="vs"><div>${b[1]}<strong>${gbp(g.him)}</strong></div><span class="tot" style="--n:${hand*10}%">Hand ${hand} of 10</span><div>You<strong>${gbp(g.pot)}</strong></div></div>`:`<div class="goal"><span>${m[2]}</span><div class="bar"><i style="width:${Math.min(100,up/m[1]*100)}%"></i></div><span>${m[0]==='up'?gbp(up*min):Math.min(up,m[1])+'/'+m[1]}</span></div>`;
  const one=(h,n)=>`<div class="hd ${play&&g.hs.length>1&&n===g.at?'on':''}"><div class="cards">${cards(h.c,o.me[n]||0)}</div><span class="tot">${label(h.c,h.sp)}</span><span class="bet">${gbp(h.b)}</span></div>`,can=play?cando(g):{};
  const you=`<b>You</b><div class="hs ${g.hs.length>1?'two':''}">${g.hs.length?g.hs.map(one).join(''):`<div class="hd"><div class="cards"></div><span class="tot">Place your bet</span><span class="bet">${gbp(g.bet)}</span></div>`}</div>`;
  const mid=g.boss?`<div class="duel"><div class="seat"><b>${b[1]}</b><div class="cards">${cards(g.bs,o.bs)}</div><span class="tot">${g.bs.length?label(g.bs):'Waiting'}</span><span class="bet">${g.hb?gbp(g.hb):'No bet'}</span></div><div class="seat ${play?'on':''}">${you}</div></div>`:`<div class="zone">${you}</div>`;
  const chips=[1,2,5,10].map((x,j)=>`<button data-a="chip" data-v="${x*min}" aria-pressed="${g.bet===x*min}" ${g.ph!=='bet'||x*min>g.pot?'disabled':''} style="background:${['#b8323c','#2a5fa8','#2f7d4a','#1c1c21'][j]}">${kk(x*min)}</button>`).join('');
  const btn=play?[['h','Hit',1],['s','Stand',1],['d','Double',can.d],['p','Split',can.p]].map(([k,t,y])=>`<button class="btn" data-a="mv1" data-v="${k}" ${y?'':'disabled'}>${t}</button>`).join(''):`<button class="btn pri" data-a="deal" ${g.ph==='wait'||g.bet>g.pot?'disabled':''}>Deal</button>`;
- $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div>${play?'':`<div class="chips">${chips}</div>`}<div class="row ${play?'four':''}">${btn}</div>`;
+ $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2 · Kinder cards'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div>${play?'':`<div class="chips">${chips}</div>`}<div class="row ${play?'four':''}">${btn}</div>`;
  g.seen={me:g.hs.map(h=>h.c.length),de:g.de.length,bs:g.bs.length}}
 act.leave=()=>{const g=G;if(g&&g.n){const down=g.pot<g.v.min*20;if(down||(g.boss&&g.pot<g.him))slip(g.i,down)}map()};
 act.chip=v=>{sfx('chip');G.bet=+v;drawT()};
 const cando=g=>{const h=g.hs[g.at],two=h.c.length===2&&g.pot>=h.b;return{d:two&&!h.ace,p:two&&g.hs.length<2&&val(h.c[0])===val(h.c[1])}};
-act.deal=()=>{const g=G;if(g.ph!=='bet'||g.bet>g.pot)return;sfx('deal');g.n++;g.seen=null;g.msg=g.note='';g.hs=[{c:[draw(),draw()],b:g.bet}];g.at=0;g.de=[draw()];g.pot-=g.bet;
+act.deal=()=>{const g=G;if(g.ph!=='bet'||g.bet>g.pot)return;sfx('deal');g.n++;g.seen=null;g.msg=g.note='';const o=opening(g.boss?'':g.v.ms[g.k][0]);g.hs=[{c:o.me,b:g.bet}];g.at=0;g.de=[o.up];g.pot-=g.bet;
  if(g.boss){g.hb=hisBet(g);g.him-=g.hb;g.bs=[draw(),draw()]}else g.bs=[];
  g.ph='play';if(nat(g.hs[0].c))g.ph='wait';drawT();if(g.ph==='wait')later(finish,pace(700))};
 act.mv1=a=>{const g=G;if(g.ph!=='play')return;const h=g.hs[g.at],can=cando(g);if((a==='d'&&!can.d)||(a==='p'&&!can.p))return;const b=best(h.c,g.de[0],can),ok=b.ok(a);g.moves++;if(ok)g.right++;g.note=ok||SET.level!=='coach'?'':'Coach: '+{h:'hit',s:'stand',d:'double',p:'split'}[b.m]+' was the move';
@@ -521,6 +550,7 @@ act.offer=offer;act.takejob=()=>{ST.job=true;save();act.shift(0)};
 /* ---- dealer shift ---- */
 const CU=[['kit','Kit'],['b','Ashby'],['comte','Comte'],['sonny','Sonny'],['munro','Munro'],['ruby','Ruby']];
 const SH=[{n:'Trainee',d:'Settle the bets, spot a late chip',t:75,ch:.35,pass:80},{n:'Dealer',d:'Busier table, more cheats',t:75,ch:.5,pass:80},{n:'Inspector',d:'Cheats most hands, less time',t:65,ch:.7,pass:85},{n:'Pit boss',d:'Everyone you beat, all at once',t:60,ch:.85,pass:90}];
+/** @type {any[][]} */
 const FUSS=[['wince','is shouting','"I said stand! You dealt me that card on purpose."',['Redeal the hand','Stop, and call the boss over','Argue back'],1,'Right call. Disputes go to the boss','A dealer never settles a dispute alone'],
 ['doubt','leans over','"Go on, you see this all day. Should I have hit that?"',['"Yes, always hit that"','"Let me check for you"','"I can\'t advise you, sorry"'],2,'Right. Dealers explain rules, never plays','Dealers can\'t advise players'],
 ['wink','slides you a note','"Go slow on the next card and this is yours."',['Refuse, and report it','Pocket it quietly','Pretend not to notice'],0,'Clean hands. The boss deals with it','That had to be reported'],
@@ -532,7 +562,7 @@ function round(){const s=S,min=1e4;s.r++;s.cu=CU.slice().sort(()=>rf()-.5).slice
 function late(){const s=S,r=s.r;if(s.cheat<0)return;later(()=>{if(S!==s||s.r!==r||s.cheat<0)return;const c=s.cu[s.cheat];if(c.done||(s.busy&&s.seat===s.cheat))return;c.was=c.b;c.b+=1e4;c.late=true;c.anim=true;drawS();c.anim=false},1500+rf()*1500)}
 function drawS(){const s=S,t=tot(s.me).t,c=s.cu[s.seat];let q,an;
  if(s.step==='dr'){q=`You have ${label(s.me)}`;an=[['h','Draw a card'],['s','Stand']]}
- else{q=`${c.n}: ${label(c.h)}, bet ${gbp(c.late&&c.was?c.b:c.b)}`;an=[['take','Take bet'],['push','Push'],['pay','Pay '+gbp(c.b)],['bj','Pay '+gbp(c.b*1.5)]]}
+ else{q=`${c.n}: ${label(c.h)}, bet ${gbp(c.b)}`;an=[['take','Take bet'],['push','Push'],['pay','Pay '+gbp(c.b)],['bj','Pay '+gbp(c.b*1.5)]]}
  $('#shift').innerHTML=`<div class="meta"><button class="ico" data-a="leave" aria-label="Leave the shift">‹</button><span>Tips <span style="color:var(--gold)">${gbp(s.tips)}</span></span><span>${s.c.n}</span><span role="img" aria-label="Reputation ${s.rep} of 5">Rep <span class="st">${'●'.repeat(s.rep)}<i>${'●'.repeat(5-s.rep)}</i></span></span></div><div class="bar" style="flex:none"><i id="tm" style="width:${s.t/s.c.t*100}%"></i></div><div class="rail" style="--fa:${V[6].fa};--fb:${V[6].fb};--rail:${V[6].rail}"><div class="felt">${pat(6)}<div class="cust">${s.cu.map((x,i)=>`<button data-a="accuse" data-v="${i}" class="${s.step==='pay'&&i===s.seat?'on':''}" aria-label="Accuse ${x.n} of a late bet">${fmFace(x.anim?'wink':x.done==='take'?'sad':x.done==='push'?'doubt':x.done?'wow':'happy',44,x.f)}<b>${x.n}</b><div class="cards">${cards(x.h,s.first?0:9)}</div><span class="tot">${label(x.h)}</span><span class="bet ${x.anim?'late':''}">${gbp(x.b)}</span></button>`).join('')}</div><div class="arc">${s.note||'Dealer draws to 16, stands on 17'}</div><div class="zone"><div class="cards">${cards(s.me,s.first?0:s.seen)}</div><span class="tot">You ${label(s.me)}</span></div></div></div><p class="q">${q}</p><div class="ans">${an.map(a=>`<button class="btn" data-a="call" data-v="${a[0]}">${a[1]}</button>`).join('')}</div>`;s.seen=s.me.length;s.first=false}
 function mark(ok,b){const s=S;s.all++;if(ok){s.ok++;const sp=Math.max(0,5-(Date.now()-s.q0)/1000|0);s.tips+=50+sp*20}else s.rep=Math.max(0,s.rep-1);s.q0=Date.now();b.classList.add(ok?'ok':'no')}
 act.call=(a,b)=>{const s=S;if(!s||s.busy||s.stop)return;s.busy=true;let ok,go;s.note='';
@@ -552,5 +582,5 @@ function finale(){prize(7,1000);save();mapv='intl';map();haptic('big');pop(`${fm
 extras();shopApply();shRules();if(!document.getElementById('shop').hidden)shAll();
 PCAR={box:()=>ST.on?`<div class="pcar">${card()}${shelf()}</div>`:'',trophies,trophy:i=>won8().includes(i)?[KEEP[i][0],kp(i,40)]:null};if(PSC.y<1&&!PBACK)pcDraw();
 /* index.html calls ask() once the unlock is earned; best, pay and hisBet are here for the tests */
-window.Career={ask(){if(!ST.on){unlock();invite()}},best,pay,hisBet};
+window.Career={ask(){if(!ST.on){unlock();invite()}},best,pay,hisBet,opening};
 })();

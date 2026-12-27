@@ -4,7 +4,7 @@
 // The snow itself isn't painted then: without a graphics chip that alone slows a page enough to upset tests that time a swipe.
 import fs from 'node:fs';
 
-const WEEK = 7 * 864e5, js = new URL('../christmas.js', import.meta.url), XMAS = !!process.env.XMAS;
+const WEEK = 7 * 864e5, js = new URL('../js/christmas.js', import.meta.url), XMAS = !!process.env.XMAS;
 const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 6);
 const toChristmas = () => { const d = new Date(); return Math.ceil((d - new Date(d.getFullYear() - 1, 11, 28)) / WEEK) * WEEK; };
 const away = XMAS ? 0 : 35 * WEEK, back = XMAS ? toChristmas() : 0;
@@ -18,6 +18,6 @@ export const shift = (p, ms) => p.addInitScript(ms => {
 export async function offSeason(p) {
   if (BACK) await shift(p, BACK);
   if (!XMAS) return;
-  await p.route('**/christmas.js', r => r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(js, 'utf8').replace('function xPaint(S){', '$&return;') + "document.head.insertAdjacentHTML('beforeend', '<style>.xsnow,.xair{visibility:hidden}</style>');"}));
+  await p.route('**/christmas.js*', r => r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(js, 'utf8').replace('function xPaint(S){', '$&return;') + "document.head.insertAdjacentHTML('beforeend', '<style>.xsnow,.xair{visibility:hidden}</style>');"}));
   await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; localStorage.setItem('ct_xday', '2026'); if (!localStorage.getItem('ct_bdg')) localStorage.setItem('ct_bdg', '["Merry Christmas"]'); });
 }

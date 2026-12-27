@@ -2,12 +2,9 @@
 // Run: node --test tests/gestures.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-
-const page = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html');
+import {page} from './serve.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
@@ -257,7 +254,9 @@ test('practice: the table swipes, the answers do not, the answer card goes on', 
   await ev(() => document.querySelector('#s_bd [data-k=dr][data-v=' + (DR.best === 'H' ? 'S' : 'H') + ']').click());
   await ev(() => new Promise(ok => setTimeout(ok, 700)));
   assert.ok(await ev(() => $('fbw').classList.contains('on') && !$('drnx').hidden), 'a wrong answer shows the card');
-  const [fx, fy] = await mid('#fbw'); await drag(fx + 80, fy, fx - 90, fy);
+  const [fx, fy] = await mid('#fbw'); await drag(fx + 20, fy, fx - 20, fy); await ev(() => new Promise(ok => setTimeout(ok, 400)));
+  assert.ok(await ev(() => $('fbw').classList.contains('on')), 'half a swipe lets it fall back');
+  await drag(fx + 80, fy, fx - 90, fy);
   assert.ok(await ev(() => !$('fbw').classList.contains('on'))); assert.equal(await at(), 'bj prac');
   const [x, y] = await mid('#s_bd .dtbl');
   await drag(x + 80, y, x - 100, y); assert.equal(await at(), 'bj hist');

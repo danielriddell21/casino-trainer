@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {"strict": true},
+  "files": ["../rules.js"],
+  "include": []
+}

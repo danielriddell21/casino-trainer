@@ -1,6 +1,6 @@
 # Career mode
 
-Shipped: v1.8.0. A secret story. Code: `career.js`. Tests: `tests/career.mjs`.
+Shipped: v1.8.0. Kinder cards and music: v2.3.0. A secret story. Code: `js/career.js`. Tests: `tests/career.mjs`.
 
 ![The story from invitation to finale](../images/career-story.png)
 
@@ -29,6 +29,24 @@ Swipe the map to go between UK and International, or slide the switch above it. 
 
 ![Which swipe works where in career mode](../images/career-swipes.png)
 
+### Kinder cards
+
+Career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first card are helped (`opening` in `js/career.js`):
+
+- On missions for doubles or soft hands they are dealt twice, and the set that suits the mission counts.
+- At every table, one hand in four is dealt twice and the better set counts. That is worth about 6% a hand to a player who makes every right move.
+
+Every later card is a plain draw, so the coach's advice stays right. Play and Practice are not touched. With minimum bets and every move right, the middle player needs about this many hands, tries that went broke included:
+
+| Mission | Plain cards | Kinder cards |
+|---|---|---|
+| Win 2 doubles (Edinburgh) | 37 | 19 |
+| Win 3 doubles (Monte Carlo) | 59 | 31 |
+| Win 3 soft hands (Dallas) | 66 | 38 |
+| Finish 10 minimum bets up | 193 | 93 |
+
+Bosses get only the one hand in four: you win up to 6 more tries in 100, depending on the boss.
+
 ## Act 2: the dealer
 
 The Legend offers a job. Four timed shifts: draw to 16, stand on 17, settle three bets, spot late chips and handle one awkward customer. Finishing pays £1,000.
@@ -53,6 +71,22 @@ Shipped: v2.1.6. A nod to the bonus challenges of GTA Online's heists: finishing
 The full run starts with a win at the first Blackpool table. Going broke at any table, or walking out with less than you came with, sends it back to the start. Losing to a boss doesn't, and neither does leaving while level or up, or replaying other tables. A win with the coach on or another floor manager doesn't move it on. Replays count, so a finished story can still earn all six. Progress is in `ct_career` as `x`, earned ones as `sec`.
 
 ![Pinned badges and trophies, the trophy page and the popup](../images/secret-badges.png)
+
+## Music
+
+A tune for each map, each casino's missions and each boss, 16 in all, in `js/music.js`. A boss plays in the style of their casino, only faster and tenser. Dealer shifts and the job offer use the Las Vegas one. They stop when you leave career mode or put the app away, and Career music in Settings turns them off.
+
+| Place | Missions | Boss |
+|---|---|---|
+| Blackpool | Fairground organ waltz | The same organ, gone frantic |
+| Manchester | Northern soul | Showman piano and brass |
+| Edinburgh | Slow air on a whistle and harp | Fast reel with fiddle and pipes |
+| London | Late-night club jazz | Harpsichord, strings and drums |
+| Monte Carlo | Accordion waltz | Tango |
+| Dallas | Porch country with banjo | Western showdown |
+| Las Vegas | Casino big band | Neon synths and brass |
+
+The UK map has an easy travelling tune and the international one a bossa nova. The tunes are written as notes and drawn into a loop on the phone, two bars at a time, so one starts in under a second and there are no audio files to download.
 
 ## Credits
 

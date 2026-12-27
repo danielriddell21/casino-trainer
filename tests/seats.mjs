@@ -2,22 +2,12 @@
 // Run: node --test tests/seats.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import http from 'node:http';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-
-// served over http: on file:// a reload can lose what was just saved
-const html = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../index.html'));
-const rules = fs.readFileSync(new URL('../rules.js', import.meta.url));
-const server = http.createServer((q, r) => { if (q.url === '/rules.js') { r.setHeader('content-type', 'text/javascript;charset=utf-8'); r.end(rules); return; } if (q.url === '/') { r.setHeader('content-type', 'text/html'); r.end(html); } else { r.statusCode = 404; r.end(); } });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const page = `http://127.0.0.1:${server.address().port}/`;
+import {page} from './serve.mjs';
 
 const browser = await pw.chromium.launch();
-test.after(async () => { await browser.close(); server.close(); });
+test.after(() => browser.close());
 
 async function table(set = {}, [width, height] = [393, 737]) {
   const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});

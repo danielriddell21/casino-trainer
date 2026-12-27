@@ -2,20 +2,34 @@
 // Play, Practice, career mode and the table server (workers/tables/) all use this one file, so they can never disagree.
 // A plain script: in the app its functions are global; the server and the tests import it and read globalThis.Rules.
 
+/** What the type check knows the values here as. A card in the app may carry more
+    @typedef {{r: string, s?: string}} Card
+    @typedef {{decks: number, peek: boolean, h17: boolean, dbl: string, das: boolean}} TableRules
+    @typedef {Record<string, number>} Moves the value of S, H, D and P
+    @typedef {[string, number] | null} SideWin its name and what £1 wins
+    @typedef {Record<string, number>} Bets £ by bet */
+
 // ---------- cards
 const RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['♠', '♥', '♦', '♣'];
 // an ace is 1 here; info() says when it can count as 11. Career mode and saved hands write 10 as T
+/** @param {string} r */
 function rv(r) { if (r === 'A') { return 1; } return 'TJQK'.includes(r) ? 10 : +r; }
 // h: total with aces as 1, a: has an ace, t: best total, soft: an ace counts as 11
+/** @param {Card[]} cards */
 function info(cards) {
   const h = cards.reduce((m, c) => m + rv(c.r), 0), a = cards.some(c => c.r === 'A'), soft = a && h + 10 <= 21;
   return { h, a, t: soft ? h + 10 : h, soft };
 }
+/** @param {Card[]} cards */
 function isPair(cards) { return cards.length === 2 && rv(cards[0].r) === rv(cards[1].r); }
+/** @param {Card[]} cards */
 function natural(cards) { return cards.length === 2 && info(cards).t === 21; }
 // a shuffled shoe. rnd(n) gives a fair whole number below n
+/** @param {number} decks
+    @param {(n: number) => number} rnd
+    @returns {Card[]} */
 function shoeOf(decks, rnd) {
-  const s = [];
+  const s = /** @type {Card[]} */ ([]);
   for (let d = 0; d < decks; d++) { SU.forEach(u => RK.forEach(r => s.push({ r, s: u }))); }
   for (let i = s.length - 1; i > 0; i--) { const j = rnd(i + 1), t = s[i]; s[i] = s[j]; s[j] = t; }
   return s;
@@ -26,6 +40,8 @@ function shoeOf(decks, rnd) {
 // R is the table's rules: decks, peek, h17 (hits soft 17), dbl ('any', '911' or '1011'), das (double after split)
 const P0 = [0, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 4 / 13];
 const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** @param {TableRules} R
+    @param {number[]} [known] */
 function probs(R, known) {
   if (!R.decks || !known?.length) { return P0; }
   const n = [0, ...RANKS.map(c => (c === 10 ? 16 : 4) * R.decks)];
@@ -33,9 +49,22 @@ function probs(R, known) {
   const t = n.reduce((m, x) => m + x, 0);
   return n.map(x => x / t);
 }
+/** @param {number} h
+    @param {boolean} a */
 function isSoft(h, a) { return a && h + 10 <= 21; }
+/** @param {number} h
+    @param {boolean} a */
 function best(h, a) { return isSoft(h, a) ? h + 10 : h; }
+/** @param {number} t
+    @param {boolean} soft
+    @param {boolean} h17 */
 function dealerStops(t, soft, h17) { return t > 17 || (t === 17 && !(soft && h17)); }
+/** @param {number} h
+    @param {boolean} a
+    @param {number} pr
+    @param {Record<string, number>} o
+    @param {TableRules} R
+    @param {number[]} P */
 function ddraw(h, a, pr, o, R, P) {
   const v = best(h, a);
   if (v > 21) { o.bust += pr; return; }
@@ -43,6 +72,10 @@ function ddraw(h, a, pr, o, R, P) {
   for (let c = 1; c <= 10; c++) { ddraw(h + c, a || c === 1, pr * P[c], o, R, P); }
 }
 // where a dealer showing u ends up. cond: they have already looked and have no blackjack
+/** @param {number} u
+    @param {TableRules} R
+    @param {boolean} cond
+    @param {number[]} P */
 function dealerDist(u, R, cond, P) {
   const o = { 17: 0, 18: 0, 19: 0, 20: 0, 21: 0, bust: 0, bj: 0 }, needs = { 1: 10, 10: 1 }[u];
   const norm = cond && needs ? 1 - P[needs] : 1;
@@ -52,13 +85,26 @@ function dealerDist(u, R, cond, P) {
   });
   return o;
 }
+/** @param {number} h
+    @param {boolean} a
+    @param {TableRules} R */
 function canDbl(h, a, R) {
   if (R.dbl === 'any') { return true; }
   const v = best(h, a);
   return !isSoft(h, a) && v >= (R.dbl === '911' ? 9 : 10) && v <= 11;
 }
+/** @param {number} u
+    @param {TableRules} R
+    @param {boolean} cond
+    @param {number[]} [known] */
 function Engine(u, R, cond, known) {
-  const P = probs(R, (known || []).concat([u])), D = dealerDist(u, R, cond, P), S = {}, H = {};
+  const P = probs(R, (known || []).concat([u])), D = /** @type {Moves} */ (dealerDist(u, R, cond, P));
+  /** @type {number[]} */
+  const S = [];
+  /** @type {number[]} */
+  const H = [];
+  /** @param {number} t
+      @returns {number} */
   function stand(t) {
     if (S[t] === undefined) {
       let e = D.bust - D.bj;
@@ -67,6 +113,9 @@ function Engine(u, R, cond, known) {
     }
     return S[t];
   }
+  /** @param {number} h
+      @param {boolean} a
+      @returns {number} */
   function hit(h, a) {
     const k = h * 2 + (a ? 1 : 0);
     if (H[k] === undefined) {
@@ -76,20 +125,27 @@ function Engine(u, R, cond, known) {
     }
     return H[k];
   }
+  /** @param {number} h
+      @param {boolean} a */
   function dbl(h, a) {
     let e = 0;
     for (let c = 1; c <= 10; c++) { const v = best(h + c, a || c === 1); e += P[c] * (v > 21 ? -1 : stand(v)); }
     return 2 * e;
   }
   // one of the two hands after splitting c, once its second card x is dealt. Split aces get no more cards
+  /** @param {number} c
+      @param {number} x */
   function half(c, x) {
     const h = c + x, a = c === 1 || x === 1, s = stand(best(h, a));
     if (c === 1) { return s; }
     return Math.max(s, hit(h, a), R.das && canDbl(h, a, R) ? dbl(h, a) : -9);
   }
   // cards: values from 1 to 10. Answers with the value of S, H, D and P, for the moves the rules allow
+  /** @param {number[]} cards */
   function options(cards) {
-    const h = cards.reduce((m, c) => m + c, 0), a = cards.includes(1), two = cards.length === 2, o = { S: stand(best(h, a)), H: hit(h, a) };
+    const h = cards.reduce((m, c) => m + c, 0), a = cards.includes(1), two = cards.length === 2;
+    /** @type {Moves} */
+    const o = { S: stand(best(h, a)), H: hit(h, a) };
     if (two && canDbl(h, a, R)) {
       o.D = dbl(h, a);
       // ace and 2 against 5 is a tie to three decimals: the printed charts double, so the coach does too
@@ -100,8 +156,17 @@ function Engine(u, R, cond, known) {
   }
   return { stand, hit, options };
 }
-function bestAct(o) { return Object.keys(o).reduce((b, k) => (b === null || o[k] > o[b] + 1e-12 ? k : b), null); }
+/** @param {Moves} o
+    @returns {string} */
+function bestAct(o) {
+  const acts = Object.keys(o);
+  return acts.reduce((b, k) => (o[k] > o[b] + 1e-12 ? k : b), acts[0]);
+}
 // the moves open to this hand, with their values. can: whether the player may double and split now
+/** @param {Card[]} cards
+    @param {number} up
+    @param {TableRules} R
+    @param {{dbl: boolean, split: boolean}} can */
 function legalMoves(cards, up, R, can) {
   const v = cards.map(c => rv(c.r)), o = Engine(up, R, R.peek, v).options(v);
   if (!can.dbl) { delete o.D; }
@@ -109,6 +174,10 @@ function legalMoves(cards, up, R, can) {
   return o;
 }
 // what the bots do. pro: always right, avg: wrong 1 time in 5, bad: never risks a bust and splits 10s
+/** @param {string} type
+    @param {Card[]} cards
+    @param {Moves} o
+    @param {() => number} chance */
 function botPlay(type, cards, o, chance) {
   const bst = bestAct(o), ks = Object.keys(o);
   if (type === 'pro') { return bst; }
@@ -119,6 +188,9 @@ function botPlay(type, cards, o, chance) {
   return t === 11 && o.D !== undefined ? 'D' : 'H';
 }
 // what a hand wins for each £1 on it: 1.5, 1, 0 or -1. After a split 21 is not a blackjack
+/** @param {Card[]} cards
+    @param {Card[]} dealer
+    @param {boolean} [split] */
 function outcome(cards, dealer, split) {
   const t = info(cards).t, d = info(dealer).t, dbj = natural(dealer);
   if (natural(cards) && !split) { return dbj ? 0 : 1.5; }
@@ -127,13 +199,22 @@ function outcome(cards, dealer, split) {
 }
 
 // ---------- blackjack side bets: [name, what £1 wins], or null
+/** @type {Record<string, number>} */
 const TOP3 = { 'Suited trips': 270, 'Straight flush': 180, 'Three of a kind': 90 };
+/** @param {Card} c */
 function isRedSuit(c) { return c.s === '♥' || c.s === '♦'; }
+/** @param {Card} a
+    @param {Card} b
+    @returns {SideWin} */
 function ppResult(a, b) {
   if (a.r !== b.r) { return null; }
   if (a.s === b.s) { return ['Perfect pair', 25]; }
   return isRedSuit(a) === isRedSuit(b) ? ['Coloured pair', 12] : ['Mixed pair', 6];
 }
+/** @param {Card} a
+    @param {Card} b
+    @param {Card} d
+    @returns {SideWin} */
 function t3Result(a, b, d) {
   const [x, y, z] = [a, b, d].map(c => RK.indexOf(c.r)).sort((p, q) => p - q), flush = a.s === b.s && b.s === d.s, trips = x === z;
   const straight = !trips && ((y === x + 1 && z === y + 1) || (x === 0 && y === 11 && z === 12));
@@ -143,6 +224,11 @@ function t3Result(a, b, d) {
   if (straight) { return ['Straight', 10]; }
   return flush ? ['Flush', 5] : null;
 }
+/** @param {string} kind
+    @param {Card} c1
+    @param {Card} c2
+    @param {Card} dc
+    @returns {SideWin} */
 function sideRes(kind, c1, c2, dc) {
   if (kind === 'pp') { return ppResult(c1, c2); }
   const t = t3Result(c1, c2, dc);
@@ -152,23 +238,41 @@ function sideRes(kind, c1, c2, dc) {
 
 // ---------- roulette. A bet is a key and a stake: red, d1 (first dozen), c1 (first column), n17, or m1-2-4-5 for several numbers
 const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-const EVEN = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 }, PAY = { ...EVEN, d1: 2, d2: 2, d3: 2, c1: 2, c2: 2, c3: 2 };
+/** @type {Record<string, number>} */
+const EVEN = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 };
+/** @type {Record<string, number>} */
+const PAY = { ...EVEN, d1: 2, d2: 2, d3: 2, c1: 2, c2: 2, c3: 2 };
+/** @type {Record<string, (n: number) => boolean>} */
 const COVERS = { red: isRed, black: n => !isRed(n), odd: n => n % 2 === 1, even: n => n % 2 === 0, low: n => n <= 18, high: n => n >= 19 };
+/** @param {number} n */
 function isRed(n) { return REDS.has(n); }
+/** @param {string} k
+    @param {number} n */
 function covers(k, n) {
   if (n === 0 || !PAY[k]) { return false; }
   if (COVERS[k]) { return COVERS[k](n); }
   return k[0] === 'd' ? Math.ceil(n / 12) === +k[1] : n % 3 === +k[1] % 3;
 }
 // what one bet gets back, stake included. half: zero gives back half of an even-money bet
+/** @param {string} k
+    @param {number} a
+    @param {number} n
+    @param {boolean} half */
 function betBack(k, a, n, half) {
   if (k[0] === 'n' || k[0] === 'm') { const ns = k.slice(1).split('-').map(Number); return ns.includes(n) ? a * 36 / ns.length : 0; }
   if (covers(k, n)) { return a * (1 + PAY[k]); }
   return n === 0 && half && EVEN[k] ? a / 2 : 0;
 }
+/** @param {Bets} bets
+    @param {number} n
+    @param {boolean} half */
 function retFor(bets, n, half) { return Object.keys(bets).reduce((m, k) => m + betBack(k, bets[k], n, half), 0); }
 
 // what a bot puts down for a spin. pro: one even-money bet, avg: a dozen and a few numbers, bad: chases the last number and scatters the rest
+/** @param {string} type
+    @param {number | undefined} last
+    @param {(n: number) => number} rnd
+    @returns {Bets} */
 function botSpin(type, last, rnd) {
   if (type === 'pro') { return { [Object.keys(EVEN)[rnd(6)]]: 10 }; }
   const b = type === 'avg' ? { ['d' + (1 + rnd(3))]: 10 } : {};
