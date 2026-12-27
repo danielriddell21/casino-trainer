@@ -31,7 +31,29 @@ export function sfx(kind,force?){if(untouched()||!force&&!sndOn()){return}var a=
   case'chips':[0,.06,.13,.19,.24].forEach(function(d,i){noise(t+d,.03,.3-i*.03,'bandpass',2400+i*300,3)});break;
 }}catch(e){}}
 var ROLL=null;
-export function rollStart(d){if(!sndOn())return;var a=ac();if(!a)return;try{var t=a.currentTime,s=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain();s.buffer=noiseBuf();s.loop=true;fl.type='bandpass';fl.Q.value=2.5;fl.frequency.setValueAtTime(1700,t);fl.frequency.exponentialRampToValueAtTime(500,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.09,t+.15);v.gain.setValueAtTime(.09,t+d*.4);v.gain.exponentialRampToValueAtTime(.02,t+d);s.connect(fl).connect(v).connect(a.destination);s.start(t);ROLL={s:s,v:v}}catch(e){}}
+export function rollStart(d) {
+  const a = sndOn() && ac();
+  if (!a) return;
+  try {
+    const t = a.currentTime;
+    const s = a.createBufferSource();
+    const fl = a.createBiquadFilter();
+    const v = a.createGain();
+    s.buffer = noiseBuf();
+    s.loop = true;
+    fl.type = 'bandpass';
+    fl.Q.value = 2.5;
+    fl.frequency.setValueAtTime(1700, t);
+    fl.frequency.exponentialRampToValueAtTime(500, t + d);
+    v.gain.setValueAtTime(0, t);
+    v.gain.linearRampToValueAtTime(0.09, t + 0.15);
+    v.gain.setValueAtTime(0.09, t + d * 0.4);
+    v.gain.exponentialRampToValueAtTime(0.02, t + d);
+    s.connect(fl).connect(v).connect(a.destination);
+    s.start(t);
+    ROLL = { s, v };
+  } catch { /* no rolling sound: the spin goes on without it */ }
+}
 export function rollStop(){if(!ROLL||!AC)return;try{var t=AC.currentTime;ROLL.v.gain.cancelScheduledValues(t);ROLL.v.gain.setValueAtTime(ROLL.v.gain.value,t);ROLL.v.gain.exponentialRampToValueAtTime(.0001,t+.12);ROLL.s.stop(t+.15)}catch(e){}ROLL=null}
 
 /* iPhone takes the sound away when the app is left, and may hand it back 'interrupted', or 'running' with its clock stopped, and then nothing is heard.
