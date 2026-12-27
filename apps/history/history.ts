@@ -118,7 +118,8 @@ export function hwkSwipe(b){var m=null;b.addEventListener('pointerdown',function
   function up(e){if(!m||e.pointerId!==m.id){return}var q=m,d=(e.type==='pointerup'?e.clientX:q.lx)-q.x;m=null;if(!q.mv){return}app.SWIPED=Date.now();hwkTo(Math.abs(d)<30?q.w:q.w+(d>0?-1:1))}
   addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 /* a swipe or an arrow ends here once the strip is past halfway */
-export function hTurned(){var t=$('hwks'),w=t.clientWidth?Math.max(-3,Math.min(0,Math.round(t.scrollLeft/t.clientWidth)-3)):HW;if(w===HW){return}
+/* the strip may have gone by the time its scroll settles: Rounds was left for Over time */
+export function hTurned(){var t=$('hwks'),w=t?.clientWidth?Math.max(-3,Math.min(0,Math.round(t.scrollLeft/t.clientWidth)-3)):HW;if(w===HW){return}
   HW=w;HD=app.HO=null;haptic('tick');screen.redraw();$('histbody').scrollTop=0}
 export const screen=new Screen();
 export function histRender(){

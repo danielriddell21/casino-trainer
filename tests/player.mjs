@@ -157,6 +157,55 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('chips click, answers, unlocks and badges chime, and the bars tick once', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'on', swipe: 'on'}});
+    await a.ev(() => { window.heard = []; const real = sfx; window.sfx = (k, f) => { heard.push(k); real(k, f); }; });
+    const heard = () => a.ev(() => heard.splice(0));
+    await a.p.click('#mine .spot.mn'); assert.deepEqual(await heard(), ['chip'], 'a chip on blackjack');
+    await a.p.click('#g_rl'); await heard();
+    await a.ev(() => placeR('red')); assert.deepEqual(await heard(), ['chip'], 'a chip on roulette');
+    await a.ev(() => { window.RCHIP = 5000; window.WALLET = 1; placeR('red'); }); assert.deepEqual(await heard(), [], 'a chip you cannot afford');
+    await a.p.click('#v_hist'); await a.p.waitForTimeout(700); assert.deepEqual(await heard(), ['tick'], 'the bar');
+    await a.p.click('#v_hist'); assert.deepEqual(await heard(), [], 'the page that is already open');
+    const [rounds, time] = [a.p.locator('#hsec button').first(), a.p.locator('#hsec button').last()];
+    await time.click(); assert.deepEqual(await heard(), ['tick'], 'a switch');
+    await time.click(); assert.deepEqual(await heard(), [], 'the side that is already on');
+    const from = await time.boundingBox(), to = await rounds.boundingBox(), y = from.y + from.height / 2;
+    await a.p.mouse.move(from.x + from.width / 2, y); await a.p.mouse.down(); await a.p.mouse.move(to.x + to.width / 2, y, {steps: 8}); await a.p.mouse.up();
+    assert.deepEqual(await heard(), ['tick'], 'the same switch, dragged');
+    await a.ev(() => { const s = document.querySelector('#hsec'), r = s.getBoundingClientRect(), at = (type, x) => (type === 'pointerdown' ? s : window).dispatchEvent(new PointerEvent(type, {pointerId: 9, isPrimary: true, bubbles: true, clientX: x, clientY: r.top + 5})); at('pointerdown', r.left + 20); at('pointermove', r.left + 55); at('pointerup', r.left + 55); });
+    assert.deepEqual(await heard(), ['tick'], 'a short swipe moves it one');
+    await a.ev(() => { window.BGOT = []; BADGES[0][3] = BADGES[1][3] = () => true; badgeCheck(); });
+    assert.equal((await heard()).filter(k => k === 'win').length, 1, 'one chime, however many badges');
+    for (const [ok, sound] of [[true, 'good'], [false, 'bad']]) {
+      await a.ev(ok => { begin('rl', 'mix'); newQ(); qAnswer(ok ? Q.ans : 'no'); }, ok);
+      await a.p.waitForTimeout(100);
+      assert.ok((await heard()).includes(sound), 'an answer: ' + sound);
+    }
+    await a.done();
+  });
+
+  test('before the first tap nothing sounds, so nothing is heard late', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => {
+      Object.defineProperty(navigator, 'userActivation', {value: {hasBeenActive: false}});
+      window.made = 0;
+      window.AudioContext = function () { window.made++; };
+    }});
+    assert.equal(await a.ev(() => { sfx('win'); return made; }), 0);
+    await a.done();
+  });
+
+  test('every button has one iPhone switch, a tap on it counts once, and haptics off takes them away', async () => {
+    const a = await app.open();
+    const missing = () => a.ev(() => [...document.querySelectorAll('button[data-k]')].filter(b => b.querySelectorAll(':scope > .hpl').length !== 1).length);
+    assert.equal(await missing(), 0);
+    await a.ev(() => { window.clicks = 0; document.querySelector('#g_rl').addEventListener('click', () => { window.clicks++; }); });
+    await a.p.click('#g_rl'); assert.deepEqual(await a.ev(() => [clicks, document.querySelector('#g_rl .hpi').checked]), [1, true]);
+    await a.ev(() => setSel('s_hap', 'off')); assert.equal(await a.p.locator('.hpl').count(), 0);
+    await a.ev(() => setSel('s_hap', 'on')); assert.equal(await missing(), 0);
+    await a.done();
+  });
+
   /* a phone that takes the sound away when the app is left: what it says about it, and what it needs to start again */
   const leaves = {
     interrupted: 'resume',

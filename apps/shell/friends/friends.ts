@@ -8,7 +8,7 @@ import Clock from './Clock.svelte';
 import { table } from './Sheet.svelte';
 import { flushSync, mount, unmount } from 'svelte';
 import { bestAct, HOUSE_RULES, info, isCode, retFor, rv, SEATS, sideRes } from '@casino/rules';
-import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, sideBetsClear, VERB, wait, xclose, xmod } from '@casino/state';
+import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, sfx, sideBetsClear, VERB, wait, xclose, xmod } from '@casino/state';
 import { evToast } from '../events.ts';
 import { c2Deal, c2Mine, me, rulesChanged, syncUI } from '../settings.ts';
 import { pinAll } from '../player-card.ts';
@@ -286,7 +286,7 @@ const key=v=>{if(!v.turn){return''}const H=v.players.find(p=>p.n===v.turn.n).han
 // your move: the same coach, mistake check and score as any hand
 function turn(v){
   const t=v.turn,h=parts.blackjack.you().hands[t.h],u=rv(parts.blackjack.G.dealer[0].r),o=parts.blackjack.legal(h.cards,u,{dbl:v.can.includes('D'),split:v.can.includes('P')}),k=key(v);
-  asked=k;haptic('good');if(NAV.g!=='bj'||NAV.v!=='play'){toast('Your turn at the table')}
+  asked=k;haptic('good');sfx('good');if(NAV.g!=='bj'||NAV.v!=='play'){toast('Your turn at the table')}
   void parts.blackjack.userDecide(h,o,bestAct(o),u).then(a=>{if(asked===k&&!send({k:'act',v:a,r:v.round,h:t.h,c:h.cards.length})){asked=''}});
 }
 

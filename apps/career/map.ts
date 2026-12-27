@@ -67,7 +67,7 @@ const free=e=>e.clientX>22&&e.clientX<innerWidth-22,wide=()=>innerWidth>innerHei
 const canGo=d=>cur()>3&&(play.map==='uk'?d<0:d>0);
 addSwipe(ph,{axis:'x',ok:e=>{if(play.scene!=='map'||inPage('#sheet')||inPage('#pop')||!free(e)||e.target.closest('.mh,.dock'))return false;settle?.();t0=e.timeStamp;return true},
  move:d=>{if(motionOff())return;const ok=canGo(d);slide(ok?d:d*.25);if(SEG)csDraw(SEG,SEG.at()-(ok?d/ph.clientWidth:0),true)},
- end:(d,e)=>{const go=canGo(d)&&(Math.abs(d)>=70||Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45);if(go)haptic('tap');glide(go)}});
+ end:(d,e)=>{const go=canGo(d)&&(Math.abs(d)>=70||Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45);if(go)haptic('tick');glide(go)}});
 /* a sheet goes back the way it came: down, or to the right on wide screens */
 ['y','x'].forEach(ax=>{let s;const put=(d,ms?)=>{s.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.3,1)`:'none';s.style.transform=d?`translate${ax.toUpperCase()}(${d})`:''};
  addSwipe(ph,{axis:ax,down:true,ok:e=>{s=e.target.closest('#sheet>div');return!!s&&!inPage('#pop')&&wide()===(ax==='x')&&(ax==='x'||s.scrollTop<=0)},

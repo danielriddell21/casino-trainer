@@ -9,8 +9,8 @@ const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
 // opens Settings on a phone; `store` is what localStorage holds before the first load
-async function settings(store = {}, size = undefined) {
-  const {p, ev, done} = await phone(browser, {size, timeout: 5000, every: {ct_noask: 1}, store: {ct_set: {anim: 'off'}, ...store}});
+async function settings(store = {}, size = undefined, before = () => {}) {
+  const {p, ev, done} = await phone(browser, {size, timeout: 5000, ready: p => p.addInitScript(before), every: {ct_noask: 1}, store: {ct_set: {anim: 'off'}, ...store}});
   await p.waitForTimeout(500);
   const open = async () => { await p.click('#wal'); await p.waitForTimeout(100); await p.click('#psheet [data-k=open]'); await p.waitForTimeout(100); };
   await open();
@@ -25,11 +25,15 @@ test('sounds are on by default; Off stays off and the old default moves once', a
     const {ev, done} = await settings(was ? {ct_set: was} : {});
     assert.equal(await ev(() => SET.snd), now, JSON.stringify(was)); await done();
   }
-  const {ev, done} = await settings({ct_set: {snd: 'fallback'}, ct_sndmig: 1}); assert.equal(await ev(() => SET.snd), 'fallback', 'picked again later, it stays'); await done();
+  // 'If no haptics', picked before v2.4.1, becomes what was heard. This test phone can vibrate, an iPhone can't
+  for (const [hap, vibrates, now] of [['on', true, 'off'], ['off', true, 'on'], ['on', false, 'on']]) {
+    const {ev, done} = await settings({ct_set: {snd: 'fallback', hap}, ct_sndmig: 1}, undefined, vibrates ? undefined : () => { delete Navigator.prototype.vibrate; });
+    assert.deepEqual(await ev(() => [SET.snd, ls('ct_set').snd]), [now, now], `haptics ${hap}, vibrates: ${vibrates}`); await done();
+  }
 });
 test('every row saves what you pick', async () => {
   const {p, ev, row, pick, done} = await settings();
-  for (const [k, v, key] of [['s_ride', 'auto', 'ride'], ['s_lvl', 'score', 'level'], ['s_det', 'maths', 'detail'], ['s_exp', 'off', 'explain'], ['s_tiph', '2', 'tiph'], ['s_snd', 'fallback', 'snd'], ['s_anim', 'fast', 'anim']]) {
+  for (const [k, v, key] of [['s_ride', 'auto', 'ride'], ['s_lvl', 'score', 'level'], ['s_det', 'maths', 'detail'], ['s_exp', 'off', 'explain'], ['s_tiph', '2', 'tiph'], ['s_anim', 'fast', 'anim']]) {
     await row(k); await pick(k, v);
     assert.equal(await ev(key => ls('ct_set')[key], key), v, key);
     assert.equal(await ev(k => document.querySelectorAll('#profbody [data-k=setrow][aria-expanded=true]').length === 1 && document.querySelector(`#profbody [data-v="${k}"] .val`).textContent, k), await ev(([k, v]) => document.querySelector(`#profbody [data-v="${k}|${v}"]`).textContent, [k, v]), 'the row shows its value');
@@ -37,7 +41,7 @@ test('every row saves what you pick', async () => {
   }
   assert.equal(await ev(() => document.querySelectorAll('#profbody .pls').length), 0, 'rows close again');
   await row('zr'); await pick('zr', '0'); assert.equal(await ev(() => ls('ct_set').partage), false);
-  for (const [k, key] of [['s_hap', 'hap'], ['s_swp', 'swipe'], ['s_xdrop', 'xdrop'], ['s_xrev', 'xrev'], ['s_xcol', 'xcol']]) {
+  for (const [k, key] of [['s_snd', 'snd'], ['s_hap', 'hap'], ['s_swp', 'swipe'], ['s_xdrop', 'xdrop'], ['s_xrev', 'xrev'], ['s_xcol', 'xcol']]) {
     const was = await ev(key => SET[key] || 'on', key);
     await p.click(`#profbody .sw[data-v^="${k}|"]`);
     assert.equal(await ev(key => ls('ct_set')[key], key), was === 'on' ? 'off' : 'on', key);
@@ -136,7 +140,7 @@ test('reminders follow the phone', async () => {
 test('it fits every screen, open rows included', async () => {
   for (const size of [[320, 568], [375, 667], [430, 932], [667, 375], [852, 393], [1440, 900]]) {
     const {ev, done} = await settings({}, size);
-    for (const k of ['', 'rules', 'bots', 's_snd']) {
+    for (const k of ['', 'rules', 'bots', 's_anim']) {
       const r = await ev(k => {
         SROW = k; renderSet();
         const b = $('profbody'), c = $('psheet').getBoundingClientRect(), t = document.querySelector('#cbhead button').getBoundingClientRect(), s = $('cbsig').getBoundingClientRect();

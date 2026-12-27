@@ -1,6 +1,6 @@
 /* The blackjack table: shoe, seats, bets, the hand, the coach and the strategy card. */
 import { bestAct, BOTN, botPlay, dealerDist, dealerStops, Engine, HOUSE_RULES, info, isPair, legalMoves, natural, outcome, ppResult, probs, rv, SEATS, shoeOf, SIDE_NAMES, sideRes } from '@casino/rules';
-import { $, app, chipFly, chipThatFits, faces, fire, FMD, gbp, haptic, input, ls, motionOff, NAME, parts, pieces, pTxt, rnd, saveSet, saveW, Screen, SET, sgn, sideBetsClear, spd, tipMood, upName, VERB, wait, winSnd } from '@casino/state';
+import { $, app, chipFly, chipThatFits, faces, fire, FMD, gbp, haptic, input, ls, motionOff, NAME, parts, pieces, pTxt, rnd, saveSet, saveW, Screen, SET, sfx, sgn, sideBetsClear, spd, tipMood, upName, VERB, wait, winSnd } from '@casino/state';
 import { free, player } from './Sheets.svelte';
 
 /* the side bets in the order they lie on the felt, with the short names there */
@@ -475,7 +475,7 @@ export function bhTap(k,v){SPE='';
   else if(k==='bhnew'){if(G.phase==='done'){bjKeep();render()}}
   else if(k==='bhdone'){if(bhOf(app.SPN,'main')>0&&bhOf(app.SPN,'main')<10){SPE='Behind needs at least £10.'}else{$('seatpop').hidden=true;return}}
   else if(G.phase==='bet'){
-    if(k==='bhspot'){var room=app.WALLET-G.bet-extras(),c=chipThatFits([5,10,25,100],Math.min(room,Math.max(5,app.CHIPB)));if(c){app.CHIPB=c;bhAdd(app.SPN,v,c);app.BSTK.push([v==='main'?'behind':'bside',app.SPN,c,v])}else{SPE='Not enough in the pot for that.'}}
+    if(k==='bhspot'){var room=app.WALLET-G.bet-extras(),c=chipThatFits([5,10,25,100],Math.min(room,Math.max(5,app.CHIPB)));if(c){app.CHIPB=c;bhAdd(app.SPN,v,c);app.BSTK.push([v==='main'?'behind':'bside',app.SPN,c,v]);sfx('chip')}else{SPE='Not enough in the pot for that.'}}
     if(k==='bhundo'){var i=app.BSTK.findLastIndex(bhMine);if(i>=0){bhOff(app.BSTK.splice(i,1)[0])}}
     if(k==='bhclr'){delete app.BEHIND[app.SPN];delete app.BEHSIDE[app.SPN];app.BSTK=app.BSTK.filter(function(u){return!bhMine(u)})}
     G.coach=null;render()}

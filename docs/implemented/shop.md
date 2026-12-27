@@ -11,6 +11,8 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 - Flash sales: once a session has warmed up (15 Practice answers or Play hands and 5 minutes), a 35% chance of one unowned item 30%, 40% or 50% off for 1 to 3 hours (`saleMaybe`). Uncollected coins expire after 7 days (`coinExpire`).
 - Coin rain falls over the whole screen; rain and celebrations have sounds (v1.2.0).
 
+- Background sound (v2.4.1): "Through the doors", the casino floor heard from the shop (a slow jazz band far off, people talking, chips, a glass, a machine paying out), in `apps/shop/background.ts`. It plays while the shop is open and stops when you leave it or put the app away. It is fetched the first time you come in, and Music in Settings turns it off.
+
 ## Layout (v2.0.0)
 
 - The shop is its own full page: its name, your pot and a ✕ on top, with no game switch, cards or bottom bar, as it sells for both games. ✕ or Escape goes back to the page and game you came from. It first sat between the header and the bar, which looked like being at a table.

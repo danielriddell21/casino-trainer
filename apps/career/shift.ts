@@ -1,5 +1,5 @@
 /* The dealer shifts at the Lucky Comet: settle every bet, spot the late chips, keep your reputation */
-import { gbp, haptic, Screen } from '@casino/state';
+import { gbp, haptic, Screen, sfx } from '@casino/state';
 import { prize, save, ST } from './progress.ts';
 import { map } from './map.ts';
 import { finalePop, fussPop, reportPop, startPop } from './Popups.svelte';
@@ -36,8 +36,8 @@ act.call=(a,b)=>{const s=play.shift;if(!s||s.busy||s.stop)return;s.busy=true;let
 act.accuse=i=>{const s=play.shift;if(!s||s.busy||s.stop)return;const c=s.cu[i];if(c.late){c.late=false;c.b=c.was;s.cheat=-1;s.tips+=500;s.caught++;s.note=`Good eyes. Late chip returned to ${c.n}`}else{s.rep=Math.max(0,s.rep-1);s.note=c.n+' did nothing wrong'}if(s.rep<=0)return report();drawS()};
 function fuss(){const s=play.shift,f: any=FUSS[s.k];s.fuss=true;s.stop=true;const c=s.cu[1];pop(fussPop,{mood:f[0],who:c.f,title:c.n+' '+f[1],says:f[2],answers:f[3]})}
 act.calm=v=>{const s=play.shift;const f=FUSS[s.k],ok=+v===f[4];if(ok)s.tips+=300;else s.rep=Math.max(0,s.rep-1);popShut();if(s.rep<=0)return report();s.stop=false;s.seat=0;round();s.note=ok?f[5]:f[6];s.first=true;drawS()};
-function report(){const s=play.shift;if(!s||s.end)return;s.end=s.stop=true;quiet();const k=s.k,p=s.all?Math.round(s.ok/s.all*100):0,ok=s.rep>0&&p>=s.c.pass,n=!ok?0:p>=97?3:p>=92?2:1;if(ok)ST.sh[k]=Math.max(ST.sh[k],n);save();haptic(ok?'big':'lose');const at=ST.sh.findIndex(x=>!x);
+function report(){const s=play.shift;if(!s||s.end)return;s.end=s.stop=true;quiet();const k=s.k,p=s.all?Math.round(s.ok/s.all*100):0,ok=s.rep>0&&p>=s.c.pass,n=!ok?0:p>=97?3:p>=92?2:1;if(ok)ST.sh[k]=Math.max(ST.sh[k],n);save();haptic(ok?'big':'lose');if(ok){sfx('big')}const at=ST.sh.findIndex(x=>!x);
  pop(reportPop,{ok,k,stars:n,at,finish:ok&&at<0&&!ST.got.includes(7),text:`${gbp(s.tips)} in tips, ${p}% right, ${s.caught} cheat${s.caught===1?'':'s'} caught.`,
   ranks:SH.map((r,i)=>({me:i===at,name:ST.sh[i]||i===at?r.n:'?',text:ST.sh[i]?'Passed':i===at?(i===k?s.c.pass+'% to pass':'Next shift'):''}))})}
 act.finale=()=>finale();
-function finale(){prize(7,1000);save();play.map='intl';map();haptic('big');pop(finalePop)}
+function finale(){prize(7,1000);save();play.map='intl';map();haptic('big');sfx('big');pop(finalePop)}

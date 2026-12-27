@@ -3,6 +3,9 @@
 #ph{color-scheme:dark;--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+/* the switch in each button that lets an iPhone buzz, as in coins.css */
+:where([data-a]){position:relative}
+.hpl{position:absolute;inset:0;z-index:4;border-radius:inherit;cursor:inherit}.hpl .hpi{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;margin:0}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2,p{margin:0}
 [hidden]{display:none!important}

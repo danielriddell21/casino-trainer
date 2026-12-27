@@ -1,6 +1,6 @@
 /* The Practice page: the hub, units, drills, quizzes, Storm and Sudden death. */
 import { bestAct, covers, Engine, EVEN, info, isPair, meanRet, PAY, retFor, RK, rv, UPS, WHEEL } from '@casino/rules';
-import { $, addCoin, app, dealSnd, faces, fbOn, fmCheck, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, seasonSaved, SET, sgn, toast, upName, xauto, xclose, xmod } from '@casino/state';
+import { $, addCoin, app, dealSnd, faces, fbOn, fmCheck, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, seasonSaved, SET, sfx, sgn, toast, upName, xauto, xclose, xmod } from '@casino/state';
 import { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units } from './Popups.svelte';
 
 export var UNITS=[
@@ -160,7 +160,7 @@ export const BADGES: any[][]=[
 
 
 export function badgeCheck(){if(!app.BGOT)app.BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-app.BCT<800)return;app.BCT=now;
-  BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!app.BGOT.includes(b[1])){app.BGOT.push(b[1]);ls('ct_bdg',app.BGOT);toast('Badge: '+b[0]+' '+b[1],{mood:'wow'});haptic('win')}});fmCheck()}
+  var won=false;BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!app.BGOT.includes(b[1])){app.BGOT.push(b[1]);won=true;ls('ct_bdg',app.BGOT);toast('Badge: '+b[0]+' '+b[1],{mood:'wow'});haptic('win')}});if(won){sfx('win')}fmCheck()}
 /* croupier payout drill */
 export var QKEY='';
 
@@ -286,7 +286,7 @@ function earned(amount) {
 /* everything an answer counts towards, in both games, and its reward. `from` is the box the coins fly out of. False when a storm has already moved on */
 function answered(ok, score, amount, from) {
   const fifth = score.st % 5 === 0, right = fifth ? 'win' : 'good', DAY = parts.shell.DAY;
-  setTimeout(() => { haptic(ok ? right : 'bad'); }, 30);
+  setTimeout(() => { haptic(ok ? right : 'bad'); sfx(ok ? 'good' : 'bad'); }, 30);
   unitAns(ok);
   parts.shell.warmStep(ok);
   if (ok) parts.shell.goalTick();

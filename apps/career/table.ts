@@ -71,9 +71,9 @@ function finish(){const g=play.table;
  else if(g.bet>g.pot)g.bet=g.v.min;
  drawT()}/* they get a popup of their own, after the one for the win */
 let SB=[];
-function won1(){const g=play.table,p=g.moves?g.right/g.moves:1,s=p===1?3:p>=.9?2:1,first=!P[g.i][g.k],i=g.i;P[i][g.k]=Math.max(P[i][g.k],s);SB=secWon(g);save();if(g.boss)prize(i,PRIZE[i]);haptic('big');
+function won1(){const g=play.table,p=g.moves?g.right/g.moves:1,s=p===1?3:p>=.9?2:1,first=!P[g.i][g.k],i=g.i;P[i][g.k]=Math.max(P[i][g.k],s);SB=secWon(g);save();if(g.boss)prize(i,PRIZE[i]);haptic('big');sfx('big');
  pop(wonPop,{i,k:g.k,boss:g.boss?g.v.boss:null,title:g.boss?g.v.boss[1]+' is beaten':first&&nextM(i)===3?'The boss will see you':'Mission complete',stars:s,part:Math.round(p*100),first,more:SB.length>0})}
 function lost(){const g=play.table;slip(g.i);pop(bossWins,{i:g.i,boss:g.v.boss,him:gbp(g.him),me:gbp(g.pot)})}
 function broke(){const g=play.table;slip(g.i,true);pop(brokePop,{i:g.i,k:g.k,city:g.v.c,start:gbp(g.v.min*20)})}
-function secret(){const l=SB;SB=[];haptic('big');const t=l.filter(b=>!b[0]).length,one=l.length===1;let h=one?'reward':'rewards';if(!t)h=one?'badge':'badges';if(t===l.length)h=one?'trophy':'trophies';pop(secretPop,{title:'Secret '+h,list:l})}
+function secret(){const l=SB;SB=[];haptic('big');sfx('win');const t=l.filter(b=>!b[0]).length,one=l.length===1;let h=one?'reward':'rewards';if(!t)h=one?'badge':'badges';if(t===l.length)h=one?'trophy':'trophies';pop(secretPop,{title:'Secret '+h,list:l})}
 act.map=()=>{if(SB.length)return secret();play.map=cur()>3?'intl':'uk';map()};
