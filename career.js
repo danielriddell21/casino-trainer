@@ -189,7 +189,7 @@ h1,h2,p{margin:0}
 @media(orientation:portrait) and (min-height:661px){#pop>div:has(.loot)>.fm{height:72px!important}.loot>div{padding:6px 4px!important}}
 /* split hands */
 .hs{display:flex;justify-content:center;gap:10px}.hd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 4px;border-radius:12px;border:1.5px solid transparent}.hd.on{border-color:var(--gold);background:#0004}
-.duel .two{gap:2px}.duel .two .hd{padding:2px 1px}.duel .two .cards{--cw:26px}.duel .two :is(.tot,.bet){font-size:12px;padding-inline:5px}
+.duel .hs:not(.two)>.hd{padding:0;border:0}.duel .two{gap:2px}.duel .two .hd{padding:2px 1px}.duel .two .cards{--cw:26px}.duel .two :is(.tot,.bet){font-size:12px;padding-inline:5px}
 /* Hit, Stand, Double, Split sit as on the main table, and take the same height as the chips and Deal, so the felt never moves */
 .four{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.four .btn{min-height:47px;padding:0 4px;font-size:16px}
 @media(orientation:landscape){#table>.four{gap:8px}}
@@ -460,7 +460,7 @@ function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:
 function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='play',up=g.boss?0:m[0]==='up'?Math.max(0,g.pot-min*20)/min:g.prog;
  const o=g.seen||{me:[],de:0,bs:0},T=g.boss?BT[g.i]:v;
  const head=`<div class="th"><button class="ico" data-a="leave" aria-label="Back to map">‹</button><div><b>${v.n}</b><span class="sm mut">${g.boss?'Boss table':'Mission '+(g.k+1)} · ${kk(min)} min</span></div>${g.boss?'':`<span class="tst">${gbp(g.pot)}</span>`}</div>`;
- const hand=Math.min(10,g.n+(g.ph==='bet'?1:0)),goal=g.boss?`<div class="vs"><div>You<strong>${gbp(g.pot)}</strong></div><span class="tot" style="--n:${hand*10}%">Hand ${hand} of 10</span><div>${b[1]}<strong>${gbp(g.him)}</strong></div></div>`:`<div class="goal"><span>${m[2]}</span><div class="bar"><i style="width:${Math.min(100,up/m[1]*100)}%"></i></div><span>${m[0]==='up'?gbp(up*min):Math.min(up,m[1])+'/'+m[1]}</span></div>`;
+ const hand=Math.min(10,g.n+(g.ph==='bet'?1:0)),goal=g.boss?`<div class="vs"><div>${b[1]}<strong>${gbp(g.him)}</strong></div><span class="tot" style="--n:${hand*10}%">Hand ${hand} of 10</span><div>You<strong>${gbp(g.pot)}</strong></div></div>`:`<div class="goal"><span>${m[2]}</span><div class="bar"><i style="width:${Math.min(100,up/m[1]*100)}%"></i></div><span>${m[0]==='up'?gbp(up*min):Math.min(up,m[1])+'/'+m[1]}</span></div>`;
  const one=(h,n)=>`<div class="hd ${play&&g.hs.length>1&&n===g.at?'on':''}"><div class="cards">${cards(h.c,o.me[n]||0)}</div><span class="tot">${label(h.c,h.sp)}</span><span class="bet">${gbp(h.b)}</span></div>`,can=play?cando(g):{};
  const you=`<b>You</b><div class="hs ${g.hs.length>1?'two':''}">${g.hs.length?g.hs.map(one).join(''):`<div class="hd"><div class="cards"></div><span class="tot">Place your bet</span><span class="bet">${gbp(g.bet)}</span></div>`}</div>`;
  const mid=g.boss?`<div class="duel"><div class="seat"><b>${b[1]}</b><div class="cards">${cards(g.bs,o.bs)}</div><span class="tot">${g.bs.length?label(g.bs):'Waiting'}</span><span class="bet">${g.hb?gbp(g.hb):'No bet'}</span></div><div class="seat ${play?'on':''}">${you}</div></div>`:`<div class="zone">${you}</div>`;

@@ -462,6 +462,10 @@ test('the hand counter at a boss table fills up as the hands go by', {timeout: 6
   await tap(p, '[data-a=play][data-v="0,3"]');
   const bar = () => p.evaluate(() => { const e = document.getElementById('career').shadowRoot.querySelector('.vs .tot'); return [e.textContent, e.style.getPropertyValue('--n')]; });
   assert.deepEqual(await bar(), ['Hand 1 of 10', '10%']);
+  // the money at the top is on the same side as the hand it belongs to, and the two hands sit level
+  await tap(p, '[data-a=deal]');
+  const at = await p.evaluate(() => { const R = document.getElementById('career').shadowRoot, x = q => [...R.querySelectorAll(q)].map(e => e.textContent.startsWith('You')); return {money: x('.vs > div'), seats: x('.seat'), tops: [...R.querySelectorAll('.duel .cards')].map(e => Math.round(e.getBoundingClientRect().top))}; });
+  assert.deepEqual(at.money, at.seats); assert.equal(at.tops[0], at.tops[1]);
   for (let i = 0; i < 200 && (await bar())[0] !== 'Hand 3 of 10'; i++) { await p.evaluate(BOT); await p.clock.runFor(700); }
   assert.deepEqual(await bar(), ['Hand 3 of 10', '30%']);
   assert.deepEqual(errs, []);
