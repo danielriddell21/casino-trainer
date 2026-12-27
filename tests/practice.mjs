@@ -172,3 +172,15 @@ test('a set saved by an older version carries on, and coins left on the table ca
   assert.equal(await ev(() => WALLET), w + 12.5);
   assert.equal(await p.locator('[data-k=bank]').count(), 0);
 }, {ct_setc: {n: 3, c: 2, coins: 4}, ct_coins: [{id: '1', a: 10, x: 9, y: 20, ts: now()}, {id: '2', a: 2.5, x: 9, y: 60, ts: now()}]}));
+
+test('the smart mix brings back what is due, the least known hands first', () => app(async ({ev}) => {
+  const picked = await ev(() => {
+    const due = b => ({b, d: today(), n: 3, m: 1});
+    SR = {'H16|10': due(3), 'S18|9': due(1), 'P8|10': due(2), 'H12|2': due(4), 'H15|7': due(5)};
+    SETS.bj = {m: 'smart', u: 0, n: 0, c: 0, coins: 0, p: []}; RECENT = [];
+    rnd = () => 0;
+    newDrill();
+    return [DR.p.map(c => c.r).sort(), DR.d.r];
+  });
+  assert.deepEqual(picked, [['7', 'A'], '9']);
+}));

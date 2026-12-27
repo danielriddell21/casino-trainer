@@ -170,3 +170,18 @@ test('the switch turns it off, and shows only once career mode is open', {timeou
     await p.context().close();
   }
 });
+
+test('without a connection the music and shared tables stay away, and the music is asked for again on the next screen', {timeout: 60000}, async () => {
+  const p = await career({ct_career: {on: true, P: P(4), let: 4, seen: 4, got: [0, 1, 2, 3]}});
+  for (const f of ['music', 'friends']) await p.route(`**/js/${f}.js*`, r => r.abort());
+  await p.reload();
+  await p.waitForFunction(() => !document.getElementById('frjs'));
+  await enter(p);
+  await p.waitForFunction(() => !document.getElementById('musjs'));
+  assert.deepEqual(await p.evaluate(() => [!!window.Music, frOn()]), [false, false]);
+  await p.unroute('**/js/music.js*');
+  await tap(p, '[data-a=mv][data-v=uk]');
+  await plays(p, 'uk');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

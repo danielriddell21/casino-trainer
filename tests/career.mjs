@@ -540,6 +540,7 @@ test('out of chips ends the mission, and it can be started again', {timeout: 900
   const {p, errs} = await open(b, {store: upTo(1)});
   await profile(p, '.cgc');
   await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]');
+  await p.evaluate(() => { rnd = n => Math.trunc(n * 0.72); }); // every card is a ten, so taking one always loses
   for (let i = 0; i < 1500 && !await has(p, '#pop h2'); i++) {
     await p.evaluate(() => {
       const r = document.getElementById('career').shadowRoot, on = s => [...r.querySelectorAll(s)].filter(b => !b.disabled);

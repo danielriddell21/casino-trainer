@@ -1,28 +1,29 @@
 # Tidy the code
 
-Split `index.html` (515 KB, about 700 functions that can all see each other) into plain files by area, fix what turns up, and drop what nothing uses. No build step and no rewrite. It happens on one branch, a step a commit, and nothing goes live until Dan merges it.
+`index.html` was 515 KB, with about 700 functions that could all see each other. It is now plain files by area, with what turned up fixed and what nothing used dropped. No build step and no rewrite.
 
 ![One index.html becomes a file for each area](../images/app-split.png)
 
-## Steps
+## Done
 
-1. **Tests first.** Done: every function runs, 99% of the code, and all of what handles money and saves (`docs/conventions/testing.md`).
-2. **One test server.** Done: `tests/serve.mjs`.
-3. **Fix and drop.** Done: the two lists below, each fix with a test that failed before it.
-4. **Styles** move to `css/`, in the same order. Colours, text sizes, corners and layers get names in one place: today there are about 520 colours and 40 text sizes.
-5. **Scripts** move to `js/`: core, blackjack, roulette, practice, shop, history, player card, settings, welcome, daily (warm-up, streak, nudges and reminders), events, floor managers, navigation, and starting the app last. Only moves.
-6. **Offline mode** caches the new files, with the version in their addresses, so a phone never mixes old and new.
-7. **Christmas** uses hooks. Today `christmas.js` replaces 10 of the app's functions, such as `render` and `show`.
+1. **Tests first:** every function runs, and all of what handles money and saves ([testing.md](../conventions/testing.md)).
+2. **Styles** in `css/` and **scripts** in `js/`, moved and not rewritten.
+3. **Offline mode** keeps one whole version, and fetches only files that changed (`sw.js`, `tools/stamp.mjs`).
+4. **Seasons** plug in through hooks. `christmas.js` used to replace 10 of the app's functions, such as `render` and `show`.
+5. **Types** are checked in GitHub's tests, with nothing to build.
 
-A trial split into 26 scripts and one stylesheet opened with no errors and passed the app tests, except two that open the page from disk (step 2 fixes those).
+## Still to do
 
-## To fix
+- Names in one place for colours, text sizes, corners and layers: there are about 520 colours and 40 text sizes.
+- The dense older code gets one statement a line and whole names, an area at a time, when that area is worked on.
 
-Each of these is fixed, with a test:
+## Fixed
+
+Each has a test:
 
 - The Maths hints showed side bet edges far too low, because two functions were called `pct`.
 - Not having enough money showed as a gold reward toast with the happy buzz in some places, and was called coins or practice chips in others.
-- At a career boss table the money sat on the opposite sides from the hands, and your cards a little lower than the boss's.
+- At a career boss table the money sat on the opposite sides from the hands, your cards a little lower than the boss's, and the hand counter looked like a progress bar but wasn't one.
 - Snow never came back if the phone kept the graphics it is painted with, and swiping in career mode cleared snow off the table underneath.
 
 ## Dropped

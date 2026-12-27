@@ -259,7 +259,7 @@ function cbz(x1,y1,x2,y2){function c(a1,a2,t){return 3*a1*t*(1-t)*(1-t)+3*a2*t*t
 var WEASE=cbz(.12,.6,.08,1);
 var DROPGO=null,DROPARM=false,DROPEARLY=false;
 function ballAnim(dur,k,st,W0,W1,xd){
-  var /** @type {(landed?: any) => void} */res=function(){},pr=new Promise(function(r){res=r});
+  var /** @type {any} */res,pr=new Promise(function(r){res=r});
   var b=$('ball');if(!b){res();return pr}
   var hb=-1,hp=null,ht=0,hl=false,t0=performance.now(),spins=SET.anim==='fast'?3:5,pd=null,held=null,drop=null,a0=0,dT=0,pk0=0,autoT=null;BALLEND=false;
   function rot(t){return W0+(W1-W0)*WEASE(t)}

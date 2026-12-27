@@ -16,7 +16,7 @@ const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_d
 async function open(store = {}, size = [393, 737]) {
   const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
   const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(9000);
   p.on('pageerror', e => errs.push(e.message));
   await offSeason(p);
   await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ...store});

@@ -1,6 +1,6 @@
 # Testing
 
-The first lines of each file in `tests/` say what it covers and how to run it. Run the ones for the areas you touched while you work, and all of them before a push: GitHub runs them too (`tests.yml`), except the portrait lock, which needs the fonts its pictures were made with. Add a new test file to the list in `tests.yml`.
+The first lines of each file in `tests/` say what it covers and how to run it. Run the ones for the areas you touched while you work, and all of them before a push: GitHub runs them too (`tests.yml`), except the portrait lock, which needs the fonts its pictures were made with. Add a new test file to the list in `tests.yml`. GitHub also checks the types ([code.md](code.md)).
 
 - **Portrait lock** (`tests/portrait.mjs`, about 2 minutes): zero pixels may change. `UPDATE=1` redraws the pictures, only for a portrait change Dan asked for.
 - **Christmas:** the other tests run out of season (`tests/season.mjs`: seed dates with its `now()`). `XMAS=1` in front of one runs it with Christmas on.

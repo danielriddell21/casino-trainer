@@ -1,6 +1,6 @@
 # Career mode
 
-Shipped: v1.8.0. A secret story. Code: `career.js`. Tests: `tests/career.mjs`.
+Shipped: v1.8.0. A secret story. Code: `js/career.js`. Tests: `tests/career.mjs`.
 
 ![The story from invitation to finale](../images/career-story.png)
 
@@ -31,7 +31,7 @@ Swipe the map to go between UK and International, or slide the switch above it. 
 
 ### Kinder cards
 
-Career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first card are helped (`opening` in `career.js`):
+Career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first card are helped (`opening` in `js/career.js`):
 
 - On missions for doubles or soft hands they are dealt twice, and the set that suits the mission counts.
 - At every table, one hand in four is dealt twice and the better set counts. That is worth about 6% a hand to a player who makes every right move.
@@ -74,7 +74,7 @@ The full run starts with a win at the first Blackpool table. Going broke at any 
 
 ## Music
 
-A tune for each map, each casino's missions and each boss, 16 in all, in `music.js`. A boss plays in the style of their casino, only faster and tenser. Dealer shifts and the job offer use the Las Vegas one. They stop when you leave career mode or put the app away, and Career music in Settings turns them off.
+A tune for each map, each casino's missions and each boss, 16 in all, in `js/music.js`. A boss plays in the style of their casino, only faster and tenser. Dealer shifts and the job offer use the Las Vegas one. They stop when you leave career mode or put the app away, and Career music in Settings turns them off.
 
 | Place | Missions | Boss |
 |---|---|---|
