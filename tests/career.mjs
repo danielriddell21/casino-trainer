@@ -138,6 +138,26 @@ test('moves match the coach and payouts follow the rules', {timeout: 60000}, () 
   assert.ok(r.short.every(x => x <= 150), 'a boss never bets more than their stack');
 }));
 
+test('career deals are a little kinder, and lean towards the mission', {timeout: 60000}, () => withBrowser(async b => {
+  const {ctx, p, errs} = await open(b, {store: {ct_career: {on: true}}});
+  const r = await p.evaluate(() => {
+    let x = 7; // the same cards on every run
+    window.rnd = m => { x = (x * 48271) % 2147483647; return Math.floor(x / 2147483647 * m); };
+    const all = {d: true, p: true}, bj = o => Rules.natural(o.me), N = 4000;
+    const is = {dbl: o => !bj(o) && Career.best(o.me, o.up, all).m === 'd', soft: o => !bj(o) && Rules.info(o.me).soft};
+    const share = (goal, f) => { let n = 0; for (let i = 0; i < N; i++) n += f(Career.opening(goal)); return n / N; };
+    const worth = o => bj(o) ? 1.5 : Career.best(o.me, o.up, all).v;
+    return {dbl: share('dbl', is.dbl), dblElse: share('win', is.dbl), soft: share('soft', is.soft), softElse: share('win', is.soft), edge: share('', worth)};
+  });
+  // a plain deal gives about 9.5% doubles, 9.5% soft hands and an edge just under zero
+  assert.ok(r.dbl > .15 && r.dbl < .23, `doubles ${r.dbl}`);
+  assert.ok(r.soft > .14 && r.soft < .23, `soft hands ${r.soft}`);
+  assert.ok(r.dblElse < .14 && r.softElse < .14, `other missions don't lean: ${r.dblElse} ${r.softElse}`);
+  assert.ok(r.edge > .02 && r.edge < .11, `kinder, but only a little: ${r.edge}`);
+  assert.deepEqual(errs, []);
+  await ctx.close();
+}));
+
 test('the whole story plays through and pays once', {timeout: 240000}, () => withBrowser(async b => {
   const PRIZE = [25, 50, 100, 150, 250, 350, 500];
   // each venue is played for real on its own page, from the point a player would reach it
@@ -327,8 +347,9 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
   const badges = p => p.evaluate(n => n.filter(k => BADGES.some(b => b[1] === k) && ls('ct_bdg').includes(k)), NAMES);
   const table = async (p, i, k) => { await tap(p, `[data-a=venue][data-v="${i}"]`); await tap(p, `[data-a=play][data-v="${i},${k}"]`); };
   // wins or loses the next hand for certain by choosing the cards: 20 against 19, or 19 against 20
+  // the seventh number decides whether the first cards may be swapped for better ones: the highest keeps them
   const deal = async (p, win) => {
-    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => { if (n >= 8) { return old(m); } const c = n++; return c % 2 ? 0 : Math.floor(q[c / 2] * m); }; window.RND = old; }, win);
+    await p.evaluate(w => { const q = (w ? [9, 9, 8, 9] : [9, 8, 9, 9]).map(n => n / 13 + .01), old = window.rnd; let n = 0; window.rnd = m => { if (n >= 9) { return old(m); } let c = n++; if (c === 6) { return m - 1; } if (c > 6) { c--; } return c % 2 ? 0 : Math.floor(q[c / 2] * m); }; window.RND = old; }, win);
     await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000);
     await p.evaluate(() => { window.rnd = window.RND; });
   };
@@ -365,7 +386,7 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
   await profile(p, '.cgc'); await table(p, 6, 3);
   await p.evaluate(() => { // he bets four times the minimum, so five lost hands empty him
     const old = window.rnd, q = [9, 9, 9, 9, 7, 8]; let n = 0; // you 20, him 18, the dealer 19
-    window.rnd = m => { const c = Math.floor(n / 2) % 6, suit = n++ % 2; return suit ? 0 : Math.floor((q[c] / 13 + .01) * m); }; window.RND = old;
+    window.rnd = m => { let c = n++ % 13; if (c === 6) { return m - 1; } if (c > 6) { c--; } return c % 2 ? 0 : Math.floor((q[c / 2] / 13 + .01) * m); }; window.RND = old;
   });
   for (let n = 0; n < 9 && !await has(p, '#pop'); n++) { await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000); }
   assert.deepEqual(await badges(p), NAMES);
