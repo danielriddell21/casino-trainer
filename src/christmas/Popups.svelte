@@ -2,6 +2,7 @@
 <script module lang="ts">
   import Manager from '../shared/ui/Manager.svelte';
   import Popup from '../shared/ui/Popup.svelte';
+  import { bangNow, pulled } from './christmas.ts';
   import ItemPicture from '../shop/ItemPicture.svelte';
 
   export { cracker, joke, motion, presents, won };
@@ -17,7 +18,7 @@
 {#snippet cracker({ art })}
   <Popup title="Pull a cracker?">
     {#snippet say()}<p>That win earns you one. Grab an end.</p>{/snippet}
-    <div class="xck" id="xck">{@html art}</div>
+    <div class="xck" id="xck">{@html art}{#if (pulled.now, bangNow())}<span class="bang">BANG!</span>{/if}</div>
     <button class="btn pri" data-x="pull" style="width:100%">Pull</button>
   </Popup>
 {/snippet}

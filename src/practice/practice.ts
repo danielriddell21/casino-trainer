@@ -3,9 +3,10 @@ import { faces } from '../shared/cards.ts';
 import { Screen } from '../shared/screen.svelte.ts';
 import { app } from '../shared/state.svelte.ts';
 import { EVEN, Engine, PAY, RK, bestAct, covers, info, isPair, retFor, rv } from '../../rules.js';
-import { $, NAME, SET, addCoin, dealSnd, fbOn, fmToast, gbp, haptic, ls, mk, pTxt, rankOf, renderCoins, reward, rnd, sgn, upName, xauto, xclose, xmod } from '../shared/core.ts';
+import { $, NAME, SET, addCoin, dealSnd, fbOn, gbp, haptic, ls, mk, pTxt, rankOf, renderCoins, reward, rnd, sgn, upName, xauto, xclose, xmod } from '../shared/core.ts';
 import { NAV, dh, dhSave, show } from '../shell/nav.ts';
-import { DAY, WARM, coinMult, curStreak, dayUI, dtStack, goalTick, nudge, pr, warmStep } from '../shell/daily.ts';
+import { toast } from '../shared/toasts.svelte.ts';
+import { DAY, WARM, coinMult, curStreak, dayUI, goalTick, nudge, pr, warmStep } from '../shell/daily.ts';
 import { GOLD, HOT, celebrate, dailyWheel, evCheck, evMult, evUse } from '../shell/events.ts';
 import { GS, draw, evMaybe, tl, why } from '../blackjack/blackjack.ts';
 import { ORD, RS, adj, bName, ncls, rTotal, rcR } from '../roulette/roulette.ts';
@@ -171,7 +172,7 @@ export const BADGES: any[][]=[
 
 
 export function badgeCheck(){if(!app.BGOT)app.BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-app.BCT<800)return;app.BCT=now;
-  BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!app.BGOT.includes(b[1])){app.BGOT.push(b[1]);ls('ct_bdg',app.BGOT);var t=document.createElement('div');t.className='dtoast fmt';t.style.borderColor='var(--gold)';t.style.color='var(--gold)';t.innerHTML=fmToast('Badge: '+b[0]+' '+b[1],'wow');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},2800);haptic('win')}});fmCheck()}
+  BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!app.BGOT.includes(b[1])){app.BGOT.push(b[1]);ls('ct_bdg',app.BGOT);toast('Badge: '+b[0]+' '+b[1],{mood:'wow'});haptic('win')}});fmCheck()}
 /* croupier payout drill */
 export var QKEY='';
 

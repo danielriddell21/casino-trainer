@@ -1,7 +1,8 @@
 /* Christmas: snow, crackers and presents. Loaded only in season (js/seasons.js, which also has the dates, the Santa hat and the prizes), and joins the app through hook() */
+import './christmas.css';
 import { cracker, joke, motion, presents, won } from './Popups.svelte';
 import { prizeCount, prizeRule, prizeWon, seasonNow, seasonOf, seasonSave, seasonSaved, shakeAsks } from '../shared/seasons.ts';
-import { $, SET, fmToast, haptic, hook, ls, reward, rnd, saveSet, xclose, xmod, xq } from '../shared/core.ts';
+import { $, SET, haptic, hook, ls, reward, rnd, saveSet, xclose, xmod, xq } from '../shared/core.ts';
 import { CARDS, CP, NAV, PSC, pgEl } from '../shell/nav.ts';
 import { LZ, renderR } from '../roulette/roulette.ts';
 import { curPanel } from '../shared/swipes.ts';
@@ -9,7 +10,9 @@ import { WEL } from '../shell/welcome.ts';
 import { badgeNow, celebrate, dwLbl } from '../shell/events.ts';
 import { app } from '../shared/state.svelte.ts';
 import { renderSet, syncUI } from '../shell/settings.ts';
-import { dtStack, pushSoon } from '../shell/daily.ts';
+import { Screen } from '../shared/screen.svelte.ts';
+import { toast } from '../shared/toasts.svelte.ts';
+import { pushSoon } from '../shell/daily.ts';
 import { pcDraw } from '../shell/player-card.ts';
 import { sfx } from '../shared/sound.ts';
 import { G, fitMine, render } from '../blackjack/blackjack.ts';
@@ -17,20 +20,6 @@ import { SHOP, shIt, shRules, shopApply } from '../shop/shop.ts';
 
 var CHRISTMAS=seasonOf('christmas');
 function xmOn(){return seasonNow()===CHRISTMAS}
-document.head.insertAdjacentHTML('beforeend',`<style>/* ---- Christmas: snow and crackers ---- */
-.xair{inset:0;width:100%;height:100%}
-#xclip{position:fixed;inset:0;overflow:hidden;z-index:21;pointer-events:none;opacity:0}#xclip.on{opacity:1;transition:opacity .5s}#xclip.now{transition:none}.xair{position:fixed;pointer-events:none}.xsnow{position:absolute;pointer-events:none}
-.xsnow.xin{position:absolute;inset:0;width:100%;height:100%;z-index:6;border-radius:inherit}
-@keyframes xup{from{transform:translateY(26px) scale(.5);opacity:0}}
-.xck{height:112px;display:grid;place-items:center;margin:4px -6px 8px;touch-action:none;cursor:grab;position:relative}
-.xck svg{width:100%;height:100px;overflow:visible}.xck g.h{transition:transform .12s}
-.xck.go g.h{transition:transform .5s cubic-bezier(.1,.7,.2,1),opacity .5s .15s}.xck.go .l{transform:translate(-90px,16px) rotate(-22deg);opacity:0}.xck.go .r{transform:translate(90px,16px) rotate(22deg);opacity:0}
-.xck .bang{position:absolute;left:50%;top:50%;font:900 38px/1 Georgia,serif;color:#ffd76a;-webkit-text-stroke:1.5px #8a1f28;transform:translate(-50%,-50%) rotate(-8deg);animation:xbang .75s cubic-bezier(.2,.8,.3,1.4) both}
-@keyframes xbang{0%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.25) rotate(-8deg);opacity:1}75%{opacity:1}100%{opacity:0}}
-.xslip{background:#fbf6e9;color:#22180e;border-radius:3px;padding:12px 14px;font-size:16px;line-height:1.35;min-height:112px;margin:4px 0 12px;box-shadow:0 3px 9px rgba(0,0,0,.4);animation:xup .35s both;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center}
-.xslip b{color:#8a1f28;font-size:18px;min-height:25px}
-.xdf{text-align:center;margin-bottom:2px}.xdg{display:flex;justify-content:center;gap:10px;margin:2px 0 14px}.xdg>span{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px}.xdg .shp{position:relative;display:grid;place-items:center;width:100%;height:68px;border-radius:10px;overflow:hidden}
-.xwp{display:inline-block;width:118px;height:84px}.xwp .shp{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:10px;overflow:hidden}</style>`);
 function xStill(){return SET.anim==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches}
 
 /* ---- snow. It settles on every page and on the two pull-down cards, and everything that moves pushes it: a finger, a swipe, a tap, a card, a chip, a pulled card, a scroll, the wheel.
@@ -274,7 +263,7 @@ function xMotion(e){if(document.hidden||!xmOn()||SET.xshk==='off'){return}var a=
 addEventListener('devicemotion',xMotion);
 /* asks for motion, only ever from the switch in Settings or the popup */
 function shkGet(){if(app.SHAKEOK||!shakeAsks()){return}window.DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){app.SHAKEOK=true;syncUI();renderSet()}else{shkNo()}},shkNo)}
-function shkNo(){SET.xshk='off';saveSet();syncUI();renderSet();var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
+function shkNo(){SET.xshk='off';saveSet();syncUI();renderSet();toast('No motion access. Reopen the app to try again',{mood:'sad',gold:false,ms:3200})}
 document.addEventListener('click',function(e){var b=e.target.closest?.('[data-x=shkyes],[data-x=shkno]');if(!b){return}
   var y=b.dataset.x==='shkyes';SET.xshk=y?'on':'off';saveSet();syncUI();xclose();if(y){shkGet()}});
 function shkTell(){if(SET.xshk||!shakeAsks()||!xmOn()){return}xq(function(){xmod(motion)})}
@@ -292,11 +281,15 @@ function xCrown(colour){return'<path d="M-31 -14 L-34 -46 L-21 -33 L-12 -52 L0 -
 var XCOL=['#8b4fc0','#2f9e5b','#e0457b','#e8a91c','#2f7fd0'];
 function crackSvg(){function half(s){var g='<g class="h '+(s<0?'l':'r')+'" style="transform-origin:160px 50px"><g transform="translate(160 50) scale('+s+' 1)"><path d="M0 -25 H62 Q70 0 62 25 H0Z" fill="#b3202c"/><path d="M0 -25 H62 Q64 -20 65 -14 H0Z" fill="#fff" opacity=".16"/><path d="M62 -25 Q76 -12 82 -9 Q84 0 82 9 Q76 12 62 25 Q70 0 62 -25Z" fill="#7d141e"/><path d="M80 -9 Q100 -20 132 -31 L124 -20 L136 -11 L126 0 L136 11 L124 20 L132 31 Q100 20 80 9 Q84 0 80 -9Z" fill="#b3202c"/><path d="M86 -5 L118 -17 M87 0 L120 0 M86 5 L118 17" stroke="#7d141e" stroke-width="2"/><rect x="76" y="-11" width="8" height="22" rx="4" fill="#e0bf63"/><rect x="48" y="-25" width="6" height="50" fill="#e0bf63"/>';return g+'</g></g>'}
   return'<svg viewBox="0 0 320 100" aria-hidden="true">'+half(-1)+half(1)+'<g class="h m"><circle cx="160" cy="50" r="17" fill="#f4ead2" stroke="#e0bf63" stroke-width="3"/><path d="M160 39 C153 47 149 50 149 54 C149 59 155 60 158 57 L156 62 H164 L162 57 C165 60 171 59 171 54 C171 50 167 47 160 39Z" fill="#1b1b20"/></g></svg>'}
-function crackShow(){xq(function(){var r=Math.random();XCK={v:r<.5?.25:r<.8?.5:1,j:XJ[XJI++%XJ.length]};haptic('good');
+function crackShow(){xq(function(){var r=Math.random();XCK={v:r<.5?.25:r<.8?.5:1,j:XJ[XJI++%XJ.length]};BANG=false;haptic('good');
   xmod(cracker,{art:crackSvg()});
   var c=$('xck'),x0=null;c.addEventListener('pointerdown',function(e){x0=e.clientX;c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',function(e){if(x0===null){return}var d=Math.min(34,Math.abs(e.clientX-x0));c.querySelector('.l').style.transform='translateX('+(-d*.5)+'px)';c.querySelector('.r').style.transform='translateX('+(d*.5)+'px)';if(d>=34){x0=null;crackPull()}});
   ['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){if(x0===null){return}x0=null;c.querySelectorAll('.h').forEach(function(h){h.style.transform=''})})})})}
-function crackPull(){var c=$('xck');if(!c||c.classList.contains('go')){return}c.classList.add('go');c.querySelectorAll('.h').forEach(function(h){h.style.transform=''});c.querySelector('.m').remove();c.insertAdjacentHTML('beforeend','<span class="bang">BANG!</span>');document.querySelector('#xmod [data-x=pull]').disabled=true;haptic('big');sfx('snap');xPaper(c);
+/* the cracker has gone bang */
+export const pulled=new Screen();
+var BANG=false;
+export function bangNow(){return BANG}
+function crackPull(){var c=$('xck');if(!c||c.classList.contains('go')){return}c.classList.add('go');c.querySelectorAll('.h').forEach(function(h){h.style.transform=''});c.querySelector('.m').remove();BANG=true;pulled.redraw();document.querySelector('#xmod [data-x=pull]').disabled=true;haptic('big');sfx('snap');xPaper(c);
   setTimeout(function(){CHRISTMAS.worn=xCrown(XCOL[rnd(XCOL.length)]);xmod(joke,{q:XCK.j[0],a:''})},xStill()?0:720)}
 function xPaper(el){if(xStill()){return}var r=el.getBoundingClientRect();for(var i=0;i<30;i++){var p=document.createElement('i'),a=Math.random()*6.3,d=60+Math.random()*130;p.className='cfx confetti';p.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;background:'+XCOL[i%5]+';--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d+90)+'px;--r:'+Math.random()*720+'deg';document.body.appendChild(p);setTimeout(function(q){q.remove()},1500,p)}}
 /* the answer goes on the same slip, so the popup is only drawn again */

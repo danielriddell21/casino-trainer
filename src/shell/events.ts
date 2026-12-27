@@ -1,7 +1,8 @@
 /* Random events, the daily wheel, celebrations and casino tricks. */
+import { toast } from '../shared/toasts.svelte.ts';
 import { app } from '../shared/state.svelte.ts';
-import { DAY, PSUB, WARM, dayUI, dtStack, saveDay } from './daily.ts';
-import { $, SET, fire, fmToast, gbp, haptic, ls, popMood, popTitle, renderCoins, reward, rnd, saveSet, saveW, xauto, xclose, xmod, xq } from '../shared/core.ts';
+import { DAY, PSUB, WARM, dayUI, saveDay } from './daily.ts';
+import { $, SET, fire, gbp, haptic, ls, popMood, popTitle, renderCoins, reward, rnd, saveSet, saveW, xauto, xclose, xmod, xq } from '../shared/core.ts';
 import { PLACE, PQ, STORM, UNIT, badgeCheck, inG, today } from '../practice/practice.ts';
 import { NAV } from './nav.ts';
 import { coachOff, dailySpin, envelope, goldChip, prizeWheel, roughRun, scratch, slot, streakLost as streakGone } from './Popups.svelte';
@@ -10,7 +11,7 @@ import { bonus, turn } from './bonus.svelte.ts';
 import { dwFill, syncUI } from './settings.ts';
 import { G, render } from '../blackjack/blackjack.ts';
 import { rCoach } from '../roulette/roulette.ts';
-import { fm, fmEq, fmFace } from '../shared/floor-managers.ts';
+import { fmEq, fmFace } from '../shared/floor-managers.ts';
 import { SHOP, SHOPI, uOpen } from '../shop/shop.ts';
 import { sfx } from '../shared/sound.ts';
 import { pcDraw } from './player-card.ts';
@@ -110,8 +111,8 @@ export var GOLD=false;
 export var HOT=0;
 
 export function evCheck(ok){if(!ok||inG(STORM)||inG(UNIT)||inG(PLACE)||evOff()){return}if(Math.random()>=evStep(EVP.r)){if(!PQ.lk){evMiss(EVP.r)}evSave();return}var t=evKind(Object.keys(EVT).concat('gold','hot')),b=EVP.b;EVP.last=t;EVP.b=0;EVP.r=0;evSave();
-  setTimeout(function(){if(t==='gold'){GOLD=true;evToast(fm('wow',22)+' Golden hand next: get it right for 5× coins');dayUI()}else if(t==='hot'){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else evShow(t,evPrac(t,b),'One from the house',50,true)},700)}
-export function evToast(t,sad?){var e=document.createElement('div');e.className='dtoast fmt';e.style.borderColor='var(--gold)';e.style.color='var(--gold)';e.innerHTML=fmToast(t);var long=e.textContent.length>44;if(long){e.style.animationDelay='0s,4.4s'}document.body.appendChild(e);dtStack(e);setTimeout(function(){e.remove()},long?5000:2800);haptic(sad?'bad':'good')}
+  setTimeout(function(){if(t==='gold'){GOLD=true;evToast('Golden hand next: get it right for 5× coins');dayUI()}else if(t==='hot'){HOT=5;evToast('🔥 Hot streak: your next 5 right answers pay double');dayUI()}else evShow(t,evPrac(t,b),'One from the house',50,true)},700)}
+export function evToast(t,sad?){toast(t);haptic(sad?'bad':'good')}
 export function noMoney(){evToast('Not enough in the pot',true)}
 export function evMult(){var m=1;if(GOLD)m*=5;if(HOT>0)m*=2;return m}
 var T0=Date.now(),SESSN=0,SALECHK=0;function warmed(){return SESSN>=15&&Date.now()-T0>=5*60000}
@@ -139,8 +140,8 @@ function slDone(){var o=SLM.o,big=o.t==='777'||o.t==='three';if(!$('slw'))return
   var hd=o.near?['wink','So close…','Two sevens. The third one just rolled by.']:o.t==='777'?['wow','Jackpot!','Three sevens. Don\'t get used to it.']:o.t==='three'?['wow','Three of a kind!','Not bad at all.']:o.t==='pair'?['happy','A pair','Small win.']:['wink','No line','Have a little something anyway.'];
   turn('done',{won:o.v,mood:hd[0],title:hd[1],text:hd[2],lit:o.t==='mix'?[]:o.line.map(function(k,i){return o.t!=='pair'||o.line.indexOf(k)!==i||o.line.lastIndexOf(k)!==i})});
   haptic(big?'big':'good');if(big){celebrate(true)}}
-function coinRain(cv,n){var all=n*cv;if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(all,'Coin rain');evToast(fm('wow',22)+' Coin rain! '+gbp(all)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
-  evToast(fm('wow',22)+' Coin rain! Tap or swipe the coins');var fl=L.getBoundingClientRect().height+4;for(var i=0;i<n;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';L.appendChild(c);rainGone(c,c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY('+Math.round(fl-Math.random()*40)+'px) rotate(360deg)'}],{duration:1600+Math.random()*800,delay:Math.random()*2200,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'}))}
+function coinRain(cv,n){var all=n*cv;if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(all,'Coin rain');evToast('Coin rain! '+gbp(all)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
+  evToast('Coin rain! Tap or swipe the coins');var fl=L.getBoundingClientRect().height+4;for(var i=0;i<n;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';L.appendChild(c);rainGone(c,c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY('+Math.round(fl-Math.random()*40)+'px) rotate(360deg)'}],{duration:1600+Math.random()*800,delay:Math.random()*2200,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'}))}
   RAIN={add:function(el){if(!el.isConnected)return;got++;el.remove();app.WALLET+=cv;saveW();haptic('coin');rainLeft(L)}};rainSweep(L);L.end=function(){L.end=function(){};L.classList.add('out');setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},400)};setTimeout(function(){L.end()},5200)}
 /* a landed coin can be grabbed for half a second, then it's gone */
 function rainGone(c,a){a.onfinish=function(){setTimeout(function(){var L=c.parentNode;c.remove();if(L){rainLeft(L)}},500)}}

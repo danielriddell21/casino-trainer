@@ -3,7 +3,7 @@ import { warmUp, warmedUp } from './Popups.svelte';
 import { $, haptic, ls, reward, xclose, xmod, xq } from '../shared/core.ts';
 import { DS, RQ, badgeCheck, drShow, newDrill, pracUI, ptWaitSet, runClear, today, wkStat } from '../practice/practice.ts';
 import { evToast, milestone } from './events.ts';
-import { fm } from '../shared/floor-managers.ts';
+import { riskToast, toast } from '../shared/toasts.svelte.ts';
 import { NAV, PSC, show } from './nav.ts';
 import { msPending } from './start.ts';
 import { app } from '../shared/state.svelte.ts';
@@ -21,8 +21,7 @@ var WARMQ=[];function afterWarm(f){if(WARM){WARMQ.push(f)}else{f()}}
 export function creditDay(why,day?){var td=day||today();if(DAY.last>=td){return false;}DAY.streak=DAY.last===td-1?DAY.streak+1:1;if(DAY.streak===1){DAY.ms={};}DAY.last=td;DAY.best=Math.max(DAY.best,DAY.streak);if(!DAY.hist.includes(td)){DAY.hist.push(td);}DAY.hist=DAY.hist.slice(-400);saveDay();dayUI();
   var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===0);setTimeout(function(){if(mk&&!DAY.ms[s]){afterWarm(function(){xq(function(){milestone(s)})})}else if(why!=='warm')toastDay(why)},why==='warm'?0:700);return true}
 export function goalTick(){var td=today();if(DAY.cd!==td){DAY.cd=td;DAY.cnt=0}DAY.cnt++;saveDay();dayUI();if(DAY.cnt>=DAY.goal)creditDay('goal')}
-export function dtStack(e){var n=0;document.querySelectorAll('.dtoast').forEach(function(x){if(x!==e)n+=Math.max(54,x.offsetHeight+8)});if(n){e.style.marginTop=n+'px'}}
-function toastDay(why){var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fm('wow',36)+(why==='goal'?'Daily goal hit!':'Warm-up done!')+' 🔥 '+DAY.streak+(DAY.streak===1?' day':' days');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},2600)}
+function toastDay(why){toast((why==='goal'?'Daily goal hit!':'Warm-up done!')+' 🔥 '+DAY.streak+(DAY.streak===1?' day':' days'),{mood:'wow',gold:false,ms:2600})}
 export function dayUI(){pracUI();badgeCheck()}
 export function warmAsk(force?){if(DAY.wu>=today()||WARM||WARMASK||(!force&&DAY.ask===today())){return}WARMASK=true;xq(function(){WARMASK=false;if(DAY.wu>=today()||WARM){return}DAY.ask=today();saveDay();xmod(warmUp,{streak:curStreak()})})}
 var WARMASK=false;
@@ -42,7 +41,7 @@ export function nudge(){var td=today();DAY.nd=DAY.nd||{};if(DAY.ndd!==td){DAY.nd
   var left=DAY.goal-(DAY.cd===td?DAY.cnt:0);if((left===3||left===1)&&!DAY.nd['g'+left]){DAY.nd['g'+left]=1;evToast(left===1?'1 more for today\'s goal!':'3 more for today\'s goal');saveDay();return}
   var b=badgeNear()[0];if(b&&!DAY.nd[b[0]]){DAY.nd[b[0]]=1;saveDay();evToast(b[1]+' to go for '+b[0])}}
 export function riskBanner(){var h=new Date().getHours(),td=today();if(WARM||h<18||DAY.last!==td-1||curStreak()<1){return;}var left=Math.max(0,DAY.goal-(DAY.cd===td?DAY.cnt:0));if(!left)return;
-  var e=document.createElement('button');e.className='rbn';e.dataset.k='riskgo';e.innerHTML=fm('sad',52)+'Psst… your <b>'+DAY.streak+'-day streak</b> ends at midnight. <b>'+left+' right answers</b> or the warm-up saves it.';document.body.appendChild(e);setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},400)},7000)}
+  riskToast(DAY.streak,left)}
 /* ---------- reminders (installed app only, needs the push service) ---------- */
 var PUSHCFG={url:'https://casino-trainer-push.cloudflare-vu79m.workers.dev',key:'BCAeZ1YndbjaqxZHt0taPuyGuP7CCcNH1bWw-N7nuN8q8LSRiX20SsEbjCgIE-3p-YBJpFdgMoyyjk9Pnb0lDNc'};
 export var PSUB=null;

@@ -35,7 +35,7 @@ export function pinGet(id){const v=id.slice(1),k=BADGES.findIndex(function(b){re
   const t=app.PCAR?.trophy(+v);return t?[t[0],t[1],'t',+v]:null}
 export function pinSet(id){let l=pinAll();if(l.includes(id)){l=l.filter(function(y){return y!==id})}else{l.push(id);if(l.length>3){const x=pinGet(l.shift());if(x){evToast('Pinned in place of '+x[0])}}}ls('ct_pin',l);pcDraw();if(frOn()){app.Friends.pins()}}
 /* each side works out what it shows. Which one is open is app.PCS, and what is picked on it app.PCP */
-var SIDE={
+var FACES={
   '':function(){var f=SHOPI.frame.it.find(function(x){return x[0]===SHOP.eq.frame}),s=curStreak(),a=Math.max(1,s-4),days=[],d;for(d=a;d<a+7;d++){days.push(pcStamp(d,s))}
     var got=app.BGOT.map(function(x){return BADGES.find(function(b){return b[1]===x})}).filter(Boolean).reverse();
     return{frame:(f&&f[0]!=='none'?f[1]:'House')+' card',sale:saleGet(),pot:gbp(app.WALLET),title:shTitle(),streak:s?pcDays(s)+' in a row':'Start a streak',gift:pcDays(pcNextGift(s)-s),days:days,count:pcCount(),next:pcFar(bNext()),
@@ -52,4 +52,4 @@ export const front=new Screen();
 var FRONT: any=null;
 export function frontNow(){return FRONT}
 export function pcDraw(enters?){if(!app.BGOT){app.BGOT=ls('ct_bdg')||[]}
-  FRONT=Object.assign({side:app.PCS,career:app.PCAR&&app.PCAR.box(),enters:enters},SIDE[app.PCS]());front.redraw()}
+  FRONT=Object.assign({side:app.PCS,career:app.PCAR&&app.PCAR.box(),enters:enters},FACES[app.PCS]());front.redraw()}

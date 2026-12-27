@@ -4,7 +4,10 @@
    S, kept in ct_fr while you have a seat: c code, n your number there, b the server's copy of your pot when last seen, p that pot before this hand, f the last round counted */
 import { join as joinPop, leaveTable, vote } from './Popups.svelte';
 import './friends.css';
+import Clock from './Clock.svelte';
 import { table } from './Sheet.svelte';
+import { flushSync, mount, unmount } from 'svelte';
+import { Screen } from '../shared/screen.svelte.ts';
 import { $, SET, VERB, c2Put, gbp, haptic, ls, saveW, wait, xclose, xmod } from '../shared/core.ts';
 import { app } from '../shared/state.svelte.ts';
 import { evToast } from '../shell/events.ts';
@@ -299,13 +302,18 @@ function main(){
   if(V.phase==='act'){const p=V.players.find(x=>x.n===V.turn.n);return no(p.n===V.me?'Your turn':p.name+"'s turn")}
   return no(V.phase==='bet'?'Waiting…':'Next hand soon');
 }
+// the clock moves to whichever game's table is played on
+export const ticks=new Screen();
+let TICKS: any={},CLOCK=null,clockOn=null;
+export const ticksNow=()=>TICKS;
 function clock(){
-  let b=$('frbar');if(!on){if(b){b.remove()}return}
+  const at=on?(wheel()?$('rres'):$('tbl')):null;
+  if(at!==clockOn&&CLOCK){void unmount(CLOCK);CLOCK=null}
+  clockOn=at;if(!on){return}
   ballot();
-  if(!b){b=document.createElement('button');b.id='frbar';b.dataset.k='frsheet'}
-  if(wheel()){const a=$('rres');if(b.previousElementSibling!==a){a.after(b)}}else if(b.parentNode!==$('tbl')){$('tbl').appendChild(b)}
   const s=Math.ceil((due-performance.now())/1000),run=up&&s>0&&s<60&&(V.phase==='bet'||V.phase==='act'),me=V.phase==='act'?V.turn.n===V.me:wheel()?!shut():G.phase==='bet';
-  const h='<b>'+S.c+'</b>'+(run?'<i'+(me&&s<6?' class="low"':'')+'>'+s+'</i>':'');if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label','Table '+S.c)}
+  if(TICKS.code!==S.c||TICKS.left!==(run?s:0)||TICKS.hurry!==(me&&s<6)){TICKS={code:S.c,left:run?s:0,hurry:me&&s<6};ticks.redraw()}
+  if(!CLOCK){CLOCK=wheel()?mount(Clock,{target:at.parentElement,anchor:at.nextSibling}):mount(Clock,{target:at});flushSync()}
 }
 setInterval(()=>{if(on){clock()}},250);
 // everyone at the table, you first. The host can change a bot; anyone else opens their player card

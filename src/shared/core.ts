@@ -5,7 +5,6 @@ import { app } from './state.svelte.ts';
 import { sfx } from './sound.ts';
 import { PTW } from '../practice/practice.ts';
 import { c2Mine, frOn, renderSet } from '../shell/settings.ts';
-import { fm } from './floor-managers.ts';
 import { WEL } from '../shell/welcome.ts';
 import { rPot } from '../shell/nav.ts';
 import { Engine, P0, SU, bestAct, probs } from '../../rules.js';
@@ -83,7 +82,6 @@ function fmMood(t){t=t.slice(0,240);if(/💀|😬|Almost|Not enough|Rough|lost|R
 /* beside the floor manager a title drops its leading emoji: his face says it instead */
 export function popTitle(t){return t.replace(FMLEAD,'')}
 export function popMood(t){return fmMood(t)}
-export function fmToast(t,md?){t=t.replace(/<svg class="fm"[\s\S]*?<\/svg>\s*/,'');return fm(md||fmMood(t),36)+t.replace(FMLEAD,'')}
 export function tipMood(l,h){if(/class="b"|⚠|✗|var\(--red\)/.test(h)){return'sad'}return/^(Result|Spin|Blackjack)/.test(l)&&h.includes('class="g"')?'wow':'happy'}
 export function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 export var XQ=[];

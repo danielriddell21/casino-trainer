@@ -1,6 +1,8 @@
 <!-- Popups about the day (warm-up, streak, daily spin), the bonuses, and what the floor manager says of his own accord -->
 <script module lang="ts">
   import { fmFace } from '../shared/floor-managers.ts';
+  import Icon from '../shared/ui/Icon.svelte';
+  import { chipCol } from './nav.ts';
   import Manager from '../shared/ui/Manager.svelte';
   import Popup from '../shared/ui/Popup.svelte';
   import PrizeWheel from './PrizeWheel.svelte';
@@ -54,14 +56,24 @@
   </Popup>
 {/snippet}
 
-{#snippet invitation({ isNew, rows })}
+{#snippet picture(of, pot)}
+  {#if of === 'chart'}
+    <div class="iwht"><span>{#each 'HHSDHSSDHDSSHHD' as k}<i class="k{k}"></i>{/each}</span></div>
+  {:else if of === 'pot'}
+    <div class="iblk">{pot}</div>
+  {:else}
+    <div class="ichip" style:background={chipCol(['bj', 'prac', 'hist'].indexOf(of))}><Icon {of} /></div>
+  {/if}
+{/snippet}
+
+{#snippet invitation({ isNew, rows, pot })}
   <div class="stage">
     <div class="sign"><small>{isNew ? 'Welcome to' : 'Grand reopening'}</small>Casino Trainer{isNew ? '' : ' v2'}</div>
     <Manager mood="proud" px={128} />
   </div>
   <div class="wab">
-    {#each rows as [picture, name, text]}
-      <div class="wr"><span>{@html picture}</span><div><b>{name}</b><small>{text}</small></div></div>
+    {#each rows as [of, name, text]}
+      <div class="wr"><span>{@render picture(of, pot)}</span><div><b>{name}</b><small>{text}</small></div></div>
     {/each}
     <div class="row2"><button class="btn" data-k="welskip">Skip</button><button class="btn pri" data-k="welgo" data-v="0">Show me</button></div>
   </div>

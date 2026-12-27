@@ -1,8 +1,8 @@
 /* The invitation and the hands-on tour. */
 import { $, SET, XQ, haptic, ls, walFmt, xmod } from '../shared/core.ts';
-import { CP, CSC, ICO, NAV, PSC, cardsShut, chipCol, pgGo, show } from './nav.ts';
+import { CP, CSC, NAV, PSC, cardsShut, pgGo, show } from './nav.ts';
 import { app } from '../shared/state.svelte.ts';
-import { fm } from '../shared/floor-managers.ts';
+import { Screen } from '../shared/screen.svelte.ts';
 import { HW, HWT, hDemo, histOpen } from '../history/history.ts';
 import { LZ } from '../roulette/roulette.ts';
 import { shOpen, shShut } from '../shop/shop.ts';
@@ -14,12 +14,12 @@ import { bootRest } from './start.ts';
 /* welcome: shown once (ct_v2) to everyone opening v2, and to new players in place of an intro. The invitation, then a tour on the real controls. WEL: 0 off, 1 invitation, 2 tour */
 export var WEL=0;
 var WELN=false;
-var WT=[];
 
-export function welShow(){WEL=1;WELN=!ls('ct_intro');var c=function(k,i){return'<div class="ichip" style="background:'+chipCol(i)+'">'+ICO[k]+'</div>'},sc='<div class="iwht"><span>'+'HHSDHSSDHDSSHHD'.replace(/./g,'<i class="k$&"></i>')+'</span></div>',pc='<div class="iblk">'+walFmt(app.WALLET)+'</div>',
-  R=WELN?[[c('bj',0),'Play','Full tables, practice chips only'],[c('prac',1),'Practice','Right answers earn chips'],[sc,'Strategy card','The right move for any hand'],[pc,'Player card','Your streak, badges and shop'],[c('hist',2),'History','Every round you play']]:
-  [[c('bj',0),'Drag the chip','It moves you between pages'],[sc,'Strategy card','Pull it down for the right move'],[pc,'Player card','Pull it down for the shop'],[c('prac',1),'A new Practice page','Every drill is one tap away'],[c('hist',2),'Play history','Every round, kept for 30 days']];
-  xmod(invitation,{isNew:WELN,rows:R});$('xmod').classList.add('inv')}
+/* what is new, or for someone new what there is: a picture, its name and a few words */
+var ROWS={new:[['bj','Play','Full tables, practice chips only'],['prac','Practice','Right answers earn chips'],['chart','Strategy card','The right move for any hand'],['pot','Player card','Your streak, badges and shop'],['hist','History','Every round you play']],
+  v2:[['bj','Drag the chip','It moves you between pages'],['chart','Strategy card','Pull it down for the right move'],['pot','Player card','Pull it down for the shop'],['prac','A new Practice page','Every drill is one tap away'],['hist','Play history','Every round, kept for 30 days']]};
+export function welShow(){WEL=1;WELN=!ls('ct_intro');
+  xmod(invitation,{isNew:WELN,rows:ROWS[WELN?'new':'v2'],pot:walFmt(app.WALLET)});$('xmod').classList.add('inv')}
 var WAID=8000;
 var WST=[{el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag the chip',p:'Slide it across to Practice.',aid:function(){pgGo(1)}},
   {el:function(){return document.querySelector('.ishub .phero')},h:'The new Practice page',n:'This is Practice',p:function(){return'Not sure where to start? '+document.querySelector('.ishub .phero b').textContent+' is picked for you.'}},
@@ -39,23 +39,26 @@ var WST=[{el:function(){return document.querySelector('.nav>div')},at:function()
   {pg:'hist',el:function(){return $('shbody').querySelector('.shi.lk')},h:'Locked ones are earned',p:function(){var t=$('shbody').querySelector('.shi.lk');return t.querySelector('b').textContent+' needs: '+t.querySelector('small').textContent+'.'}}];
 var WSH=null;
 
-export function welAid(){var D=$('wdim'),i=+D.dataset.i,b=document.querySelector('#wsay .go');b.remove();if(WST[i].aid){WST[i].aid()}setTimeout(function(){if(D.isConnected){welStep(i+1)}},WST[i].aid?900:0)}
+export function welAid(){var D=$('wdim'),i=+D.dataset.i;tourStuck(false);if(WST[i].aid){WST[i].aid()}setTimeout(function(){if(D.isConnected){welStep(i+1)}},WST[i].aid?900:0)}
 function hWord(){return NAV.g==='bj'?'hand':'spin'}
 function welTxt(t){return typeof t==='function'?t():t}
-function welClear(){WT.forEach(function(x){x.remove()});WT=[]}
-function welAdd(h){document.body.insertAdjacentHTML('beforeend',h);var e=document.body.lastElementChild;WT.push(e);return e}
+export const tour=new Screen();
+var TOUR: any=null;
+export function tourNow(){return TOUR}
+function tourStuck(on){TOUR=Object.assign({},TOUR,{stuck:on});tour.redraw()}
+function welClear(){TOUR=null;tour.redraw()}
 /* ask: Skip was tapped, so it checks first. Skip sits on the left, away from where Next was a moment ago */
 export function welStep(i,ask?){welClear();$('xmod').hidden=true;WEL=2;app.HX=app.HX||hDemo();var pg=!i||!WST[i]?'play':WST[i].pg;if(pg&&NAV.v!==pg){NAV.v=pg;show()}
   if(i>=WST.length){shShut();xmod(tourOver,{isNew:WELN});return}
   var s=WST[i],el=s.el(),k=s.c&&s.c(),was=false,fl=SET.swipe==='off',RK='';if(el&&s.pg==='hist'&&!k){el.scrollIntoView({block:'nearest'})}if(!el||!el.offsetWidth){welStep(i+1);return}
-  var D=welAdd('<div id="wdim"></div>'),B=s.to?null:welAdd('<div id="wblk"></div>'),R=welAdd('<div id="wring"></div>'),H=s.to?welAdd('<div id="wgho" style="--to:'+welTxt(s.to)+'"></div>'):null,P=k||s.big?welAdd('<div id="wback"'+(k?'':' class="up"')+' hidden>'+(k?'Now push it back up':'Now close it')+'</div>'):null,
-    S=welAdd('<div id="wsay" role="status"><div class="fmsay">'+fm('happy',76)+'<div class="fmb"><b>'+(ask?'Leave the tour?':welTxt(WELN&&s.n||s.h))+'</b><p>'+(ask?'It only shows once.':welTxt(s.p))+'</p><div class="wft">'+(ask?'<button data-k="welquit">Leave</button><button class="go" data-k="welstay">Keep going</button>':'<button data-k="welskip">Skip tour</button><small>'+(i+1)+' of '+WST.length+'</small>'+(s.to?'':'<button class="go" data-k="welgo" data-v="'+(i+1)+'">Next</button>'))+'</div></div></div></div>');
-  function put(){el=s.el();if(!el){return}var r=el.getBoundingClientRect(),hb=$('hlist')&&$('hlist').contains(el)?$('histbody').getBoundingClientRect().bottom:innerHeight,q=(s.at?s.at():el).getBoundingClientRect(),K=[r.left,r.top,r.right,r.bottom,q.left,q.top,hb].join();if(K===RK){return}RK=K;var x=Math.max(2,r.left-5),y=Math.max(2,r.top-5),X=Math.min(innerWidth-2,r.right+5),Y=Math.min(innerHeight-2,hb,r.bottom+5);D.dataset.i=i;
+  TOUR={key:{},step:i,of:WST.length,hand:s.to?welTxt(s.to):'',card:!!k,back:k?'Now push it back up':s.big?'Now close it':'',leaving:ask,title:ask?'Leave the tour?':welTxt(WELN&&s.n||s.h),text:ask?'It only shows once.':welTxt(s.p),stuck:false};tour.redraw();
+  var D=$('wdim'),B=$('wblk'),R=$('wring'),H=$('wgho'),P=$('wback'),S=$('wsay');
+  function put(){el=s.el();if(!el){return}var r=el.getBoundingClientRect(),hb=$('hlist')&&$('hlist').contains(el)?$('histbody').getBoundingClientRect().bottom:innerHeight,q=(s.at?s.at():el).getBoundingClientRect(),K=[r.left,r.top,r.right,r.bottom,q.left,q.top,hb].join();if(K===RK){return}RK=K;var x=Math.max(2,r.left-5),y=Math.max(2,r.top-5),X=Math.min(innerWidth-2,r.right+5),Y=Math.min(innerHeight-2,hb,r.bottom+5);
   D.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+[[x,y],[X,y],[X,Y],[x,Y],[x,y]].map(function(a){return a[0]+'px '+a[1]+'px'}).join()+')';
   R.style.cssText='left:'+x+'px;top:'+y+'px;width:'+(X-x)+'px;height:'+(Y-y)+'px';
   if(H){H.style.left=(q.left+q.width/2-19)+'px';H.style.top=(q.top+q.height/2-(k?8:19))+'px'}
   var z=+getComputedStyle(S).zoom||1;var G=innerWidth-X;if((B||s.side)&&innerWidth>innerHeight&&(x>200||G>200)){S.style.left=((x>200?x/2:X+G/2)/z)+'px';S.style.width='min(350px,'+(((x>200?x:G)-16)/z)+'px)';S.style.top='50%';S.style.transform='translate(-50%,-50%)'}else if(y>S.offsetHeight*z+26){S.style.top='auto';S.style.bottom=((innerHeight-y+18)/z)+'px'}else{S.style.bottom='auto';S.style.top=(Math.min(Y+(k&&innerHeight>=500?90:18),innerHeight-S.offsetHeight*z-8)/z)+'px'}}
-  put();if(s.to&&!ask){setTimeout(function(){if(D.isConnected&&!S.querySelector('.go')){S.querySelector('.wft').insertAdjacentHTML('beforeend','<button class="go" data-k="welaid">Next</button>')}},WAID)}/* stuck? Next turns up and does it for you */
+  put();if(s.to&&!ask){setTimeout(function(){if(D.isConnected&&!S.querySelector('.go')){tourStuck(true)}},WAID)}/* stuck? Next turns up and does it for you */
   if(!B){(function t(){if(!D.isConnected){return}put();var g=s.go?2:1,mv=k?k.y<.98:s.big?s.big():s.end?false:CP>g-.98,end;
     if(k){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(k.y<.02){was=true}P.hidden=!was||k.y>.5;if(s.flip){if(PBACK){fl=true}var pt=PBACK?'Now swipe it back':'Swipe it sideways';if(P.textContent!==pt){P.textContent=pt}end=was&&fl&&!PBACK&&!SFLIP&&k.y<.02}else{end=was&&k.y>=1}}else if(s.big){[D,R,S,H].forEach(function(e){e.style.visibility=mv?'hidden':''});if(mv){was=true}P.hidden=!mv;end=was&&!mv}else if(s.end){if(s.back&&s.back()){welStep(i-1);return}end=s.end()}else{H.style.visibility=mv?'hidden':'';end=NAV.v===(s.go||'prac')&&CP===g}
     if(end){haptic('good');setTimeout(function(){if(D.isConnected){welStep(i+1)}},k?120:400);return}requestAnimationFrame(t)})()}}

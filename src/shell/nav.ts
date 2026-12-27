@@ -3,6 +3,7 @@ import { PLACE, PTW, Q, QKEY, SETS, UNIT, badgeCheck, bankCoins, begin, chalPop,
 import { $, HSW, SET, WAITR, fbOn, fire, gbp, give, haptic, ls, reward, saveSet, saveW, setSel, takeCoin, xclose } from '../shared/core.ts';
 import { SHOP, SHOPI, shAll, shBuy, shOpen, shPick, shShut, shUndo, shUse } from '../shop/shop.ts';
 import { PBACK, SFLIP, frOn, meName, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
+import { Screen } from '../shared/screen.svelte.ts';
 import { app } from '../shared/state.svelte.ts';
 import { addSwipe, curPanel, follow, noA, snapBack, swapAnim } from '../shared/swipes.ts';
 import { WEL, welAid, welEnd, welStep } from './welcome.ts';
@@ -27,16 +28,12 @@ export var CP=0;
 var CRAF=0;
 var CW=0;
 
-export var ICO=(function(){function s(p){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}return{
- bj:s('<rect class="f" x="4" y="5" width="10" height="14" rx="1.8" transform="rotate(-12 9 12)"/><rect x="10" y="5" width="10" height="14" rx="1.8" transform="rotate(10 15 12)"/><path d="M15 9.3l2 2.9-2 2.9-2-2.9z" transform="rotate(10 15 12)" fill="currentColor"/>'),
- rl:s('<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3v5.4M12 15.6V21M3 12h5.4M15.6 12H21M5.6 5.6l3.8 3.8M14.600 14.600l3.800 3.800M18.400 5.600l-3.800 3.800M9.400 14.600l-3.800 3.800"/>'),
- prac:s('<circle class="f" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>'),
- hist:s('<path d="M3.5 12a8.500 8.500 0 1 0 2.800-6.300L3.500 8.200"/><path d="M3.500 3.800v4.400h4.400M12 7.500V12l3.200 2"/>')}})();
-
 var CCOL=[[168,35,44],[36,86,184],[31,122,70]];/* red Play, blue Practice, green History */
 export function chipCol(p){p=Math.max(0,Math.min(2,p));var i=Math.min(1,Math.floor(p)),f=p-i;return'rgb('+CCOL[i].map(function(c,n){return Math.round(c+(CCOL[i+1][n]-c)*f)}).join()+')'}
 function navBtn(i){return $('v_'+PGS[i])}
-function navIcons(){var a=[ICO[NAV.g],ICO.prac,ICO.hist];a.forEach(function(h,i){navBtn(i).querySelector('i').innerHTML=h});$('cchip').innerHTML='<span id="cedge"></span>'+a.join('');chipDraw(CP)}
+/* the bar's first picture follows the game */
+export const bar=new Screen();
+function navIcons(){bar.redraw();chipDraw(CP)}
 function chipDraw(p){CP=p;var R=p%1?Number:Math.round;/* whole pixels at rest keep the text sharp */
   var w=CW||(CW=$('cbar').parentNode.clientWidth),u=w/3.5,ic=$('cchip').querySelectorAll('svg'),nm=$('cbar').querySelectorAll('b'),x=0,r=$('cchip').offsetWidth/2||21;
   for(var i=0;i<3;i++){var t=Math.max(0,1-Math.abs(i-p)),bw=u*(1+.5*t),b=navBtn(i);b.style.width=Math.round(u)+'px';b.style.transform='translateX('+R(x+bw/2-u/2)+'px)';b.style.opacity=String(Math.max(0,1-1.7*t));x+=bw;ic[i].style.opacity=nm[i].style.opacity=String(Math.max(0,2*t-1))}
@@ -104,7 +101,8 @@ export let CSC;
 export let PSC;
 
 export function shTitle(){var t=SHOPI.title.it.find(function(x){return x[0]===SHOP.eq.title});return t?t[1]:'Rookie'}
-export function clubName(){$('walt').textContent='♠ '+shTitle()}
+export const club=new Screen();
+export function clubName(){club.redraw()}
 export function rPot(){var sp=$('rspin');if(!sp||!app.RB){return}var low=!app.RSPIN&&!rTotal()&&app.WALLET<2;if((sp.dataset.k==='earn')!==low){renderR()}}
 function bjPot(){if(G.phase==='broke'&&app.WALLET>=10){G.phase='bet';G.bet=0;previewSeats();render();return}if((G.phase==='bet'||G.phase==='done')&&app.WALLET<10){G.phase='broke';G.bet=0;app.SIDE={pp:0,top:0,t3:0};app.BEHIND={};app.BEHSIDE={};app.BSTK=[];previewSeats();render()}}
 function showPre(){if(frOn()&&NAV.v==='play'){NAV.g=app.Friends.at}if(app.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}}
