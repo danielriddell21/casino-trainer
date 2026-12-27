@@ -18,6 +18,7 @@
       {@render add('frhost', undefined, 'Host a table', 'You get a code to share')}
       {@render add('frjoin', undefined, 'Join with a code', "Sit at a friend's table")}
     </div>
+    <p class="note">The table gets your Table name, look, pins, bets and pot. Friends see all but the pot.</p>
   {/if}
   <Buttons of={[{ t: 'Cancel', k: 'spclose' }]} top={10} />
 {/snippet}

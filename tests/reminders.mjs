@@ -29,7 +29,7 @@ const settings = a => a.ev(() => { $('wal').click(); setFlip(true); renderSet();
 test.describe('reminders', {concurrency: 2}, () => {
   test('asks once, after the welcome: Skip or Continue', async () => {
     let a = await app.open({ct_pnask: null, ct_noask: null}, {before: phone, arg: {perm: 'granted'}});
-    assert.match(await a.popup(), /Stay in the game[\s\S]*Skip/);
+    assert.match(await a.popup(), /Stay in the game[\s\S]*streak, last practice, coins, shop items and time zone[\s\S]*Skip/);
     await a.tap('introskip');
     assert.deepEqual([await a.saved('ct_pnask'), await a.ev(() => PU.sub)], [1, null]);
     await a.done();

@@ -13,7 +13,12 @@ Open the link in Safari on your iPhone, tap **Share → Add to Home Screen**, an
 - **Daily:** a short warm-up, a streak, and coins to spend on table cosmetics.
 - **Reminders:** optional notifications for the daily warm-up and a streak warning. See [workers/push/README.md](workers/push/README.md) to set up the service that sends them.
 
-Progress is saved in your browser and never leaves your device. To move it between copies of the app, use **Profile (tap the wallet) → ⚙ → You → Move my progress**.
+Progress is saved in your browser. There is no account, tracking or advertising. Two things leave your phone, and only if you use them:
+
+- **Reminders** send the address your phone gives for notifications, your time zone, streak, last practice, streak repairs, coins about to expire, and which shop items you own or can buy.
+- **Playing with friends** sends your Table name (picked from a list), a random ID, pot, bets, moves, £2 colour, look and pinned badges to the table server. Friends' phones get everything but the ID; the app never shows them your pot. The table is wiped an hour after the last player leaves.
+
+To move your progress between copies of the app, use **Profile (tap the wallet) → ⚙ → You → Move my progress**.
 
 ## Development
 

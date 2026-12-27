@@ -133,8 +133,10 @@ test('progress moves with a code', async () => {
 test('reminders follow the phone', async () => {
   const {ev, done} = await settings();
   assert.match(await ev(() => $('profbody').textContent), /Open the Home Screen app to turn these on/);
-  await ev(() => { pushOK = () => true; PSUB = false; renderSet(); });
+  await ev(() => { pushOK = () => true; PSUB = null; renderSet(); });
+  await ev(() => new Promise(r => { setTimeout(r, 300); })); // it asks the phone, and hears that nobody signed up
   assert.equal(await ev(() => document.querySelector('[data-k=pkon]').getAttribute('aria-checked')), 'false');
+  assert.match(await ev(() => $('profbody').textContent), /Sends your streak, last practice, coins, shop items and time zone/, 'it says what it sends');
   await ev(() => { PSUB = true; renderSet(); });
   assert.equal(await ev(() => document.querySelector('[data-k=pkoff]').getAttribute('aria-checked')), 'true');
   await done();

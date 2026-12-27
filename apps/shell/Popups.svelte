@@ -94,6 +94,7 @@
     <div class="ib"><Manager px={84} /></div>
     <div class="xh">Stay in the game</div>
     <p>The floor manager will give you a nudge when your streak is on the line.</p>
+    <p class="note" style="margin:0 0 14px">To pick the moment, your streak, last practice, coins, shop items and time zone go to the app's server.</p>
     <Buttons of={[{ t: 'Skip', k: 'introskip', v }, { t: 'Continue', k: 'introon', v, pri: true }]} />
   </div>
 {/snippet}

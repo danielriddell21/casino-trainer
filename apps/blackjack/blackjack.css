@@ -24,6 +24,7 @@
 .seat.free i{display:flex;align-items:center;justify-content:center;width:min(52px,66%);max-height:86%;aspect-ratio:5/7;border:1.5px dashed rgba(224,191,99,.6);border-radius:8px;color:var(--gold);font-style:normal;font-size:26px;font-weight:600}
 .seat.free i:empty{border-color:rgba(255,255,255,.14)}button.seat.free:active i{background:rgba(224,191,99,.18)}
 #seatpop .sh{padding-bottom:20px}#seatpop .grp{margin:10px 0 0}#seatpop button.srw{width:100%;border-width:0;background:none;color:inherit;font:inherit;text-align:left}#seatpop button.srw+.srw{border-top-width:1px}#seatpop button.srw:active{background:rgba(224,191,99,.14)}.seatwho .val{color:var(--gold);font-size:22px;font-weight:700}
+@media (orientation:portrait) and (max-height:600px){#seatpop .seatwho .srw{padding-block:7px}}
 .seat .by{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;margin-top:3px}.seat.me{background:rgba(224,191,99,.14)}
 .seat .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .ty{font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

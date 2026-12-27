@@ -8,5 +8,5 @@
 {#if on === 'home'}
   <div class="srw"><Label name="Reminders" about="Open the Home Screen app to turn these on" /></div>
 {:else if on}
-  <Switch on={on === 'on'} name="Reminders" k={on === 'on' ? 'pkoff' : 'pkon'} v="" />
+  <Switch on={on === 'on'} name="Reminders" about="Sends your streak, last practice, coins, shop items and time zone" k={on === 'on' ? 'pkoff' : 'pkon'} v="" />
 {/if}

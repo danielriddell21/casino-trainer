@@ -35,7 +35,7 @@ The iPhone cuts the line whenever the app leaves the screen. The app dials again
 
 ## What the table server sees
 
-Your Table name, a random ID, pot, bets, £2 colour, cosmetics and the badges and trophies you pinned. A table is wiped an hour after the last player leaves.
+Your Table name, a random ID, pot, bets, £2 colour, cosmetics and the badges and trophies you pinned. A table is wiped an hour after the last player leaves. The sheet with Host a table says so in one line (v2.4.3).
 
 ## Limits
 
