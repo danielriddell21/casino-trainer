@@ -1,6 +1,7 @@
 // How much of the app the tests run: node tests/coverage.mjs (about 10 minutes; name suites to run only those).
 // It counts code, not lines, because one line here can hold a whole screen. Every gap goes in the file it names at the end.
 // It fails if a function never runs, an area is under 95%, or the code that handles money and saves is under 100%. What may be missed is in left-out.mjs.
+// Add --areas to see each part of a file.
 // To read what is already in a folder (tests run with COVER=folder and NODE_V8_COVERAGE=folder/node): node tests/coverage.mjs --read folder
 // Drawings and other data count as run once their file loads, so the number of functions never run matters as much as the percentage.
 import {spawn} from 'node:child_process';
@@ -12,13 +13,13 @@ import {paint} from './cover.mjs';
 import {LEFT_OUT, MONEY} from './left-out.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FILES = ['index.html', 'rules.js', 'career.js', 'christmas.js', 'friends.js', 'workers/push/worker.js', 'workers/tables/worker.js', 'workers/tables/room.js'];
+const FILES = ['rules.js', ...fs.readdirSync(path.join(root, 'js')).map(f => 'js/' + f), 'workers/push/worker.js', 'workers/tables/worker.js', 'workers/tables/room.js'];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
 // Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
 const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'portrait', 'landscape'];
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
 const read = process.argv[2] === '--read' && path.resolve(process.argv[3]);
-const asked = read ? [] : process.argv.slice(2);
+const asked = read ? [] : process.argv.slice(2).filter(s => s !== '--areas');
 const queue = read ? [] : asked.length ? asked.map(s => s.includes('/') ? s : `tests/${s}.mjs`) : [...pages.map(s => `tests/${s}.mjs`), ...NODE];
 const dir = read || fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-')), node = path.join(dir, 'node');
 
@@ -38,7 +39,6 @@ const run = file => new Promise(done => {
 const worker = async () => { while (queue.length) await run(queue.shift()); };
 await Promise.all(Array.from({length: Math.max(1, os.cpus().length >> 1)}, worker));
 
-// One entry a file, one script inside it for each <script> of index.html
 const text = Object.fromEntries(FILES.map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]));
 const seen = new Map();
 function merge(file, at, source, ran, fns) {
@@ -112,7 +112,7 @@ for (const file of FILES) {
   if (!sum[1]) continue;
   row(file, sum);
   for (const [n, a] of areas) {
-    if (file === 'index.html') row('  ' + n, a);
+    if (areas.size > 1 && process.argv.includes('--areas')) row('  ' + n, a);
     if (a[1] && a[0] / a[1] < TARGET) wrong.push(`${file}, ${n}: ${pct(a[0], a[1]).trim()} runs, and it should be ${TARGET * 100}%`);
   }
   if (sum[2] < sum[3]) wrong.push(`${file}: ${sum[3] - sum[2]} functions never run`);

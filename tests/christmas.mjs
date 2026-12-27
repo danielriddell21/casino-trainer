@@ -44,7 +44,7 @@ test.describe('christmas', {concurrency: 3}, () => {
 test('it runs from 1 December to 5 January, and outside it nothing is loaded', async () => {
   for (const [d, on] of [['2026-11-30', false], ['2026-12-01', true], ['2027-01-05', true], ['2027-01-06', false]]) {
     const {p, ev, title, asked, done} = await open(d);
-    assert.equal(asked.includes('/christmas.js'), on, d);
+    assert.equal(asked.includes('/js/christmas.js'), on, d);
     assert.equal(await p.locator('.xsnow').count() > 0, on, d);
     assert.equal(await ev(() => fmHat(FMD.a, true) !== FMHAT[FMD.a[5]](FMD.a[6])), on, 'the hat, ' + d);
     if (on) { await title('Merry Christmas'); } else { await p.waitForTimeout(1600); assert.equal(await ev(() => $('xmod').hidden), true, d); assert.equal(await ev(() => ls('ct_xday')), null); }

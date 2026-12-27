@@ -8,11 +8,24 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const app = read('index.html');
+const list = d => fs.readdirSync(path.join(root, d)).map(f => `${d}/${f}`);
+const page = read('index.html');
+// index.html asks for these only when they are needed
+const LATER = ['js/career.js', 'js/christmas.js', 'js/friends.js'];
 
 test('no two functions in the app share a name', () => {
-  const names = [...app.matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]);
+  // career.js and friends.js keep their names to themselves
+  const shared = list('js').filter(f => !['js/career.js', 'js/friends.js'].includes(f));
+  const names = shared.flatMap(f => [...read(f).matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]));
   assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});
+
+test('index.html is only the page: every style and script is a file of its own, says what it holds, and is loaded', () => {
+  assert.doesNotMatch(page, /<style|<script>/);
+  const loaded = [...page.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map(m => m[1]);
+  assert.deepEqual([...list('css'), ...list('js')].filter(f => !LATER.includes(f)).sort(), [...loaded].sort());
+  assert.equal(loaded.at(-1), 'js/start.js', 'it opens the app, so it comes last');
+  assert.deepEqual([...list('css'), ...list('js')].filter(f => !read(f).startsWith('/* ')), []);
 });
 
 test('every link in the notes leads to a file', () => {
@@ -33,7 +46,9 @@ test('GitHub runs every test file', () => {
   assert.deepEqual(files.filter(f => !not.includes(f) && !new RegExp(`\\b${f}\\b`).test(runs)), []);
 });
 
-test('offline mode keeps every script', () => {
+test('offline mode keeps every style and script', () => {
   const kept = read('sw.js');
-  assert.deepEqual(fs.readdirSync(root).filter(f => f.endsWith('.js') && f !== 'sw.js' && !kept.includes(`'${f}'`)), []);
+  const miss = [...list('css'), ...list('js')].filter(f => !kept.includes(`'${path.basename(f, path.extname(f))}'`));
+  assert.deepEqual(miss, []);
+  assert.ok(kept.includes("'rules.js'"));
 });

@@ -1,7 +1,8 @@
 // Network first so updates arrive straight away; cache is the offline fallback.
-const CACHE = 'casino-trainer-v17';
+const CACHE = 'casino-trainer-v18';
 const CSS = ['base', 'header', 'coins', 'blackjack', 'strategy-card', 'practice', 'popups', 'events', 'history', 'welcome', 'shop', 'looks', 'roulette', 'tables', 'nav', 'sheets', 'player-card', 'settings', 'landscape'].map(n => `css/${n}.css`);
-const FILES = ['./', 'index.html', 'rules.js', 'career.js', 'christmas.js', 'friends.js', ...CSS, 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const JS = ['core', 'sound', 'swipes', 'shop', 'floor-managers', 'daily', 'welcome', 'events', 'practice', 'blackjack', 'roulette', 'history', 'player-card', 'settings', 'nav', 'start', 'career', 'christmas', 'friends'].map(n => `js/${n}.js`);
+const FILES = ['./', 'index.html', 'rules.js', ...CSS, ...JS, 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
