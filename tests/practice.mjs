@@ -184,3 +184,20 @@ test('the smart mix brings back what is due, the least known hands first', () =>
   });
   assert.deepEqual(picked, [['7', 'A'], '9']);
 }));
+
+test('a close call is right, answers show the maths and the bonus they paid, and the fifth of the day turns the wheel', {timeout: 60000}, () => app(async ({p, ev, tap, game, answer}) => {
+  await ev(() => { SET.detail = 'maths'; SET.xcol = 'off'; DAY.dbl = Date.now() + 6e5; });
+  await tap('[data-k=prgo][data-v=hard]');
+  await ev(() => { DR.p = [{r: '10', s: '♠'}, {r: '6', s: '♥'}]; DR.d = {r: '10', s: '♣'}; DR.o = {S: -.5, H: -.502}; DR.best = 'S'; drShow(); drAnswer('H'); });
+  assert.match(await p.locator('#fb').textContent(), /Close call\. Stand is a hair better, Hit is fine\..*\(×2\).*busts about \d+%/s);
+  await tap('[data-k=prstop]');
+  await game('rl'); await tap('[data-k=prgo][data-v=odds]');
+  await ev(() => { delete Q.mx; }); await answer(true);
+  assert.match(await p.locator('#qfb').textContent(), /Correct.*\(×2\).*37 pockets/s);
+  for (const g of ['rl', 'bj']) { // the wheel comes up a second after the answer
+    await tap('[data-k=prstop]').catch(() => {}); await game(g); await tap(`[data-k=prgo][data-v=${g === 'rl' ? 'odds' : 'hard'}]`);
+    await ev(() => { DAY.dw = 0; DAY.cd = today(); DAY.cnt = 6; DWQ = false; $('xmod').hidden = true; XQ = []; });
+    await answer(true); await p.waitForFunction(() => DWQ, null, {timeout: 4000});
+    await p.waitForTimeout(300); await ev(() => { DAY.dw = today(); $('xmod').hidden = true; XQ = []; });
+  }
+}));
