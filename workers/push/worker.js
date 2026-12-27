@@ -3,7 +3,8 @@
 // whether to send it a notification. The app only reports its state; all
 // timing is chosen here. Holds no progress data beyond what the notifications
 // need: streak, last day practised, repairs used, coin expiry, owned shop items
-// and the phone's timezone.
+// and the phone's timezone. For a day it also counts new phones by internet
+// address, scrambled so the address can't be read back.
 //
 // Bindings:  SUBS (KV namespace)
 // Variables: VAPID_PUBLIC (text), VAPID_PRIVATE (secret)
@@ -51,6 +52,7 @@ const SALE_ITEMS = {
 };
 
 const MAX_SUBS = 200;
+const JOINS = 5;               // new phones a day from one internet address, so nobody fills the service with made-up ones
 const MAX_BODY = 4000;
 const DAY_MS = 86400000;
 const PUSH_HOSTS = new Set(['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com']);
@@ -299,8 +301,34 @@ async function countSubs(env, cursor) {
   return r.keys.length + (r.list_complete ? 0 : await countSubs(env, r.cursor));
 }
 
+// The part of an internet address that stays with one home or phone: all of an IPv4 address, the first half of an IPv6 one.
+function home(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::').map(x => (x ? x.split(':') : []));
+  const all = tail ? [...head, ...new Array(8 - head.length - tail.length).fill('0'), ...tail] : head;
+  return all.slice(0, 4).join(':');
+}
+
+// Counts a new phone against its address. KV is slow to show what was just written, so a burst is caught by this Worker's own count.
+// The address is only kept scrambled, under a name that changes every day, and goes after a day.
+let joins = { day: 0, by: new Map() };
+async function mayJoin(ip, env, now) {
+  const day = Math.floor(now / DAY_MS);
+  const name = 'n:' + await hash([env.VAPID_PRIVATE, day, home(ip)].join());
+  if (joins.day !== day) joins = { day, by: new Map() };
+  const here = (joins.by.get(name) || 0) + 1;
+  joins.by.set(name, here);
+  if (here > JOINS) return false;
+  const kept = Number(await env.SUBS.get(name)) || 0;
+  if (kept >= JOINS) return false;
+  await env.SUBS.put(name, String(Math.max(here, kept + 1)), { expirationTtl: DAY_MS / 1000 });
+  return true;
+}
+
+const appOrigin = env => env.ALLOWED_ORIGIN || 'https://danielriddell21.github.io';
+
 function cors(req, env) {
-  const allowed = env.ALLOWED_ORIGIN || 'https://danielriddell21.github.io';
+  const allowed = appOrigin(env);
   const h = { 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', Vary: 'Origin' };
   if (req.headers.get('Origin') === allowed) h['Access-Control-Allow-Origin'] = allowed;
   return h;
@@ -309,11 +337,12 @@ function cors(req, env) {
 const STATE_KEYS = ['sub', 'tz', 'last', 'streak', 'rep', 'coinExp', 'coinN', 'own', 'open'];
 const same = (a, b) => STATE_KEYS.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 
-async function sync(b, env, now) {
+async function sync(b, env, now, ip) {
   const state = readState(b, now);
   if (!state) return new Response('invalid', { status: 400 });
   const key = 's:' + await hash(state.sub.endpoint);
   const old = await env.SUBS.get(key, 'json');
+  if (!old && !await mayJoin(ip, env, now)) return new Response('too many new phones', { status: 429 });
   if (!old && await countSubs(env) >= MAX_SUBS) return new Response('full', { status: 429 });
   const base = { first: old?.first ?? clock(state, now).day, sent: old?.sent || {}, sales: old?.sales || [], sale: old?.sale || null };
   // Opening the app counts as seeing the last pushes: clear the ignore count and any pause.
@@ -327,11 +356,12 @@ async function sync(b, env, now) {
 async function handle(req, env, now = Date.now()) {
   const url = new URL(req.url);
   if (req.method !== 'POST' || (url.pathname !== '/sync' && url.pathname !== '/unsubscribe')) return new Response('Casino Trainer notifications');
+  if (req.headers.get('Origin') !== appOrigin(env)) return new Response('only for the app', { status: 403 });
   const text = await req.text();
   if (text.length > MAX_BODY) return new Response('too large', { status: 413 });
   let b;
   try { b = JSON.parse(text); } catch { return new Response('bad json', { status: 400 }); }
-  if (url.pathname === '/sync') return sync(b, env, now);
+  if (url.pathname === '/sync') return sync(b, env, now, req.headers.get('CF-Connecting-IP') || '');
   if (b && typeof b.endpoint === 'string' && b.endpoint.length < 600) await env.SUBS.delete('s:' + await hash(b.endpoint));
   return new Response('ok');
 }

@@ -292,20 +292,28 @@ test('timezones: UTC+1 and UTC+5:30 send at local times', () => {
 // ---------- handler ----------
 
 class KV {
-  constructor() { this.m = new Map(); this.puts = 0; }
+  // m: the phones, puts: how often one was written, counts: new phones by address, with how long they are kept
+  constructor() { this.m = new Map(); this.puts = 0; this.counts = new Map(); }
   async get(k, t) {
+    if (k.startsWith('n:')) return this.counts.get(k)?.[0] ?? null;
     const v = this.m.get(k);
     if (v === undefined) return null;
     return t === 'json' ? JSON.parse(v) : v;
   }
-  async put(k, v) { this.puts++; this.m.set(k, v); }
+  async put(k, v, how) {
+    if (k.startsWith('n:')) { this.counts.set(k, [v, how]); return; }
+    this.puts++;
+    this.m.set(k, v);
+  }
   async delete(k) { this.m.delete(k); }
   async list({ prefix }) { return { keys: [...this.m.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }; }
 }
 const key65 = b64u(new Uint8Array(65).fill(4));
 const key16 = b64u(new Uint8Array(16).fill(1));
 const body = (o = {}) => ({ sub: { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: key65, auth: key16 } }, tz: -60, last: DAY0, streak: 4, rep: 0, coinExp: null, coinN: 0, own: ['felt.blue', 'nope'], ...o });
-const post = (env, path, b, now = T0) => W.handle(new Request('https://w.example' + path, { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b) }), env, now);
+const APP = 'https://danielriddell21.github.io';
+let homes = 0; // each call comes from an address of its own, unless the test says which
+const post = (env, path, b, now = T0, { ip = `10.0.0.${homes++}`, origin = APP } = {}) => W.handle(new Request('https://w.example' + path, { method: 'POST', headers: { 'CF-Connecting-IP': ip, ...(origin && { Origin: origin }) }, body: typeof b === 'string' ? b : JSON.stringify(b) }), env, now);
 
 test('sync stores a clean record and the second identical sync does not write', async () => {
   const env = { SUBS: new KV() };
@@ -360,6 +368,42 @@ test('rejects bad input', async () => {
   assert.equal((await post(env, '/sync', 'not json')).status, 400);
   assert.equal((await post(env, '/sync', JSON.stringify(body({ pad: 'x'.repeat(5000) })))).status, 413);
   assert.equal(env.SUBS.m.size, 0, 'nothing stored');
+});
+
+test('one address adds five new phones a day, however fast, and never keeps the others out', async () => {
+  const env = { SUBS: new KV(), VAPID_PRIVATE: 'secret' }, sub = i => ({ ...body().sub, endpoint: 'https://web.push.apple.com/made-up-' + i });
+  const add = async (i, ip, now) => (await post(env, '/sync', body({ sub: sub(i), last: Math.floor((now ?? T0) / DAY) }), now, { ip })).status;
+  const burst = await Promise.all(Array.from({ length: 60 }, (_, i) => add(i, '203.0.113.7')));
+  assert.equal(burst.filter(s => s === 200).length, 5);
+  assert.equal(burst.filter(s => s === 429).length, 55);
+  assert.equal(env.SUBS.m.size, 5);
+  assert.equal(await add('real', '198.51.100.2'), 200, 'the next player still gets in');
+  assert.equal(await add(0, '203.0.113.7'), 200, 'a phone that is in keeps syncing');
+  assert.equal(await add('late', '203.0.113.7', T0 + DAY), 200, 'and tomorrow is a new day');
+  // an IPv6 home has endless addresses, but they start the same
+  const six = [];
+  for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2:3:4:5:6', '2001:db8:1:2:ffff::', '2001:db8:1:2:0:0:0:9', '2001:db8:1:2::7:8', '2001:db8:1:2:a::1', '2001:db8:1:3::1', '2001:db8::1']) six.push(await add(ip, ip, T0 + DAY));
+  assert.deepEqual(six, [200, 200, 200, 200, 200, 429, 200, 200]);
+  assert.ok(!JSON.stringify([...env.SUBS.m, ...env.SUBS.counts]).includes('203.0.113.7'), 'the address itself is never kept');
+});
+
+test('the count is kept when Cloudflare starts a fresh Worker, and only for a day', async () => {
+  const env = { SUBS: new KV() };
+  await post(env, '/sync', body(), T0, { ip: '192.0.2.1' });
+  const [[name, first]] = env.SUBS.counts;
+  assert.deepEqual(first, ['1', { expirationTtl: 86400 }]);
+  env.SUBS.counts.set(name, ['5']); // counted by another one
+  assert.equal((await post(env, '/sync', body({ sub: { ...body().sub, endpoint: 'https://web.push.apple.com/two' } }), T0, { ip: '192.0.2.1' })).status, 429);
+});
+
+test('only the app may call it', async () => {
+  const env = { SUBS: new KV() };
+  for (const origin of ['', 'https://evil.example']) {
+    assert.equal((await post(env, '/sync', body(), T0, { origin })).status, 403);
+    assert.equal((await post(env, '/unsubscribe', { endpoint: 'x' }, T0, { origin })).status, 403);
+  }
+  assert.equal(env.SUBS.m.size, 0);
+  assert.equal((await post({ ...env, ALLOWED_ORIGIN: 'https://new.example' }, '/sync', body(), T0, { origin: 'https://new.example' })).status, 200);
 });
 
 test('unsubscribe deletes the record', async () => {
@@ -421,7 +465,7 @@ test('long lists of phones are read page by page, and a full service takes nobod
   const SUBS = { list: async ({ cursor }) => ({ keys: pages[cursor].map(name => ({ name })), list_complete: cursor === 'two', cursor: 'two' }), get: async k => { seen.push(k); return null; } };
   await W.run({ SUBS }, T0);
   assert.deepEqual(seen, ['a', 'b']);
-  const full = { list: async ({ cursor }) => ({ keys: new Array(100000), list_complete: cursor === 'two', cursor: 'two' }), get: async () => null, put: async () => assert.fail('nothing is stored') };
+  const full = { list: async ({ cursor }) => ({ keys: new Array(100000), list_complete: cursor === 'two', cursor: 'two' }), get: async () => null, put: async k => assert.match(k, /^n:/, 'no phone is stored') };
   assert.equal((await post({ SUBS: full }, '/sync', body())).status, 429);
 });
 
