@@ -1,0 +1,33 @@
+/* The chart on the strategy card, and its other pages. */
+.ch{width:100%;border-collapse:collapse;font-size:12px;text-align:center;table-layout:fixed}
+.ch th{font-weight:700;padding:3px 0;color:var(--mut)}
+.ch th.rl{text-align:left;color:var(--ink);width:42px}
+.ch td{padding:8px 0!important;border:1px solid var(--f2);font-weight:800;position:relative;cursor:pointer;font-size:13px}
+.aH{background:#d6eed8;color:#0f4f2c}.aS{background:#f4b5ab;color:#6d130b}.aD,.aDs{background:#fbe5a4;color:#5c4300}.aP{background:#bcd8f5;color:#123f70}
+/* the picked square and the answer beside the title are the same colours at full strength */
+.aH.sel,.t.aH{background:#1f8a4c;color:#fff}.aS.sel,.t.aS{background:#cf4037;color:#fff}.aD.sel,.aDs.sel,.t.aD{background:#f3bd3c;color:#241a00}.aP.sel,.t.aP{background:#2a72c4;color:#fff}
+.ch td.gm::before{content:"";position:absolute;inset:0;pointer-events:none;border:0 solid #7a28c9;z-index:1}
+/* mastered squares are coloured in (--hm and so on, or a deeper tint on Classic); pale ones are still to learn */
+.ms.aH:not(.sel){background:#8ed3a0}.ms.aS:not(.sel){background:#ee8b7e}.ms:is(.aD,.aDs):not(.sel){background:#f6cb52}.ms.aP:not(.sel){background:#86b8ee}
+.ch td.et::before{border-top-width:2px}.ch td.eb::before{border-bottom-width:2px}.ch td.el::before{border-left-width:2px}.ch td.er::before{border-right-width:2px}
+.ch td.miss::after{content:attr(data-m);position:absolute;top:-5px;right:-4px;min-width:14px;height:14px;line-height:14px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#7a28c9;color:#fff;font-size:9px;z-index:2}
+.gl{margin:6px 0 0;padding-left:18px}.gl li{margin:4px 0}
+.lkl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+.lk .res{margin-top:14px;border-radius:14px;padding:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.rkv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}.rkv div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:7px 2px;font-size:11px;color:var(--mut)}.rkv b{display:block;font-size:15px;color:var(--ink)}
+.ch td.um{filter:saturate(.5) brightness(.72)}.ch td.ms{filter:brightness(1.12)}.ch td.dim{opacity:.22}.ch th.hc{color:var(--gold)!important;transform:scale(1.15)}.ch td.hc{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}.ch th[data-k]{cursor:pointer}
+#cskey{margin-top:8px;font-size:12px}#cskey div{display:flex;justify-content:space-between;gap:6px}#cskey div+div{margin-top:5px}#cskey span{display:flex;align-items:center;gap:5px;white-space:nowrap}#cskey i{flex:none;width:24px;height:20px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px}#cskey i.kw{width:15px;height:15px;border-radius:8px;background:#7a28c9;color:#fff;font-size:10px}#cskey i.km{height:15px;background:linear-gradient(90deg,var(--k1,#8ed3a0) 33%,var(--k2,#f6cb52) 33% 66%,var(--k3,#ee8b7e) 66%)}
+.sgrab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:-4px auto 8px}
+#ctl,#mine,#s_bd .dtbl,#s_rp .rbar,#s_rp .row3,.sbar,.nav,.top,#chart,#fbw,#qfbw,#lay,#track{touch-action:pan-y}
+.sh .shh,.sgrab{touch-action:none}
+.drow{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-height:44px}
+.dst1{font-weight:800;font-size:15px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--mut)}
+.dst1.on{color:#ffb547;border-color:#ffb547}
+.dring{position:relative;display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px}
+.dring i{width:24px;height:24px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*360deg),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px)}
+.dmul{font-weight:900;font-size:12.5px;padding:3px 8px;border-radius:999px;background:var(--gold);color:#1a1405}
+.dq{padding:4px 9px;font-size:12px}.dtm{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.08);color:var(--mut);font-size:12px;font-weight:700}.dtm.f{color:var(--ok)}
+.dtbl.fg{animation:flg .35s}.dtbl.fr{animation:flr .5s}@keyframes flg{30%{box-shadow:inset 0 0 0 4px var(--ok),0 0 18px rgba(134,224,172,.5)}}@keyframes flr{30%{box-shadow:inset 0 0 0 4px var(--red),0 0 18px rgba(255,139,130,.5)}}
+/* long pages on the strategy card scroll over the chart's space, so the card never changes size */
+.cspg{position:relative}.csr{position:absolute;inset:46px 0 0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:14px;--gold:#8a6414;--ok:#1e6d48;--red:#b3261e}.csr *{touch-action:pan-y}
+#csheet .csr .pan,#csheet .csr .res,#csheet .csr .rkv div{background:#f5f0e1;border-color:#e2dac4}#csheet .csr .rkv div{background:#fffdf6}#csheet .csr p{color:var(--mut)}#csheet .csr .res{color:var(--ink)!important}#csheet .msv [stroke="#86e0ac"]{stroke:#1e6d48}#csheet .msv [stroke="#ff8b82"]{stroke:#b3261e}#csheet .msv{background:#f5f0e1}#csheet .msv line{stroke:rgba(0,0,0,.3)}
