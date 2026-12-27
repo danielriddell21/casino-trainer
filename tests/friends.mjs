@@ -201,6 +201,12 @@ test('a table that has gone gives an unfinished bet back, once', async () => {
   await a.open(); await a.p.waitForTimeout(300); assert.equal(await a.ev(() => WALLET), w + stake); await a.done();
 });
 
+test('a saved code that no table could have gives the unfinished bet back, and calls nobody', async () => {
+  times(); const net = cloud(), a = await phone(net, {seed: {ct_w: 300, ct_fr: {c: '../new?x=1', n: 1, b: 300, p: 340, f: 0}}});
+  await a.until(() => !ls('ct_fr')); assert.equal(await a.ev(() => WALLET), 340); assert.equal(await a.ev(() => window.Friends.on), false); assert.equal(net.tables.size, 0);
+  await a.done();
+});
+
 test('wrong codes, a full table and leaving', async () => {
   times(); const net = cloud(), a = await phone(net, {set: {bots: ['', '', '', 'avg']}}), b = await phone(net, {set: {bots: ['', 'avg', '', '']}, seed: {ct_r: {decks: 6}}});
   await b.join('AAAAA'); assert.equal(await b.p.isVisible('.frbad'), true); await b.p.tap('#xmod [data-k=xclose]');
