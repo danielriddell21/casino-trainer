@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as R from '../rules.js';
+import * as R from '../packages/rules/rules.js';
 
 const HOUSE = {decks: 8, peek: false, h17: false, dbl: 'any', das: true};
 const hand = s => s.split(' ').map(x => ({r: x.slice(0, -1), s: x.slice(-1)}));
@@ -47,5 +47,5 @@ test('the bots play as described', () => {
 });
 test('a shoe holds every card, and the rules know nothing of the screen', () => {
   const s = R.shoeOf(6, n => n - 1); assert.equal(s.length, 312); assert.equal(s.filter(c => c.r === 'A' && c.s === '♠').length, 6);
-  assert.doesNotMatch(fs.readFileSync(new URL('../rules.js', import.meta.url), 'utf8').replace(/\/\/.*/g, ''), /document|window|localStorage|Math\.random|WALLET/);
+  assert.doesNotMatch(fs.readFileSync(new URL('../packages/rules/rules.js', import.meta.url), 'utf8').replace(/\/\/.*/g, ''), /document|window|localStorage|Math\.random|WALLET/);
 });

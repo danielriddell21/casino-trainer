@@ -31,7 +31,7 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 
 ## Unlocks (v1.4.0)
 
-Every item except the first in its category (the free default) and Clear view must be unlocked before it can be bought, as floor managers already were. Rules are in `SHOPU` in `src/shop/shop.ts`; floor managers keep theirs in `FMD`.
+Every item except the first in its category (the free default) and Clear view must be unlocked before it can be bought, as floor managers already were. Rules are in `SHOPU` in `apps/shop/shop.ts`; floor managers keep theirs in `FMD`.
 
 - Locked items show their name with a dimmed swatch, a 🔒 and the rule ("🔒 Pass Soft hands"). Tapping one shows it in the window with what unlocks it. Floor managers still show as `???`.
 - Items already owned stay owned. Items already unlockable when v1.4.0 first opens are marked as seen (`ct_shmig`, `ct_shu`), so existing players aren't hit with a wall of popups.

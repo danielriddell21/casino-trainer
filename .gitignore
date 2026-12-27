@@ -3,3 +3,4 @@ workers/tables/.wrangler/
 node_modules/
 dist/
 dist-test/
+.parts/

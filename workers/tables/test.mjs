@@ -2,7 +2,7 @@
 // Run: node --test workers/tables/test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as R from '../../rules.js';
+import * as R from '../../packages/rules/rules.js';
 import { Room, TIME, GUESTS } from './room.js';
 
 const POT = 1e6, rnd = n => Math.floor(Math.random() * n), NONE = ['', '', '', ''];

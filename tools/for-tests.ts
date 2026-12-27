@@ -1,4 +1,4 @@
-// Lets the tests reach inside the app. In the test build only, every name at the top of a file under src/ can also be read and changed from the page,
+// Lets the tests reach inside the app. In the test build only, every name at the top of a .ts file can also be read and changed from the page,
 // as it could when the app was plain scripts: render(), app.WALLET or just WALLET, rnd = () => 0.
 import type { Plugin } from 'vite';
 
@@ -10,7 +10,7 @@ export function forTests(): Plugin {
     name: 'for-tests',
     enforce: 'post',
     transform(code, id) {
-      if (!/\/(src\/.*\.ts|rules\.js)$/.test(id) || PRIVATE.test(id)) return null;
+      if (!/\/((apps|packages)\/.*\.ts|rules\.js)$/.test(id) || PRIVATE.test(id)) return null;
       const names: [string, boolean][] = [];
       for (const s of (this.parse(code) as any).body) {
         const d = s.type === 'ExportNamedDeclaration' ? s.declaration : s;

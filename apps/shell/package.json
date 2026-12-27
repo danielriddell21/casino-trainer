@@ -1,0 +1,13 @@
+{
+  "name": "@casino/shell",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": "./main.ts",
+  "dependencies": {
+    "@casino/rules": "*",
+    "@casino/state": "*",
+    "svelte": "*",
+    "@casino/ui": "*"
+  }
+}

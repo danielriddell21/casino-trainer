@@ -28,6 +28,12 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run check
+      # parts that haven't changed keep the file they had, so only what changed is built and only that is fetched by the phones
+      - uses: actions/cache@v4
+        with:
+          path: .parts/live
+          key: parts-${{ github.sha }}
+          restore-keys: parts-
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

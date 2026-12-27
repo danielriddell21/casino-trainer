@@ -1,0 +1,8 @@
+{
+  "name": "@casino/rules",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": "./rules.js",
+  "dependencies": {}
+}

@@ -8,12 +8,38 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const src = fs.readdirSync(path.join(root, 'src'), {recursive: true}).map(f => 'src/' + f);
+const src = ['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => `${d}/${f}`)).filter(f => !f.startsWith('apps/shell/public'));
+const code = src.filter(f => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
 const byName = (a, b) => a.localeCompare(b);
 
 test('every file says what it holds', () => {
   assert.deepEqual(src.filter(f => /\.(ts|css)$/.test(f) && !read(f).startsWith('/* ')), []);
   assert.deepEqual(src.filter(f => f.endsWith('.svelte') && !read(f).startsWith('<!-- ')), []);
+});
+
+const unit = f => f.split('/').slice(0, 2).join('/');
+const asks = f => [...read(f).matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)].map(m => m[1]);
+
+test('a part never imports from another part, only from the shared packages', () => {
+  const reach = f => asks(f).filter(a => (a.startsWith('.') ? unit(path.normalize(path.join(path.dirname(f), a))) !== unit(f) : /^@casino\//.test(a) && !/^@casino\/(state|ui|rules)$/.test(a)));
+  const wrong = Object.fromEntries(code.map(f => [f, reach(f)]).filter(([, r]) => r.length));
+  assert.deepEqual(wrong, {
+    // the shell opens the parts, and parts.ts names the types of what they promise
+    'apps/shell/main.ts': ['blackjack', 'roulette', 'practice', 'history', 'shop'].map(p => '@casino/' + p),
+    'apps/shell/start.ts': ['@casino/career'],
+    'packages/state/parts.ts': ['shell', 'blackjack', 'roulette', 'practice', 'history', 'shop'].map(p => `../../apps/${p}/contract.ts`),
+  });
+  const order = ['@casino/rules', '@casino/state', '@casino/ui'];
+  assert.deepEqual(code.filter(f => f.startsWith('packages/') && asks(f).some(a => order.indexOf(a) >= order.indexOf('@casino/' + f.split('/')[1]))), [], 'rules, then state, then ui: a package knows only the ones before it');
+});
+
+test('a contract holds only what someone uses', () => {
+  const unused = ['shell', 'blackjack', 'roulette', 'practice', 'history', 'shop'].flatMap(p => {
+    const names = [...read(`apps/${p}/contract.ts`).matchAll(/^export (?:\{ (.*) \}|const (\w+))/gm)].flatMap(m => (m[1] ?? m[2]).split(', ').map(n => n.split(' as ').at(-1)));
+    const others = code.filter(f => unit(f) !== `apps/${p}`).map(read).join('\n');
+    return names.filter(n => !new RegExp(`parts\\.${p}\\.${n.replace('$', '\\$')}\\b`).test(others)).map(n => `${p}: ${n}`);
+  });
+  assert.deepEqual(unused, []);
 });
 
 test('every link in the notes leads to a file', () => {
@@ -35,9 +61,9 @@ test('GitHub runs every test file', () => {
 });
 
 test('every moment a file joins in with is one the app announces, and is described in core.ts', () => {
-  const code = src.filter(f => /\.(ts|svelte)$/.test(f)).map(read).join('\n');
-  const names = re => [...new Set([...code.matchAll(re)].map(m => m[1]))].sort(byName);
-  const fired = names(/\bfire\('(\w+)'/g), notes = read('src/shared/core.ts').split('const HOOKS')[0].split("hook('drawn'").at(-1);
+  const all = code.map(read).join('\n');
+  const names = re => [...new Set([...all.matchAll(re)].map(m => m[1]))].sort(byName);
+  const fired = names(/\bfire\('(\w+)'/g), notes = read('packages/state/core.ts').split('const HOOKS')[0].split("hook('drawn'").at(-1);
   assert.deepEqual(names(/\bhook\('(\w+)'/g), fired);
   assert.deepEqual(fired.filter(n => !new RegExp(`\\b${n}\\b`).test(notes)), []);
 });
