@@ -244,6 +244,23 @@ test('replaying a beaten boss does not pay again', {timeout: 90000}, () => withB
   assert.ok(await p.evaluate(() => heard.includes('big')), 'a win has a fanfare');
 }));
 
+test('a boss who ends with more wins, and offers a rematch', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [...new Array(6).fill([1, 1, 1, 1]), [1, 1, 1, 0]], let: 6, seen: 6, job: false, sh: [0, 0, 0, 0], got: [0, 1, 2, 3, 4, 5]}}});
+  await profile(p, '.cgc');
+  await p.clock.runFor(1000);
+  await tap(p, '[data-a=venue][data-v="6"]'); await tap(p, '[data-a=play][data-v="6,3"]');
+  await p.evaluate(() => { // every hand: you 18, him 20, the dealer 19
+    const q = [9, 7, 9, 9, 9, 8]; let n = 0;
+    window.rnd = m => { let c = n++ % 13; if (c === 6) { return m - 1; } if (c > 6) { c--; } return c % 2 ? 0 : Math.floor((q[c / 2] / 13 + .01) * m); };
+  });
+  for (let n = 0; n < 10 && !await has(p, '#pop'); n++) { await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=s]'); await p.clock.runFor(4000); }
+  const pop = await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop').textContent);
+  assert.match(pop, / wins/); assert.match(pop, /Rematch/);
+  assert.equal((await saved(p, 'ct_career')).P[6][3], 0, 'the boss is not beaten');
+  assert.equal(await p.evaluate(() => WALLET), 1000, 'and it costs no money');
+  assert.deepEqual(errs, []);
+}));
+
 test('Hit, Stand, Double and Split sit as on the main table', {timeout: 60000}, () => withBrowser(async b => {
   const at = (p, career) => p.evaluate(career => {
     const r = career ? document.getElementById('career').shadowRoot : document;

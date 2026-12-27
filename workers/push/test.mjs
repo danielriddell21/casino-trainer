@@ -487,25 +487,47 @@ test('words for one of a thing, and prizes past day 30', () => {
   }
 });
 
-// ---------- the live set-up, written down in settings.json ----------
+// ---------- the set-up, written down in wrangler.jsonc ----------
 
-const S = await import('./settings.mjs');
+const C = await import('./check.mjs'), { missing } = await import('../setup/missing.mjs');
+const config = C.readConfig();
 
-test('settings.json lists everything the Worker reads, with the key the app uses and no private key', async () => {
-  const used = new Set([...src.matchAll(/env\.([A-Z_]+)/g)].map(m => m[1])), listed = [...S.want.bindings.map(b => b.name), ...S.want.optional];
-  assert.deepEqual([...used].filter(n => !listed.includes(n)), [], 'the Worker reads something the file leaves out');
+test('wrangler.jsonc lists everything the Worker needs, with the key the app uses and no private key', async () => {
+  const file = C.readConfig(), optional = new Set(['ALLOWED_ORIGIN', 'VAPID_SUBJECT']);
+  const used = new Set([...src.matchAll(/env\.([A-Z_]+)/g)].map(m => m[1]));
+  const listed = [...file.kv_namespaces.map(k => k.binding), ...Object.keys(file.vars), ...file.secrets.required];
+  assert.deepEqual([...used].filter(n => !listed.includes(n) && !optional.has(n)), [], 'the Worker reads something the file leaves out');
   assert.deepEqual(listed.filter(n => !used.has(n)), [], 'the file lists something the Worker never reads');
   const app = await readFile(new URL('../../apps/shell/daily.ts', import.meta.url), 'utf8');
-  assert.equal(S.want.bindings.find(b => b.name === 'VAPID_PUBLIC').text, /PUSHCFG = \{\s*url: '[^']+',\s*key: '([^']+)'/.exec(app)[1]);
-  assert.deepEqual(Object.keys(S.want.bindings.find(b => b.name === 'VAPID_PRIVATE')), ['name', 'type']);
+  assert.equal(file.vars.VAPID_PUBLIC, /PUSHCFG\s*=\s*\{\s*url:\s*'[^']+',\s*key:\s*'([^']+)'/.exec(app)[1]);
+  assert.ok(!('VAPID_PRIVATE' in file.vars), 'the private key is only named');
+  assert.equal(file.kv_namespaces[0].id, 'from-terraform', 'Deploy push puts the real id in');
 });
 
-test('a live set-up that is missing or different stops the deploy, and an extra is only pointed out', () => {
-  const live = () => S.want.bindings.map(b => ({ ...b })), crons = S.want.crons;
-  assert.deepEqual(S.compare(live(), crons), { wrong: [], extra: [] });
-  assert.deepEqual(S.compare(live().slice(1), []).wrong, ['SUBS is missing', 'the timer */15 * * * * is missing']);
-  const other = live(); other[1].text = 'another key'; other[2].type = 'plain_text';
-  assert.deepEqual(S.compare(other, crons).wrong, ['VAPID_PUBLIC has another value', 'VAPID_PRIVATE is a plain_text, not a secret_text']);
-  const more = S.compare([...live(), { name: 'ALLOWED_ORIGIN', type: 'plain_text' }, { name: 'OLD', type: 'plain_text' }], [...crons, '0 0 * * *']);
-  assert.deepEqual(more, { wrong: [], extra: ['OLD is not in settings.json', 'the timer 0 0 * * * is not in settings.json'] });
+test('a deploy that would lose or change something live is stopped', () => {
+  const live = () => [
+    { name: 'SUBS', type: 'kv_namespace', namespace_id: 'store' },
+    { name: 'VAPID_PUBLIC', type: 'plain_text', text: config.vars.VAPID_PUBLIC },
+    { name: 'VAPID_PRIVATE', type: 'secret_text' },
+  ];
+  const { crons } = config.triggers;
+  assert.deepEqual(C.lost(config, live(), crons), []);
+  assert.deepEqual(C.lost(config, [], []), [], 'something missing is put back by the deploy');
+  const other = live(); other[0].name = 'PHONES'; other[1].text = 'another key';
+  assert.deepEqual(C.lost(config, other, crons), ['PHONES (kv_namespace) is not the same in wrangler.jsonc', 'VAPID_PUBLIC (plain_text) is not the same in wrangler.jsonc']);
+  assert.deepEqual(C.lost(config, [...live(), { name: 'ALLOWED_ORIGIN', type: 'plain_text', text: 'x' }], [...crons, '0 0 * * *']), ['ALLOWED_ORIGIN (plain_text) is not the same in wrangler.jsonc', 'the timer 0 0 * * * is not in wrangler.jsonc']);
+});
+
+test('Set up Cloudflare only makes what is missing', () => {
+  const push = { bindings: [{ name: 'SUBS', type: 'kv_namespace' }] }, tables = { bindings: [] };
+  assert.deepEqual(missing(push, tables), { reminders: false, tables: false });
+  assert.deepEqual(missing(null, tables), { reminders: true, tables: false });
+  assert.deepEqual(missing({ bindings: [] }, null), { reminders: true, tables: true });
+});
+
+test('only the private key that belongs to the public one is let through', async () => {
+  const { env } = await serverKeys(), { env: another } = await serverKeys();
+  assert.equal(await C.pair(env.VAPID_PUBLIC, env.VAPID_PRIVATE), true);
+  assert.equal(await C.pair(env.VAPID_PUBLIC, another.VAPID_PRIVATE), false);
+  assert.equal(await C.pair(env.VAPID_PUBLIC, 'not a key'), false);
 });

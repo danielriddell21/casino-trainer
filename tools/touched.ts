@@ -37,6 +37,7 @@ export const AREAS: [RegExp, string][] = [
   [/^packages\/state\/seasons\.ts$/, 'christmas shop card'],
   [/^workers\/tables\//, `tables ${FRIENDS}`],
   [/^workers\/push\//, 'push reminders'],
+  [/^workers\/setup\//, 'push'],
 ];
 
 const HELPERS = new Set(['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'finger', 'friends-table', 'conventions']);

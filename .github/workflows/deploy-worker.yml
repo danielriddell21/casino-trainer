@@ -2,13 +2,22 @@ name: Deploy push
 
 # Keep this filename: GitHub ties past runs to it, so renaming the file hides them.
 
-# Uploads workers/push/worker.js to Cloudflare and nothing else: bindings, variables,
-# secrets and the cron trigger stay as they are. First it checks them against
-# workers/push/settings.json, and stops if one is missing or different. Only runs when started by hand.
-on: workflow_dispatch
+# Deploys the reminders (workers/push/) with Wrangler, on the store of signed-up phones the live Worker already uses.
+# It stops if anything live would be lost. Only runs from trunk, when started by hand or by Set up Cloudflare, which makes
+# what is missing and passes on the store. The everyday token can change a Worker but not make or delete one.
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      store:
+        type: string
+        required: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: deploy-push
 
 jobs:
   deploy:
@@ -20,31 +29,26 @@ jobs:
         with:
           node-version: 22
       - run: node --test workers/push/test.mjs
-      - name: Upload worker.js
+      - name: Check nothing live would be lost
+        id: live
         env:
-          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          API: https://api.cloudflare.com/client/v4
-          NAME: casino-trainer-push
+          CLOUDFLARE_API_TOKEN: ${{ inputs.store && secrets.CLOUDFLARE_SETUP_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          STORE: ${{ inputs.store }}
+        run: node workers/push/check.mjs
+      - run: npm install --prefix /tmp/wrangler --no-save --no-package-lock --ignore-scripts wrangler@4.177.0
+      - name: Deploy
+        working-directory: workers/push
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ inputs.store && secrets.CLOUDFLARE_SETUP_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          STORE: ${{ steps.live.outputs.store }}
+          KEY: ${{ steps.live.outputs.key }}
         run: |
-          set -euo pipefail
-          url="$API/accounts/$ACCOUNT/workers/scripts/$NAME"
-          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
-          kept() {
-            call "$url/settings" | jq -Sc '[.result.bindings[] | [.type, .name]] | sort'
-            call "$url/schedules" | jq -Sc '[.result.schedules[].cron] | sort'
-          }
-          call "$url/settings" > "$RUNNER_TEMP/bindings.json"
-          call "$url/schedules" > "$RUNNER_TEMP/schedules.json"
-          node workers/push/settings.mjs "$RUNNER_TEMP/bindings.json" "$RUNNER_TEMP/schedules.json"
-          before=$(kept)
-          call -X PUT "$url/content" \
-            -F 'metadata={"main_module":"worker.js"};type=application/json' \
-            -F 'worker.js=@workers/push/worker.js;filename=worker.js;type=application/javascript+module' \
-            | jq -e '.success' > /dev/null
-          after=$(kept)
-          if [ "$before" != "$after" ]; then
-            echo "::error::Bindings or cron changed: check the Worker in Cloudflare"
-            echo "before: $before"; echo "after: $after"; exit 1
-          fi
-          echo "Worker updated. Bindings, secrets and cron are unchanged."
+          sed -i "s/from-terraform/$STORE/" wrangler.jsonc
+          keys="$RUNNER_TEMP/keys.json"
+          trap 'rm -f "$keys"' EXIT
+          (umask 077; jq -n 'if env.KEY == "send" then {VAPID_PRIVATE: env.VAPID_PRIVATE} else {} end' > "$keys")
+          /tmp/wrangler/node_modules/.bin/wrangler deploy --secrets-file "$keys"
