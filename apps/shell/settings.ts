@@ -48,12 +48,18 @@ export function setFlip(back,d?){var s=$('psheet'),g=(d||(back?1:-1))*90,f=spd()
   SFLIP=true;s.style.transformOrigin='50% 50%';
   s.style.rotate='';s.animate([{rotate:at},{rotate:'y '+g+'deg'}],{duration:190*f,easing:'ease-in'}).onfinish=function(){if(PSC.y<1){setFace(back)}
     s.animate([{rotate:'y '+-g+'deg'},{rotate:'y 0deg'}],{duration:260*f,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=function(){s.style.transformOrigin='';SFLIP=false}}}
-function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&k!=='ct_me'&&k!=='ct_fr')o[k]=localStorage.getItem(k)})}catch(e){}return'CT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+/* who this phone is, and its table with friends, never go with a code */
+const PXOWN=['ct_me','ct_fr'];
+function pxGoes(k){return k.startsWith('ct_')&&!PXOWN.includes(k)}
+/* a code can come from anyone, and some saved words are drawn as markup. The coach's coloured ones (bresTxt, sideText) are all that may stay: any other tag loses its <, so it is only words */
+function pxClean(saved){try{return JSON.stringify(JSON.parse(saved)).replace(/<(?!(?:b|span) class=\\"[gb]\\">|\/(?:b|span)>)/g,'')}catch{/* not something the app saved: it counts as unset */return'null'}}
+function pxCode(){var o={};try{Object.keys(localStorage).forEach(function(k){if(pxGoes(k))o[k]=localStorage.getItem(k)})}catch(e){}return'CT1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 export function pxOut(){var b=document.querySelector('.nset [data-k=pxout]'),no=function(){setAsk('copy');$('pxt').select()};
   try{navigator.clipboard.writeText(pxCode()).then(function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},2000)},no)}catch{/* no clipboard here: show the code to copy by hand */no()}}
 export function dwFill(v,i){if(v>=25){return'#b8922e'}return i%2?'#b3262c':'#1b1b1b'}
-export function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(!v.startsWith('CT1.')){throw new Error('not a progress code')}o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)})){throw new Error('no progress in code')}}catch{/* bad code: show the error */$('pxe').hidden=false;return}
-  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&k!=='ct_me')localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(k.indexOf('ct_')===0&&k!=='ct_me'&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
+export function pxLoad(){var v=($('pxt').value||'').trim(),o=null;try{if(!v.startsWith('CT1.')){throw new Error('not a progress code')}o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.ct_w!=='string'||!Object.keys(o).some(function(k){return/^ct_(s|day|bdg|shop|path)$/.test(k)})){throw new Error('no progress in code')}
+  Object.keys(o).forEach(function(k){if(typeof o[k]==='string'){o[k]=pxClean(o[k])}})}catch{/* bad code: show the error */$('pxe').hidden=false;return}
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&k!=='ct_me')localStorage.removeItem(k)});Object.keys(o).forEach(function(k){if(pxGoes(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])});ls('ct_noask',1)}catch(e){}location.reload()}
 // ---------- settings UI
 export function syncUI(){
   $('r_dk').value=app.RULES.decks;$('r_pk').value=app.RULES.peek?1:0;$('r_17').value=app.RULES.h17?1:0;$('r_db').value=app.RULES.dbl;$('r_das').value=app.RULES.das?1:0;$('r_cs').value=app.RULES.csm?1:0;

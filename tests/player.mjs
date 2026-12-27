@@ -317,6 +317,33 @@ test.describe('player', {concurrency: 2}, () => {
     await b.done();
   });
 
+  test('a progress code from someone else cannot run anything', async () => {
+    const a = await app.open({ct_w: 500}), bad = '<img src=x onerror="window.RAN=1">';
+    await a.ev(() => { SET.anim = 'off'; G.bet = 10; document.querySelector('[data-k=deal]').click(); });
+    await a.until(() => ['act', 'done'].includes(G.phase));
+    // a hand still being played, its words swapped for a script, and a table it was never at
+    const code = await a.ev(bad => {
+      const o = JSON.parse(decodeURIComponent(escape(atob(pxCode().slice(4))))), t = {g: 'bj', a: 10, at: 'play', r: bjPack()};
+      t.r.sideMsg = `Behind Ava: <b class="g">+£10</b>${bad}`; t.r.log = [{side: bad, amt: 5, edge: 0}]; t.r.behind = {[bad]: 10};
+      return 'CT1.' + btoa(unescape(encodeURIComponent(JSON.stringify({...o, ct_stake: JSON.stringify(t).replace('<img', '\\u003cimg'), ct_fr: '{"code":"ABCDE"}', ct_me: '{"id":"x"}'}))));
+    }, bad);
+    await a.done();
+    const b = await app.open();
+    await b.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); setAsk('paste'); });
+    await b.p.fill('#pxt', code);
+    await Promise.all([b.p.waitForEvent('load'), b.p.locator('[data-k=pxload]').click()]);
+    await b.until(() => G.sideMsg);
+    assert.match(await b.ev(() => G.sideMsg), /^Behind Ava: <b class="g">\+£10<\/b>img /, 'the coach keeps his bold words');
+    await b.ev(() => { finish(); });
+    assert.match(await b.ev(() => document.getElementById('bdrop').textContent), /img src=x/);
+    assert.deepEqual(await b.ev(() => [document.querySelectorAll('#bdrop img').length, window.RAN]), [0, undefined]);
+    assert.equal(await b.saved('ct_fr'), null, 'it cannot sit you at a table');
+    const kept = ['Yours: <b class="g">Pair +£50</b> · <span class="b">lost £5</span>', {n: 1.5, t: ['–', '£', '"', '\\\\']}, null, 0];
+    assert.deepEqual(await b.ev(l => l.map(x => JSON.parse(pxClean(JSON.stringify(x)))), kept), kept, "a real player's save comes through as it was");
+    assert.equal(await b.ev(() => pxClean('{not json')), 'null');
+    await b.done();
+  });
+
   test('starting again clears progress and keeps settings, goal and £2 colour', async () => {
     const a = await app.open({ct_w: 1245, ct_c2: '#2f8a3c', ct_bdg: ['First steps'], ct_day: {wu: day(), last: day(), streak: 9, goal: 40, dw: day(), ask: day()}});
     await a.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); setAsk('reset'); });
