@@ -8,7 +8,7 @@ import {phone, touches} from './app.mjs';
 
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
 
-const READY = {hands: 210, net: 10500, dec: 300, ok: 285, cost: 5};
+const READY = {hands: 210, net: 5500, dec: 300, ok: 285, cost: 5};
 async function open(browser, {size = [393, 737], store = {}, motion = 'reduce'} = {}) {
   const asked = [];
   const {ctx, p, errs} = await phone(browser, {
@@ -89,7 +89,7 @@ async function withBrowser(fn) {
 }
 
 test('the invitation comes only when it is earned', {timeout: 60000}, () => withBrowser(async b => {
-  const runs = [['one short on hands', {...READY, hands: 100}], ['89% right', {...READY, ok: 266}], ['not far enough up', {...READY, net: 9000}], ['earned', READY]];
+  const runs = [['one short on hands', {...READY, hands: 100}], ['89% right', {...READY, ok: 266}], ['not far enough up', {...READY, net: 4000}], ['earned', READY]];
   await Promise.all(runs.map(async ([name, gs]) => {
     const {ctx, p, errs, asked} = await open(b, {store: {ct_gs: gs}});
     assert.equal(asked.length, 0, name + ': career.js loaded before it was needed');

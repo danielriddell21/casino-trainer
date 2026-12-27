@@ -6,7 +6,7 @@ Shipped: v1.8.0. Kinder cards and music: v2.3.0. A secret story. Code: `apps/car
 
 ## Getting in
 
-After a blackjack hand, a player with 90% right moves over 200 hands who is £10,000 net up at that moment gets a sealed letter over the table. "Not tonight" keeps it on the player card, where a black and gold panel opens career mode from then on. Nothing mentions it before that.
+After a blackjack hand, a player with 90% right moves over 200 hands who is £5,000 net up at that moment gets a sealed letter over the table (£10,000 until v2.4.6). "Not tonight" keeps it on the player card, where a black and gold panel opens career mode from then on. Nothing mentions it before that.
 
 ## Act 1: the player
 

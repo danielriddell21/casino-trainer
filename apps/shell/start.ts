@@ -31,7 +31,7 @@ function careerOk() {
     parts.blackjack.GS.hands >= 200 &&
     parts.blackjack.GS.dec > 0 &&
     parts.blackjack.GS.ok / parts.blackjack.GS.dec >= 0.9 &&
-    parts.blackjack.GS.net >= 10000
+    parts.blackjack.GS.net >= 5000
   );
 }
 
