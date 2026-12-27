@@ -14,7 +14,11 @@
 {:else if c === 'fd'}
   <span class="shp pv" data-sfd={printed ? 'plain' : id}><span class="tbl">{#if printed}{@html item[4]}{/if}</span></span>
 {:else}
-  <span class="shp pv{c === 'fm' && !fmOpen(id) ? ' shdk' : ''}" {...dressed(c === 'art' ? { art: id, frame: SHOP.eq.frame } : { [c]: id })} style="background:{back}">
+  <span
+    class="shp pv{c === 'fm' && !fmOpen(id) ? ' shdk' : ''}"
+    {...dressed(c === 'art' ? { art: id, frame: SHOP.eq.frame } : { [c]: id })}
+    style="background:{back}"
+  >
     {#if c === 'cb'}
       <span class="card back"></span>
     {:else if c === 'cf'}

@@ -6,11 +6,18 @@
   export { newFace, unlocked };
 </script>
 
-{#snippet unlocked({ c, id, name, kind, price })}
-  <Unlocked {c} {id} {name} says="{kind}. You can buy it for £{price.toLocaleString()}." width={102} buttons={[{ t: 'Later', k: 'xclose' }, { t: 'See shop', k: 'shsee', v: `${c}.${id}`, pri: true }]} />
+{#snippet unlocked({ c, id, name, kind, price }: { c: string; id: string; name: string; kind: string; price: number })}
+  <Unlocked
+    {c}
+    {id}
+    {name}
+    says="{kind}. You can buy it for £{price.toLocaleString()}."
+    width={102}
+    buttons={[{ t: 'Later', k: 'xclose' }, { t: 'See shop', k: 'shsee', v: `${c}.${id}`, pri: true }]}
+  />
 {/snippet}
 
-{#snippet newFace({ id, name, says })}
+{#snippet newFace({ id, name, says }: { id: string; name: string; says: string })}
   <div style="text-align:center"><Manager px={110} who={id} /></div>
   <div class="xh" style="text-align:center">New face: {name}</div>
   <p style="text-align:center">“{says}”</p>

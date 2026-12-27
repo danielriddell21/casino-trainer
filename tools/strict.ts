@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /* what must have no gap in its types, and no line over 200 characters (tests/conventions.mjs) */
-export const TIDY = ['packages/rules/', 'packages/state/', 'packages/ui/', 'apps/history/'];
+export const TIDY = ['packages/rules/', 'packages/state/', 'packages/ui/', 'apps/history/', 'apps/shop/'];
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -13,7 +13,12 @@
   <div id="shinf">
     {#if win}
       <div aria-live="polite"><b>{win.name}</b><small>{win.about}</small></div>
-      <button class={win.button.go ? 'btn pri' : win.button.locked ? 'btn lk' : 'btn'} data-k={win.button.k} data-v={win.button.v} disabled={!win.button.k}>{win.button.t}</button>
+      <button
+        class={['btn', { pri: win.button.go, lk: win.button.locked }]}
+        data-k={win.button.k}
+        data-v={win.button.v}
+        disabled={!win.button.k}
+      >{win.button.t}</button>
     {/if}
   </div>
   <div id="shtab">

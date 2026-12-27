@@ -216,9 +216,11 @@ test('flash sale: server starts it, never an owned item, at most 2 a week, not i
 test('every paid shop item can be on sale, named as the shop names it', async () => {
   const { readFile } = await import('node:fs/promises');
   const js = await readFile(new URL('../../apps/shop/shop.ts', import.meta.url), 'utf8');
-  const shop = js.slice(js.indexOf('var SHOPI: any={'), js.search(/var SHOP\b/));
+  const shop = js.slice(js.indexOf('export let SHOPI'), js.search(/export const SHOP\b/));
   const paid = [];
-  for (const m of shop.matchAll(/^ (\w+):\{n:'[^']*',it:(.*)$/gm)) for (const x of m[2].matchAll(/\['(\w+)','([^']*)',(\d+),/g)) if (+x[3] > 0) paid.push([`${m[1]}.${x[1]}`, x[2]]);
+  for (const kind of shop.split(/^ {2}(?=\w+: \{$)/m).slice(1)) {
+    for (const x of kind.matchAll(/\[\s*'(\w+)',\s*'([^']*)',\s*(\d+),/g)) if (+x[3] > 0) paid.push([`${kind.match(/\w+/)[0]}.${x[1]}`, x[2]]);
+  }
   assert.ok(paid.length > 40);
   for (const [k, name] of paid) {
     assert.ok(Object.hasOwn(W.SALE_ITEMS, k), k);

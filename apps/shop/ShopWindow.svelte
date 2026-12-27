@@ -1,13 +1,15 @@
-<!-- The window: a small table (or card, wheel, manager) dressed in what is picked, over what you wear. `eq` is all of it, `show` the kind of scene, `h` its height -->
+<!-- The window: a small table (or card, wheel, manager) dressed in what is picked, over what you wear.
+     `eq` is all of it, `show` the kind of scene, `h` its height -->
 <script lang="ts">
   import { app, FMD, fmOpen, gbp } from '@casino/state';
   import { Card, Manager, PracticeCoin } from '@casino/ui';
   import ShopWheel from './ShopWheel.svelte';
   import { blCss, dressed, shChart, shIt, showCard } from './shop.ts';
-  let { of } = $props();
+  let { of }: { of: { show: string; eq: Record<string, string>; h: number } } = $props();
   const { show, eq, h } = $derived(of);
   const known = $derived(fmOpen(eq.fm)), wide = $derived(h >= 200), px = $derived(Math.round(Math.min(300, h * (wide ? 0.8 : 0.72))));
-  const cards = $derived(`--cw:${Math.round(h * (show === 'cards' ? 0.3 : 0.24))}px`), tier = $derived(eq.frame === 'none' ? 'House' : shIt('frame', eq.frame)[1]), title = $derived(shIt('title', eq.title)[1]);
+  const cards = $derived(`--cw:${Math.round(h * (show === 'cards' ? 0.3 : 0.24))}px`);
+  const tier = $derived(eq.frame === 'none' ? 'House' : shIt('frame', eq.frame)[1]), title = $derived(shIt('title', eq.title)[1]);
 </script>
 
 {#snippet dealer()}
@@ -24,7 +26,13 @@
         {@render dealer()}
         <div class="bt">
           <div class="cards hnd" style={cards}><Card face={showCard('A', '♠')} /><Card face={showCard('K', '♥')} /></div>
-          <div class="spt"><div class="stk1"><span class="chip c25" style="top:8px">£25</span><span class="chip c5" style="top:3px">£5</span><span class="chip c2" style="top:-2px">£2</span></div></div>
+          <div class="spt">
+            <div class="stk1">
+              <span class="chip c25" style="top:8px">£25</span>
+              <span class="chip c5" style="top:3px">£5</span>
+              <span class="chip c2" style="top:-2px">£2</span>
+            </div>
+          </div>
         </div>
       {:else if show === 'chips'}
         <div class="shfan">{#each [2, 5, 10, 25, 100] as c}<span class="chip c{c}">£{c}</span>{/each}</div>
