@@ -272,7 +272,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'dr':drAnswer(v);break;
     case'drnx':if(inG(UNIT)&&UNIT.n>=10){unitEnd();newDrill();drShow();break}if(setFull()){setPop('bj');break}if(inG(PLACE)&&PLACE.i>=PLACE.keys.length){plcEnd();newDrill();drShow();break}if(WARM&&WARM.i>=10&&!app.DR.next){NAV.g='rl';NAV.v='prac';show();newQ();ptWaitSet(false);break}if(app.DR.next){app.DR={p:app.DR.next,d:app.DR.d};drEval()}else newDrill();drShow();break;
     case'rb':if(RBT!=='n'&&v[0]==='n'){insideTap(+v.slice(1));break}if(SPL!==null){splClear();document.querySelectorAll('#lay .sel,#lay .cand').forEach(function(x){x.classList.remove('sel','cand')})}placeR(v);break;
-    case'qkey':if(Q.done)break;if(v==='⌫'){qkSet(QKEY.slice(0,-1))}else if(v==='OK'){if(QKEY)qAnswer(QKEY,null);break}else if(QKEY.length<5){qkSet(QKEY+v)}$('kpv').textContent='£'+QKEY;break;
+    case'qkey':if(Q.done)break;if(v==='⌫'){qkSet(QKEY.slice(0,-1))}else if(v==='OK'){if(QKEY)qAnswer(QKEY);break}else if(QKEY.length<5){qkSet(QKEY+v)}break;
     case'pln':var pp=v.split('|');PLN[pp[0]]=isNaN(+pp[1])?pp[1]:+pp[1];renderPlan();break;
     case'rchip':app.RCHIP=+v;renderR();break;
     case'rundo':if(!rlShut()){var l=app.RSTK.pop();if(l){(l.g||[l]).forEach(function(x){app.RB[x[0]]-=x[1];if(app.RB[x[0]]<=0)delete app.RB[x[0]]});app.RSTK=stkKeep(app.RSTK);renderR();rCoach()}}break;
@@ -281,7 +281,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rclr':if(!rlShut()){app.RB={};app.RSTK=[];app.RCALL={};renderR();rCoach()}break;
     case'rspin':spinR();break;
     case'rclose':$('rmsg').hidden=true;break;
-    case'qa':qAnswer(v,b);break;
+    case'qa':qAnswer(v);break;
     case'det':SET.detail=v;saveSet();syncUI();break;
     case'coachoff':xclose();lvlSet('score');evToast('Coach off. Switch back on the strategy card');break;
     case'lvl':lvlSet(v);break;

@@ -2,6 +2,8 @@
 <script lang="ts">
   import History from './history/History.svelte';
   import Shop from './shop/Shop.svelte';
+  import Hands from './practice/Hands.svelte';
+  import Quiz from './practice/Quiz.svelte';
   import PopupHost from './shell/PopupHost.svelte';
 </script>
 
@@ -27,25 +29,7 @@
   <div><div class="ctl" id="ctl"></div></div>
 </div>
 </section>
-<section id="s_bd" class="panel" hidden>
-<div class="drow"></div>
-<div class="phub"></div>
-<div class="two">
-  <div><div class="tbl dtbl">
-    <div class="lab">Dealer</div><div class="cards" id="dr_d"></div>
-    <div class="lab" style="margin-top:14px">You</div><div class="cards" id="dr_p"></div>
-    <div style="text-align:center"><span class="tot" id="dr_t"></span></div>
-  </div></div>
-  <div>
-    <div class="acts" style="margin-top:10px">
-      <button class="btn" data-k="dr" data-v="H">Hit</button><button class="btn" data-k="dr" data-v="S">Stand</button>
-      <button class="btn" data-k="dr" data-v="D">Double</button><button class="btn" data-k="dr" data-v="P">Split</button>
-    </div>
-    <div class="fbw" id="fbw"><div class="fb" id="fb">Pick the best play.</div>
-    <button class="btn pri" id="drnx" data-k="drnx" style="width:100%;margin-top:8px" hidden>Next hand</button></div>
-  </div>
-</div>
-</section>
+<Hands />
 <section id="s_rp" class="panel" hidden>
 <div class="sbar" id="rst"></div>
 <div class="two">
@@ -58,14 +42,7 @@
 </section>
 <div class="sheet" id="seatpop" hidden><div class="sh spc" style="padding-bottom:20px"></div></div>
 <div class="wov" id="wov" hidden><div class="wb" id="wheelbox"><div class="ptr"></div><div class="wclip"><svg id="wheel" viewBox="-150 -150 300 300"></svg></div><svg id="bsvg" viewBox="-150 -150 300 300" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"><defs><radialGradient id="bgr" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ececec"/><stop offset="1" stop-color="#8f8f8f"/></radialGradient></defs><circle id="ball" cx="0" cy="-141" r="6.5" fill="url(#bgr)" stroke="rgba(0,0,0,.4)" stroke-width=".7"/></svg><div class="hub"><b id="rhub"></b></div></div><div class="note" id="wskip" style="text-align:center;color:#fff">Tap to skip</div></div>
-<section id="s_rq" class="panel" hidden>
-<div class="drow"></div>
-<div class="phub"></div>
-<div class="two">
-  <div><div class="tbl dtbl qb" id="qcard"></div></div>
-  <div><div class="qo" id="qopts"></div><div class="fbw" id="qfbw"><div class="fb" id="qfb">Pick an answer.</div><button class="btn pri" data-k="qnx" id="qnx" style="width:100%;margin-top:8px" hidden>Next question</button></div></div>
-</div>
-</section>
+<Quiz />
 </div>
 <nav class="nav" role="tablist"><div><button id="v_play" role="tab" data-k="view" data-v="play"><i></i>Play</button><button id="v_prac" role="tab" data-k="view" data-v="prac"><i></i>Practice</button><button id="v_hist" role="tab" data-k="view" data-v="hist"><i></i>History</button><span id="cbar" aria-hidden="true"><span id="cchip"></span><b>Play</b><b>Practice</b><b>History</b></span></div></nav>
 <div id="cdim"></div><div id="hang">

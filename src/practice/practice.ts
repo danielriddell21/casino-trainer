@@ -1,11 +1,13 @@
 /* The Practice page: the hub, units, drills, quizzes, Storm and Sudden death. */
+import { faces } from '../shared/cards.ts';
+import { Screen } from '../shared/screen.svelte.ts';
 import { app } from '../shared/state.svelte.ts';
 import { EVEN, Engine, PAY, RK, bestAct, covers, info, isPair, retFor, rv } from '../../rules.js';
 import { $, NAME, SET, addCoin, dealSnd, fbOn, fmToast, gbp, haptic, ls, mk, pTxt, rankOf, renderCoins, reward, rnd, sgn, upName, xauto, xclose, xmod } from '../shared/core.ts';
 import { NAV, dh, dhSave, show } from '../shell/nav.ts';
 import { DAY, WARM, coinMult, curStreak, dayUI, dtStack, goalTick, nudge, pr, warmStep } from '../shell/daily.ts';
 import { GOLD, HOT, celebrate, dailyWheel, evCheck, evMult, evUse } from '../shell/events.ts';
-import { GS, cH, draw, evMaybe, tl, why } from '../blackjack/blackjack.ts';
+import { GS, draw, evMaybe, tl, why } from '../blackjack/blackjack.ts';
 import { ORD, RS, adj, bName, ncls, rTotal, rcR } from '../roulette/roulette.ts';
 import { seasonSaved } from '../shared/seasons.ts';
 import { fmCheck } from '../shared/floor-managers.ts';
@@ -103,28 +105,29 @@ function drillName(g){var s=SETS[g],m=drillMode(g);if(m==='weak'){return'Fix mis
 function pbKey(k,g){return g==='rl'?'r'+k:k}
 export function chalPop(k){xmod(challenge,{g:NAV.g,storm:k==='storm',best:app.PB[pbKey(k,NAV.g)]})}
 /* the slim bar during a run */
-function pips(p,n){for(var h='',i=0;i<n;i++){h+='<i class="'+(i<p.length?(p[i]?'y':'n'):i===p.length?'c':'')+'"></i>'}return'<span class="ppips">'+h+'</span>'}
-function runBar(){var u=inG(UNIT),s=inG(STORM),d=inG(SUD),t,x;
-  if(WARM){t='Warm-up';x=pips(WARM.p,13)}else if(u){t='Unit '+(u.u+1)+': '+pathOf(u.g).U[u.u].n;x=pips(u.p,10)}else if(inG(PLACE)){t='Placement';x=pips(PLACE.p,PLACE.keys.length)}
-  else if(s){var l=Math.ceil(Math.max(0,s.end-Date.now())/1000);t='⚡ Storm';x='<span class="prun'+(l<=10?' hot':'')+'">'+Math.floor(l/60)+':'+('0'+l%60).slice(-2)+' · '+s.c+' right</span>'}
-  else if(d){var v=Math.max(0,d.lives);t='💀 Sudden death';x='<span class="prun">'+'❤'.repeat(v)+'<span style="opacity:.3">'+'❤'.repeat(3-v)+'</span> · '+d.run+' right</span>'}
-  else{t=drillName(NAV.g);x=pips(SETS[NAV.g].p,10)}
-  return(WARM?'':'<button class="pstop" data-k="prstop" aria-label="Stop">✕</button>')+'<span class="pttl"><b>'+t+'</b>'+x+'</span>'+(HOT>0?'<span class="dhot">🔥×2 · '+HOT+'</span>':'')+(GOLD?'<span class="dhot" style="color:#ffd76a">✨×5</span>':'')+goalRing()}
-function goalRing(){var c=DAY.cd===today()?DAY.cnt:0,g=DAY.goal;return'<span class="dring" style="--p:'+Math.min(1,c/g)+'"><i></i><b>'+Math.min(c,g)+'/'+g+'</b></span>'}
+function pips(p,n){return Array.from({length:n},function(_,i){return i<p.length?(p[i]?'y':'n'):i===p.length?'c':''})}
+function runBar(){var u=inG(UNIT),s=inG(STORM),d=inG(SUD),o: any={stop:!WARM,hot:Math.max(0,HOT),gold:GOLD,goal:goalNow()};
+  if(WARM){o.title='Warm-up';o.pips=pips(WARM.p,13)}else if(u){o.title='Unit '+(u.u+1)+': '+pathOf(u.g).U[u.u].n;o.pips=pips(u.p,10)}else if(inG(PLACE)){o.title='Placement';o.pips=pips(PLACE.p,PLACE.keys.length)}
+  else if(s){var l=Math.ceil(Math.max(0,s.end-Date.now())/1000);o.title='⚡ Storm';o.hurry=l<=10;o.text=Math.floor(l/60)+':'+('0'+l%60).slice(-2)+' · '+s.c+' right'}
+  else if(d){o.title='💀 Sudden death';o.lives=Math.max(0,d.lives);o.text=' · '+d.run+' right'}
+  else{o.title=drillName(NAV.g);o.pips=pips(SETS[NAV.g].p,10)}
+  return o}
+function goalNow(){return{done:DAY.cd===today()?DAY.cnt:0,goal:DAY.goal}}
 /* the hub */
 function coinSum(){return app.PCOINS.reduce(function(t,c){return t+c.a},0)}
 export function bankCoins(from?){var a=coinSum();if(!a){return}app.PCOINS=[];ls('ct_coins',app.PCOINS);renderCoins();reward(a,'Coins',from);pracUI()}
-function pcard(r,i){return'<span class="pkc'+(r==='?'?' bk':i%2?' r':'')+'">'+(r==='?'?'':r)+'</span>'}
-function pcards(l){return l.map(pcard).join('')}
-function hubHero(g,mis){var n=mis.length,bj=g==='bj',t=n?'Fix '+n+(n===1?' mistake':' mistakes'):bj?'Smart mix':'Mixed quiz',s=n?mis.slice(0,2).map(bj?keyLabel:String).join(', ')+(n>2?' and more':''):bj?'Weak spots and tricky hands':'Payouts, odds and call bets',
-  a=bj?'<span class="fan">'+pcards(n?kCards(mis[0].split('|')[0]).map(uLbl):['A','8'])+'</span>':'<span class="fan"><span class="ball rd">32</span></span>';
-  return'<button class="phero" data-k="prgo" data-v="'+(n?'weak':bj?'smart':'mix')+'">'+a+'<b>'+t+'</b><small>'+s+'</small><span class="go">Start 10 '+(bj?'hands':'questions')+'</span></button>'}
-function hubHTML(){var g=NAV.g,o=pathOf(g),U=o.U,P=o.P,all=P.done.length>=U.length,mis=mistakes(g),s=curStreak(),m=coinMult(),wait=coinSum();
-  return'<div class="phg">'+goalRing()+'<span class="gt">'+(wait?'<button class="pcol" data-k="bank" aria-label="Collect your coins">Collect '+gbp(wait).replace('.00','')+'</button>':'today')+'</span><span class="dst1'+(DAY.last===today()?' on':'')+'">🔥 '+s+(s===1?' day':' days')+'</span>'+(m>1?'<span class="dmul">×'+m+(Date.now()<DAY.dbl?' ⏱':'')+'</span>':'')+'</div>'+hubHero(g,mis)+
-  '<div class="phb lrn"><h3>Learn<button data-k="path">All units</button></h3><button class="prw" data-k="'+(all?'path':'ustart')+'" data-v="'+P.u+'"><span>'+(all?'Path complete':U[P.u].n)+'<small>'+(all?'Tap to go over any unit':'Unit '+(P.u+1)+' of '+U.length)+'</small></span><i class="pdots">'+U.map(function(_,i){return'<i class="'+(P.done.includes(i)?'d':i===P.u?'c':'')+'"></i>'}).join('')+'</i></button></div>'+
-  '<div class="phb drl"><h3>Drill</h3><div class="ptg'+(g==='rl'?' p3':'')+'">'+DRILLS[g].filter(function(x){return x[0]!=='nopeek'||!app.RULES.peek}).map(function(x){var w=x[0]==='weak';return'<button class="ptl" data-k="prgo" data-v="'+x[0]+'"'+(w&&!mis.length?' disabled':'')+'><span class="n">'+(w?mis.length||'✓':g==='bj'?pcards(x[2]):x[2])+'</span>'+x[1]+'</button>'}).join('')+'</div></div>'+
-  '<div class="phb chl"><h3>Challenge</h3><div class="ptg two2">'+[['storm','Storm','3 minutes'],['sudden','Sudden death','3 lives']].map(function(x){var b=app.PB[pbKey(x[0],g)];return'<button class="prw" data-k="prgo" data-v="'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span>'+(b?'<em>Best '+b+'</em>':'')+'</button>'}).join('')+'</div></div>'}
-export function pracUI(){var sec=$(NAV.g==='bj'?'s_bd':'s_rq'),on=!!(special()||SETS[NAV.g]),el=sec.querySelector(on?'.drow':'.phub'),h=on?runBar():hubHTML();sec.classList.toggle('ishub',!on);if(el.pcHtml!==h){el.pcHtml=h;el.innerHTML=h}}
+function hubHero(g,mis){var n=mis.length,bj=g==='bj';
+  return{v:n?'weak':bj?'smart':'mix',t:n?'Fix '+n+(n===1?' mistake':' mistakes'):bj?'Smart mix':'Mixed quiz',go:'Start 10 '+(bj?'hands':'questions'),cards:!bj?null:n?kCards(mis[0].split('|')[0]).map(uLbl):['A','8'],
+    s:n?mis.slice(0,2).map(bj?keyLabel:String).join(', ')+(n>2?' and more':''):bj?'Weak spots and tricky hands':'Payouts, odds and call bets'}}
+function hub(){var g=NAV.g,o=pathOf(g),U=o.U,P=o.P,all=P.done.length>=U.length,mis=mistakes(g),wait=coinSum();
+  return{goal:goalNow(),wait:wait?gbp(wait).replace('.00',''):'',streak:curStreak(),streakOn:DAY.last===today(),times:coinMult(),timed:Date.now()<DAY.dbl,hero:hubHero(g,mis),three:g==='rl',
+    learn:{k:all?'path':'ustart',v:P.u,t:all?'Path complete':U[P.u].n,s:all?'Tap to go over any unit':'Unit '+(P.u+1)+' of '+U.length,dots:U.map(function(_,i){return P.done.includes(i)?'d':i===P.u?'c':''})},
+    drills:DRILLS[g].filter(function(x){return x[0]!=='nopeek'||!app.RULES.peek}).map(function(x){var w=x[0]==='weak';return{v:x[0],t:x[1],off:w&&!mis.length,n:w?mis.length||'✓':x[2],cards:!w&&g==='bj'?x[2]:null}}),
+    challenges:[['storm','Storm','3 minutes'],['sudden','Sudden death','3 lives']].map(function(x){return{v:x[0],t:x[1],s:x[2],best:app.PB[pbKey(x[0],g)]}})}}
+export const head=new Screen();
+function running(){return!!(special()||SETS[NAV.g])}
+export function topNow(){return running()?{run:runBar()}:{hub:hub()}}
+export function pracUI(){$(NAV.g==='bj'?'s_bd':'s_rq').classList.toggle('ishub',!running());head.redraw()}
 var NPK=['H11|10','H11|1','H10|10','H10|1','P8|10','P8|1','P1|1'];
 export function wkStat(pre){var n=0,m=0;Object.keys(WK).forEach(function(k){if(pre.some(function(p){return k.indexOf(p+'|')===0})){n+=WK[k][0];m+=WK[k][1]}});return[n,n?(n-m)/n:0]}
 export function mastPct(){var c=0;ALLK.forEach(function(k){if(mastered(k))c++});return c/ALLK.length}
@@ -172,7 +175,7 @@ export function badgeCheck(){if(!app.BGOT)app.BGOT=ls('ct_bdg')||[];var now=Date
 /* croupier payout drill */
 export var QKEY='';
 
-export function qkSet(v){QKEY=v}
+export function qkSet(v){QKEY=v;quiz.redraw()}
 function qShort(t){var a='What does ',b=' pay?',c='Chance that ',d=' wins on one spin?';if(t.startsWith(a)&&t.endsWith(b)&&t.length>=a.length+b.length){return t.slice(a.length,-b.length)+' payout'}if(t.startsWith(c)&&t.endsWith(d)&&t.length>=c.length+d.length){return t.slice(c.length,-d.length)+' chance'}return t}
 function croupQ(){var n=1+rnd(36),p=rcR(n),bets=[],used={};
   var opts=[['n'+n,35]];var nb=[];for(var q=1;q<=36;q++)if(adj(n,q))nb.push(q);
@@ -194,7 +197,6 @@ function callQ(){var t=rnd(4);
   var n2=rnd(37),sec=secOf(n2);
   return{html:'<b>Which sector is '+n2+' in?</b>',opts:['Voisins','Tiers','Orphelins'],ans:sec,exp:n2+' is in '+sec+'. Voisins: 22 to 25 round zero. Tiers: 27 to 33 opposite. Orphelins: the two gaps between.',cat:'call',key:'Sectors'}}
 function secOf(n){var V=[22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25],T=[27,13,36,11,30,8,23,10,5,24,16,33];return V.indexOf(n)>=0?'Voisins':T.indexOf(n)>=0?'Tiers':'Orphelins'}
-function kpHTML(){return'<div class="kpd"><div class="kpv" id="kpv">£'+(QKEY||'')+'</div>'+[1,2,3,'⌫',4,5,6,0,7,8,9,'OK'].map(function(k){return'<button class="btn'+(k==='OK'?' pri':'')+'" data-k="qkey" data-v="'+k+'">'+k+'</button>'}).join('')+'</div>'}
 // ---------- weak-spot tracking
 export var WK=ls('ct_wk')||{};
 export var SR=ls('ct_sr')||{};
@@ -261,20 +263,26 @@ export var PQ={t:Date.now(),lk:false,amt:null};
 
 export var PTW=false;
 
-export function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var o=t.querySelector('.ptgo');if(!o){o=document.createElement('button');o.className='ptgo';o.dataset.k='ptgo';t.appendChild(o)}o.hidden=!on;if(on){o.innerHTML='<span class="tap">👆</span><span class="t">'+(((special()||SETS[NAV.g]||{}).p||[]).length?'Resume':'Tap when you\'re ready')+'</span><span class="s">The clock starts when you tap.</span>'}})}
+export const cover=new Screen();
+var COVER=null;
+export function coverNow(){return COVER}
+export function ptWaitSet(on){PTW=on;document.body.classList.toggle('ptwait',on);COVER=on?{on:true,resume:((special()||SETS[NAV.g]||{}).p||[]).length>0}:COVER&&Object.assign({},COVER,{on:false});cover.redraw()}
 function ptDone(){if(NAV.g==='bj'){return !!(app.DR&&app.DR.locked)}return !!(Q&&Q.done)}
 var PTG='',PTPEND=false;
-export function ptGate(){if(inG(STORM)||inG(SUD)||ptDone()||!(special()||SETS[NAV.g])){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;PTW=true;PTPEND=true;if(NAV.g==='bj'){document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=false})}else{$('qopts').innerHTML='<button class="btn" data-k="qa" disabled></button>'.repeat(4)}ptWaitSet(true)}
+export function ptGate(){if(inG(STORM)||inG(SUD)||ptDone()||!(special()||SETS[NAV.g])){return}if(PTW&&PTG===NAV.g){return}PTG=NAV.g;PTW=true;PTPEND=true;if(NAV.g==='bj'){SAID.can=function(){return true};drill.redraw()}else{QSAID.blank=true;quiz.redraw()}ptWaitSet(true)}
 export function ptGo(){var pend=PTPEND;PTPEND=false;PTG='';ptWaitSet(false);if(pend){if(NAV.g==='bj'){newDrill();drShow()}else{newQ()}}if(NAV.g==='bj'&&NAV.v==='prac'){dealSnd()}PQ.t=Date.now();if(app.DR&&!app.DR.locked){app.DR.t0=performance.now()}haptic('tap')}
 function ptReset(){PQ={t:Date.now(),lk:false,amt:null}}
 function ptFrac(){if(PTW){return 1}var e=(Date.now()-PQ.t)/1000;return Math.max(0,1-.25*Math.floor(e/5))}
 function ptAmt(base){if(PQ.amt===null){var a=base*ptFrac();if(PQ.lk){a/=2}PQ.amt=Math.max(.25,Math.round(a*4)/4)}return PQ.amt}
-export function ptBar(){document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){if(!t.querySelector('.ptbar')){var b=document.createElement('div');b.className='ptbar';b.innerHTML='<i></i>';t.appendChild(b)}});document.querySelectorAll('.ptbar>i').forEach(function(i){var f=PQ.amt===null?ptFrac():0;if(PQ.lk){f/=2}i.style.width=Math.max(f>0?6:0,f*100)+'%'})}
-export function drShow(){ptReset();
-  $('dr_d').innerHTML=cH(app.DR.d);$('dr_p').innerHTML=app.DR.p.map(cH).join('');$('dr_t').textContent=tl(app.DR.p);
-  document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=app.DR.o[b.dataset.v]===undefined});
-  $('fb').className='fb';$('fb').textContent=app.DR.p.length>2?'Hand continues. Pick the best play.':'Dealer shows '+upName(rv(app.DR.d.r))+'. Pick the best play.';
-  $('drnx').hidden=true;fbOn('fbw',false);app.DR.locked=false;app.DR.t0=performance.now();var gtb=document.querySelector('#s_bd .dtbl');if(gtb)gtb.classList.toggle('golden',GOLD);
+export function ptBar(){document.querySelectorAll<HTMLElement>('.ptbar>i').forEach(function(i){var f=PQ.amt===null?ptFrac():0;if(PQ.lk){f/=2}i.style.width=Math.max(f>0?6:0,f*100)+'%'})}
+/* `hand` draws the cards and `drill` the rest, so an answer never touches a card that is still sliding in */
+export const hand=new Screen(),drill=new Screen();
+var SAID: any={look:'fb',html:'Pick the best play.',can:function(){return true},next:''};
+export function handNow(){return app.DR&&{dealer:faces([app.DR.d]),mine:faces(app.DR.p),total:tl(app.DR.p)}}
+export function drillNow(){return Object.assign({},SAID)}
+export function drShow(){ptReset();var o=app.DR.o;
+  SAID={look:'fb',html:app.DR.p.length>2?'Hand continues. Pick the best play.':'Dealer shows '+upName(rv(app.DR.d.r))+'. Pick the best play.',can:function(a){return o[a]!==undefined},next:''};
+  hand.redraw();drill.redraw();fbOn('fbw',false);app.DR.locked=false;app.DR.t0=performance.now();document.querySelector('#s_bd .dtbl').classList.toggle('golden',GOLD);
 }
 export function drUpd(){ls('ct_t',DS)}
 export function drAnswer(a){
@@ -284,12 +292,10 @@ export function drAnswer(a){
   DS.n++;if(ok){DS.c++;DS.st++;DS.bs=Math.max(DS.bs||0,DS.st)}else{DS.st=0;DS.cost+=loss*10}
   var head=a===app.DR.best?'<b class="g">✓ '+NAME[app.DR.best]+'</b>':close?'<b class="g">Close call.</b> '+NAME[app.DR.best]+' is a hair better, '+NAME[a]+' is fine.':'<b class="b">✗ Best play: '+NAME[app.DR.best]+'</b> <span class="b">(your pick costs ~£'+(loss*10).toFixed(2)+' per £10)</span>';
   var dt=app.DR.t0?(performance.now()-app.DR.t0)/1000:0;head+='<span class="dtm'+(dt<=3?' f':'')+'">'+dt.toFixed(1)+'s</span>';
-  var em=evMult(),ramt=ptAmt(pr(DS.st%5===0?12:2)*em);if(ok){head+='<span class="rwd">+'+pTxt(ramt)+(coinMult()*em>1?' (×'+coinMult()*em+')':'')+'</span>'}$('fb').className='fb '+(ok?'good':'bad');$('fb').innerHTML=head+'<div class="note" style="color:var(--ink)">'+why(app.DR.p,up,app.DR.best)+'</div>'+evMaybe(o,app.DR.best,10,a);
-  document.querySelectorAll('[data-k=dr]').forEach(function(b){b.disabled=true});
-  app.DR.next=null;
-  if(a==='H'&&app.DR.best==='H'&&!inG(UNIT)&&!inG(PLACE)&&!WARM){var np=app.DR.p.concat([draw()]),t=info(np);if(t.t<21){app.DR.next=np;$('drnx').textContent='Next card'}else{$('fb').innerHTML+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>';$('drnx').textContent='Next hand'}}
-  else $('drnx').textContent='Next hand';
-  $('drnx').hidden=false;fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad')},30);unitAns(ok);plcAns(ok);warmStep(ok);if(ok)goalTick();
+  var em=evMult(),ramt=ptAmt(pr(DS.st%5===0?12:2)*em);if(ok){head+='<span class="rwd">+'+pTxt(ramt)+(coinMult()*em>1?' (×'+coinMult()*em+')':'')+'</span>'}SAID.look='fb '+(ok?'good':'bad');SAID.html=head+'<div class="note" style="color:var(--ink)">'+why(app.DR.p,up,app.DR.best)+'</div>'+evMaybe(o,app.DR.best,10,a);
+  SAID.can=function(){return false};SAID.next='Next hand';app.DR.next=null;
+  if(a==='H'&&app.DR.best==='H'&&!inG(UNIT)&&!inG(PLACE)&&!WARM){var np=app.DR.p.concat([draw()]),t=info(np);if(t.t<21){app.DR.next=np;SAID.next='Next card'}else{SAID.html+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>'}}
+  drill.redraw();fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad')},30);unitAns(ok);plcAns(ok);warmStep(ok);if(ok)goalTick();
   if(stormAns(ok)){return}sudAns(ok);
   evUse(ok);var dwf=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!special();if(dwf){setTimeout(dailyWheel,1000)}else{evCheck(ok);nudge()}setTick(ok,ok?ramt:0);if(ok&&DS.st%5===0)celebrate();
   if(ok){var ra=[ramt,DS.st%5===0?'🔥 '+DS.st+' in a row':''];if(SET.xcol==='on')addCoin(ra[0]);else reward(ra[0],ra[1],$('fb'))}
@@ -326,21 +332,24 @@ function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
 function qMake(m){if(m==='mix'){m=qMix()}Q=m==='croup'?croupQ():m==='call'?callQ():m==='odds'?qOdds():qSpin();if(!Q.key){qKeySet(m)}}
 /* the drill a saved question comes from, so a mistake is looked for in the right place */
 function qCat(k){if(k==='Spin results'){return'pay'}if(k==='Picture bets'||k==='Check the croupier'){return'croup'}return/ stake$|^Neighbours$|^Sectors$/.test(k)?'call':'odds'}
+export const quiz=new Screen();
+var QSAID: any={look:'fb',html:'Pick an answer.',blank:false,pick:null};
+/* `blank` is the question waiting under its cover: the answers would give it away */
+export function quizNow(){var b=QSAID.blank,done=!!(Q&&Q.done)&&!b;
+  return{html:Q?Q.html:'',keypad:!!(Q&&Q.kp)&&!b,typed:QKEY,look:QSAID.look,said:QSAID.html,done:!!(Q&&Q.done),locked:b||done,
+    answers:b?[1,2,3,4].map(function(){return{look:''}}):Q&&Q.opts?Q.opts.map(function(o){return{t:o,look:!done?'':o===Q.ans?' right':o===QSAID.pick?' wrong':''}}):[]}}
 export function newQ(){PTPEND=false;ptReset();var last=Q&&Q.key,m=WARM?'pay':UNIT&&UNIT.g==='rl'?RUNITS[UNIT.u].m:drillMode('rl');
   if(m==='weak'){var wk=mistakes('rl').filter(function(k){return k!==last}),t=0;do{qMake(wk.length?qCat(wk[rnd(wk.length)]):'mix')}while(wk.length&&wk.indexOf(Q.key)<0&&++t<300)}else{qMake(m)}
-  $('qcard').innerHTML=Q.html;renderCoins();$('qcard').classList.toggle('golden',GOLD);
-  qkSet('');if(Q.kp){$('qopts').innerHTML=kpHTML()}else{$('qopts').innerHTML=Q.opts.map(function(o){return'<button class="btn" data-k="qa" data-v="'+o+'">'+o+'</button>'}).join('')}
-  $('qfb').className='fb';$('qfb').textContent='Pick an answer.';$('qnx').hidden=true;fbOn('qfbw',false);Q.done=false;
+  Q.done=false;QSAID={look:'fb',html:'Pick an answer.',blank:false,pick:null};QKEY='';quiz.redraw();$('qcard').classList.toggle('golden',GOLD);fbOn('qfbw',false);
 }
 function qOk(){var m=coinMult()*evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+'+pTxt(ptAmt(pr(RQ.st%5===0?12:2)*evMult()))+(m>1?' (×'+m+')':'')+'</span> '}
 function qBad(){return'<b class="b">✗ It\'s '+(Q.kp?'£':'')+Q.ans+'.</b> '}
 function qExp(){if(SET.detail==='short'){return''}var mx=SET.detail==='maths'?'<br><small>'+(Q.mx||'Maths: 37 pockets, but every bet pays as if there were 36. Each £1 comes back as 36/37 = 97.3p on average: a 2.7% house edge.')+'</small>':'';return'<div class="note" style="color:var(--ink)">'+Q.exp+mx+'</div>'}
 export function hdet(a,b,c){var d=SET.detail||'why';return a+(d==='short'?'':' '+b)+(d==='maths'?' '+c:'')}
-export function qAnswer(v,btn){
+export function qAnswer(v){
   if(Q.done||(inG(SUD)&&SUD.lives<=0)){return;}Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok){tc[1]++;}var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=dh();dq.qn++;if(ok){dq.qc++;}dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else {RQ.st=0;}if(Q.cat==='pay'){RQ.pst=ok?(RQ.pst||0)+1:0;RQ.pbs=Math.max(RQ.pbs||0,RQ.pst)}
-  document.querySelectorAll('[data-k=qa]').forEach(function(b){b.disabled=true;if(b.dataset.v===Q.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
-  $('qfb').className='fb '+(ok?'good':'bad');$('qfb').innerHTML=(ok?qOk():qBad())+qExp();
-  $('qnx').hidden=false;fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(qHap(ok))},30);unitAns(ok);warmStep(ok);if(ok){goalTick()}if(stormAns(ok)){return}sudAns(ok);var qam=ptAmt(pr(RQ.st%5===0?12:2)*evMult());evUse(ok);var dwq=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!special();if(dwq){setTimeout(dailyWheel,1000)}else{evCheck(ok);nudge()}setTick(ok,ok?qam:0);if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
+  QSAID.pick=v;QSAID.look='fb '+(ok?'good':'bad');QSAID.html=(ok?qOk():qBad())+qExp();quiz.redraw();
+  fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(qHap(ok))},30);unitAns(ok);warmStep(ok);if(ok){goalTick()}if(stormAns(ok)){return}sudAns(ok);var qam=ptAmt(pr(RQ.st%5===0?12:2)*evMult());evUse(ok);var dwq=ok&&DAY.dw!==today()&&DAY.cd===today()&&DAY.cnt>=5&&!special();if(dwq){setTimeout(dailyWheel,1000)}else{evCheck(ok);nudge()}setTick(ok,ok?qam:0);if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
 }
 
 /* what this area listens for, once the page is there */

@@ -111,7 +111,7 @@
   <p class="note" id="gnote" style="text-align:center;margin:8px 0 0">{up ? 'Tap again to cash in' : 'Tap the chip to turn it over'}</p>
 {/snippet}
 
-{#snippet spinButton(k, style)}
+{#snippet spinButton(k, style = undefined)}
   {#if bonus.step === 'skip'}
     <button class="btn pri" data-k="fxskip" {style}>Tap to skip</button>
   {:else}

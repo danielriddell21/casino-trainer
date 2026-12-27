@@ -1,4 +1,5 @@
 /* Money, saving, haptics, popups and the settings in force. Everything else leans on it. */
+import { Screen } from './screen.svelte.ts';
 import { popupShow } from './popup.svelte.ts';
 import { app } from './state.svelte.ts';
 import { sfx } from './sound.ts';
@@ -54,10 +55,10 @@ export function pcls(a){var v=PIECES.find(function(x){return a>=x-1e-9})||.25;if
 export function pTxt(a){return a<1?Math.round(a*100)+'p':gbp(a)}
 export function plbl(a){return a<1?Math.round(a*100)+'p':'£'+a}
 export function addCoin(a){pieces(a).forEach(function(v,i){var p=coinPos();if(v>=5){p.x=Math.max(13,Math.min(87,p.x))}app.PCOINS.push({id:Date.now()+''+i+Math.floor(Math.random()*1e4),a:v,x:p.x,y:p.y,nw:1,ts:Date.now()})});ls('ct_coins',app.PCOINS);renderCoins()}
-export function renderCoins(){document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forEach(function(t){var L=t.querySelector('.coinl');if(!L){L=document.createElement('div');L.className='coinl';t.appendChild(L)}
-  var have={};L.querySelectorAll('.pcoin').forEach(function(c){have[c.dataset.v]=c});
-  app.PCOINS.forEach(function(c){if(have[c.id]){delete have[c.id];return}var e=document.createElement('button');e.className='pcoin '+pcls(c.a)+(c.nw?' nw':'');e.dataset.k='coin';e.dataset.v=c.id;e.setAttribute('aria-label','Collect '+plbl(c.a));e.style.left=c.x+'%';e.style.top=c.y+'%';e.innerHTML='<b>'+plbl(c.a)+'</b>';L.appendChild(e)});
-  Object.keys(have).forEach(function(k){have[k].remove()})});app.PCOINS.forEach(function(c){c.nw=0})}
+/* the coins lying on the practice tables */
+export const coins=new Screen();
+export function coinsNow(){return app.PCOINS.map(function(c){return Object.assign({},c)})}
+export function renderCoins(){coins.redraw();app.PCOINS.forEach(function(c){c.nw=0})}
 export function takeCoin(id,el){var i=-1;app.PCOINS.forEach(function(c,j){if(c.id===id)i=j});if(i<0)return;var c=app.PCOINS.splice(i,1)[0];ls('ct_coins',app.PCOINS);
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
