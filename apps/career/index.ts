@@ -15,27 +15,107 @@ import Shifts from './Shifts.svelte';
 import Venue from './Venue.svelte';
 
 /* ---- the letters ---- */
-act.seal=()=>{const q=inPage('#invite');if(q.classList.contains('o1'))return;q.classList.add('o1');sfx('deal');later(()=>q.classList.add('o2'),motionOff()?0:1500);later(()=>haptic('good'),motionOff()?0:1600)};
-act.notnow=()=>{unlock();pop(inYourProfile)};
-act.closepop=popShut;
-act.accept=()=>{unlock();const c=cur();ST.let=c;save();if(c>3)return flight(c);play.map='uk';map()};
-act.exit=act.profile=()=>{leave();document.querySelector<HTMLElement>('[data-k=prof]').click()};
+act.seal = () => {
+  const q = inPage('#invite') as Element;
+  if (q.classList.contains('o1')) return;
+  q.classList.add('o1');
+  sfx('deal');
+  later(() => q.classList.add('o2'), motionOff() ? 0 : 1500);
+  later(() => haptic('good'), motionOff() ? 0 : 1600);
+};
+
+act.notnow = () => {
+  unlock();
+  pop(inYourProfile);
+};
+
+act.closepop = popShut;
+
+act.accept = () => {
+  unlock();
+  const c = cur();
+  ST.let = c;
+  save();
+  if (c > 3) return flight(c);
+  play.map = 'uk';
+  map();
+};
+
+act.exit = act.profile = () => {
+  leave();
+  document.querySelector<HTMLElement>('[data-k=prof]')?.click();
+};
 
 /* ---- what opens over the map ---- */
-act.tables=()=>act.venue(6,null,true);
-act.venue=(i,_,tables)=>{i=+i;if(i===6&&ST.job&&!tables)return sheet('Your shifts',Shifts);sheet(V[i].n,Venue,{i})};
-act.shut=sheetShut;
+act.tables = () => act.venue(6, null, true);
+
+act.venue = (v, _, tables) => {
+  const i = +v;
+  if (i === 6 && ST.job && !tables) return sheet('Your shifts', Shifts);
+  sheet(V[i].n, Venue, { i });
+};
+
+act.shut = sheetShut;
 
 /* ---- job offer ---- */
-act.offer=(n=0)=>scene('offer',Offer,{n:+n});
-act.takejob=()=>{ST.job=true;save();act.shift(0)};
+act.offer = (n = 0) => scene('offer', Offer, { n: +n });
+
+act.takejob = () => {
+  ST.job = true;
+  save();
+  act.shift(0);
+};
 
 /* ---- career mode on the player card ---- */
-document.getElementById('pfront').addEventListener('click',e=>{if((e.target as HTMLElement).closest('.cgc')){haptic('tap');parts.shell.PSC.to(1);act.map()}});
-extras();parts.shop.shopApply();parts.shop.shRules();if(!document.getElementById('shop').hidden)parts.shop.shAll();
-function onCardNow(){const c=cur(),n=starsN(),v=V[Math.min(c,6)],k=ST.sh.findIndex(s=>!s),letter=waits();
- const [title,text]=letter?['A letter for you','Tap to open it']:!n?['Your invitation','Tap when you\'re ready']:c<7?[v.n,v.c+', '+(nextM(c)<3?'mission '+(nextM(c)+1)+' of 3':'boss table')]:!ST.job?['The Lucky Comet','The Legend wants a word']:k>=0?['The Lucky Comet','Shift '+(k+1)+' of 4, '+SH[k].n]:['You run the floor','Replay any table or shift'];
- return{title,text,stars:n,seal:letter?c:Math.min(c,6)}}
-app.PCAR={box:()=>ST.on?{what:onCard,props:{line:onCardNow(),won:won8()}}:null,trophies:pick=>{const g=won8(),i=g.includes(pick)?pick:g[g.length-1];return{i,n:g.length,what:trophies,props:{i,won:g,line:onCardNow(),name:KEEP[i][0],tell:won(i)}}},trophy:i=>won8().includes(i)?[KEEP[i][0],kp(i,40)]:null};if(parts.shell.PSC.y<1&&!parts.shell.PBACK)parts.shell.pcDraw();
+document.getElementById('pfront')?.addEventListener('click', e => {
+  if ((e.target as HTMLElement).closest('.cgc')) {
+    haptic('tap');
+    parts.shell.PSC.to(1);
+    act.map();
+  }
+});
+extras();
+parts.shop.shopApply();
+parts.shop.shRules();
+if (!document.getElementById('shop')?.hidden) parts.shop.shAll();
+
+/* what the line on the player card says: a title, and what comes next */
+function onCardLine() {
+  const c = cur();
+  if (waits()) return ['A letter for you', 'Tap to open it'];
+  if (!starsN()) return ['Your invitation', "Tap when you're ready"];
+  if (c < 7) return [V[c].n, `${V[c].c}, ${nextM(c) < 3 ? `mission ${nextM(c) + 1} of 3` : 'boss table'}`];
+  if (!ST.job) return ['The Lucky Comet', 'The Legend wants a word'];
+  const k = ST.sh.findIndex(s => !s);
+  return k >= 0 ? ['The Lucky Comet', `Shift ${k + 1} of 4, ${SH[k].n}`] : ['You run the floor', 'Replay any table or shift'];
+}
+
+function onCardNow() {
+  const [title, text] = onCardLine();
+  return { title, text, stars: starsN(), seal: waits() ? cur() : Math.min(cur(), 6) };
+}
+
+app.PCAR = {
+  box: () => (ST.on ? { what: onCard, props: { line: onCardNow(), won: won8() } } : null),
+  trophies: (pick: number) => {
+    const g = won8();
+    const i = g.includes(pick) ? pick : g[g.length - 1];
+    return { i, n: g.length, what: trophies, props: { i, won: g, line: onCardNow(), name: KEEP[i][0], tell: won(i) } };
+  },
+  trophy: (i: number) => (won8().includes(i) ? [KEEP[i][0], kp(i, 40)] : null),
+};
+if (parts.shell.PSC.y < 1 && !parts.shell.PBACK) parts.shell.pcDraw();
+
 /* the app calls ask() once the unlock is earned; best, pay and hisBet are here for the tests */
-app.Career={ask(){if(!ST.on){unlock();invite()}},best,pay,hisBet,opening};
+app.Career = {
+  ask() {
+    if (!ST.on) {
+      unlock();
+      invite();
+    }
+  },
+  best,
+  pay,
+  hisBet,
+  opening,
+};

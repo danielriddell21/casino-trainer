@@ -25,3 +25,4 @@ export { tune } from './tune.ts';
 export type { Studio, Tools, Tune } from './music.ts';
 export type { Boss, FloorManager } from './floor-managers.ts';
 export type { Swipe } from './swipes.ts';
+export type { Switch } from './switch.ts';

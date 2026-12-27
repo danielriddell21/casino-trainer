@@ -3,7 +3,7 @@ import { SET, haptic } from './core.ts';
 import { app } from './state.svelte.ts';
 
 /* the switch itself. at: which side is on, for one that has no setting of its own */
-type Switch = HTMLElement & { at?: () => number };
+export type Switch = HTMLElement & { at?: () => number };
 /* a finger on it: where it came down (x, y) and was last (lx, ly), the side it started on (a), where the slide is now (p), and whether it has moved. v: the
    switch stands up */
 interface Slide {

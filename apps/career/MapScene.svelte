@@ -7,10 +7,13 @@
   import { V } from './venues.ts';
   import { seal } from './art.ts';
   import { segment } from './map.ts';
-  const c = cur(), v = V[Math.min(c, 6)], k = c < 7 ? nextM(c) : 0, shift = ST.sh.findIndex(s => !s);
+  const c = cur();
+  const v = V[Math.min(c, 6)];
+  const k = c < 7 ? nextM(c) : 0;
+  const shift = ST.sh.findIndex(s => !s);
 </script>
 
-{#snippet dock(title, text, go, a, at?)}
+{#snippet dock(title: string, text: string, go: string, a: string, at?: number)}
   <div><b>{title}</b><span class="sm mut">{text}</span></div>
   <button class="btn pri" data-a={a} data-v={at}>{go}</button>
 {/snippet}
@@ -18,7 +21,9 @@
 <Maps />
 <div class="mh">
   <button class="ico" style="background:#04120ccc" data-a="profile" aria-label="Back to profile">‹</button>
-  {#if c > 3}<div class="seg" role="group" aria-label="Map" {@attach segment}><button data-a="mv" data-v="uk">UK</button><button data-a="mv" data-v="intl">International</button></div>{/if}
+  {#if c > 3}<div class="seg" role="group" aria-label="Map" {@attach segment}>
+    <button data-a="mv" data-v="uk">UK</button><button data-a="mv" data-v="intl">International</button>
+  </div>{/if}
   <span class="tst">★ {starsN()}</span>
 </div>
 <div class="dock">
