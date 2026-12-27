@@ -157,7 +157,10 @@ export function Engine(u, R, cond, known) {
 }
 /** @param {Moves} o
     @returns {string} */
-export function bestAct(o) { return Object.keys(o).reduce((b, k) => (o[k] > o[b] + 1e-12 ? k : b)); }
+export function bestAct(o) {
+  const acts = Object.keys(o);
+  return acts.reduce((b, k) => (o[k] > o[b] + 1e-12 ? k : b), acts[0]);
+}
 // the moves open to this hand, with their values. can: whether the player may double and split now
 /** @param {Card[]} cards
     @param {number} up

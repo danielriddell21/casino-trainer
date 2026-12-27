@@ -112,7 +112,7 @@ const row = (name, [ran, all, fr, fa]) => console.log(name.slice(0, 52).padEnd(5
 console.log('\n' + 'Code'.padEnd(54), '  ran', ' functions');
 FILES.forEach((file, id) => {
   // the headings in a file, /* ---- like this ---- */, are its areas
-  const heads = text[file].split('\n').map((l, n) => [starts[file][n], l.match(/^(?:\/\/|\/\*) -{3,} (.*?)\s*(?:-{3,}|\*\/|$)/)?.[1]]).filter(h => h[1]);
+  const heads = text[file].split('\n').map((l, n) => [starts[file][n], l.match(/^(?:\/\/|\/\*) -{3,} (.*)/)?.[1].split(/-{3,}|\*\//)[0].trim()]).filter(h => h[1]);
   const sum = [0, 0, 0, 0], areas = new Map();
   const area = at => { const name = heads.findLast(h => h[0] <= at)?.[1] ?? 'start of the file', a = areas.get(name) ?? [0, 0, 0, 0]; areas.set(name, a); return a; };
   const line = at => starts[file].findLastIndex(x => x <= at) + 1;
@@ -131,11 +131,13 @@ FILES.forEach((file, id) => {
       if (!file.endsWith('.svelte')) { a[3]++; if (f.ran) a[2]++; else gaps.push([1e6, `${file}:${line(at[k])}`, `never run: ${name || 'unnamed'} ${s.source.slice(+k, +k + 90).replace(/\s+/g, ' ')}`]); }
       if (MONEY[file] === 'all' || MONEY[file]?.includes(name)) { let n = 0; for (let i = +k; i < f.end; i++) if (!s.ran[i] && counts(i)) n++; money.set(`${file} ${name}`, n); }
     }
-    for (let i = 0; i < s.ran.length; i++) {
-      if (s.ran[i] || !counts(i)) continue;
-      let j = i;
-      while (j < s.ran.length && !s.ran[j] && from[j] === id && !skip[file][at[j]]) j++;
-      gaps.push([j - i, `${file}:${line(at[i])}`, s.source.slice(i, j).replace(/\s+/g, ' ').slice(0, 140)]);
+    let i = 0;
+    while (i < s.ran.length) {
+      let j = i + 1;
+      if (!s.ran[i] && counts(i)) {
+        while (j < s.ran.length && !s.ran[j] && from[j] === id && !skip[file][at[j]]) j++;
+        gaps.push([j - i, `${file}:${line(at[i])}`, s.source.slice(i, j).replace(/\s+/g, ' ').slice(0, 140)]);
+      }
       i = j;
     }
   }

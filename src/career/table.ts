@@ -20,7 +20,7 @@ const{outcome}=Rules,val=c=>Rules.rv(c.r);
 export const label=(h,sp?)=>{const x=tot(h);return nat(h)&&!sp?'Blackjack':x.t>21?x.t+' bust':(x.soft&&x.t<21?'Soft ':'')+x.t};
 /* the app's own engine, on its default rules, so career mode and the coach never disagree */
 const CR={decks:8,peek:false,h17:false,dbl:'any',das:true},n10=val;
-export function best(h,up,can?){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a);return{m:m.toLowerCase(),v:o[m],ok:a=>o[m]-o[a.toUpperCase()]<.005}}
+export function best(h,up,can?){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a,k[0]);return{m:m.toLowerCase(),v:o[m],ok:a=>o[m]-o[a.toUpperCase()]<.005}}
 /* career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first are helped:
    they are dealt twice, and the second set counts if it suits a mission for doubles or soft hands and the first doesn't, or, one hand in four, if it is the better one.
    Every card after that is a plain draw, so the coach's advice stays right */

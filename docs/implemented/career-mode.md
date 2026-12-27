@@ -1,6 +1,6 @@
 # Career mode
 
-Shipped: v1.8.0. A secret story. Code: `src/career/career.ts`. Tests: `tests/career.mjs`.
+Shipped: v1.8.0. Kinder cards and music: v2.3.0. A secret story. Code: `src/career/career.ts`. Tests: `tests/career.mjs`.
 
 ![The story from invitation to finale](../images/career-story.png)
 

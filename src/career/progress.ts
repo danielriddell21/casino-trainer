@@ -33,7 +33,7 @@ export const save=()=>{ST.P=P;ls('ct_career',ST)};
 export const gbp=n=>(n<0?'-£':'£')+Math.abs(n).toLocaleString('en-GB');
 export const kk=n=>n>=1000?'£'+(n/1000).toString().replace(/\.0$/,'')+'k':'£'+n;
 export const P: number[][]=ST.P||Array.from({length:7},()=>[0,0,0,0]);
-export const starsN=()=>P.flat().concat(ST.sh).reduce((a,b)=>a+b);
+export const starsN=()=>P.flat().concat(ST.sh).reduce((a,b)=>a+b,0);
 export const cur=()=>{const i=P.findIndex(a=>!a[3]);return i<0?7:i};
 export const nextM=i=>{const k=P[i].findIndex(s=>!s);return k<0?3:k};
 export const waits=()=>{const c=cur();return c>0&&c<7&&(ST.let||0)<c};

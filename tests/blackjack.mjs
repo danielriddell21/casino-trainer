@@ -11,11 +11,11 @@ const COACH = {...STORE.ct_set, anim: 'off', level: 'coach', bots: ['', '', '', 
 async function table(set = {}, store = {}, o = {}) {
   const a = await app.open({ct_set: {...COACH, ...set}, ...store}, o);
   await a.ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); evPick = () => false; });
-  a.stack = cards => a.ev(cards => { const c = hDeck(cards).map(x => ({r: x.r, s: x.s})); newShoe = () => { SHOE = Array(60).fill(0).map(() => ({r: '10', s: '♣'})).concat(c.slice().reverse()); CUT = 5; SHOEDK = RULES.decks; }; }, cards);
+  a.stack = cards => a.ev(cards => { const c = hDeck(cards).map(x => ({r: x.r, s: x.s})); newShoe = () => { SHOE = new Array(60).fill(0).map(() => ({r: '10', s: '♣'})).concat(c.slice().reverse()); CUT = 5; SHOEDK = RULES.decks; }; }, cards);
   a.bet = (chip, ...spots) => a.ev(([chip, spots]) => { G.bet = 0; for (const s of spots) { CHIPB = chip; document.querySelector(`#mine [data-k=spot][data-v=${s}]`).click(); } }, [chip, spots]);
   a.play = v => a.ev(v => document.querySelector(`${G.phase === 'act' ? '#ctl' : '#tpan'} [data-k=in][data-v="${v}"]`).click(), v);
   a.phase = p => a.until(p => G.phase === p, p);
-  a.coach = () => a.ev(() => (G.coach ? G.coach.html : '').replace(/<[^>]*>/g, ''));
+  a.coach = () => a.ev(() => (G.coach ? G.coach.html : '').replace(/<[^<>]*>/g, ''));
   return a;
 }
 
@@ -41,7 +41,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
       const ask = (cs, up, b, o) => { const e = explain(cs.map(C), up, b, o); seen.add(e.s); if (!e.w) bad.push(cs + b); };
       for (const up of [5, 10]) for (const cs of [[10, 6], [8, 8], [5, 5], [4, 4], [9, 9], [1, 1], [1, 7], [10, 2]]) for (const b of ['S', 'H', 'D']) { ask(cs, up, b, {S: 0, H: 0, P: 0}); ask(cs, up, b, {S: 0, H: 0}); }
       Object.assign(RULES, {decks: 8, peek: false, h17: false, dbl: 'any', das: true}); SET.detail = 'maths';
-      return {bad: bad.slice(0, 5), n: seen.size, list: evList({S: -.5, H: -.4, P: .1}, 'P', 10, 'S').replace(/<[^>]*>/g, '|'), short: chartBest([C(9), C(2), C(3)], 6), none: chartBest([], 6), odd: exPair({pv: 6, bst: 'H'})};
+      return {bad: bad.slice(0, 5), n: seen.size, list: evList({S: -.5, H: -.4, P: .1}, 'P', 10, 'S').replace(/<[^<>]*>/g, '|'), short: chartBest([C(9), C(2), C(3)], 6), none: chartBest([], 6), odd: exPair({pv: 6, bst: 'H'})};
     });
     assert.deepEqual(r.bad, []);
     assert.ok(r.n > 30, `${r.n} different reasons`);
