@@ -1,0 +1,25 @@
+/* Sheets, and the rows, switches and pickers inside them. */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sh{background:#0e3322;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--line);padding:14px 14px 30px;animation:up calc(.25s*var(--spd)) both}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.shh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-14px;background:#0e3322;padding:4px 0 8px;z-index:1}
+.sh h3{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px}
+.spbody{flex:1;overflow:auto;padding:4px 14px calc(30px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.gh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 6px 6px}
+.grp{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.srw{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:11px 14px;min-height:50px;position:relative}
+.srw+.srw{border-top:1px solid var(--line)}
+.srw .l{flex:1;min-width:0}.srw .l b{display:block;font-size:14.5px;font-weight:650}.srw .l small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.35}
+.srw.stk .pls{width:100%}.srw.stk .sws{width:100%;justify-content:space-between;padding:2px 4px}
+.pls{display:flex;padding:2px;border-radius:10px;background:rgba(0,0,0,.32)}
+.pls button{flex:1;border:0;background:none;color:var(--mut);font-weight:700;font-size:12.5px;padding:7px 9px;border-radius:8px;white-space:nowrap;position:relative}
+.pls button.on{background:var(--gold);color:#1a1405}
+.sw{flex:none;width:51px;height:31px;border-radius:16px;border:0;background:rgba(255,255,255,.2);position:relative;transition:background .2s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .2s}
+.sw.on{background:#34c759}.sw.on::after{transform:translateX(20px)}
+.srw.mnu .val{color:var(--mut);font-size:14px}.srw.mnu .val::after{content:' ›';color:var(--mut)}
+.srw.mnu select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.sws{display:flex;gap:10px}.sws button{width:32px;height:32px;border-radius:50%;border:2px dashed rgba(255,255,255,.8);position:relative;padding:0}
+.sws button.on{outline:2px solid var(--gold);outline-offset:3px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sg label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
