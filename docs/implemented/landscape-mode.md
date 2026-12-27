@@ -17,6 +17,10 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
   a floating box in the middle, which scrolls inside when it is long.
 - Every landscape rule lives in one `@media (orientation:landscape)` block in `apps/shell/styles/landscape.css`, so it cannot reach portrait.
 
+## Upright tablets and narrow windows (v2.4.5)
+
+An upright screen 700px wide or more (an iPad, a narrow window on a computer) gets the phone's own layout, scaled up to fill it by the same `lzoom()`, with the bar along the bottom. The overlays scale as they do in landscape (`apps/shell/styles/upright.css`). Until then it had an old two-column layout that left most of the page empty. `tests/landscape.mjs` checks five sizes from 700x1000 to 1024x1366.
+
 ## Portrait lock
 
 Portrait must not change by accident. `tests/portrait.mjs` screenshots every state (both games, Practice, the two cards, History, Settings, shop, intro) at 375x667, 393x737 and 430x932 with a fixed clock and seeded randomness, and fails on any pixel change against `tests/portrait/*.png`. Rebaseline only for an intended, approved portrait change: `UPDATE=1 node --test tests/portrait.mjs`.

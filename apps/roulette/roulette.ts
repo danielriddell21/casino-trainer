@@ -540,8 +540,14 @@ export const LS = window.matchMedia('(orientation:landscape) and (max-height:600
 
 export const LZ = window.matchMedia('(orientation:landscape)');
 
+/* how much bigger a screen shows the app than a phone would: on its side, or upright from 700px wide (a tablet, a narrow window) */
+function screenZoom() {
+  if (LZ.matches) return Math.min(innerHeight / 560, innerWidth / 900, 2);
+  return innerWidth < 700 ? 1 : Math.min(innerHeight / 850, innerWidth / 430, 2);
+}
+
 function lzoom() {
-  let z = LZ.matches ? Math.min(innerHeight / 560, innerWidth / 900, 2) : 1;
+  let z = screenZoom();
   const r = document.documentElement;
   z = z >= 1.15 ? Math.round(z * 100) / 100 : 1;
   [document.querySelector('.wrap'), document.querySelector('.nav')].forEach(e => {
@@ -555,7 +561,7 @@ function lzoom() {
   r.style.setProperty('--zt', t);
   r.style.setProperty('--zr', t / z);
   const hd = document.querySelector('.top');
-  if (LZ.matches && hd) r.style.setProperty('--hb', `${Math.round(hd.getBoundingClientRect().bottom + 6)}px`);
+  if ((LZ.matches || z > 1) && hd) r.style.setProperty('--hb', `${Math.round(hd.getBoundingClientRect().bottom + 6)}px`);
   else r.style.removeProperty('--hb');
 }
 

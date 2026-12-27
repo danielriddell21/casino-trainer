@@ -50,7 +50,7 @@
 #s_rq .qo{gap:10px}
 #s_rq .qo .btn{padding:16px 6px;font-size:17px}
 #s_bd .btn.pri,#s_rq .btn.pri{padding:16px 8px;font-size:16px}
-@media (min-width:700px),(orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (min-width:700px),(orientation:landscape) and (max-height:600px){
   #s_bd .two,#s_rq .two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:stretch}
   #s_bd .two>div:last-child,#s_rq .two>div:last-child{justify-content:center}
 }

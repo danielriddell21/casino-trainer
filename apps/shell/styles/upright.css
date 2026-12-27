@@ -1,0 +1,7 @@
+/* Upright and 700px wide or more: a tablet, or a narrow window on a computer. The phone's own layout, scaled up (lzoom), overlays included */
+@media (orientation:portrait) and (min-width:700px){
+.wrap{width:calc(100vw / var(--z,1));min-height:0;height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1));box-sizing:border-box}
+.cmod,.sheet,#hist,#shop,.hcard{zoom:var(--zt,1)}.tdrop,#tpan{zoom:var(--z,1)}
+.tdrop{left:calc(var(--dl,8px)/var(--z,1))!important;right:calc(var(--dr,8px)/var(--z,1))!important;top:calc(var(--dt,8px)/var(--z,1))!important;max-height:calc(45vh/var(--z,1))}
+#tpan{left:calc(var(--pl,8px)/var(--z,1));right:calc(var(--pr,8px)/var(--z,1));bottom:calc(var(--pb,8px)/var(--z,1))}
+}

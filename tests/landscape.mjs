@@ -1,4 +1,4 @@
-// Landscape smoke test: every Play and Practice page fits the screen with no page scroll,
+// Landscape and upright tablets smoke test: every Play and Practice page fits the screen with no page scroll,
 // the tabs sit in the header, controls stay on screen and clear of the stats, and nothing throws. Run: node --test tests/landscape.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,6 +48,39 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
       bad.push(...errs.map(e => `${w}x${h}: page error ${e}`));
       await ctx.close();
     }
+  } finally { await browser.close(); }
+  assert.deepEqual(bad, []);
+});
+
+// Upright and 700px wide or more (iPads, a narrow window): the phone's own layout, filling the screen, with the tabs at the bottom
+test('upright tablets and narrow windows are filled', {timeout: 120000}, async () => {
+  const browser = await pw.chromium.launch();
+  const bad = [];
+  try {
+    await Promise.all([[700, 1000], [744, 1133], [800, 900], [820, 1180], [1024, 1366]].map(async ([w, h]) => {
+      const {p, ctx, errs} = await phone(browser, {size: [w, h], context: {isMobile: false}, timeout: 30000, every: {ct_noask: 1, ct_set: {anim: 'off'}}});
+      await p.waitForTimeout(400);
+      for (const [name, [g, v, sels, , drill]] of Object.entries(PAGES)) {
+        await p.evaluate(([g, v, drill]) => { NAV.g = g; NAV.v = v; show(); if (drill) begin(g, drill); }, [g, v, drill]);
+        await p.waitForTimeout(300);
+        const r = await p.evaluate(sels => {
+          const box = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().toJSON(); };
+          return {sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, nav: box('.nav'), top: box('.top'), boxes: sels.map(s => [s, box(s)])};
+        }, sels);
+        const at = `${w}x${h} ${name}`;
+        if (r.sw > w || r.sh > h) bad.push(`${at}: page scrolls (${r.sw}x${r.sh})`);
+        if (Math.abs(r.nav.bottom - h) > 1 || r.nav.width < w - 1) bad.push(`${at}: the bar is not along the bottom`);
+        for (const [s, b] of r.boxes) {
+          if (!b || !b.width) bad.push(`${at}: ${s} missing`);
+          else if (b.left < 0 || b.right > w + 1 || b.top < r.top.bottom - 1 || b.bottom > r.nav.top + 1) bad.push(`${at}: ${s} off screen ${JSON.stringify(b)}`);
+        }
+        const [, first] = r.boxes[0], low = Math.max(...r.boxes.map(([, b]) => b.bottom));
+        if (/play|prac/.test(name) && first.width < w * .9) bad.push(`${at}: the table is ${Math.round(first.width)} wide`);
+        if (r.nav.top - low > h * .06) bad.push(`${at}: ${Math.round(r.nav.top - low)}px empty above the bar`);
+      }
+      bad.push(...errs.map(e => `${w}x${h}: page error ${e}`));
+      await ctx.close();
+    }));
   } finally { await browser.close(); }
   assert.deepEqual(bad, []);
 });

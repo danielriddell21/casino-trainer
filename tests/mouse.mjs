@@ -70,7 +70,7 @@ test('buttons show their keys, the keys press them, and a phone shows none', asy
   const phone = await open({ct_set: {anim: 'off', snd: 'off'}}); assert.equal(await keys(phone.ev), ''); await phone.done();
 });
 
-for (const [who, size, seen] of [['new player', [1440, 900], {ct_intro: null}], ['returning player, narrow window', [800, 900], {}]]) test(`${who}: every step of the tour says click, and a click does it`, {timeout: 60000}, async () => {
+for (const [who, size, seen] of [['new player', [1440, 900], {ct_intro: null}], ['returning player, narrow window', [800, 900], {}], ['new player, upright iPad', [820, 1180], {ct_intro: null}]]) test(`${who}: every step of the tour says click, and a click does it`, {timeout: 60000}, async () => {
   const {p, ev, done} = await open({ct_v2: null, ct_noask: null, ct_set: {anim: 'fast', snd: 'off'}, ...seen}, {size, context: {hasTouch: false, isMobile: false}});
   const said = [], pill = () => ev(() => $('wback').hidden ? '' : $('wback').textContent), step = async h => {
     await p.waitForFunction(h => document.querySelector('#wsay b')?.textContent === h, h); said.push(await ev(() => $('wsay').innerText));
