@@ -98,7 +98,9 @@
   </div>
 {/snippet}
 
-<!-- The bonuses. How far each has got is in bonus.svelte.ts -->
+<!-- The bonuses. How far each has got is in bonus.svelte.ts, and `outcome` says how it ended to a screen reader -->
+
+{#snippet outcome(text)}<p class="heard" role="status">{bonus.step === 'done' ? text : ''}</p>{/snippet}
 
 {#snippet scratch({ title, mood, amt })}
   {const open = $derived(bonus.step === 'done')}
@@ -106,6 +108,7 @@
     {#snippet say()}<p>Scratch all three panels.</p>{/snippet}
     <div class="scr" id="scr"><div class="sv">{#each [0, 1, 2] as _}<span>{pTxt(amt)}</span>{/each}</div><canvas id="scc"></canvas></div>
     <Buttons of={[{ t: open ? `Collect ${pTxt(amt)}` : 'Scratch, or tap to reveal', id: 'msok', k: open ? 'mscol' : 'scrgo', v: amt, pri: open }]} top={12} />
+    {@render outcome(`You won ${pTxt(amt)}`)}
   </Popup>
 {/snippet}
 
@@ -124,6 +127,7 @@
     </button>
   </div>
   <p class="note" id="gnote" style="text-align:center;margin:8px 0 0">{up ? 'Tap again to cash in' : 'Tap the chip to turn it over'}</p>
+  {@render outcome(`It's worth ${pTxt(amt)}`)}
 {/snippet}
 
 {#snippet prizeWheel({ title, mood, prizes })}
@@ -135,6 +139,7 @@
     {:else}
       <Buttons of={[spin('mwspin')]} top={12} />
     {/if}
+    {@render outcome(`You won ${pTxt(bonus.won)}`)}
   </Popup>
 {/snippet}
 
@@ -150,6 +155,7 @@
     {:else}
       <Buttons of={[{ t: 'Skip', k: 'dwskip', off: bonus.step !== 'ready' }, spin('dwspin')]} top={12} />
     {/if}
+    {@render outcome(`You won ${pTxt(bonus.won)}`)}
   </Popup>
 {/snippet}
 
@@ -163,6 +169,7 @@
   </div>
   <p class="note" style="text-align:center;margin:10px 0 0" id="envtip" hidden={bonus.step === 'done'}>Tap the envelope</p>
   <Buttons of={[{ t: `Collect ${pTxt(amt)}`, id: 'msok', k: 'mscol', v: amt, pri: true }]} top={10} hidden={bonus.step !== 'done'} />
+  {@render outcome(`Here's ${pTxt(amt)} on the house`)}
 {/snippet}
 
 {#snippet slot({ again })}
@@ -187,5 +194,6 @@
         <Buttons of={[{ t: bonus.step === 'skip' ? 'Tap to skip' : 'Good luck…', k: bonus.step === 'skip' ? 'fxskip' : undefined, off: bonus.step === 'busy', pri: true }]} />
       {/if}
     </div>
+    {@render outcome(`${bonus.title}. ${bonus.text}`)}
   </Popup>
 {/snippet}

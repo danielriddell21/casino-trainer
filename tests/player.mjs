@@ -79,6 +79,37 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('a popup takes the focus, keeps it, and gives it back', async () => {
+    const a = await app.open(), key = k => a.p.keyboard.press(k);
+    const on = () => a.ev(() => { const e = document.activeElement; return e.dataset.k || e.getAttribute('role') || e.tagName; });
+    const name = () => a.ev(() => document.getElementById(document.querySelector('#xmod [role=dialog]').getAttribute('aria-labelledby')).textContent);
+    await a.ev(() => { $('g_rl').focus(); lockPick(); });
+    assert.deepEqual([await on(), await name()], ['dialog', await a.text('#xmod .xh')]);
+    const stops = await a.ev(() => [...document.querySelectorAll('#xmod button')].map(b => b.dataset.k)), round = [];
+    for (let i = 0; i <= stops.length; i++) { await key('Tab'); round.push(await on()); }
+    assert.deepEqual(round, [...stops, stops[0]], 'Tab goes round inside it');
+    await key('Shift+Tab'); assert.equal(await on(), stops.at(-1));
+    await key('Escape');
+    assert.equal(await a.ev(() => document.activeElement.id), 'g_rl', 'back where it was');
+
+    await a.ev(() => { document.activeElement.blur(); DAY.wu = 0; warmAsk(true); });
+    await key('Tab'); assert.equal(await on(), 'xclose');
+    await key('Enter');
+    assert.deepEqual(await a.ev(() => [$('xmod').hidden, !!WARM]), [true, false], 'Enter presses the button that has the focus, not the gold one');
+    await a.done();
+  });
+
+  test('results, toasts and bonuses are said to a screen reader', async () => {
+    const a = await app.open(), said = () => a.ev(() => [...document.querySelectorAll('[role=status]')].map(e => e.textContent).join(' '));
+    await a.ev(() => { SET.anim = 'off'; G.coach = {hd: 'Result', html: 'Dealer 20. This hand: <b class="b">−£10</b>.'}; renderCoach(); });
+    assert.match(await said(), /Result\. Dealer 20\. This hand: +−£10/);
+    await a.ev(() => { rShow('The ball landed on <b>17</b>', '', 'Spin'); toast('Coins doubled'); panShow($('tbl'), 'Dealer', 'Tip the dealer 50p?', []); });
+    assert.match(await said(), /Spin\. The ball landed on +17.*Dealer\. Tip the dealer 50p\?/);
+    assert.match(await said(), /Coins doubled/);
+    assert.equal(await a.ev(() => document.documentElement.scrollHeight > innerHeight), false, 'nothing makes the page taller');
+    await a.done();
+  });
+
   test('every unit of the path has a card with its rules', async () => {
     for (const peek of [false, true]) {
       const a = await app.open();

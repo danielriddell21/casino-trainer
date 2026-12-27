@@ -18,3 +18,4 @@ export { default as Stack } from './Stack.svelte';
 export { default as Stats } from './Stats.svelte';
 export { default as TableButtons } from './TableButtons.svelte';
 export { default as Toasts } from './Toasts.svelte';
+export { holdFocus } from './hold.ts';

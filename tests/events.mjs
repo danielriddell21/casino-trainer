@@ -61,6 +61,7 @@ test.describe('events', {concurrency: 2}, () => {
     await a.p.mouse.up();
     await a.until(() => $('msok').dataset.k === 'mscol');
     assert.match(await a.text('#msok'), /Collect £5/);
+    assert.equal(await a.ev(() => document.querySelector('#xmod [role=status]').textContent), 'You won £5', 'said to a screen reader');
     await a.tap('mscol');
     assert.equal(await pot(a), was + 5);
     await a.ev(() => evShow('scratch', .25, 'One from the house', 50, false));

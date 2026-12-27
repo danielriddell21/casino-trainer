@@ -3,6 +3,8 @@
   import { Buttons, Manager, Says } from '@casino/ui';
   import { panel, panelNow, tipNow, tipbox } from './blackjack.ts';
   const bj = $derived((tipbox.now, tipNow('bj'))), rl = $derived((tipbox.now, tipNow('rl'))), ask = $derived((panel.now, panelNow()));
+  /* the same words for a screen reader, which misses a box that appears with its text already in it */
+  const plain = t => (t ? `${t.who}. ${t.text.replace(/<[^>]*>/g, ' ')}` : '');
 </script>
 
 {#snippet tip(t)}
@@ -19,3 +21,6 @@
     <Buttons of={ask.buttons} />
   {/if}
 </div>
+<p class="heard" role="status">{plain(bj)}</p>
+<p class="heard" role="status">{plain(rl)}</p>
+<p class="heard" role="status">{plain(ask)}</p>

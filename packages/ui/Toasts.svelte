@@ -9,10 +9,12 @@
   };
 </script>
 
-{#each toasts.now as t (t)}
-  {#if t.banner}
-    <button class="rbn" data-k="riskgo"><Manager mood="sad" px={52} />Psst… your <b>{t.banner.days}-day streak</b> ends at midnight. <b>{t.banner.left} right answers</b> or the warm-up saves it.</button>
-  {:else}
-    <div class="dtoast fmt" style:border-color={t.gold ? 'var(--gold)' : undefined} style:color={t.gold ? 'var(--gold)' : undefined} style:animation-delay={t.long ? '0s,4.4s' : undefined} {@attach stack}><Manager mood={t.mood} px={36} />{t.text}</div>
-  {/if}
-{/each}
+<div role="status" style="display:contents">
+  {#each toasts.now as t (t)}
+    {#if t.banner}
+      <button class="rbn" data-k="riskgo"><Manager mood="sad" px={52} />Psst… your <b>{t.banner.days}-day streak</b> ends at midnight. <b>{t.banner.left} right answers</b> or the warm-up saves it.</button>
+    {:else}
+      <div class="dtoast fmt" style:border-color={t.gold ? 'var(--gold)' : undefined} style:color={t.gold ? 'var(--gold)' : undefined} style:animation-delay={t.long ? '0s,4.4s' : undefined} {@attach stack}><Manager mood={t.mood} px={36} />{t.text}</div>
+    {/if}
+  {/each}
+</div>

@@ -120,9 +120,11 @@ export function show(){parts.blackjack.offClear();parts.practice.pracUI();setTim
 /* what this area listens for, once the page is there */
 export function init() {
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&((t.tagName==='INPUT'&&!t.classList.contains('hpi'))||t.tagName==='SELECT'||t.tagName==='TEXTAREA')||e.metaKey||e.ctrlKey||e.altKey)return;
+  /* career mode covers the page and has its own buttons */
+  if($('career')&&!$('career').hidden)return;
   var k=e.key,K=k.toUpperCase();function cl(sel){var b=document.querySelector(sel);if(b&&!b.disabled&&b.offsetParent!==null&&!(parts.practice.PTW&&NAV.v==='prac')){b.click();e.preventDefault();return true}return false}
   if(k==='Escape'){var shut=['xmod','seatpop','hround','shop'].some(function(id){var m=$(id);if(m&&!m.hidden){if(id==='xmod'){var xc=document.querySelector('#xmod [data-k=xclose]');if(xc){xc.click()}return true}if(id==='shop'){parts.shop.shShut();return true}m.hidden=true;return true}});if(!shut){if(PSC.y<1&&PBACK){setFlip(false)}else{cardsShut()}}return}
-  if(!$('xmod').hidden){if(k==='Enter'||k===' ')cl('#xmod .btn.pri');return}
+  if(!$('xmod').hidden){/* a button that has the focus is the one pressed */if(t.closest&&t.closest('#xmod :is(button,[role=button])')){return}if(k==='Enter'||k===' ')cl('#xmod .btn.pri');return}
   var v=NAV.v,g=NAV.g;
   if(g==='bj'&&v==='play'){if('HSDP'.includes(K)&&K.length===1){cl('#s_bp [data-k=in][data-v='+K+']');return}if(k==='Enter'||k===' '){cl('#s_bp [data-k=deal]');return}}
   if(g==='bj'&&v==='prac'){if('HSDP'.indexOf(K)>=0&&K.length===1){cl('#s_bd [data-k=dr][data-v='+K+']');return}if(k==='Enter'||k===' '){cl('#drnx');return}}

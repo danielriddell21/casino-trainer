@@ -1,6 +1,6 @@
 <!-- The scene that is open, and the sheet and the popup over it -->
 <script lang="ts">
-  import { Sheet } from '@casino/ui';
+  import { holdFocus, Sheet } from '@casino/ui';
   import { stage, stageNow } from './stage.ts';
   const on = $derived((stage.now, stageNow()));
 </script>
@@ -19,6 +19,6 @@
 {/if}
 {#if on.pop}
   {#key on.pop}
-    <div id="pop"><div role="dialog" aria-modal="true">{@render on.pop.what(on.pop.props)}</div></div>
+    <div id="pop"><div role="dialog" aria-modal="true" tabindex="-1" {@attach box => holdFocus(box)}>{@render on.pop.what(on.pop.props)}</div></div>
   {/key}
 {/if}

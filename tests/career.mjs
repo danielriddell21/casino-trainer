@@ -556,6 +556,13 @@ test('out of chips ends the mission, and it can be started again', {timeout: 900
     await p.clock.runFor(700);
   }
   assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Out of chips');
+  const on = () => p.evaluate(() => { const e = document.getElementById('career').shadowRoot.activeElement; return e?.dataset.a || e?.getAttribute('role'); });
+  assert.equal(await on(), 'dialog', 'the popup takes the focus');
+  const phase = await p.evaluate(() => G.phase);
+  await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => G.phase), phase, 'the keyboard never plays the table behind');
+  await p.keyboard.press('Shift+Tab'); const last = await on();
+  await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); assert.equal(await on(), last, 'Tab stays inside it');
   await tap(p, '#pop [data-a=play]');
   assert.equal(await has(p, '#pop'), false);
   assert.equal((await saved(p, 'ct_career')).P[0][0], 3, 'the stars stay');

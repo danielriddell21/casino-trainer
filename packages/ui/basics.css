@@ -1,4 +1,7 @@
 /* The look of the pieces the app and career mode both draw. Career mode is a page of its own, so each loads this and then adds its own sizes and movement */
+/* only a screen reader hears it */
+.heard{position:fixed;left:0;top:0;width:1px;height:1px;margin:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[role=dialog]:focus{outline:none}
 .btn{border-radius:12px;border:1px solid var(--line);font-weight:700}
 .btn.pri{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .cards{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4)}
