@@ -26,7 +26,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium-headless-shell
           npm run build
-          node --test tests/live.mjs
+          node --test tests/live.mjs tests/parts.mjs
       - name: Run, noting what is covered
         run: |
           mkdir -p "$RUNNER_TEMP/cover/node"
