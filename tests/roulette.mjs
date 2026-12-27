@@ -27,7 +27,7 @@ test.describe('roulette', {concurrency: 2}, () => {
     for (const [reducedMotion, still] of [['reduce', true], ['no-preference', false]]) {
       const a = await table({anim: 'on'}, {}, {context: {reducedMotion}});
       assert.deepEqual(await a.ev(() => [motionOff(), pace(200)]), [still, still ? 0 : 200]);
-      const flying = await a.ev(() => { const before = document.body.children.length; chipFly(20, $('rspin')); return document.body.children.length > before; });
+      const flying = await a.ev(() => { const before = document.body.children.length; chipFly($('rspin'), 20, 20); return document.body.children.length > before; });
       assert.equal(flying, !still, reducedMotion + ': chips fly to the pot');
       await a.done();
     }
