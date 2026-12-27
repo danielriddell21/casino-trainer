@@ -2,7 +2,9 @@
 <script lang="ts">
   import { Stack } from '@casino/ui';
   import { cells, layout, table, tableNow, viewNow } from './roulette.ts';
-  const grid = $derived((layout.now, cells())), view = $derived((layout.now, viewNow())), on = $derived((table.now, tableNow()));
+  const grid = $derived((layout.now, cells()));
+  const view = $derived((layout.now, viewNow()));
+  const on = $derived((table.now, tableNow()));
 </script>
 
 <div class={grid.wide ? 'lay hz' : 'lay'} id="lay" hidden={view.show !== 'grid'}>

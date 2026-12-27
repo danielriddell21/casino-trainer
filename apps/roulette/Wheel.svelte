@@ -1,10 +1,12 @@
-<!-- The wheel that comes up when you spin. wheelGo() in roulette.ts turns it and runs the ball, frame by frame, on #wheel, #ball, #rhub and #wskip -->
+<!-- The wheel that comes up when you spin. wheelGo() in roulette.ts turns it and runs the ball, frame by frame, on #wheel, #ball, #rhub
+     and #wskip -->
 <script lang="ts">
   import { parts } from '@casino/state';
   import { Pockets } from '@casino/ui';
   import { wheel } from './roulette.ts';
   const [rim, band, cone, metal] = $derived((wheel.now, parts.shop.WHL[parts.shop.SHOP.eq.wheel] || parts.shop.WHL.wood));
-  const deco = $derived((wheel.now, parts.shop.whDeco(parts.shop.SHOP.eq.wheel))), ball = $derived((wheel.now, parts.shop.SHOP.eq.ball));
+  const deco = $derived((wheel.now, parts.shop.whDeco(parts.shop.SHOP.eq.wheel)));
+  const ball = $derived((wheel.now, parts.shop.SHOP.eq.ball));
   const at = (deg: number, r: number) => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r].map(n => n.toFixed(1));
   const SPOKES = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [...at(k * 45, 46), ...at(k * 45, 86)]);
 </script>

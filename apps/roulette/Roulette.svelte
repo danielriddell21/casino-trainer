@@ -5,7 +5,9 @@
   import Layout from './Layout.svelte';
   import Track from './Track.svelte';
   import { layout, ncls, table, tableNow, viewNow } from './roulette.ts';
-  const on = $derived((table.now, tableNow())), view = $derived((layout.now, viewNow())), tip = $derived((parts.blackjack.tips.now, parts.blackjack.tipsNow('rl')));
+  const on = $derived((table.now, tableNow()));
+  const view = $derived((layout.now, viewNow()));
+  const tip = $derived((parts.blackjack.tips.now, parts.blackjack.tipsNow('rl')));
 </script>
 
 <section id="s_rp" class="panel" hidden>
