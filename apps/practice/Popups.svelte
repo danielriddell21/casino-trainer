@@ -4,14 +4,24 @@
   import { gbp } from '@casino/state';
   import { Buttons, Popup } from '@casino/ui';
 
+  interface Units { title: string; list: { n: string; is: string }[]; placement: boolean }
+  interface Unit { g: string; i: number; name: string; rules: string[]; note: string }
+  interface UnitOver { title: string; mood: string; right: number; text: string; go?: string; u?: number }
+  interface Best { isNew: boolean; was: number }
+  interface StormOver { g: string; right: number; of: number; coins: number; best: Best }
+  interface SudOver { g: string; title: string; run: number; best: Best }
+  interface SetOver { g: string; name: string; right: number; coins: number; left: number }
+
   export { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units };
 </script>
 
-{#snippet units({ title, list, placement })}
+{#snippet units({ title, list, placement }: Units)}
   <Popup {title}>
     <div class="upl">
       {#each list as u, i}
-        <button class="up {u.is}" data-k="ustart" data-v={i}><i>{u.is === 'd' ? '✓' : i + 1}</i><span>{u.n}</span>{#if u.is === 'c'}<em>Next</em>{/if}</button>
+        <button class="up {u.is}" data-k="ustart" data-v={i}>
+          <i>{u.is === 'd' ? '✓' : i + 1}</i><span>{u.n}</span>{#if u.is === 'c'}<em>Next</em>{/if}
+        </button>
       {/each}
     </div>
     {#if placement}
@@ -21,7 +31,7 @@
   </Popup>
 {/snippet}
 
-{#snippet unit({ g, i, name, rules, note })}
+{#snippet unit({ g, i, name, rules, note }: Unit)}
   <Popup title="Unit {i + 1}: {name}">
     <ul class="gl" style="margin:6px 0 10px">{#each rules as rule}<li>{rule}</li>{/each}</ul>
     <p class="note" style="margin:0 0 12px">{note}</p>
@@ -29,7 +39,7 @@
   </Popup>
 {/snippet}
 
-{#snippet unitOver({ title, mood, right, text, go, u })}
+{#snippet unitOver({ title, mood, right, text, go, u }: UnitOver)}
   <Popup {title} {mood}>
     {#snippet say()}<p><b>{right}/10</b> right. {text}</p>{/snippet}
     {#if go}
@@ -40,18 +50,18 @@
   </Popup>
 {/snippet}
 
-{#snippet placed({ u, name })}
+{#snippet placed({ u, name }: { u: number; name: string })}
   <Popup title="Placement done">
     {#snippet say()}<p>{u ? `Units 1–${u} done. ` : ''}Start at <b>Unit {u + 1}: {name}</b>.</p>{/snippet}
     <Buttons of={[{ t: 'Later', k: 'xclose' }, { t: 'Go', k: 'ustart', v: u, pri: true }]} />
   </Popup>
 {/snippet}
 
-{#snippet record(best)}
+{#snippet record(best: Best)}
   {#if best.isNew}{' · '}<b style="color:var(--gold)">New best!</b>{:else}{` · Best ${best.was}`}{/if}
 {/snippet}
 
-{#snippet stormOver({ g, right, of, coins, best })}
+{#snippet stormOver({ g, right, of, coins, best }: StormOver)}
   <Popup title="Storm over">
     {#snippet say()}<p><b>{right}</b> right out of {of}{@render record(best)}</p>{/snippet}
     <p class="note" style="margin:0 0 12px">Coins earned: {gbp(coins)}</p>
@@ -59,7 +69,7 @@
   </Popup>
 {/snippet}
 
-{#snippet sudOver({ g, title, run, best })}
+{#snippet sudOver({ g, title, run, best }: SudOver)}
   <Popup {title} mood="sad">
     {#snippet say()}<p>Run: <b>{run}</b> right{@render record(best)}</p>{/snippet}
     <Buttons of={[{ t: 'Done', k: 'xclose' }, { t: 'Again', k: 'sudgo', v: g, pri: true }]} />
@@ -78,7 +88,7 @@
   </Popup>
 {/snippet}
 
-{#snippet setOver({ g, name, right, coins, left })}
+{#snippet setOver({ g, name, right, coins, left }: SetOver)}
   <Popup title="{name} done">
     {#snippet say()}<p><b>{right}/10</b> right · +{gbp(coins)}</p>{/snippet}
     {#if left}<p class="note" style="margin:0 0 8px">{left}{left === 1 ? ' mistake' : ' mistakes'} left to fix.</p>{/if}
@@ -86,11 +96,13 @@
   </Popup>
 {/snippet}
 
-{#snippet challenge({ g, storm, best })}
+{#snippet challenge({ g, storm, best }: { g: string; storm: boolean; best?: number })}
   <Popup title={storm ? 'Storm' : 'Sudden death'} mood={storm ? 'happy' : 'sad'}>
     {#snippet say()}<p>{storm ? '3 minutes. Answer as many as you can.' : 'No timer. 3 wrong answers and the run ends.'}</p>{/snippet}
     {#if storm}
-      <p class="note" style="margin:0 0 12px">Right answers move on instantly. Every 5 in a row adds 5 seconds. A wrong answer costs 10 seconds.{best ? ` Best: ${best}.` : ''}</p>
+      <p class="note" style="margin:0 0 12px">
+        Right answers move on instantly. Every 5 in a row adds 5 seconds. A wrong answer costs 10 seconds.{best ? ` Best: ${best}.` : ''}
+      </p>
     {:else if best}
       <p class="note">Best run: {best}</p>
     {/if}
