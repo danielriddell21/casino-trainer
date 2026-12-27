@@ -21,7 +21,7 @@ function add({url, source, functions}) {
   paint(functions, source.length).forEach((x, i) => { s.ran[i] |= x; });
   for (const f of functions) {
     const at = f.ranges[0].startOffset;
-    s.fns[at] = {name: f.functionName, ran: f.ranges[0].count > 0 || !!s.fns[at]?.ran};
+    s.fns[at] = {name: f.functionName, end: f.ranges[0].endOffset, ran: f.ranges[0].count > 0 || !!s.fns[at]?.ran};
   }
 }
 

@@ -200,7 +200,8 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
     }
     assert.equal(await p.evaluate(() => WALLET), 2000);
     assert.ok(await p.evaluate(() => window.CAUGHT > 0), 'late chips were spotted');
-    await tap(p, '#pop [data-a=exit]');
+    await tap(p, '#pop [data-a=closepop]'); assert.equal(await has(p, '#pop'), false);
+    await tap(p, '[data-a=profile]');
     assert.equal(await p.locator('.tsh i').count(), 8, 'eight trophies');
     // everything won stays after a reload, and can be worn
     await p.evaluate(() => { Object.assign(SHOP.eq, {fm: 'ruby', fd: 'munro', cb: 'legend', chips: 'ashby', title: 'house', frame: 'marquee'}); ls('ct_shop', SHOP); });
@@ -508,5 +509,24 @@ test('the dealer shift: every mistake is explained, and too many end it', {timeo
   }
   assert.ok([...seen].some(s => s.startsWith('wrong')));
   assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Sent home early');
+  assert.deepEqual(errs, []);
+}));
+
+test('out of chips ends the mission, and it can be started again', {timeout: 90000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(1)});
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]');
+  for (let i = 0; i < 1500 && !await has(p, '#pop h2'); i++) {
+    await p.evaluate(() => {
+      const r = document.getElementById('career').shadowRoot, on = s => [...r.querySelectorAll(s)].filter(b => !b.disabled);
+      const deal = on('[data-a=deal]')[0], chip = on('.chips button').at(-1), hit = on('[data-a=mv1][data-v=h]')[0];
+      if (deal) { chip?.click(); on('[data-a=deal]')[0]?.click(); } else hit?.click();
+    });
+    await p.clock.runFor(700);
+  }
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Out of chips');
+  await tap(p, '#pop [data-a=play]');
+  assert.equal(await has(p, '#pop'), false);
+  assert.equal((await saved(p, 'ct_career')).P[0][0], 3, 'the stars stay');
   assert.deepEqual(errs, []);
 }));

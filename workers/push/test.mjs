@@ -308,6 +308,9 @@ test('sync stores a clean record and the second identical sync does not write', 
   assert.equal(env.SUBS.puts, 1);
   const stored = JSON.parse([...env.SUBS.m.values()][0]);
   assert.deepEqual(stored.own, ['felt.blue']);
+  const two = Object.keys(W.SALE_ITEMS).sort((a, b) => b.localeCompare(a)).slice(0, 3), env2 = { SUBS: new KV() };
+  await post(env2, '/sync', body({ own: two }));
+  assert.deepEqual(JSON.parse([...env2.SUBS.m.values()][0]).own, two.toReversed(), 'always in the same order');
   r = await post(env, '/sync', body());
   assert.equal(r.status, 200);
   assert.equal(env.SUBS.puts, 1, 'no second write');

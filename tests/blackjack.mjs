@@ -217,4 +217,51 @@ test.describe('blackjack', {concurrency: 2}, () => {
     assert.equal(await a.ev(() => NAV.v), 'prac');
     await a.done();
   });
+
+  test('a tap on the table hurries the deal, and one on a tip closes it', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'on', explain: 'off', bots: ['pro', 'bad', '', '']}});
+    await a.ev(() => { G.bet = 10; render(); round(); });
+    await a.until(() => G.phase === 'busy' && WAITR);
+    const t = Date.now();
+    await a.ev(() => $('tbl').click());
+    await a.until(() => G.phase === 'act' || G.phase === 'done');
+    assert.ok(Date.now() - t < 1500);
+    await a.ev(() => { G.phase = 'bet'; G.coach = {html: 'A tip'}; render(); });
+    assert.match(await a.ev(() => $('bdrop').innerText), /Table[\s\S]*A tip/i);
+    await a.ev(() => $('bdrop').click());
+    assert.equal(await a.ev(() => G.coach), null);
+    await a.done();
+  });
+
+  test('out of money: the table closes, and opens again when there is some', async () => {
+    const a = await app.open();
+    await a.ev(() => { G.bet = 10; SIDE.pp = 5; WALLET = 5; bjPot(); });
+    assert.deepEqual(await a.ev(() => [G.phase, G.bet, SIDE.pp]), ['broke', 0, 0]);
+    await a.ev(() => { WALLET = 20; bjPot(); });
+    assert.equal(await a.ev(() => G.phase), 'bet');
+    await a.done();
+  });
+
+  test('lost bets go to the dealer one after another, and the bets behind others go with them', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'fast', explain: 'off', ride: 'clear', bots: ['pro', 'bad', '', '']}});
+    await a.ev(() => { const n = others().map(o => o.name); G.bet = 10; BEHIND = {[n[0]]: 10, [n[1]]: 10}; draw = () => ({r: '10', s: '♠'}); render(); window.paths = 0; const f = offPlay; offPlay = (L, ...r) => { if (L.length > 1 && L.every(o => o.who)) paths++; return f(L, ...r); }; const u = userDecide; userDecide = async () => 'S'; finish = (was => () => { G.dealer = [{r: '10', s: '♠'}, {r: 'A', s: '♠'}]; return was(); })(finish); round(); });
+    await a.until(() => G.phase === 'done' || G.phase === 'bet');
+    await a.until(() => paths > 0);
+    assert.equal(await a.ev(() => WALLET), 470);
+    await a.done();
+  });
+
+  test('why the chart and the best move differ', async () => {
+    const a = await app.open();
+    const [many, poor, rare, same] = await a.ev(() => {
+      const four = {hands: [1, 2, 3, 4]}, one = {hands: [1]}, y = you;
+      you = () => four; const many = mkHead('P', 'H', true); you = () => one; const poor = mkHead('D', 'H', true); you = y;
+      return [many, poor, mkHead('H', 'S', false), mkHead('H', 'H', false)];
+    });
+    assert.match(many, /Best here is Hit[\s\S]*can’t split now: 4 hands is the limit/);
+    assert.match(poor, /can’t double now: not enough in the pot/);
+    assert.match(rare, /The chart says Hit; this is a rare exception/);
+    assert.equal(same, '<b>Basic strategy says Hit.</b> ');
+    await a.done();
+  });
 });

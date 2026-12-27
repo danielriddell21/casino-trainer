@@ -200,4 +200,15 @@ test.describe('roulette', {concurrency: 2}, () => {
     assert.equal(await a.ev(() => WALLET), 500);
     await a.done();
   });
+
+  test('a long press never opens the menu of the phone, and a split half made is dropped by another bet', async () => {
+    const a = await app.open();
+    await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); });
+    assert.equal(await a.ev(() => $('lay').dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true}))), false);
+    await a.ev(() => { RBT = 'split'; insideTap(17); });
+    assert.ok(await a.ev(() => document.querySelectorAll('#lay .cand').length) > 0);
+    await a.ev(() => document.querySelector('#lay [data-v=red]').click());
+    assert.deepEqual(await a.ev(() => [SPL, document.querySelectorAll('#lay .sel,#lay .cand').length, Object.keys(RB)]), [null, 0, ['red']]);
+    await a.done();
+  });
 });

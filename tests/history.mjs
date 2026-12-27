@@ -115,6 +115,8 @@ test('sessions, days, the game switch and clean mode', {timeout: 60000}, async (
     assert.equal(await p.locator('.hsr').count(), 1);
     assert.equal(await p.locator('.hsr em').count(), 1);
     await day.click(); assert.equal(await p.locator('.hwks .on').count(), 0, 'tapped again, the week is back');
+    await day.click(); await turn(-1); assert.equal(await p.locator('.hwks .on').count(), 0, 'and so it is after turning to another week'); await turn(1);
+    assert.equal(await p.evaluate(() => hHead(['b', 0, 0, [['', 10, 'Win'], ['', 10, 'Lose']]])), 'Split, won 1 of 2');
     await p.click('[data-k=hsec][data-v=time]');
     assert.equal(await p.locator('.hsc section').count(), 2);
     assert.match(await p.locator('.hsc').innerText(), /Net, last 30 days\s*\+£20[^]*Right moves\s*0%/);

@@ -208,4 +208,53 @@ test.describe('player', {concurrency: 2}, () => {
     assert.deepEqual([sr['H12|2'].b, sr['H12|2'].d - day(), sr['H16|10'].b, sr['H16|10'].d - day()], [0, 0, 1, 1], 'a missed hand is due now, a known one tomorrow');
     await a.done();
   });
+
+  test('the warm-up pays £10, and a day that is a milestone gets its own popup', async () => {
+    const a = await app.open({ct_day: {wu: 0, last: day(1), streak: 2, goal: 20, dw: day(), ask: day()}});
+    await a.ev(() => { WARM = {i: 13, day: today(), p: []}; warmDone(); });
+    await a.until(() => WALLET === 510);
+    await a.until(() => /3-day streak|3 days/i.test($('xmod').innerText));
+    assert.equal((await a.saved('ct_day')).streak, 3);
+    await a.done();
+  });
+
+  test('a random bonus shows itself a moment after the hand', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off'}});
+    assert.equal(await a.ev(() => { Object.assign(EVP, {e: 20, b: 5}); evOff = () => false; Math.random = () => 0; return evPick(); }), true);
+    await a.until(() => !$('xmod').hidden || document.querySelector('.dtoast'));
+    assert.ok(await a.ev(() => EVP.e) < 20, 'it comes out of what the player has lost');
+    await a.done();
+  });
+
+  test('coin rain ends by itself and says what you caught', async () => {
+    const a = await app.open();
+    await a.ev(() => { coinRain(1, 3); RAIN.add(document.querySelector('.rcoin')); });
+    await a.p.waitForTimeout(5400);
+    await a.toast(/You grabbed £1/);
+    assert.deepEqual(await a.ev(() => [WALLET, RAIN, document.querySelectorAll('.rainl').length]), [501, null, 0]);
+    await a.done();
+  });
+
+  test('copying the progress code: the button says so, and without a clipboard the code is shown', async () => {
+    const a = await app.open();
+    await a.ev(() => { window.ok = true; Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { window.copied = t; if (!ok) throw new Error('no'); }}}); SET.anim = 'off'; PSC.open(); setFlip(true); setAsk(''); pxOut(); });
+    await a.until(() => document.querySelector('.nset [data-k=pxout]').textContent === 'Copied ✓');
+    assert.match(await a.ev(() => copied), /^CT1\./);
+    await a.until(() => document.querySelector('.nset [data-k=pxout]').textContent === 'Copy');
+    await a.ev(() => { ok = false; pxOut(); });
+    await a.until(() => $('pxt') && $('pxt').value.startsWith('CT1.'));
+    await a.done();
+  });
+
+  test('small things: haptics buzz when switched on, a reward floats up and goes, a new day asks for the warm-up', async () => {
+    const a = await app.open();
+    await a.ev(() => { window.buzz = []; haptic = k => buzz.push(k); setSel('s_hap', 'on'); });
+    await a.until(() => buzz.includes('good'));
+    await a.ev(() => reward(2, 'Bonus'));
+    assert.match(await a.text('.ftx'), /Bonus \+£2/);
+    await a.until(() => !document.querySelector('.ftx'));
+    await a.ev(() => { BDAY = today() - 1; DAY.wu = DAY.ask = 0; document.dispatchEvent(new Event('visibilitychange')); });
+    await a.until(() => /Daily warm-up/.test($('xmod').innerText));
+    await a.done();
+  });
 });

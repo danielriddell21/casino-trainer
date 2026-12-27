@@ -209,16 +209,16 @@ test('iPhone is asked for motion only from the popup or the switch, never when t
 });
 
 test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared table', async () => {
-  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_hist: Array.from({length: 40}, (_, i) => ['r', Math.floor(new Date('2026-12-10T11:00:00') / 1000) - i * 200, 10, i % 37, {red: 10}, 1, 0.27])});
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_hist: Array.from({length: 40}, (_, i) => ['r', Math.floor(new Date('2026-12-10T11:00:00') / 1000) - i * 12000, 10, i % 37, {red: 10}, 1, 0.27])});
   const finger = await p.context().newCDPSession(p);
   const swipe = async (x, y, dx, dy = 0) => { const t = (type, i) => finger.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: x + dx * i, y: y + dy * i}]}); await t('touchStart', 0); for (let i = 1; i <= 8; i++) { await t('touchMove', i / 8); await p.waitForTimeout(16); } await t('touchEnd', 1); };
   const settled = v => p.waitForFunction(v => NAV.v === v && !xPage().mv && !new DOMMatrix(getComputedStyle(xPage().c).transform).m41, v);
   await ev(fill); await swipe(250, 160, -30); await settled('play'); // let go early: back where it was
   await swipe(300, 160, -200); await settled('prac'); // the next page brings its own snow
-  await ev(() => { NAV.v = 'hist'; show(); }); await p.waitForTimeout(500); await ev(fill);
+  await ev(() => { NAV.g = 'rl'; NAV.v = 'hist'; show(); }); await p.waitForTimeout(500); await ev(fill);
   await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
-  assert.ok(await ev(() => moved > 0 || $('histbody').scrollHeight <= $('histbody').clientHeight), 'a list takes its snow along');
-  await ev(() => { NAV.v = 'play'; show(); }); await p.waitForTimeout(500); await ev(fill);
+  assert.ok(await ev(() => moved > 0), 'a list takes its snow along');
+  await ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); }); await p.waitForTimeout(500); await ev(fill);
   const [was, now] = await ev(async () => { const S = xPage(), sum = () => S.d.reduce((a, v) => a + v, 0), was = sum(); Xmas.haul(u => [60 + 250 * u, 300], .3, 20); await new Promise(r => { setTimeout(r, 700); }); return [was, sum()]; });
   assert.ok(now < was, 'cards on their way off plough through it');
   await done();
@@ -259,6 +259,31 @@ test('a phone without the painter gets plain snow', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT); await p.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : f.call(this, t, ...a); }; });
   await p.reload(); await p.waitForFunction(() => window.XRDY); await p.waitForTimeout(500); await ev(fill); await p.waitForTimeout(300);
   assert.ok(await ev(() => { const c = xPage().c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some((v, i) => i % 4 === 3 && v > 100); }));
+  await done();
+});
+
+test('fresh snow on a page left for a while, and the cards shed theirs when touched', async () => {
+  const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500});
+  await ev(fill);
+  await ev(() => { NAV.v = 'prac'; show(); }); await p.waitForTimeout(300);
+  await ev(() => { window.fresh = 0; Object.values(XSN).forEach(S => { if (S.gone) S.gone -= 5000; const f = S.fresh; S.fresh = () => { fresh++; return f.call(S); }; }); NAV.v = 'play'; show(); });
+  await p.waitForFunction(() => fresh > 0);
+  await ev(() => PSC.open()); await p.waitForTimeout(900);
+  await ev(() => { window.shook = 0; CARDS.forEach(c => { if (c.xs) { const f = c.xs.shake; c.xs.shake = function (...a) { shook++; return f.apply(this, a); }; } }); follow($('psheet') || document.body, 40, true); });
+  assert.ok(await ev(() => shook) > 0, 'a card that turns shakes its snow');
+  await ev(() => { const h = document.querySelector('.hcard'), r = h.getBoundingClientRect(); for (const t of ['pointerdown', 'pointermove', 'pointerup']) h.dispatchEvent(new PointerEvent(t, {bubbles: true, isPrimary: true, clientX: r.left + 40, clientY: r.top + 60})); });
+  await ev(() => { shkNo(); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.waitForFunction(() => /No motion access/.test(document.querySelector('.dtoast')?.textContent));
+  await p.waitForFunction(() => !document.querySelector('.dtoast'));
+  assert.equal(await ev(() => SET.xshk), 'off');
+  await done();
+});
+
+test('without a connection the season stays away, and is tried again later', async () => {
+  const {p, ev, done} = await open('2026-12-10', GOT);
+  await p.route('**/christmas.js', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
+  assert.deepEqual(await ev(() => [!!window.Xmas, !!document.getElementById('xmjs')]), [false, false]);
+  await p.unroute('**/christmas.js'); await ev(() => xmApply()); await p.waitForFunction(() => window.Xmas);
   await done();
 });
 });

@@ -67,6 +67,7 @@ test.describe('shop', {concurrency: 4}, () => {
     s = await state(p);
     assert.deepEqual([s.pot, s.on, s.own], [440, 'green', true]);
     assert.equal(await p.textContent('#shpot'), '£440', 'the pot in the header follows');
+    assert.equal(await p.evaluate(() => { const id = SHOPI.cel.it.find(x => x[2])[0]; SHOP.own['cel.' + id] = 1; let n = 0; const c = celebrate; celebrate = () => { n++; }; shPick('cel.' + id); celebrate = c; return [n, SHOP.eq.cel].join(); }), '1,none', 'a win effect you own is shown, not worn');
     await p.click('#shx');
     assert.ok(await p.evaluate(() => $('shop').hidden && PSC.y >= 1), 'back to the table');
     await done();

@@ -384,3 +384,34 @@ test('a bet the table refuses comes off again', async () => {
   assert.match(await say('they just said no'), /They just said no/);
   await a.done();
 });
+
+test('asking for things in the middle of a hand: they wait until it is over', async () => {
+  times({pay: 1500}); const net = cloud(), a = await phone(net), b = await phone(net);
+  await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
+  await a.spot(1); await b.spot(1); await a.deal(); await b.deal();
+  await a.until(() => ['act', 'busy'].includes(G.phase) && G.dealer.length);
+  const said = (x, t) => x.until(t => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes(t)), t);
+  assert.equal(await a.ev(() => window.Friends.game('rl')), true);
+  await said(a, 'Your friends are asked after this hand');
+  assert.equal(await a.ev(() => window.Friends.tap('again', '') && G.bet > 0), true, 'the next hand comes by itself');
+  await b.ev(() => window.Friends.tap('frleave', ''));
+  await said(b, 'You leave after this hand');
+  for (const x of [a, b]) await x.ev(() => { setInterval(() => { if (G.phase === 'act') document.querySelector('#ctl [data-v=S]')?.click(); }, 30); });
+  await b.until(() => !window.Friends.on);
+  assert.equal(await b.ev(() => GS.hands), 1, 'the hand still counts');
+  await a.done(); await b.done();
+});
+
+test('a hand of your own is finished before you sit down, and chips put down are there after a restart', async () => {
+  times(); const net = cloud(), a = await phone(net), b = await phone(net, {set: {anim: 'fast'}});
+  await a.host(); await a.spot(2); await a.until(() => ls('ct_fr').b >= 0); await a.p.waitForTimeout(300);
+  await a.open(); await a.until(() => window.Friends.on);
+  await a.until(() => G.bet === 20);
+  await b.ev(() => { draw = () => ({r: '5', s: '♠'}); G.bet = 10; render(); round(); }); await b.phase('act');
+  await b.ev(() => window.Friends.tap('frjoin', '')); await b.p.fill('#frc', 'K7PQM'); await b.p.tap('[data-k=frgo]');
+  await b.p.waitForTimeout(700);
+  assert.deepEqual(await b.ev(() => [window.Friends.on, G.phase]), [false, 'act']);
+  await b.ev(() => give('S')); await b.until(() => window.Friends.on);
+  assert.equal(await b.ev(() => GS.hands), 1);
+  await a.done(); await b.done();
+});

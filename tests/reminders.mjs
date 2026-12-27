@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {day, start, STORE} from './app.mjs';
+import {now} from './season.mjs';
 
 const app = await start();
 test.after(app.stop);
@@ -47,7 +48,8 @@ test.describe('reminders', {concurrency: 2}, () => {
   });
 
   test('the switch in Settings turns them on and off', async () => {
-    const a = await app.open({ct_coins: [{id: 'a', a: 1, x: 40, y: 40, ts: Date.now() - 300 * 864e5 + 3e10}], ct_bdg: ['First steps']}, {before: phone, arg: {perm: 'granted'}});
+    const old = (id, days) => ({id, a: 1, x: 40, y: 40, ts: now() - days * 864e5});
+    const a = await app.open({ct_coins: [old('a', 1), old('b', 3), old('c', 9)], ct_bdg: ['First steps']}, {before: phone, arg: {perm: 'granted'}});
     await settings(a);
     await a.p.locator('.nset [data-k=pkon]').waitFor();
     await a.ev(() => document.querySelector('.nset [data-k=pkon]').click());
@@ -55,6 +57,7 @@ test.describe('reminders', {concurrency: 2}, () => {
     const body = await a.ev(() => PU.sent.find(s => s[0] === '/sync')[1]);
     assert.deepEqual([body.streak, body.last, body.sub.endpoint], [1, day(), 'https://push.test/1']);
     assert.ok(body.open.length > 0, 'the items a sale may name');
+    assert.ok(Math.abs(body.coinExp - now() - 4 * 864e5) < 6e4, 'the coin that goes first');
     await a.ev(() => document.querySelector('.nset [data-k=pkoff]').click());
     await a.p.locator('.nset [data-k=pkon]').waitFor();
     assert.deepEqual(await a.ev(() => [PU.sub, PU.sent.at(-1)[0]]), [null, '/unsubscribe']);
@@ -170,6 +173,14 @@ test.describe('reminders', {concurrency: 2}, () => {
     const a = await app.open({ct_day: {...STORE.ct_day, last: day(1), wu: day(1), ask: day(1), streak: 1}});
     await a.ev(() => { BDAY--; document.dispatchEvent(new Event('visibilitychange')); });
     await a.until(() => /Daily warm-up/.test($('xmod').innerText));
+    await a.done();
+  });
+
+  test('a push service that fails leaves reminders off, with no error', async () => {
+    const a = await app.open({}, {before: phone, arg: {perm: 'granted', asked: 1, on: 1}});
+    await a.ev(async () => { PU.sub.unsubscribe = async () => { throw new Error('no service'); }; await pushOff(); });
+    assert.equal(await a.ev(() => PSUB), false);
+    assert.equal(await a.ev(() => { navigator.serviceWorker.ready = Promise.reject(new Error('gone')); return pushState(); }), null);
     await a.done();
   });
 });
