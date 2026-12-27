@@ -7,7 +7,7 @@ import './friends.css';
 import Clock from './Clock.svelte';
 import { table } from './Sheet.svelte';
 import { flushSync, mount, unmount } from 'svelte';
-import { bestAct, HOUSE_RULES, info, retFor, rv, SEATS, sideRes } from '@casino/rules';
+import { bestAct, HOUSE_RULES, info, isCode, retFor, rv, SEATS, sideRes } from '@casino/rules';
 import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, sideBetsClear, VERB, wait, xclose, xmod } from '@casino/state';
 import { evToast } from '../events.ts';
 import { c2Deal, c2Mine, me, rulesChanged, syncUI } from '../settings.ts';
@@ -17,7 +17,7 @@ import * as Rules from '@casino/rules';
 
 
 const SRV=window.FRSRV||'wss://casino-trainer-tables.cloudflare-vu79m.workers.dev/t/',TABLE={...HOUSE_RULES,csm:true};
-const BACK=[400,1000,2000,4000,8000],CODE=/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/;
+const BACK=[400,1000,2000,4000,8000];
 let S=ls('ct_fr')||null,on=false,ws=null,up=false,V=null,due=0,Q=[],busy=false,tries=0,asked='',rd=0,cards={},bye=false,first=true,pong=0,retry=0,say='',zero=true,sent='{}',polled='',took=false;
 
 const mine=v=>v.players.find(p=>p.n===v.me);
@@ -41,7 +41,7 @@ function dial(){
   hang();if(!S){return}Q=[];
   const code=String(S.c);
   // a saved code no table could have: the seat is given up as if the table had closed
-  if(!CODE.test(code)){retry=setTimeout(closed,0,4004,'');return}
+  if(!isCode(code)){retry=setTimeout(closed,0,4004,'');return}
   const w=ws=new WebSocket(SRV+code);first=true;
   // a connection that never opens or never answers is dropped and tried again
   retry=setTimeout(lost,7000);
@@ -92,7 +92,7 @@ function askCode(bad='',code=''){
   xmod(joinPop,{name:n||'Player',bad:bad,code:code});
   $('frc').focus();$('frc').select();
 }
-function go(){const c=$('frc').value.toUpperCase().trim();if(!CODE.test(c)){askCode("That isn't a table code",c);return}xclose();join(c)}
+function go(){const c=$('frc').value.toUpperCase().trim();if(!isCode(c)){askCode("That isn't a table code",c);return}xclose();join(c)}
 // nothing of yours is on the table between hands, so you can only leave then
 function inHand(){return on&&(V.phase==='act'&&sum(mine(V).bets)>0||V.phase==='spin'&&sum(mine(V).bets)>0&&S.f!==V.round)}
 const round=()=>wheel()?'spin':'hand';

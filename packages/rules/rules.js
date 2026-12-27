@@ -305,5 +305,10 @@ export const SEATS = [2, 0, 1, 3];
 export const BOTN = { pro: ['Priya', 'Marcus', 'Lena', 'Omar'], avg: ['Dave', 'Sophie', 'Tom', 'Jess'], bad: ['Gary', 'Tina', 'Rob', 'Kev'] };
 export const NAMES = ['Ace', 'Blaze', 'Dice', 'Duke', 'Flash', 'Lucky', 'Maverick', 'Nova', 'Queenie', 'Rocket', 'Shades', 'Velvet'];
 
+// a table's code: 5 of these. No vowels, Y, 0 or 1, so no words and no mix-ups
+export const CODE_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789';
+/** @param {string} code */
+export function isCode(code) { return code.length === 5 && [...code].every(c => CODE_LETTERS.includes(c)); }
+
 // PROTO is the version of the messages between a phone and a table. Change it when an older app could no longer follow
 export const PROTO = 3;
