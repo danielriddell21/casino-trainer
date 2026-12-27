@@ -1,7 +1,7 @@
 /* What every part is built on: what the app keeps and saves, money, sounds, swipes, popups and the floor managers. Anything not listed here is private to this
    package */
 export { chipThatFits, NO_MONEY, sideBetsClear } from './bets.ts';
-export { faces } from './cards.ts';
+export { faces, type TableCard } from './cards.ts';
 export { chipCls } from './chips.ts';
 export {
   $, addCoin, applyAnim, APPV, BUILD, c2Look, c2Put, C2S, chipFly, coins, coinsNow, dealSnd, fbOn, fetched, fire, gbp, give, hapSync, haptic, hapWatch,

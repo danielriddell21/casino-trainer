@@ -419,7 +419,7 @@ export function finish(){
   });
   if(G.out){G.phase='done';G.active=null;G.coach={hd:'Result',html:'Dealer '+dWord(d,dbj)+'. You sat this one out.'};render();return}
   net+=G.sideNet||0;
-  saveW();bjStk(0);GS.hands++;GS.net+=net;saveGS();parts.history.histBj(y,dbj,net);
+  saveW();bjStk(0);GS.hands++;GS.net+=net;saveGS();parts.history.histBj(y,net);
   winSnd(net,document.getElementById('mine'),app.WALLET-w0);
   parts.shell.psnAdd(net);if(!parts.shell.frOn()){parts.shell.winBack()}haptic(parts.shell.hapNet(net,30));  G.phase=app.WALLET<10?'broke':'done';G.active=null;bjSweep();
   if(!parts.shell.frOn()){parts.shell.evPlay(net,G.lastBet+extras())}

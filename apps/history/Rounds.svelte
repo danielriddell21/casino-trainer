@@ -6,7 +6,7 @@
   const bar = $derived((screen.now, weekBar())), strip = $derived((screen.now, weeks())), shown = $derived((screen.now, sessions()));
 </script>
 
-{#snippet arrow(by, name, sign, off)}
+{#snippet arrow(by: number, name: string, sign: string, off: boolean)}
   <button class="btn" data-k="hwk" data-v={by} aria-label="{name} week" disabled={off}>{sign}</button>
 {/snippet}
 

@@ -6,10 +6,10 @@
   import Net from './Net.svelte';
   import { hNet, openHand, openRound, sheet, spin } from './history.ts';
   const shown = $derived((sheet.now, openRound()));
-  const h = $derived(shown?.bj ? openHand(shown.r) : null), s = $derived(shown && !shown.bj ? spin(shown.r) : null);
+  const h = $derived(shown?.r[0] === 'b' ? openHand(shown.r) : null), s = $derived(shown?.r[0] === 'r' ? spin(shown.r) : null);
 </script>
 
-{#snippet cards(of, who)}
+{#snippet cards(of: { cards: ReturnType<typeof openHand>['dealer']['cards']; t: string }, who: string)}
   <Cards of={of.cards} /><span class="tot">{who} {of.t}</span>
 {/snippet}
 

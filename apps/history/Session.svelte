@@ -5,7 +5,8 @@
   import Ball from './Ball.svelte';
   import Net from './Net.svelte';
   import { hNet, row, screen, tiles, trend, when } from './history.ts';
-  let { session } = $props();
+  import type { Session } from './history.ts';
+  let { session }: { session: Session } = $props();
   const open = $derived((screen.now, app.HO === session.id)), head = $derived((screen.now, when(session))), line = $derived(trend(session.r));
   const rows = $derived(open ? (screen.now, session.r.map(row)) : []), best = $derived(open && (screen.now, tiles(session.r)));
 </script>

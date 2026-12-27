@@ -6,7 +6,7 @@
   import Round from './Round.svelte';
   import Rounds from './Rounds.svelte';
   import { screen } from './history.ts';
-  const page = $derived(screen.now && app.HSEC);
+  const page = $derived(screen.now ? app.HSEC : '');
 </script>
 
 <div id="hist" hidden>
