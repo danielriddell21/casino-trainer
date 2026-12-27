@@ -1,4 +1,15 @@
 /* Money, saving, haptics, popups and the settings in force. Everything else leans on it. */
+/* moments that a file loaded later can join in with: hook('drawn', f) there, fire('drawn') here. A name nothing has joined does nothing.
+   season: it may have started or ended, or the setting changed     drawn: a table was redrawn     shown: another page or game
+   dealing: a hand or spin of your own starts     wheelTurns     bigWin: 'blackjack', or 'number' for a number that came up     celebrated: with the win effect
+   swept: cards or chips go off the table, with their path, seconds and size     dragged, letGo, leaving, arrived: a page or card under a finger     shakeWanted: its switch went on */
+const HOOKS = {};
+function hook(name, run) {
+  (HOOKS[name] ||= []).push(run);
+}
+function fire(name, ...about) {
+  (HOOKS[name] || []).forEach(run => run(...about));
+}
 /* the address, fingerprint included, of a file that index.html lists as loaded later */
 function fileAddress(file) {
   return document.querySelector('meta[name=later]').content.split(' ').find(a => a.startsWith(file));

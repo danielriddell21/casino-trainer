@@ -109,7 +109,7 @@ test('five days played win the gingerbread felt, across New Year, and last year 
   await c.p.click('#mine .spot.mn'); await c.p.click('[data-k=deal]');
   await c.p.waitForFunction(() => (ls('ct_xrw').got || []).includes('day')); await c.done();
   c = await open('2027-12-02', {...GOT, ct_xrw: {y: 2026, day: [1220, 1224, 1231, 101]}});
-  assert.equal(await c.ev(() => xNum('day')), 0); await c.done();
+  assert.equal(await c.ev(() => prizeCount('day')), 0); await c.done();
 });
 
 test('Seasonal effects off stops everything, earns Bah humbug, and on brings it back', async () => {
@@ -170,7 +170,7 @@ test('shaking the phone clears the snow on every page and wins Avalanche; a nudg
   // the slide takes about a second, longer on a slow computer. It has to be over, because a shake during it does nothing
   const gone = async left => { for (let i = 1; i <= 100; i++) { await p.waitForTimeout(200); if (await ev(() => !XAV)) { if (await left() < 0.01) { return true; } if (i % 20 === 0) { await ev(shakes, 6); } } } return false; };
   await ev(fill); await ev(shakes, 2); await p.waitForTimeout(1200); assert.ok(await ev(deep) > 0.15, 'two pushes are not a shake');
-  await p.waitForTimeout(700); await ev(() => { window.S0 = shkOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
+  await p.waitForTimeout(700); await ev(() => { window.S0 = shakeOn(); }); assert.equal(await ev(() => S0), true, 'on where no permission is needed');
   await ev(f => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {acceleration: {x: i % 2 ? f : -f, y: 0, z: 0}})); }, 8); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.15, 'nor is walking');
   for (const [g, v] of [['bj', 'play'], ['rl', 'play'], ['bj', 'prac'], ['bj', 'hist']]) {
     await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill); assert.ok(await ev(deep) > 0.1);
@@ -191,13 +191,13 @@ test('iPhone is asked for motion only from the popup or the switch, never when t
   const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
   for (const [say, tap, on, asks] of [['granted', 'shkyes', true, 1], ['denied', 'shkyes', false, 1], ['granted', 'shkno', false, 0]]) {
     const {p, ev, title, tapx, done} = await open('2026-12-10', GOT); await p.addInitScript(ios, say); await p.reload();
-    await title('Snowed in?'); assert.equal(await ev(() => shkOn()), false); await tapx(tap); await p.waitForTimeout(200);
-    assert.deepEqual(await ev(() => [shkOn(), ASKS]), [on, asks], say + ' ' + tap);
+    await title('Snowed in?'); assert.equal(await ev(() => shakeOn()), false); await tapx(tap); await p.waitForTimeout(200);
+    assert.deepEqual(await ev(() => [shakeOn(), ASKS]), [on, asks], say + ' ' + tap);
     await p.reload(); await p.waitForTimeout(2700); assert.equal(await ev(() => $('xmod').hidden), true, 'the popup comes once');
     await p.click('#mine .spot.mn'); await p.click('#mine .spot.mn');
-    assert.deepEqual(await ev(() => [ASKS, shkOn(), $('s_xshk').value]), [0, false, 'off'], 'opening the app and tapping about never asks');
+    assert.deepEqual(await ev(() => [ASKS, shakeOn(), $('s_xshk').value]), [0, false, 'off'], 'opening the app and tapping about never asks');
     await ev(() => setSel('s_xshk', 'on')); await p.waitForTimeout(100);
-    assert.deepEqual(await ev(() => [ASKS, shkOn(), $('s_xshk').value]), [1, say === 'granted', say === 'granted' ? 'on' : 'off'], 'the switch asks, and shows the answer');
+    assert.deepEqual(await ev(() => [ASKS, shakeOn(), $('s_xshk').value]), [1, say === 'granted', say === 'granted' ? 'on' : 'off'], 'the switch asks, and shows the answer');
     await done();
   }
 });
@@ -213,7 +213,7 @@ test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared 
   await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
   assert.ok(await ev(() => moved > 0), 'a list takes its snow along');
   await ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); }); await p.waitForTimeout(500); await ev(fill);
-  const [was, now] = await ev(async () => { const S = xPage(), sum = () => S.d.reduce((a, v) => a + v, 0), was = sum(); Xmas.haul(u => [60 + 250 * u, 300], .3, 20); await new Promise(r => { setTimeout(r, 700); }); return [was, sum()]; });
+  const [was, now] = await ev(async () => { const S = xPage(), sum = () => S.d.reduce((a, v) => a + v, 0), was = sum(); fire('swept', u => [60 + 250 * u, 300], .3, 20); await new Promise(r => { setTimeout(r, 700); }); return [was, sum()]; });
   assert.ok(now < was, 'cards on their way off plough through it');
   await done();
 });
@@ -291,8 +291,27 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
 test('without a connection the season stays away, and is tried again later', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
   await p.route('**/christmas.js*', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
-  assert.deepEqual(await ev(() => [!!window.Xmas, !!document.getElementById('xmjs')]), [false, false]);
-  await p.unroute('**/christmas.js*'); await ev(() => xmApply()); await p.waitForFunction(() => window.Xmas);
+  assert.deepEqual(await ev(() => [typeof xApply === 'function', !!document.getElementById('season-christmas')]), [false, false]);
+  await p.unroute('**/christmas.js*'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
   await done();
 });
+});
+
+test('another season only needs its line in the list and its file', async () => {
+  const {p, ev, asked, done} = await open('2026-07-20', GOT);
+  await p.route('**/js/summer.js*', r => r.fulfill({contentType: 'text/javascript', body: "window.HEARD = []; hook('season', () => HEARD.push(!!seasonNow())); hook('dealing', () => HEARD.push('dealing')); fire('season');"}));
+  await ev(() => {
+    document.querySelector('meta[name=later]').content += ' js/summer.js?v=1';
+    SEASONS.push({id: 'summer', file: 'js/summer.js', on: d => d.getMonth() === 6, year: d => d.getFullYear(), save: 'ct_summer', prizes: {swim: ['Swim twice', 2, 'felt.green']}, hat: () => '<g id="straw"/>', worn: ''});
+    seasonApply();
+  });
+  await p.waitForFunction(() => window.HEARD);
+  assert.ok(!asked.includes('/js/christmas.js'));
+  assert.equal(await ev(() => fmHat(FMD.a, true)), '<g id="straw"/>');
+  await ev(() => { round(); });
+  assert.deepEqual(await ev(() => HEARD), [true, 'dealing']);
+  assert.deepEqual(await ev(() => { seasonSave('summer', 'swim', 1); return [prizeCount('swim'), prizeWon('swim'), JSON.parse(localStorage.getItem('ct_summer')), localStorage.getItem('ct_xrw')]; }), [1, false, {swim: 1}, null]);
+  await ev(() => { SET.xmas = 'off'; seasonApply(); });
+  assert.deepEqual(await ev(() => HEARD.at(-1)), false);
+  await done();
 });

@@ -50,3 +50,11 @@ test('GitHub runs every test file', () => {
 test('every address carries the fingerprint of its file, or phones would keep the old one', () => {
   assert.equal(page, stamped(page), 'run: node tools/stamp.mjs');
 });
+
+test('every moment a file joins in with is one the app announces, and is described in core.js', () => {
+  const code = list('js').map(read).join('\n');
+  const names = re => [...new Set([...code.matchAll(re)].map(m => m[1]))].sort();
+  const fired = names(/\bfire\('(\w+)'/g), notes = read('js/core.js').split('const HOOKS')[0].split("hook('drawn'").at(-1);
+  assert.deepEqual(names(/\bhook\('(\w+)'/g), fired);
+  assert.deepEqual(fired.filter(n => !new RegExp(`\\b${n}\\b`).test(notes)), []);
+});

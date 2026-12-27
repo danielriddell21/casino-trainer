@@ -164,6 +164,7 @@ function show(){offClear();pracUI();setTimeout(function(){fitBars();fitMine()},0
   if(id==='s_rq'&&!Q&&PTLAST==='rlprac')newQ();
   var pk=NAV.g+NAV.v;if(NAV.v==='prac'&&PTLAST!==pk){ptGate()}PTLAST=pk;
   ls('ct_nav',NAV);window.scrollTo(0,0);histTab(NAV.v==='hist');navIcons();if(Math.abs(CP-pgIdx())>.001){chipTo(pgIdx())}
+  fire('shown');
 }
 var resetArm=false;
 document.addEventListener('click',function(e){

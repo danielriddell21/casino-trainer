@@ -209,7 +209,7 @@ function renderCtl(){
   var gp=GS.dec?Math.round(GS.ok/GS.dec*100):null;
   $('gst').innerHTML='<div><b>'+GS.hands+'</b>hands</div><div><b class="'+netCls(GS.net)+'">'+pmSign(GS.net)+stm(GS.net)+'</b>net</div><div><b class="'+rmCls(gp)+'">'+(SET.level==='clean'||gp===null?'-':gp+'%')+'</b>right moves</div>';
 }
-/* the table is cleared the way a dealer does it, on copies above the page, so the next hand or spin never waits. Any snow follows the same path (Xmas.haul).
+/* the table is cleared the way a dealer does it, on copies above the page, so the next hand or spin never waits. A season can follow the same path ('swept').
    offTake copies what is there before the redraw; then offCards scoops the hands into one stack, offLost pulls lost bets to the dealer's tray and offSweep gathers losing chips into a pile */
 var OFFL=null,HADC=0,WASD=false;
 function offClear(){if(OFFL){OFFL.remove();OFFL=null}}
@@ -229,7 +229,7 @@ function offPath(P){return function(t){var i=1;while(i<P.length-1&&t>P[i][0]){i+
 function offPlay(L,root,ms,path,r){offClear();var T=root.getBoundingClientRect(),e=root.clientLeft,W=OFFL=document.createElement('div'),n=Math.ceil(ms/22);W.className='offl';W.setAttribute('aria-hidden','true');W.style.clipPath='inset('+(T.top+e)+'px '+(innerWidth-T.right+e)+'px '+(innerHeight-T.bottom+e)+'px '+(T.left+e)+'px round 14px)';document.body.appendChild(W);
   L.forEach(function(o,i){var c=o.c,K=[];W.appendChild(c);c.style.left=o.x-(c.offsetWidth||o.w)/2+'px';c.style.top=o.y-(c.offsetHeight||o.w)/2+'px';for(var j=0;j<=n;j++){var q=o.at(ms*j/n);K.push({transform:'translate('+(q[0]-o.x).toFixed(1)+'px,'+(q[1]-o.y).toFixed(1)+'px) rotate('+q[2].toFixed(1)+'deg) scale('+(o.z*q[3]*q[4]).toFixed(3)+','+(o.z*q[3]).toFixed(3)+')',opacity:q[5]})}
     var a=c.animate(K,{duration:ms*spd(),fill:'both'});if(!i){a.onfinish=function(){W.remove();if(OFFL===W){OFFL=null}}}});
-  if(window.Xmas){Xmas.haul(function(u){return path(u*ms)},ms*spd()/1000,r)}}
+  fire('swept',function(u){return path(u*ms)},ms*spd()/1000,r)}
 /* hand by hand in the order they were dealt, the dealer's own last, each squared onto the stack. Then it is turned face down and goes to the discard tray, on the dealer's right */
 function offCards(L,root){if(!L||!L.length){return}var H=[],T=root.getBoundingClientRect(),ord=G.seats.map(function(s){return s.you?'you':s.name});L.forEach(function(o){var h=H.find(function(q){return q.el===o.hand});if(!h){H.push(h={el:o.hand,n:o.who?ord.indexOf(o.who):99,L:[]})}h.L.push(o)});H.sort(function(a,b){return a.n-b.n});
   var S=Math.max.apply(null,L.map(function(o){return o.w}))*.8,step=Math.min(230,760/Math.max(1,H.length-1)),P=[],all=[];H.forEach(function(h,i){var x=0,y=0;h.t=130+i*step;h.L.forEach(function(o){x+=o.x/h.L.length;y+=o.y/h.L.length;o.t=h.t;all.push(o)});if(!i){P.push([0,x,y])}P.push([h.t,x,y])});
@@ -248,7 +248,7 @@ function offSweep(L,root,sel){if(!L){return}var left=[].map.call(root.querySelec
   for(var i=0;i<=N;i++){var u=i/N,v=u*.35+offIn(u,0,1)*.65,at=far+(out-far)*v;while(n<L.length&&L[n][a]>=at-6){sum+=L[n][b];L[n].t=Math.max(90,u*end);n++}c+=(sum/Math.max(1,n)-c)*.16;M.push(X?[at,c]:[c,at])}
   function path(t){var q=Math.max(0,Math.min(N-.001,t/end*N)),j=Math.floor(q),f=q-j;return[0,1].map(function(k){return M[j][k]+(M[j+1][k]-M[j][k])*f})}
   L.forEach(function(o,i){var g=Math.random()*6.3,d=Math.min(24,3.4*Math.sqrt(i))*(.75+Math.random()*.4),dx=Math.cos(g)*d,dy=Math.sin(g)*d,tw=(Math.random()-.5)*70;o.at=function(t){var p=path(t),w=offIn(t,o.t-90,o.t+110);return[o.x+(p[0]+dx-o.x)*w,o.y+(p[1]+dy-o.y)*w,tw*w,1,1,1]}});offPlay(L,root,end,path,Math.min(26,9+2.6*Math.sqrt(L.length)))}
-function render(){var n=G.dealer.length,t=$('tbl'),d=G.phase==='done'||G.phase==='broke',C=HADC&&!n?offTake(t,'.card'):null,B=n&&d&&!WASD?offTake(t,'#mine .stk,.sbst>.stk'):null;HADC=n;WASD=d;renderPlay();fitMine();renderCoach();renderCtl();offCards(C,t);offLost(B,t)}
+function render(){var n=G.dealer.length,t=$('tbl'),d=G.phase==='done'||G.phase==='broke',C=HADC&&!n?offTake(t,'.card'):null,B=n&&d&&!WASD?offTake(t,'#mine .stk,.sbst>.stk'):null;HADC=n;WASD=d;renderPlay();fitMine();renderCoach();renderCtl();offCards(C,t);offLost(B,t);fire('drawn')}
 async function pause(html,hd){
   var ph=G.phase;G.phase='pause';
   G.coach={hd:hd||'Coach',html:html,btns:'<button class="btn" data-k="less">'+(SET.explain==='all'?'Mistakes only':'Stop pausing')+'</button><button class="btn pri" data-k="in" data-v="c">Continue</button>'};
@@ -256,6 +256,7 @@ async function pause(html,hd){
 }
 async function round(){
   bhPrune();G.out=bjSkip();if(!G.out&&!canDeal())return;
+  fire('dealing');
   if(G.out){tipClose()}else{favNext()}G.phase='busy';G.coach=null;G.sideNet=0;G.sideMsg='';G.bsRes={};G.bsDone=false;G.wk={m:0};
   if(RULES.csm)newShoe();else if(!SHOE.length||SHOE.length<CUT||SHOEDK!==RULES.decks){newShoe();G.coach={hd:'Dealer',html:'New shoe: '+RULES.decks+' decks shuffled.'}}
   if(!G.out){coolTick(G.bet+extras());G.lastBet=G.bet}WALLET-=G.bet+extras();saveW();G.log=[];
@@ -400,6 +401,7 @@ function finish(){
   psnAdd(net);if(!frOn()){winBack()}haptic(hapNet(net,30));  G.phase=WALLET<10?'broke':'done';G.active=null;bjSweep();
   if(!frOn()){evPlay(net,G.lastBet+extras())}
   G.coach={hd:'Result',html:'Dealer '+dWord(d,dbj)+'. This hand: <b class="'+netCls(net)+'">'+(net===0?'push':sgn(net))+'</b>.'+(lostExtra?' The no-peek rule took your double/split as well.':'')+(G.sideMsg?'<div class="note" style="color:var(--ink)">'+G.sideMsg+'</div>':'')+review()};if(!frOn()){tipAsk(net,$('tbl'))}
+  if(y.hands.some(function(h){return h.res==='Blackjack'})){fire('bigWin','blackjack')}
   render();if(!frOn()){careerAsk()}
 }
 var BOTD={pro:'Plays perfectly',avg:'Slips about 1 move in 5',bad:'Never hits 12 or more, splits 10s'};

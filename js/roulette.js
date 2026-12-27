@@ -95,7 +95,7 @@ function buildLay(){
   }
   $('lay').className='lay'+(hz?' hz':'');$('lay').innerHTML=h;
 }
-function rSweep(n){var m=SET.ride||'ride';if(m==='auto'){return}RCALL={};if(m==='clear'){RB={};return}Object.keys(RB).forEach(function(b){var o={};o[b]=RB[b];if(retFor(o,n,SET.partage)<=RB[b]){delete RB[b]}})}
+function rSweep(n){if(RB['n'+n]){fire('bigWin','number')}var m=SET.ride||'ride';if(m==='auto'){return}RCALL={};if(m==='clear'){RB={};return}Object.keys(RB).forEach(function(b){var o={};o[b]=RB[b];if(retFor(o,n,SET.partage)<=RB[b]){delete RB[b]}})}
 function rTotal(b){b=b||RB;var t=0;for(var k in b)t+=b[k];return t}
 function winPct(x){return(x/37*100).toFixed(1)+'%'}
 function streak(){if(!RHIST.length||RHIST[0]===0)return null;var c=isRed(RHIST[0]),n=0;for(var i=0;i<RHIST.length&&RHIST[i]!==0&&isRed(RHIST[i])===c;i++)n++;return{col:c?'red':'black',opp:c?'black':'red',len:n}}
@@ -144,7 +144,7 @@ function renderR(){
   $('rst').innerHTML='<div><b>'+RS.spins+'</b>spins</div><div><b class="'+netCls(RS.net)+'">'+pmSign(RS.net)+stm(RS.net)+'</b>net</div>'+(function(){var sp=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null;return'<div><b class="'+vbCls(sp)+'">'+(sp===null?'-':sp+'%')+'</b>value bets</div>'})();
   var nb=!rTotal(),lowb=Object.keys(RB).some(function(k){return k[0]!=='n'&&k[0]!=='m'&&RB[k]<10});var rbk=!RSPIN&&nb&&WALLET<2,sp=$('rspin');sp.innerHTML=nb?'Sit out':'Spin';if(rbk){sp.innerHTML='Practice'+ARR}sp.classList.toggle('pri',rbk||!nb);sp.dataset.k=rbk?'earn':'rspin';sp.disabled=!rbk&&(RSPIN||lowb||rTotal()>WALLET);
   document.querySelectorAll('[data-k=rundo],[data-k=rclr]').forEach(function(x){x.disabled=rlShut()||nb});
-  document.querySelectorAll('.rch').forEach(function(x){x.disabled=rlShut()||rbk});frBoard(sp,rbk);
+  document.querySelectorAll('.rch').forEach(function(x){x.disabled=rlShut()||rbk});frBoard(sp,rbk);fire('drawn');
 }
 var CALLS={voisins:['Voisins du zéro',[['m0-2-3',2],['m4-7',1],['m12-15',1],['m18-21',1],['m19-22',1],['m32-35',1],['m25-26-28-29',2]]],
  tiers:['Tiers du cylindre',[['m5-8',1],['m10-11',1],['m13-16',1],['m23-24',1],['m27-30',1],['m33-36',1]]],
@@ -201,6 +201,7 @@ async function spinR(){
   if(RSPIN||!rOk()){return}var tot=rTotal();
   RBOK=false;tipClose();rmsgHide();
   if(Date.now()-RSPT<400)return;
+  fire('dealing');
   /* no chips down: the wheel spins without you, and only the number is kept */
   var out=!tot;if(!out){coolTick(tot)}var ws=out?[]:rWarn(RB,tot),stk0=RSTK.map(function(e){return e.g?{g:e.g.slice(),cb:e.cb,tot:e.tot}:e.slice()});
   if(RBNEW){rbSync(true)}RSPIN=true;if(!out){favNext();WALLET-=tot;saveW();RLAST={...RB}}renderR();
@@ -215,7 +216,7 @@ async function wheelGo(n,xd,still){
   WANG=WANG-((WANG%360)+360)%360+360*(SET.anim==='fast'?4:7)+((360-k*st)%360)+jit;
   var w=$('wheel'),dur=SET.anim==='fast'?2.2:4.6;if(still||SET.anim==='off'){dur=0}
   if(dur){var W0=WANG-360*(SET.anim==='fast'?4:7)-((360-k*st)%360)-jit;$('wov').hidden=false;w.style.transition='none';w.style.transform='rotate('+W0+'deg)';w.getBoundingClientRect();
-    w.style.transition='transform '+dur+'s cubic-bezier(.12,.6,.08,1)';w.style.transform='rotate('+WANG+'deg)';var bp=ballAnim(dur,k,st,W0,WANG,xd);
+    w.style.transition='transform '+dur+'s cubic-bezier(.12,.6,.08,1)';w.style.transform='rotate('+WANG+'deg)';var bp=ballAnim(dur,k,st,W0,WANG,xd);fire('wheelTurns');
     if(xd){await new Promise(function(r){RSP=r;bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');DROPGO=null;DROPARM=false;
     $('rhub').textContent=n;$('rhub').style.background=rBg(n);
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}

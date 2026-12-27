@@ -20,14 +20,14 @@ function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k
   $('bgr').innerHTML=blStop(SHOP.eq.ball).map(function(x){return'<stop offset="'+x[1]+'%" stop-color="'+x[0]+'"/>'}).join('');$('ball').setAttribute('stroke',(BLS[SHOP.eq.ball]||BLS.ivory)[3]);if(typeof buildWheel==='function'&&$('wheel')){buildWheel()}}
 /* free for everyone: no price and no rule */
 function shFree(c,id){return c!=='fm'&&!shIt(c,id)[2]&&!SHOPU[c+'.'+id]}
-function owned(c,id){return shFree(c,id)||SHOP.own[c+'.'+id]||((SHOPU[c+'.'+id]||[])[0]==='xm'&&uOpen(c,id))||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
+function owned(c,id){return shFree(c,id)||SHOP.own[c+'.'+id]||((SHOPU[c+'.'+id]||[])[0]==='season'&&uOpen(c,id))||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
 /* The window shows SHSEL, dressed over what you wear; only Use and Buy change SHOP.eq. SHF is the shelf tab, SHU the last purchase (for Undo), SHX each shelf's scroll */
 var SHG=[['table','Table',['felt','fd']],['cards','Cards',['cb','cf','look']],['chips','Chips',['chips','ce','coin']],['wheel','Wheel',['wheel','ball']],['you','You',['fm','frame','art','title','cel']]],SHN={felt:'Table colour',fd:'Table pattern',cb:'Card back',cf:'Card faces',chips:'Chip set',ce:'Chip edge',coin:'Coins',wheel:'Wheel',ball:'Ball',fm:'Floor manager',frame:'Card colour',art:'Card design',look:'Strategy card',title:'Title',cel:'Win effect'},SHF='all',SHSEL=['felt','green'],SHU=null,SHX={};
 function shGrp(c){return SHG.find(function(g){return g[2].includes(c)})[0]}
 function shIt(c,id){return SHOPI[c].it.find(function(x){return x[0]===id})}
 function shSt(c,id){var x=shIt(c,id),o={x:x,own:!!owned(c,id),use:(c==='fm'?fmEq():SHOP.eq[c])===id,lk:!uOpen(c,id),pz:salePrice(c,id,x[2]),car:x[5]};o.sale=!o.own&&!o.lk&&o.pz<x[2];o.name=o.lk&&c==='fm'?'???':x[1];return o}
 /* [rule, what it takes, progress 0 to 1 or null] */
-function shNeed(c,id){var q=c==='fm'?[FMD[id][2],FMD[id][3]]:SHOPU[c+'.'+id];if(q[0]==='xm'){return[uTxt(c,id),xNum(q[1])+' of '+xRule(q[1])[1]+' so far',xNum(q[1])/xRule(q[1])[1]]}if(q[0]==='push'){return[uTxt(c,id),'Home Screen app only',null]}if(q[0]==='streak'){return[uTxt(c,id),'Your best is '+DAY.best+(DAY.best===1?' day':' days'),DAY.best/q[1]]}if(q[0]==='unit'){return[c==='fm'?'Pass '+UNITS[q[1]].n:uTxt(c,id),'A unit in Practice',null]}
+function shNeed(c,id){var q=c==='fm'?[FMD[id][2],FMD[id][3]]:SHOPU[c+'.'+id];if(q[0]==='season'){return[uTxt(c,id),prizeCount(q[1])+' of '+prizeRule(q[1])[1]+' so far',prizeCount(q[1])/prizeRule(q[1])[1]]}if(q[0]==='push'){return[uTxt(c,id),'Home Screen app only',null]}if(q[0]==='streak'){return[uTxt(c,id),'Your best is '+DAY.best+(DAY.best===1?' day':' days'),DAY.best/q[1]]}if(q[0]==='unit'){return[c==='fm'?'Pass '+UNITS[q[1]].n:uTxt(c,id),'A unit in Practice',null]}
   var b=BADGES.find(function(z){return z[1]===q[1]}),n=bProg(q[1]);
   return[q[1]+' badge',b?b[2]:'',n?n[0]/n[1]:null]}
 /* a selector list cut at its commas, but not inside brackets */
@@ -128,7 +128,7 @@ function shBuy(){var c=SHSEL[0],id=SHSEL[1],s=shSt(c,id),b=$('shinf').querySelec
   if(s.own||s.lk||WALLET<pz){shAll();return}SHU=[c,id,pz,c==='fm'?fmEq():SHOP.eq[c]];WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;pushSoon();haptic('big');shWear(c,id);celebrate(true)}
 function shUndo(){var u=SHU;if(!u){return}SHU=null;WALLET+=u[2];saveW();delete SHOP.own[u[0]+'.'+u[1]];pushSoon();shWear(u[0],u[3])}
 var SHOPU={'felt.blue':['badge','First steps'],'felt.red':['streak',3],'felt.black':['unit',0],'felt.purple':['unit',3],'felt.gold':['badge','Chart 50%'],
- 'cb.wrap':['xm','crack'],'felt.ginger':['xm','day'],'cb.blue':['badge','First steps'],'cb.green':['unit',1],'cb.gold':['streak',7],'cb.deco':['badge','Keep the 20'],'cb.diamond':['badge','Chart master'],
+ 'cb.wrap':['season','crack'],'felt.ginger':['season','day'],'cb.blue':['badge','First steps'],'cb.green':['unit',1],'cb.gold':['streak',7],'cb.deco':['badge','Keep the 20'],'cb.diamond':['badge','Chart master'],
  'chips.pastel':['streak',3],'chips.neon':['unit',2],'chips.noir':['badge','Soft touch'],
  'wheel.noir':['badge','Payout pro'],'wheel.neon':['streak',14],'ball.gold':['streak',3],'ball.crystal':['badge','Storm 20'],
  'wheel.sapphire':['unit',3],'wheel.rose':['streak',7],'wheel.deco':['badge','Keep the 20'],'wheel.marble':['badge','Sharp'],'wheel.stars':['badge','Month streak'],'ball.rose':['badge','First steps'],'ball.pearl':['unit',4],'ball.jade':['streak',7],'ball.eight':['badge','Survivor'],'ball.glow':['badge','Storm 40'],
@@ -142,9 +142,9 @@ var SHOPU={'felt.blue':['badge','First steps'],'felt.red':['streak',3],'felt.bla
  'coin.silver':['streak',3],'coin.rose':['unit',3],'coin.ancient':['badge','Stiff upper lip'],
  'cb.royale':['badge','Regular'],'felt.navy':['badge','High mileage'],'wheel.mahogany':['badge','Wheel watcher'],'title.prof':['badge','Sharp'],'cf.ivory':['badge','Scholar'],'cel.flames':['badge','Hot hand'],'chips.platinum':['badge','Bankroll'],'frame.platinum':['badge','High roller'],'coin.blackgold':['badge','Natural'],'ball.ruby':['badge','Bullseye'],'title.ice':['badge','Cool head'],'ce.brass':['badge','Good tipper'],'cel.goldrain':['badge','Lucky dip'],
  'ce.dotted':['unit',0],'ce.double':['unit',1],'ce.goldrim':['badge','Pair master']};
-function uRule(t,a){if(t==='xm'){return xWon(a)}if(t==='unit'){return PATH.done.includes(a)}if(t==='streak'){return(DAY.best||0)>=a}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.includes(a)}
+function uRule(t,a){if(t==='season'){return prizeWon(a)}if(t==='unit'){return PATH.done.includes(a)}if(t==='streak'){return(DAY.best||0)>=a}if(!BGOT){BGOT=ls('ct_bdg')||[]}return BGOT.includes(a)}
 function uOpen(c,id){if(c==='fm'){return fmOpen(id)}if(SHOPI[c].it[0][0]===id||SHOP.own[c+'.'+id]){return true}var q=SHOPU[c+'.'+id];return!q||uRule(q[0],q[1])}
-function uTxt(c,id){if(c==='fm'){return FMD[id][4]}var q=SHOPU[c+'.'+id];if(q[0]==='xm'){return xRule(q[1])[0]}return q[0]==='unit'?'Pass '+UNITS[q[1]].n:q[0]==='streak'?q[1]+'-day streak':q[1]+' badge'}
+function uTxt(c,id){if(c==='fm'){return FMD[id][4]}var q=SHOPU[c+'.'+id];if(q[0]==='season'){return prizeRule(q[1])[0]}return q[0]==='unit'?'Pass '+UNITS[q[1]].n:q[0]==='streak'?q[1]+'-day streak':q[1]+' badge'}
 function shSeed(){if(ls('ct_shmig')){return}var seen=ls('ct_shu')||[];Object.keys(SHOPU).forEach(function(k){var a=k.split('.');if(uOpen(a[0],a[1])&&!seen.includes(k)){seen.push(k)}});ls('ct_shu',seen);ls('ct_shmig',1)}
 function shCheck(){shRules();var seen=ls('ct_shu')||[],k=Object.keys(SHOPU).find(function(k){var a=k.split('.');return!seen.includes(k)&&uOpen(a[0],a[1])});if(!k){return}
   var a=k.split('.'),x=SHOPI[a[0]].it.find(function(i){return i[0]===a[1]});seen.push(k);ls('ct_shu',seen);if(SHOP.own[k]||!x[2]){return}FMPOP=true;haptic('win');

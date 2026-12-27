@@ -19,4 +19,4 @@ if(!HELD){G.bet=0;previewSeats();if(WALLET<10){G.phase='broke'}}
 rulesChanged();buildWheel();buildLay();buildTrack();setRView('grid');rCoach();
 shSeed();newDrill();drShow();drUpd();qUpd();render();show();if(HELD){bjFrom(HELD)}
 (function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}c2Put(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);c2Put(c2Mine());renderR()}}})();
-frLoad();xmApply();document.addEventListener('visibilitychange',function(){if(!document.hidden){xmApply()}});
+frLoad();seasonApply();document.addEventListener('visibilitychange',function(){if(!document.hidden){seasonApply()}});

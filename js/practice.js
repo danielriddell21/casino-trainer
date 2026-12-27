@@ -142,9 +142,9 @@ var BADGES=[
  ['🤝','Good tipper','Tip the dealer 10 times',function(){return(GS.tips||0)>=10}],
  ['🎟️','Lucky dip','Win £25 or more from a random event',function(){return!!GS.lucky}],
  ['☃️','Merry Christmas','Open the app from 1 Dec to 5 Jan',function(){return!!ls('ct_xday')}],
- ['👼','Snow angel','Clear a whole table of snow by finger',function(){return!!xR().ang}],
- ['🏔️','Avalanche','Shake your phone to clear the snow',function(){return!!xR().ava}],
- ['🙄','Bah humbug','Turn off Seasonal effects in Settings',function(){return!!xR().hum}]];
+ ['👼','Snow angel','Clear a whole table of snow by finger',function(){return!!seasonSaved('christmas').ang}],
+ ['🏔️','Avalanche','Shake your phone to clear the snow',function(){return!!seasonSaved('christmas').ava}],
+ ['🙄','Bah humbug','Turn off Seasonal effects in Settings',function(){return!!seasonSaved('christmas').hum}]];
 var BGOT=null,BCT=0;
 function badgeCheck(){if(!BGOT)BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-BCT<800)return;BCT=now;
   BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!BGOT.includes(b[1])){BGOT.push(b[1]);ls('ct_bdg',BGOT);var t=document.createElement('div');t.className='dtoast fmt';t.style.borderColor='var(--gold)';t.style.color='var(--gold)';t.innerHTML=fmToast('Badge: '+b[0]+' '+b[1],'wow');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},2800);haptic('win')}});fmCheck()}

@@ -63,7 +63,7 @@ function wspd(s){if(SET.anim==='off'){return 0}return SET.anim==='fast'?s/2:s}
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
   else if(t==='snow'){var z=Math.random(),w=6+z*16;sp.left=(Math.random()*104-2)+'vw';sp.top='-5vh';sp.width=sp.height=w+'px';sp.setProperty('--dx',((Math.random()-.5)*150)+'px');sp.setProperty('--dy',(innerHeight*(.55+z*.55))+'px');sp.setProperty('--r',((Math.random()-.5)*420)+'deg');sp.animationDuration=(3.1-z*1.1)+'s';sp.animationDelay=(Math.random()*.25)+'s';if(z<.45){p.classList.add('dot')}}
   else if(t==='goldrain'){sp.left=(Math.random()*100)+'vw';sp.top='-2vh';sp.setProperty('--dx',((Math.random()-.5)*30)+'px');sp.setProperty('--dy',(320+Math.random()*380)+'px');sp.background=['#ffd76a','#e0bf63','#fff1b8'][i%3]}}
-function celebrate(force){var t=SHOP.eq.cel;if(t==='none'||SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){return}var n=t==='fireworks'?3:1,host=document.body;sfx(t==='flames'||t==='goldrain'||t==='snow'?'sparks':t);if(t==='snow'&&typeof xGust==='function'){xGust()}
+function celebrate(force){var t=SHOP.eq.cel;if(t==='none'||SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){return}var n=t==='fireworks'?3:1,host=document.body;sfx(t==='flames'||t==='goldrain'||t==='snow'?'sparks':t);fire('celebrated',t);
   for(var b=0;b<n;b++)(function(b){setTimeout(function(){var cx=t==='fireworks'?(20+Math.random()*60):50,cy=t==='fireworks'?(20+Math.random()*30):35;
     for(var i=0;i<(t==='confetti'?40:t==='snow'?54:28);i++){var p=document.createElement('i');p.className='cfx '+t;var a=Math.random()*Math.PI*2,d=80+Math.random()*140;p.style.left=cx+'vw';p.style.top=cy+'vh';
       p.style.setProperty('--dx',(Math.cos(a)*d)+'px');p.style.setProperty('--dy',(Math.sin(a)*d+(t==='confetti'?160:40))+'px');p.style.setProperty('--r',(Math.random()*720)+'deg');
@@ -138,24 +138,4 @@ function coinExpire(){var now=Date.now(),n=PCOINS.length;var nts=PCOINS.some(fun
 /* win-back */
 var PSN=0,WBK=false;function psnAdd(n){PSN+=n}function hapNet(n,big){if(n>=big){return'big'}if(n>0){return'win'}return n<0?'lose':'tap'}
 function winBack(){if(WBK||PSN>-30){return;}WBK=true;var dn=-PSN;setTimeout(function(){if(PSN>-30){WBK=false;return}xauto('<div class="xh">😬 Rough run</div><p>You\'re down £'+dn.toFixed(0)+' this session.</p><p class="note" style="margin:0 0 12px">Win it back: <b>2× practice coins for 10 minutes</b>, starting now.</p><div class="row2"><button class="btn" data-k="xclose">No thanks</button><button class="btn pri" data-k="wbgo">Win it back</button></div>')},1200)}
-// ---------- Christmas, 1 December to 5 January. Snow, crackers and presents are in christmas.js, fetched only in season; what is won there is kept all year
-function xmDate(d){return d.getMonth()===11||d.getMonth()===0&&d.getDate()<6}
-/* shaking the phone clears the snow. iPhone forgets it gave permission every time the app closes, so there the switch is off at each start and only turning it on asks: never ask by itself. SHKOK: allowed this visit */
-function shkAsk(){return!!window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'}
-var SHKOK=false;
-function shkOn(){return SET.xshk!=='off'&&(SHKOK||!shkAsk())}
-$('s_xshk').onchange=function(){SET.xshk=$('s_xshk').value;saveSet();if(SET.xshk==='on'&&window.Xmas){Xmas.motion()}};
-function xmOn(){return SET.xmas!=='off'&&xmDate(new Date())}
-/* ---- earned through the season. ct_xrw: crack (crackers pulled), day (dates played this season, month*100+date), y (the year it began), got (won for good), ang and hum (the two badges) */
-/* the Shop asks before this script has run, so both are read through functions */
-var XRW;
-function xR(){return XRW||(XRW=ls('ct_xrw')||{})}
-/* the 5 days in January belong to the season that began the year before */
-function xYear(){var d=new Date();return d.getFullYear()-(d.getMonth()<6?1:0)}
-function xRule(k){return{crack:['Pull 3 crackers',3,'cb.wrap'],day:['Play 5 days at Christmas',5,'felt.ginger']}[k]}
-function xSave(k,v){xR()[k]=v;ls('ct_xrw',XRW)}
-function xNum(k){var v=xR()[k];return k==='day'?(xR().y===xYear()&&v?v.length:0):v||0}
-function xWon(k){return(xR().got||[]).includes(k)}
 function badgeNow(){BCT=0;badgeCheck();pcDraw()}
-/* starts it, or stops it when the season ends or the setting is turned off */
-function xmApply(){if(window.Xmas){Xmas.apply()}else if(xmOn()&&!$('xmjs')){var s=document.createElement('script');s.id='xmjs';s.src=fileAddress('js/christmas.js');s.onerror=function(){s.remove()};document.head.appendChild(s)}}
