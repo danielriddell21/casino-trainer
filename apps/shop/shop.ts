@@ -93,7 +93,12 @@ const SHOPTUNE = { file: 'background', load: () => import('./background.ts') };
 /* the page underneath rests while the shop is open */
 function shOver(on){['.wrap','.nav','#hang'].forEach(function(q){document.querySelector(q).inert=on})}
 /* k is "category.item"; without it the window shows the flash sale, or your table */
-export function shOpen(k?){var s=parts.shell.saleGet();SHU=null;app.SHF=k?shGrp(k.split('.')[0]):'all';SHSEL=k?k.split('.'):s&&!owned(s.c,s.id)?[s.c,s.id]:['felt',SHOP.eq.felt];parts.shell.cardsShut();shRules();$('shop').hidden=false;shOver(true);$('shx').focus({preventScroll:true});OPEN=true;tune('shop',SHOPTUNE);shAll();var t=$('shbody').querySelector('.on');if(k&&t){t.scrollIntoView({block:'nearest',inline:'center'})}}
+function shFirst(k?) {
+  if (k) return k.split('.');
+  const sale = parts.shell.saleGet();
+  return sale && !owned(sale.c, sale.id) ? [sale.c, sale.id] : ['felt', SHOP.eq.felt];
+}
+export function shOpen(k?){SHU=null;app.SHF=k?shGrp(k.split('.')[0]):'all';SHSEL=shFirst(k);parts.shell.cardsShut();shRules();$('shop').hidden=false;shOver(true);$('shx').focus({preventScroll:true});OPEN=true;tune('shop',SHOPTUNE);shAll();var t=$('shbody').querySelector('.on');if(k&&t){t.scrollIntoView({block:'nearest',inline:'center'})}}
 export function shShut(){if($('shop').hidden){return}$('shop').hidden=true;shOver(false);OPEN=false;tune('');stock.redraw();picked.redraw()}
 export function shPick(k){SHSEL=k.split('.');SHU=null;haptic('tap');shWin();if(SHSEL[0]==='cel'&&uOpen('cel',SHSEL[1])){var o=SHOP.eq.cel;SHOP.eq.cel=SHSEL[1];parts.shell.celebrate(true);SHOP.eq.cel=o}}
 function shWear(c,id){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();parts.shell.pcDraw();shAll()}
