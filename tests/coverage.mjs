@@ -126,6 +126,11 @@ console.log('Gaps, biggest first:', list);
 if (!asked.length) {
   for (const [n, c] of money) if (c) wrong.push(`${n} handles money or saves: ${c} characters never run`);
   for (const [f, l] of Object.entries(MONEY)) if (l !== 'all') for (const n of l) if (!money.has(`${f} ${n}`)) wrong.push(`left-out.mjs: no function ${n} in ${f}`);
-  if (wrong.length) { console.log('\nBelow what we agreed:\n  ' + wrong.join('\n  ')); process.exitCode = 1; }
+  if (wrong.length) {
+    const short = FILES.filter(f => wrong.some(w => w.startsWith(f)));
+    console.log('\nBelow what we agreed:\n  ' + wrong.join('\n  '));
+    for (const f of short) console.log(`\nBiggest gaps in ${f}:\n  ` + gaps.filter(g => g[1].startsWith(f + ':')).slice(0, 12).map(g => g[1] + ' | ' + g[2]).join('\n  '));
+    process.exitCode = 1;
+  }
 }
 if (failed.length) { console.log('Failed:', failed.join(' ')); process.exitCode = 1; }
