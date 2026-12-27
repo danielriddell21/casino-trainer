@@ -133,8 +133,8 @@ export function histOpen(){HW=0;HD=app.HO=null;$('hist').hidden=false;histRender
 /* one round in full, on its own sheet */
 export const sheet=new Screen();
 var HR=null;
-export function round(){var r=HR;return r&&{r:r,bj:r[0]==='b',head:hHead(r),net:r[2],when:hName(hDay(r[1]))+' '+hTime(r[1])+' · '+(r[0]==='b'?'Blackjack':'Roulette')}}
-export function hand(r){var bets=r[3].map(function(h){return gbp(+h[1])+(h[3]?' (doubled)':'')});
+export function openRound(){var r=HR;return r&&{r:r,bj:r[0]==='b',head:hHead(r),net:r[2],when:hName(hDay(r[1]))+' '+hTime(r[1])+' · '+(r[0]==='b'?'Blackjack':'Roulette')}}
+export function openHand(r){var bets=r[3].map(function(h){return gbp(+h[1])+(h[3]?' (doubled)':'')});
   return{dealer:{cards:faces(hDeck(r[4])),t:hTot(r[4])},hands:r[3].map(function(h){return{cards:faces(hDeck(h[0])),t:hTot(h[0])}}),moves:r[5].map(move),bets:bets.join(' and '),side:r[6]?String(r[6]).split(' · ').map(side):[],insurance:+r[7]||0}}
 function move(m){return{t:(NAME[m[0]]||'')+' on '+m[1]+' vs '+upName(+m[2]),graded:SET.level!=='clean',ok:!m[3],why:m[3]?'Best was '+NAME[m[3]]+'. Costs about '+gbp(+m[4]||0):'Right move'}}
 function side(x){var i=x.indexOf(': '),v=x.slice(i+2),c='';if(v.includes('+£')){c='g'}else if(/lost|-£/.test(v)){c='b'}return{t:x.slice(0,i),v:v,c:c}}

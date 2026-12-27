@@ -4,9 +4,9 @@
   import { Cards } from '@casino/ui';
   import Ball from './Ball.svelte';
   import Net from './Net.svelte';
-  import { hNet, hand, round, sheet, spin } from './history.ts';
-  const shown = $derived((sheet.now, round()));
-  const h = $derived(shown?.bj ? hand(shown.r) : null), s = $derived(shown && !shown.bj ? spin(shown.r) : null);
+  import { hNet, openHand, openRound, sheet, spin } from './history.ts';
+  const shown = $derived((sheet.now, openRound()));
+  const h = $derived(shown?.bj ? openHand(shown.r) : null), s = $derived(shown && !shown.bj ? spin(shown.r) : null);
 </script>
 
 {#snippet cards(of, who)}

@@ -1,13 +1,13 @@
 /* Opens the app: brings back what was saved, draws the first page and starts the clocks. Loads last. */
 import { initSwipes } from './swipes.ts';
 import { DAY, NH, dayUI, pushGo, pushSync, pushWarm, riskBanner, warmAsk } from './daily.ts';
-import { $, addCoin, app, applyAnim, c2Put, C2S, ls, parts, PIECES, renderCoins, saveSet, seasonApply, SET, walFmt, xq } from '@casino/state';
+import { $, addCoin, app, applyAnim, c2Put, C2S, fetched, ls, parts, PIECES, renderCoins, saveSet, seasonApply, SET, walFmt, xq } from '@casino/state';
 import { NAV, PSC, show } from './nav.ts';
 import { introShow, pnAsk, welShow } from './welcome.ts';
 import { EVP, coinExpire, milestone, streakLost } from './events.ts';
 import { c2Mine, frLoad, rulesChanged, syncUI } from './settings.ts';
 /* career mode: its file loads only once the player has earned the invitation */
-function careerLoad(cb?){if(app.Career){if(cb)cb();return}import('@casino/career').then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
+function careerLoad(cb?){if(app.Career){if(cb)cb();return}fetched('career',()=>import('@casino/career')).then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
 function careerOk(){return parts.blackjack.GS.hands>=200&&parts.blackjack.GS.dec>0&&parts.blackjack.GS.ok/parts.blackjack.GS.dec>=.9&&parts.blackjack.GS.net>=10000}
 export function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||PSC.y<1||!['bet','done'].includes(parts.blackjack.G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}app.Career.ask()},1900)})}
 // ---------- start

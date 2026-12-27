@@ -290,8 +290,10 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
 
 test('without a connection the season stays away, and is tried again later', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
+  const ran = []; p.on('request', r => { if (r.resourceType() === 'script' && r.url().includes('/christmas-')) ran.push(r.url()); });
   await p.route('**/christmas-*.js', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
   assert.deepEqual(await ev(() => [typeof xApply === 'function', !!document.getElementById('season-christmas')]), [false, false]);
+  assert.deepEqual(ran, [], 'not imported yet: an iPhone would never ask again');
   await p.unroute('**/christmas-*.js'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
   await done();
 });
