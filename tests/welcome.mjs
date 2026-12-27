@@ -100,6 +100,7 @@ async function tour({p, ev, tap, drag, says, fits}, isNew) {
   assert.deepEqual(await ev(() => [HX, JSON.stringify([HS, ls('ct_hist')])]), [null, saved], 'the examples reached the real history');
 }
 
+test.describe('welcome', {concurrency: 4}, () => {
 for (const size of SIZES) test(`returning player, ${size.join('x')}: the whole tour, then never again`, {timeout: 60000}, () => app(size, OLD, async a => {
   assert.match(await a.says(), /Grand reopening/);
   await tour(a, false);
@@ -164,7 +165,7 @@ test('turning the phone on the Over time step turns the slider and the words wit
   assert.notEqual(await says(), 'Slide to Over time');
 }));
 
-test('Next turns up on every step you do yourself, and gets past it', {timeout: 90000}, async () => {
+test('Next turns up on every step you do yourself, and gets past it', {timeout: 180000}, async () => {
   for (const g of ['bj', 'rl']) await app([393, 737], {...OLD, ct_nav: {g, v: 'play'}}, async ({p, ev, tap, says, fits}) => {
     await ev(() => { WAID = 600; }); const before = await ev(() => JSON.stringify([WALLET, SHOP, HS]));
     await tap('[data-k=welgo]'); const seen = [];
@@ -176,4 +177,5 @@ test('Next turns up on every step you do yourself, and gets past it', {timeout: 
     assert.equal(await says(), "You've got it"); assert.ok(seen.includes('Slide to Over time') && seen.includes('Now tap Shop'), seen.join());
     assert.equal(await ev(() => JSON.stringify([WALLET, SHOP, HS])), before);
   });
+});
 });

@@ -19,8 +19,8 @@ const NODE_FILES = ['workers/push/worker.js', 'workers/tables/worker.js', 'worke
 const RULES = 'packages/rules/rules.js';
 const FILES = [RULES, ...['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => d + '/' + f)).filter(f => /\.(ts|svelte)$/.test(f)).sort((a, b) => a.localeCompare(b)), ...NODE_FILES];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
-// Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
-const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'parts', 'portrait', 'landscape'];
+// Not measured: the helpers, and those that only look at the layout, which counting makes several times slower
+const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'parts', 'portrait', 'landscape', 'explain', 'finger', 'friends-table'];
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
 const read = process.argv[2] === '--read' && path.resolve(process.env.COVER);
 const asked = read ? [] : process.argv.slice(2).filter(s => s !== '--areas');

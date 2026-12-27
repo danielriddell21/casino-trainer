@@ -192,7 +192,8 @@ test('history fits every screen', {timeout: 120000}, async () => {
   for (let d = 0; d < 7; d++) for (let i = 0; i < 9; i++) big.push(i % 2 ? hand(at(d, 40 - i), d % 2 ? -1250.5 : 400) : spin(at(d, 40 - i), 10));
   try {
     for (const [name, data] of [['seed', SEED], ['big', big], ['empty', []]]) {
-      for (const size of [[320, 568], [375, 667], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1920, 1080]]) {
+      const sizes = [[320, 568], [375, 667], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1920, 1080]];
+      const look = async size => {
         const {ctx, p, errs} = await open(browser, size, data), at = `${size.join('x')} ${name}`;
         const shot = async n => { if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${n}.png`}); };
         const check = async n => {
@@ -215,7 +216,8 @@ test('history fits every screen', {timeout: 120000}, async () => {
         }
         for (const e of errs) bad.push(`${at}: ${e}`);
         await ctx.close();
-      }
+      };
+      while (sizes.length) await Promise.all(sizes.splice(0, 4).map(look));
     }
   } finally { await browser.close(); }
   assert.deepEqual(bad, []);

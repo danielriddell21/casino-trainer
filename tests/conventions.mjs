@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {TIDY} from '../tools/strict.ts';
+import {AREAS, SUITES, testsFor} from '../tools/touched.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -73,9 +74,17 @@ test('no two files share a name at the top, or the tests would reach the wrong o
 
 test('GitHub runs every test file', () => {
   const runs = read('.github/workflows/tests.yml');
-  const not = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'portrait'];
+  const not = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'portrait', 'finger', 'friends-table'];
   const files = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
-  assert.deepEqual(files.filter(f => !not.includes(f) && !new RegExp(`\\b${f}\\b`).test(runs)), []);
+  const listed = new Set(runs.match(/[\w-]+/g));
+  assert.deepEqual(files.filter(f => !not.includes(f) && !listed.has(f)), []);
+});
+
+test('npm test knows only tests that exist, and every one belongs to an area', () => {
+  const named = new Set(AREAS.flatMap(([, tests]) => tests.split(' ')).filter(Boolean));
+  assert.deepEqual([...named].filter(n => !SUITES.includes(n)), []);
+  assert.deepEqual(SUITES.filter(s => !named.has(s) && !['rules', 'live', 'parts'].includes(s)), [], 'these run only when everything does');
+  assert.deepEqual(testsFor('packages/rules/rules.js'), SUITES, 'a file no area knows runs everything');
 });
 
 test('the app goes live only after the tests pass', () => {

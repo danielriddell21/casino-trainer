@@ -1,6 +1,6 @@
 # Player sheet
 
-Shipped: v2.2.0. Tests: `tests/seats.mjs`, `tests/friends.mjs`.
+Shipped: v2.2.0. Tests: `tests/seats.mjs`, `tests/friends-joining.mjs`.
 
 Tap a player at the table to see who they are and to bet behind them. It joined two things: friends had pinned badges nobody could see, and betting behind was a page of text with rows of +£5 buttons.
 
