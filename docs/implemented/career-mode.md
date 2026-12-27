@@ -29,6 +29,24 @@ Swipe the map to go between UK and International, or slide the switch above it. 
 
 ![Which swipe works where in career mode](../images/career-swipes.png)
 
+### Kinder cards
+
+Career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first card are helped (`opening` in `career.js`):
+
+- On missions for doubles or soft hands they are dealt twice, and the set that suits the mission counts.
+- At every table, one hand in four is dealt twice and the better set counts. That is worth about 6% a hand to a player who makes every right move.
+
+Every later card is a plain draw, so the coach's advice stays right. Play and Practice are not touched. With minimum bets and every move right, the middle player needs about this many hands, tries that went broke included:
+
+| Mission | Plain cards | Kinder cards |
+|---|---|---|
+| Win 2 doubles (Edinburgh) | 37 | 19 |
+| Win 3 doubles (Monte Carlo) | 59 | 31 |
+| Win 3 soft hands (Dallas) | 66 | 38 |
+| Finish 10 minimum bets up | 193 | 93 |
+
+Bosses get only the one hand in four: you win up to 6 more tries in 100, depending on the boss.
+
 ## Act 2: the dealer
 
 The Legend offers a job. Four timed shifts: draw to 16, stand on 17, settle three bets, spot late chips and handle one awkward customer. Finishing pays £1,000.

@@ -454,7 +454,16 @@ const cards=(h,old=0)=>h.map((c,i)=>`<span class="card ${'♥♦'.includes(c.s)?
 const label=(h,sp)=>{const x=tot(h);return nat(h)&&!sp?'Blackjack':x.t>21?x.t+' bust':(x.soft&&x.t<21?'Soft ':'')+x.t};
 /* the app's own engine, on its default rules, so career mode and the coach never disagree */
 const CR={decks:8,peek:false,h17:false,dbl:'any',das:true},n10=val;
-function best(h,up,can){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a);return{m:m.toLowerCase(),ok:a=>o[m]-o[a.toUpperCase()]<.005}}
+function best(h,up,can){const v=h.map(n10),o=Engine(n10(up),CR,false,v).options(v),k=['S','H','D','P'].filter(x=>o[x]!==undefined&&(x!=='D'||can?.d)&&(x!=='P'||can?.p)),m=k.reduce((a,b)=>o[b]>o[a]?b:a);return{m:m.toLowerCase(),v:o[m],ok:a=>o[m]-o[a.toUpperCase()]<.005}}
+/* career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first are helped:
+   they are dealt twice, and the second set counts if it suits a mission for doubles or soft hands and the first doesn't, or, one hand in four, if it is the better one.
+   Every card after that is a plain draw, so the coach's advice stays right */
+const KIND=.25,BOTH={d:true,p:true};
+const SUITS={dbl:o=>!nat(o.me)&&best(o.me,o.up,BOTH).m==='d',soft:o=>!nat(o.me)&&tot(o.me).soft};
+const first=()=>({me:[draw(),draw()],up:draw()}),worth=o=>nat(o.me)?1.5:best(o.me,o.up,BOTH).v;
+function opening(goal){const a=first(),suits=SUITS[goal];if(!suits&&rf()>=KIND)return a;const b=first();
+ if(suits){if(suits(a)!==suits(b))return suits(a)?a:b;if(rf()>=KIND)return a}
+ return worth(b)>worth(a)?b:a}
 function pay(h,d,bet,sp){return bet*outcome(h,d,sp)}
 function table(i,k){const v=V[i],boss=k===3;scene('table','');G={i,k,boss,v,pot:v.min*20,him:v.min*20,bet:v.min,n:0,prog:0,right:0,moves:0,ph:'bet',hs:[],at:0,de:[],bs:[],msg:''};drawT()}
 function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='play',up=g.boss?0:m[0]==='up'?Math.max(0,g.pot-min*20)/min:g.prog;
@@ -466,12 +475,12 @@ function drawT(){const g=G,v=g.v,m=v.ms[g.k],b=v.boss,min=v.min,play=g.ph==='pla
  const mid=g.boss?`<div class="duel"><div class="seat"><b>${b[1]}</b><div class="cards">${cards(g.bs,o.bs)}</div><span class="tot">${g.bs.length?label(g.bs):'Waiting'}</span><span class="bet">${g.hb?gbp(g.hb):'No bet'}</span></div><div class="seat ${play?'on':''}">${you}</div></div>`:`<div class="zone">${you}</div>`;
  const chips=[1,2,5,10].map((x,j)=>`<button data-a="chip" data-v="${x*min}" aria-pressed="${g.bet===x*min}" ${g.ph!=='bet'||x*min>g.pot?'disabled':''} style="background:${['#b8323c','#2a5fa8','#2f7d4a','#1c1c21'][j]}">${kk(x*min)}</button>`).join('');
  const btn=play?[['h','Hit',1],['s','Stand',1],['d','Double',can.d],['p','Split',can.p]].map(([k,t,y])=>`<button class="btn" data-a="mv1" data-v="${k}" ${y?'':'disabled'}>${t}</button>`).join(''):`<button class="btn pri" data-a="deal" ${g.ph==='wait'||g.bet>g.pot?'disabled':''}>Deal</button>`;
- $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div>${play?'':`<div class="chips">${chips}</div>`}<div class="row ${play?'four':''}">${btn}</div>`;
+ $('#table').innerHTML=head+goal+`<div class="rail" style="--fa:${T.fa};--fb:${T.fb};--rail:${T.rail}"><div class="felt">${g.boss?fdo(g.i):pat(g.i)}${g.boss&&!g.de.length?`<div class="zone">${fm('smug',ph.clientHeight<600?86:150,b[0])}<span class="tot">${b[1]}: ${b[2].toLowerCase()}</span></div>`:`<div class="zone"><div class="cards">${cards(g.de,o.de)}</div><span class="tot">Dealer ${g.de.length?label(g.de):''}</span></div>`}${g.boss&&!g.de.length?'':`<div class="arc">${g.note||'Blackjack pays 3 to 2 · Kinder cards'}</div>`}${mid}${g.msg?`<div class="res">${g.msg}</div>`:''}</div></div>${play?'':`<div class="chips">${chips}</div>`}<div class="row ${play?'four':''}">${btn}</div>`;
  g.seen={me:g.hs.map(h=>h.c.length),de:g.de.length,bs:g.bs.length}}
 act.leave=()=>{const g=G;if(g&&g.n){const down=g.pot<g.v.min*20;if(down||(g.boss&&g.pot<g.him))slip(g.i,down)}map()};
 act.chip=v=>{sfx('chip');G.bet=+v;drawT()};
 const cando=g=>{const h=g.hs[g.at],two=h.c.length===2&&g.pot>=h.b;return{d:two&&!h.ace,p:two&&g.hs.length<2&&val(h.c[0])===val(h.c[1])}};
-act.deal=()=>{const g=G;if(g.ph!=='bet'||g.bet>g.pot)return;sfx('deal');g.n++;g.seen=null;g.msg=g.note='';g.hs=[{c:[draw(),draw()],b:g.bet}];g.at=0;g.de=[draw()];g.pot-=g.bet;
+act.deal=()=>{const g=G;if(g.ph!=='bet'||g.bet>g.pot)return;sfx('deal');g.n++;g.seen=null;g.msg=g.note='';const o=opening(g.boss?'':g.v.ms[g.k][0]);g.hs=[{c:o.me,b:g.bet}];g.at=0;g.de=[o.up];g.pot-=g.bet;
  if(g.boss){g.hb=hisBet(g);g.him-=g.hb;g.bs=[draw(),draw()]}else g.bs=[];
  g.ph='play';if(nat(g.hs[0].c))g.ph='wait';drawT();if(g.ph==='wait')later(finish,pace(700))};
 act.mv1=a=>{const g=G;if(g.ph!=='play')return;const h=g.hs[g.at],can=cando(g);if((a==='d'&&!can.d)||(a==='p'&&!can.p))return;const b=best(h.c,g.de[0],can),ok=b.ok(a);g.moves++;if(ok)g.right++;g.note=ok||SET.level!=='coach'?'':'Coach: '+{h:'hit',s:'stand',d:'double',p:'split'}[b.m]+' was the move';
@@ -552,5 +561,5 @@ function finale(){prize(7,1000);save();mapv='intl';map();haptic('big');pop(`${fm
 extras();shopApply();shRules();if(!document.getElementById('shop').hidden)shAll();
 PCAR={box:()=>ST.on?`<div class="pcar">${card()}${shelf()}</div>`:'',trophies,trophy:i=>won8().includes(i)?[KEEP[i][0],kp(i,40)]:null};if(PSC.y<1&&!PBACK)pcDraw();
 /* index.html calls ask() once the unlock is earned; best, pay and hisBet are here for the tests */
-window.Career={ask(){if(!ST.on){unlock();invite()}},best,pay,hisBet};
+window.Career={ask(){if(!ST.on){unlock();invite()}},best,pay,hisBet,opening};
 })();
