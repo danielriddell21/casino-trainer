@@ -8,7 +8,7 @@ Split `index.html` (515 KB, about 700 functions that can all see each other) int
 
 1. **Tests first.** Done: every function runs, 99% of the code, and all of what handles money and saves (`docs/conventions/testing.md`).
 2. **One test server.** Done: `tests/serve.mjs`.
-3. **Fix and drop.** The two lists below, each fix with a test that failed before it.
+3. **Fix and drop.** Done: the two lists below, each fix with a test that failed before it.
 4. **Styles** move to `css/`, in the same order. Colours, text sizes, corners and layers get names in one place: today there are about 520 colours and 40 text sizes.
 5. **Scripts** move to `js/`: core, blackjack, roulette, practice, shop, history, player card, settings, welcome, daily (warm-up, streak, nudges and reminders), events, floor managers, navigation, and starting the app last. Only moves.
 6. **Offline mode** caches the new files, with the version in their addresses, so a phone never mixes old and new.
@@ -22,11 +22,9 @@ Each of these is fixed, with a test:
 
 - The Maths hints showed side bet edges far too low, because two functions were called `pct`.
 - Not having enough money showed as a gold reward toast with the happy buzz in some places, and was called coins or practice chips in others.
+- At a career boss table the money sat on the opposite sides from the hands, and your cards a little lower than the boss's.
 - Snow never came back if the phone kept the graphics it is painted with, and swiping in career mode cleared snow off the table underneath.
 
-## To drop or merge
+## Dropped
 
-- Never called: `whyOld`, `swLabel`, `yday`.
-- Never run by any test, to check one by one: see the end of `node tests/coverage.mjs`.
-- `sgn` and `money` are the same function; `hNet`, `pmSign`, `gbp` and `walFmt` overlap with them.
-- Styles for names that appear nowhere else, such as `seathd`, `tipd`, `sph`, `phead`, `walf`, `scardf` and `hprog`.
+Gone, because nothing used it: `whyOld`, `swLabel`, `yday`, `money`, `renderLvl`, the hidden casino visit page, the Aces side bet, insurance, three buttons that no longer exist, the last roulette bet's chip stack, and the styles for seven names that appear nowhere. What players saved stays on their phones, and an old hand with insurance still shows it in History.
