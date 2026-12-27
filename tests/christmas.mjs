@@ -187,6 +187,29 @@ test('shaking the phone clears the snow on every page and wins Avalanche; a nudg
   await done();
 });
 
+test('a finger that clears the table makes a snow angel, a tab and a dragged tab wipe their own snow, and a prize waits for the hand', async () => {
+  const {p, ev, title, done} = await open('2026-12-25', {...GOT, ct_bdg: ['Merry Christmas']});
+  await p.waitForTimeout(700); await ev(fill);
+  const over = q => ev(q => { const S = xPage(), b = S.box(document.querySelector(q).getBoundingClientRect()); let n = 0; for (let y = Math.max(0, Math.ceil(b[1])); y < b[3]; y++) for (let x = Math.ceil(b[0]); x < b[2]; x++) n += S.d[y * S.W + x]; return n; }, q);
+  // a tap on a tab, then a finger along it
+  await ev(() => { const S = xPage(); S.cap.fill(1); S.d.fill(1); S.zones = () => {}; }); const deep = await over('.seg');
+  await p.click('#g_bj'); await p.waitForTimeout(200); const tapped = await over('.seg'); assert.ok(tapped < deep, `tapped: ${tapped} of ${deep}`);
+  const r = await p.locator('.seg').first().boundingBox();
+  await p.mouse.move(r.x + 12, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width / 3, r.y + r.height / 2, {steps: 4}); const slid = await over('.seg'); await p.mouse.move(r.x + 12, r.y + r.height / 2, {steps: 4}); await p.mouse.up();
+  assert.ok(slid < tapped, `slid: ${slid} of ${tapped}`);
+  // nearly all the snow is gone, and one more stroke clears it
+  await ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); xPage().d.fill(0); xPage().at0 = 0; });
+  assert.ok(!await ev(() => ls('ct_bdg').includes('Snow angel')));
+  const t = await p.locator('#tbl').boundingBox();
+  await p.mouse.move(t.x + 60, t.y + 40); await p.mouse.down(); await p.mouse.move(t.x + 160, t.y + 60, {steps: 5}); await p.mouse.up();
+  await p.waitForFunction(() => ls('ct_bdg').includes('Snow angel'));
+  await p.waitForTimeout(300); await ev(() => { XQ = []; $('xmod').hidden = true; });
+  // a prize won in the middle of a hand is given after it
+  await ev(() => { G.phase = 'act'; xWin('felt.ginger', 'Play 5 days at Christmas'); }); await p.waitForTimeout(400); assert.equal(await ev(() => $('xmod').hidden), true);
+  await ev(() => { G.phase = 'bet'; }); await title('');
+  await done();
+});
+
 test('iPhone is asked for motion only from the popup or the switch, never when the app opens', async () => {
   const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
   for (const [say, tap, on, asks] of [['granted', 'shkyes', true, 1], ['denied', 'shkyes', false, 1], ['granted', 'shkno', false, 0]]) {
