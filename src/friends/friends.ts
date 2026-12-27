@@ -2,6 +2,7 @@
    The table server (workers/tables/) runs every hand and spin. This file turns what it says into G, or RB and RBB, the state the Play tables draw, and sends taps back.
    Your pot stays on this phone: it moves by what the server's copy of it moved (S.b), so chips won in Practice are never lost, and closing the app never undoes a hand.
    S, kept in ct_fr while you have a seat: c code, n your number there, b the server's copy of your pot when last seen, p that pot before this hand, f the last round counted */
+import { join as joinPop, leaveTable, vote } from './Popups.svelte';
 import { $, SET, VERB, c2Look, c2Put, gbp, haptic, ls, saveW, wait, xclose, xmod } from '../shared/core.ts';
 import { app } from '../shared/state.svelte.ts';
 import { evToast } from '../shell/events.ts';
@@ -85,7 +86,7 @@ function host(){
 }
 function askCode(bad?){
   const n=me().name;$('seatpop').hidden=true;
-  xmod('<div class="xh">Join a table</div><p>Type the 5-letter code from your friend. You join as '+(n||'Player')+'.</p><input id="frc" class="frc" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Table code"><p class="note b frbad"'+(bad?'':' hidden')+'>'+(bad||'')+'</p><div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="frgo">Join</button></div>');
+  xmod(joinPop,{name:n||'Player',bad:bad||''});
   $('frc').focus();
 }
 function go(){const c=$('frc').value.toUpperCase().trim();if(!/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/.test(c)){const b=document.querySelector('.frbad');b.textContent="That code doesn't look right.";b.hidden=false;return}xclose();join(c)}
@@ -177,7 +178,7 @@ function rready(){if(shut()||app.RSPIN||!rOk()){return}app.RBOK=false;tipClose()
 function game(g){
   if(NAV.v!=='play'){return false}
   if(g===V.game){return true}
-  if(V.host!==V.me){xmod('<div class="xh">Leave your table?</div><p>Only the host can move the table to '+GAME[g]+'. To play it now, leave first.</p><div class="row2"><button class="btn" data-k="xclose">Stay</button><button class="btn pri" data-k="frout" data-v="'+g+'">Leave table</button></div>');return true}
+  if(V.host!==V.me){xmod(leaveTable,{g:g,game:GAME[g]});return true}
   if(V.vote){return true}
   if(send({k:'game',v:g})&&V.phase!=='bet'){toast(V.players.some(p=>!p.bot&&p.n!==V.me)?'Your friends are asked after this '+round():'You change game after this '+round())}
   return true;
@@ -189,8 +190,7 @@ function ballot(){
   if(!mineOpen){if(!x.hidden){return}polled=''}
   const boss=V.host===V.me,k=[t.v,t.yes,t.all].join();
   if(k!==polled){polled=k;
-    xmod('<div class="xh">'+(boss?'Asking your friends':'Change to '+GAME[t.v]+'?')+'</div><p>'+(boss?'More than half have to say yes to '+GAME[t.v]+'.':'The host wants to change game. Chips you have down come back.')+'</p><div class="frvote"><b>'+t.yes+' of '+t.all+' said yes</b><i></i></div>'+
-      (boss?'<button class="btn" data-k="frstay" style="width:100%">Cancel</button>':'<div class="row2"><button class="btn" data-k="frno">No, stay</button><button class="btn pri" data-k="fryes">Yes, change</button></div>'))}
+    xmod(vote,{host:boss,game:GAME[t.v],yes:t.yes,all:t.all})}
   x.querySelector('.frvote i').textContent=Math.max(0,Math.ceil((V.at+t.left-performance.now())/1000))+'s';
 }
 function answer(yes){const t=V&&V.vote;if(t&&send({k:'vote',g:t.v,v:yes})){t.said=true;if(yes&&t.all-t.yes>1){toast('You said yes. Waiting for the others')}ballot()}}

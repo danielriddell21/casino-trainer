@@ -1,4 +1,5 @@
 /* Money, saving, haptics, popups and the settings in force. Everything else leans on it. */
+import { popupShow } from './popup.svelte.ts';
 import { app } from './state.svelte.ts';
 import { sfx } from './sound.ts';
 import { PTW } from '../practice/practice.ts';
@@ -74,17 +75,21 @@ export function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
   if(id==='s_snd'&&v!=='off')setTimeout(function(){sfx('land',true)},50);
   renderSet()}
-export function xmod(html){var m=$('xmod');m.classList.remove('inv');m.querySelector('.xb').innerHTML=fmPop(html);m.hidden=false}
+/* the popup: one snippet from a Popups.svelte file, and what it is given */
+export function xmod(what,given?){var m=$('xmod');m.classList.remove('inv');popupShow(what,given);m.hidden=false}
 var FMLEAD=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u;
 function fmMood(t){t=t.slice(0,240);if(/💀|😬|Almost|Not enough|Rough|lost|Reset/.test(t)){return'sad'}return/🎉|🎡|🎟|✨|🏅|passed|Jackpot|Coin rain|Golden/.test(t)?'wow':'happy'}
-function fmPop(h){if(h.includes('class="fm"')||h.includes('class="intro"')||h.includes('data-fm')){return h}var md=fmMood(h),i=h.indexOf('<div class="xh"');if(i<0){return'<div class="fmhd">'+fm(md,44)+'</div>'+h}var j=h.indexOf('>',i)+1,e=h.indexOf('</div>',j)+6,k=e;if(h.slice(e,e+2)==='<p'){k=h.indexOf('</p>',e)+4}return h.slice(0,i)+'<div class="fmsay">'+fm(md,76)+'<div class="fmb">'+h.slice(i,j)+h.slice(j,k).replace(FMLEAD,'')+'</div></div>'+h.slice(k)}
+/* beside the floor manager a title drops its leading emoji: his face says it instead */
+export function popTitle(t){return t.replace(FMLEAD,'')}
+export function popMood(t){return fmMood(t)}
 export function fmToast(t,md?){t=t.replace(/<svg class="fm"[\s\S]*?<\/svg>\s*/,'');return fm(md||fmMood(t),36)+t.replace(FMLEAD,'')}
 export function tipMood(l,h){if(/class="b"|⚠|✗|var\(--red\)/.test(h)){return'sad'}return/^(Result|Spin|Blackjack)/.test(l)&&h.includes('class="g"')?'wow':'happy'}
 export function fmTip(l,h){var md=tipMood(l,h),x=app.TIPX?app.TIPX(l,md):'';return'<div class="fmtip">'+fm(md,48)+'<div><b class="thd">'+l+'</b>'+h+(x?'<div class="bsay">“'+x+'”</div>':'')+'</div></div>'}
 export function fmPan(l,h,md){return'<div class="fmsay">'+fm(md||'happy',48)+'<div class="fmb"><b class="thd">'+l+'</b>'+h+'</div></div>'}
 export function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeout(f,450)}}
 export var XQ=[];
-export function xq(f){if($('xmod').hidden&&!WEL)f();else XQ.push(f)}export function xauto(h){xq(function(){xmod(h)})}
+export function xq(f){if($('xmod').hidden&&!WEL)f();else XQ.push(f)}
+export function xauto(what,given?){xq(function(){xmod(what,given)})}
 export function reward(amt,lab,from?){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
   var w=$('wal');app.WALLET+=amt;ls('ct_w',app.WALLET);rPot();
   var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
@@ -170,7 +175,7 @@ export function init() {
     var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l)}
   function off(){return SET.hap==='off'}
   function scan(root){if(off()){return;}if(root.matches&&root.matches('[data-k]')){add(root);}if(root.querySelectorAll)root.querySelectorAll('[data-k]').forEach(add)}
-  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n)})})}).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){scan(m.target);return}m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n)})})}).observe(document.body,{childList:true,subtree:true,attributeFilter:['data-k']});
   hapSync=function(){if(off()){document.querySelectorAll('.hpl').forEach(function(l){if(l.parentNode){l.parentNode.__hp=0;}l.remove()});return}scan(document.body);add(document.getElementById('wov'))};hapSync();
 })();
 }

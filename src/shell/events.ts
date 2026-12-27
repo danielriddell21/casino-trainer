@@ -1,10 +1,13 @@
 /* Random events, the daily wheel, celebrations and casino tricks. */
 import { app } from '../shared/state.svelte.ts';
 import { DAY, PSUB, WARM, dayUI, dtStack, saveDay } from './daily.ts';
-import { $, SET, fire, fmToast, gbp, haptic, ls, renderCoins, reward, rnd, saveSet, saveW, xauto, xclose, xmod, xq } from '../shared/core.ts';
+import { $, SET, fire, fmToast, gbp, haptic, ls, popMood, popTitle, renderCoins, reward, rnd, saveSet, saveW, xauto, xclose, xmod, xq } from '../shared/core.ts';
 import { PLACE, PQ, STORM, UNIT, badgeCheck, inG, today } from '../practice/practice.ts';
 import { NAV } from './nav.ts';
-import { dwFill, dwTag, syncUI } from './settings.ts';
+import { coachOff, dailySpin, envelope, goldChip, prizeWheel, roughRun, scratch, slot, streakLost as streakGone } from './Popups.svelte';
+import { popup } from '../shared/popup.svelte.ts';
+import { bonus, turn } from './bonus.svelte.ts';
+import { dwFill, syncUI } from './settings.ts';
 import { G, render } from '../blackjack/blackjack.ts';
 import { rCoach } from '../roulette/roulette.ts';
 import { fm, fmEq, fmFace } from '../shared/floor-managers.ts';
@@ -15,7 +18,7 @@ import { pcDraw } from './player-card.ts';
 /* milestones */
 var MSP={3:20,7:50,14:0,30:200};
 export function msType(s){return s===3?'scratch':s===7?'chip':s===14?'wheel':s===30?'env':['scratch','chip','wheel','env'][(s/30)%4]}
-export function milestone(s){if(DAY.ms[s]){return}app.MSS=s;MSLAB='Streak bonus';msShow(msType(s),MSP[s]!==undefined?MSP[s]:100,'<div class="xh">🔥 '+s+'-day streak!</div>',s)}
+export function milestone(s){if(DAY.ms[s]){return}app.MSS=s;MSLAB='Streak bonus';msShow(msType(s),MSP[s]!==undefined?MSP[s]:100,'🔥 '+s+'-day streak!',s)}
 export var MSLAB='Streak bonus';
 
 /* random events (none in Coach mode), saved in ct_ev. e: house budget for Play prizes, w: wins in a row in Play, r: right answers in a row in Practice, b: wins or right answers at the top chance without an event, each a 5% better chance of a bigger prize (all three reset on leaving the tab), last: last event (never twice in a row), cn and ca: hands played in Coach since the last ask to switch, and asks so far */
@@ -41,22 +44,27 @@ export function evPrac(t,b){return Math.min(EVCAP[t],evDraw(t,b,100))}
 function evTops(t,max,pr){return EVT[t].map(function(x){return pr?Math.min(EVCAP[t],x[0]):x[0]}).filter(function(v){return v<=max})}
 function evSeg(max,pr){var a=evTops('wheel',max,pr),o=[];for(var i=0;i<8;i++){o.push(a[a.length<8?i%a.length:i*3%8])}return o}
 function evShow(t,amt,hd,max,pr?){if(t==='rain'){coinRain(EVRN[amt][0],EVRN[amt][1]);return}if(t==='slot'){slotShow(amt,evTops('slot',max,pr).pop(),pr);return}
-  xq(function(){MSLAB='Bonus';if(t==='wheel'){MWS=evSeg(max,pr);MWK=MWS.indexOf(amt)}msShow(t,amt,'<div class="xh">'+hd+'</div>')})}
+  xq(function(){MSLAB='Bonus';if(t==='wheel'){MWS=evSeg(max,pr);MWK=MWS.indexOf(amt)}msShow(t,amt,hd)})}
 export function evPlay(net,st){setTimeout(badgeCheck,1200);var P=EVP;if(SET.level==='coach'){coachAsk();evZero();return}if(net<0){P.w=0;P.b=0}P.e+=.75*st*Math.max(.003,evEdge());if(net>0){P.w++;if(!evPick()){evMiss(P.w)}}evSave()}
 export function lvlSet(v){SET.level=v;saveSet();syncUI();if(G.phase!=='confirm'&&G.phase!=='pause'){if(v!=='coach'&&G.coach&&G.coach.hd==='Hint')G.coach=null;render()}if(!app.RSPIN)rCoach()}
 /* after 25 hands or spins in Coach, then every 100, three times at most: events only happen with the coach off */
 function coachAsk(){var P=EVP;P.cn++;if(P.ca>2||P.cn<(P.ca?100:25)||WARM||DAY.wu<today()||!$('xmod').hidden){return}P.cn=0;P.ca++;
-  setTimeout(function(){xauto('<div class="xh">You know the moves</div><p>Play without the coach and I\'ll slip you a bonus now and then.</p><div class="row2"><button class="btn" data-k="xclose">Stay in Coach</button><button class="btn pri" data-k="coachoff">Switch to Score</button></div>')},1500)}
+  setTimeout(function(){xauto(coachOff)},1500)}
 function evPick(){var P=EVP,max=P.e;if(evOff()||!$('xmod').hidden||max<.25||Math.random()>=evStep(P.w)){return false}
   var t=evKind(Object.keys(EVT).filter(function(k){return EVMIN[k]<=max}));if(!t){return false}var amt=evDraw(t,P.b,max),hd=evHead();P.e-=amt;P.last=t;P.b=0;setTimeout(function(){evShow(t,amt,hd,max)},1500);return true}
 var MWB=[50,75,100,60,150,80,120,90],MWS=MWB,MWK=0;
 function msShow(t,amt,head,s?){haptic('big');celebrate();
-  if(t==='scratch'){xmod(head+'<p>Scratch all three panels.</p><div class="scr" id="scr"><div class="sv">'+[0,1,2].map(function(){return'<span>'+dwLbl(amt)+'</span>'}).join('')+'</div><canvas id="scc"></canvas></div><button class="btn" id="msok" data-k="scrgo" data-v="'+amt+'" data-l="Collect '+dwLbl(amt)+'" style="width:100%;margin-top:12px">Scratch, or tap to reveal</button>');setTimeout(scratchInit,50)}
-  else if(t==='chip'){xmod(head+'<p>A gold chip from the house.</p><div class="gfelt"><button class="gchip" data-k="gflip" data-v="'+amt+'" aria-label="Gold chip, tap to turn it over"><span class="gfm">'+fmFace('happy',58)+'</span></button></div><p class="note" id="gnote" style="text-align:center;margin:8px 0 0">Tap the chip to turn it over</p>')}
-  else if(t==='wheel'){if(s){MWS=MWB;MWK=rnd(8)}var seg=MWS;xmod(head+'<p>Spin the bonus wheel. Every slice wins.</p><div class="mwh"><div class="mptr">▼</div><svg viewBox="-100 -100 200 200" id="mwsv">'+seg.map(function(v,i){var a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,mid=(i*45-90)*Math.PI/180;return'<path d="M0 0 L'+(95*Math.cos(a0)).toFixed(1)+' '+(95*Math.sin(a0)).toFixed(1)+' A95 95 0 0 1 '+(95*Math.cos(a1)).toFixed(1)+' '+(95*Math.sin(a1)).toFixed(1)+'Z" fill="'+(i%2?'#b3262c':'#1b1b1b')+'" stroke="#e0bf63" stroke-width="1.5"/><text x="'+(66*Math.cos(mid)).toFixed(1)+'" y="'+(66*Math.sin(mid)).toFixed(1)+'" fill="#fff" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(i*45)+' '+(66*Math.cos(mid)).toFixed(1)+' '+(66*Math.sin(mid)).toFixed(1)+')">'+dwLbl(v)+'</text>'}).join('')+'<circle r="14" fill="#e0bf63"/></svg></div><button class="btn pri" data-k="mwspin" style="width:100%;margin-top:12px">Spin</button>')}
-  else{xmod(head+'<div class="env" data-k="envopen"><div class="eflap"></div><div class="ebody"></div><div class="enote"><small>'+fm('happy',30)+' From the floor manager</small><b>'+s+' days in a row.</b><span>Here\'s '+dwLbl(amt)+' on the house.</span></div><div class="eseal">G</div></div><p class="note" style="text-align:center;margin:10px 0 0" id="envtip">Tap the envelope</p><button class="btn pri" id="msok" data-k="mscol" data-v="'+amt+'" style="width:100%;margin-top:10px" hidden>Collect '+dwLbl(amt)+'</button>')}
+  var p={title:popTitle(head),mood:popMood(head),amt:amt};turn('ready');
+  if(t==='scratch'){xmod(scratch,p);setTimeout(scratchInit,50)}
+  else if(t==='chip'){xmod(goldChip,{title:head,amt:amt})}
+  else if(t==='wheel'){if(s){MWS=MWB;MWK=rnd(8)}xmod(prizeWheel,Object.assign(p,{prizes:MWS}))}
+  else{xmod(envelope,{title:head,days:s,amt:amt})}
 }
-export function scratchOpen(){var c=$('scc'),b=$('msok');c.style.transition='opacity .4s';c.style.opacity='0';if(b.dataset.k==='scrgo'){b.dataset.k='mscol';b.classList.add('pri');b.textContent=b.dataset.l;haptic('win')}}
+export function scratchOpen(){var c=$('scc');c.style.transition='opacity .4s';c.style.opacity='0';if(bonus.step!=='done'){turn('done');haptic('win')}}
+/* the first tap turns the chip or opens the envelope; a moment later it can be collected, unless another popup has taken its place */
+function later(ms){var n=popup.now;setTimeout(function(){if(popup.now===n){turn('done')}},ms)}
+export function chipFlip(){if(bonus.step!=='ready'){return}turn('busy');haptic('tap');later(wspd(250))}
+export function envOpen(){if(bonus.step!=='ready'){return}turn('busy');haptic('good');later(700)}
 function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);
   var g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#bfc5cc');g.addColorStop(.5,'#eef1f4');g.addColorStop(1,'#9aa2ab');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
   x.fillStyle='rgba(0,0,0,.35)';x.font='700 13px system-ui';x.textAlign='center';for(var i=0;i<3;i++)x.fillText('SCRATCH',r.width*(i*2+1)/6,r.height/2+4);
@@ -67,15 +75,15 @@ function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBou
 /* a spinning wheel or slot (els) that settles after ms, then done(). Tapping it or its button skips: it eases to its place in a quarter second. Taps in the first 400ms don't count, so a double tap on Spin can't skip */
 export var FXSK=null;
 
-function fxRun(els,btn,ms,done){var run={go:false},t0=Date.now(),t=setTimeout(fin,ms);function fin(){FXSK=null;done()}
-  if(btn&&ms>400){btn.disabled=false;btn.dataset.k='fxskip';btn.textContent='Tap to skip'}
+function fxRun(els,ms,done){var run={go:false},t0=Date.now(),t=setTimeout(fin,ms);function fin(){FXSK=null;done()}
+  if(ms>400){turn('skip')}
   FXSK=function(){if(run.go||Date.now()-t0<400){return}run.go=true;clearTimeout(t);app.FXT=Date.now()+270;
     els.forEach(function(el){var to=el.style.transform,at=getComputedStyle(el).transform;el.style.transition='none';el.style.transform=at;el.getBoundingClientRect();el.style.transition='transform .25s ease-out';el.style.transform=to});setTimeout(fin,270)};
   return run}
 /* right after a skip the result buttons ignore taps, so a second tap can't collect or pay by accident */
 export function fxHold(){return Date.now()-app.FXT<400}
-export function wheelSpin(btn){var seg=MWS,k=MWK,sv=$('mwsv');btn.disabled=true;var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
-  fxRun([sv],btn,dur*1000+100,function(){haptic('big');btn.outerHTML='<button class="btn pri" data-k="mscol" data-v="'+seg[k]+'" style="width:100%;margin-top:12px">Collect '+dwLbl(seg[k])+'</button>'})}
+export function wheelSpin(){var seg=MWS,k=MWK,sv=$('mwsv');turn('busy');var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
+  fxRun([sv],dur*1000+100,function(){haptic('big');turn('done',{won:seg[k]})})}
 export function wspd(s){if(SET.anim==='off'){return 0}return SET.anim==='fast'?s/2:s}
 /* ---------- celebrations ---------- */
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
@@ -92,11 +100,11 @@ export function celebrate(force?){var t=SHOP.eq.cel;if(t==='none'||SET.anim==='o
 var DWP=[[.25,30],[50,.5],[.5,20],[10,5],[1,18],[25,1.5],[2,15],[5,10]];
 export function dwLbl(v){return v<1?Math.round(v*100)+'p':'£'+v}
 export function dailyWheel(){if(app.DWQ||DAY.dw===today()){return}app.DWQ=true;var seg=DWP.map(function(x){return x[0]});
-  xauto('<div class="xh">🎡 Daily spin</div><p>5 right answers today earns a free spin.</p><div class="mwh"><div class="mptr">▼</div><svg viewBox="-100 -100 200 200" id="mwsv">'+seg.map(function(v,i){var a0=(i*45-90-22.5)*Math.PI/180,a1=((i+1)*45-90-22.5)*Math.PI/180,mid=(i*45-90)*Math.PI/180,tx=(66*Math.cos(mid)).toFixed(1),ty=(66*Math.sin(mid)).toFixed(1);return'<path d="M0 0 L'+(95*Math.cos(a0)).toFixed(1)+' '+(95*Math.sin(a0)).toFixed(1)+' A95 95 0 0 1 '+(95*Math.cos(a1)).toFixed(1)+' '+(95*Math.sin(a1)).toFixed(1)+'Z" fill="'+dwFill(v,i)+'" stroke="#e0bf63" stroke-width="1.5"/><text x="'+tx+'" y="'+ty+'" fill="#fff" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate('+(i*45)+' '+tx+' '+ty+')">'+dwLbl(v)+'</text>'}).join('')+'<circle r="14" fill="#e0bf63"/></svg></div><div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip">Skip</button><button class="btn pri" data-k="dwspin">Spin</button></div>')}
-var DWROT=0;export function dwSpin(btn){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');btn.disabled=true;var skb=document.querySelector('#xmod [data-k=dwskip]');if(skb){skb.disabled=true}
+  xq(function(){turn('ready');xmod(dailySpin,{prizes:seg,fill:dwFill})})}
+var DWROT=0;export function dwSpin(){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');turn('busy');
   var off=0;if(v<5&&Math.random()<.4){var nb=[(k+1)%8,(k+7)%8],big=nb.filter(function(j){return DWP[j][0]>=10})[0];if(big!==undefined)off=(big===(k+1)%8?-1:1)*19}
   var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=wspd(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
-  fxRun([sv],btn,dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}btn.parentNode.outerHTML='<div id="dwres"><p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>'+dwLbl(v)+'</b>'+dwTag(v,off)+'</p><div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v="'+v+'">Collect</button></div></div>'})}
+  fxRun([sv],dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}turn('done',{won:v,near:!!off})})}
 /* ---------- random events ---------- */
 export var GOLD=false;
 export var HOT=0;
@@ -112,7 +120,7 @@ export function evUse(ok){SESSN++;if(!ok||SET.level==='coach'){EVP.r=0;EVP.b=0}e
 export var SLM=null;
 var SLT={.25:'mix',.5:'mix',1:'pair',2:'pair',5:'three',10:'three'};
 
-function slSym(k){var w=fmEq();if(k==='7')return'<b class="s7">7</b>';if(k.charAt(0)==='f'){var m=k.split(':');return fmFace(m[1],38,m[2]||w)}return'<b class="'+('♥♦'.includes(k)?'sr':'sb')+'">'+k+'</b>'}
+export function slSym(k){var w=fmEq();if(k==='7')return'<b class="s7">7</b>';if(k.charAt(0)==='f'){var m=k.split(':');return fmFace(m[1],38,m[2]||w)}return'<b class="'+('♥♦'.includes(k)?'sr':'sb')+'">'+k+'</b>'}
 function slBase(){var w=fmEq(),o=['j','g','b','h'].filter(function(x){return x!==w})[0];return['7','♠','♥','♦','♣','f:happy:'+w,'f:wow:'+o]}
 function slOut(v){var p=[v===SLM.top&&v>=5?'777':SLT[v],v],B=slBase(),nb=B.slice(1),a=nb[rnd(nb.length)],line,near=false;
   if(p[0]==='777'){line=['7','7','7']}else if(p[0]==='three'){line=[a,a,a]}else if(p[0]==='pair'){near=Math.random()<.4;if(near){line=['7','7','f:wink:'+fmEq()]}else{var b=nb.filter(function(x){return x!==a})[rnd(nb.length-1)];line=[a,a,b];line.splice(rnd(3),0,line.pop())}}
@@ -120,19 +128,17 @@ function slOut(v){var p=[v===SLM.top&&v>=5?'777':SLT[v],v],B=slBase(),nb=B.slice
   return{t:p[0],v:p[1],line:line,near:near}}
 function slStrip(fin,n,near){var B=slBase(),c=[];for(var i=0;i<n;i++){c.push(B[rnd(B.length)])}c[0]=B[1+rnd(4)];c[1]=fin;c[2]=near?'7':B[1+rnd(4)];return c}
 /* v: the prize drawn for the free pull, top: the best it could pay, re: offer the paid re-pull (Practice only) */
-function slotShow(v,top,re){xq(function(){SLM={v:v,top:top,re:re};MSLAB='Slot';xmod('<div class="fmsay" id="slsay">'+fm('happy',76)+'<div class="fmb"><div class="xh">One on the house</div><p style="margin:0">Fancy a free pull?</p></div></div>'+slBox()+'<div id="slres" style="padding-top:16px"><button class="btn pri" data-k="slpull" style="width:100%">Pull</button></div>')})}
-function slBox(){var B=slBase();return'<div class="slm"><div class="slt">★ LUCKY 7s ★</div><div class="slw" id="slw">'+[0,1,2].map(function(i){return'<div class="slr"><div class="sls">'+[B[1+i],B[(i+5)%7],B[2+i]].map(function(k){return'<i>'+slSym(k)+'</i>'}).join('')+'</div></div>'}).join('')+'</div><button class="slv" data-k="slpull" aria-label="Pull the lever"></button></div>'}
-export function slPull(){if(!SLM||SLM.on)return;SLM.on=1;var o=slOut(SLM.v),lv=document.querySelector('#xmod .slv'),rs=$('slres');SLM.o=o;if(rs){rs.lastChild.outerHTML='<button class="btn pri" style="width:100%" disabled>Good luck…</button>'}var run;if(lv){lv.classList.add('dn');setTimeout(function(){lv.classList.remove('dn')},300)}haptic('tap');sfx('chip');
-  var reels=document.querySelectorAll('#slw .slr'),last=0,h=reels[0].firstChild.firstChild.offsetHeight||46;reels.forEach(function(r,i){var slow=o.near&&i===2,n=18+i*6+(slow?8:0),c=slStrip(o.line[i],n,slow),st=r.firstChild,d=wspd(slow?3.6:1.1+i*.45);
-    st.innerHTML=c.map(function(k){return'<i>'+slSym(k)+'</i>'}).join('');st.style.transition='none';st.style.transform='translateY('+(-(n-3)*h)+'px)';st.getBoundingClientRect();
+function slotShow(v,top,re){xq(function(){SLM={v:v,top:top,re:re};MSLAB='Slot';var B=slBase();turn('ready',{mood:'happy',title:'One on the house',text:'Fancy a free pull?',lit:[],reels:[0,1,2].map(function(i){return[B[1+i],B[(i+5)%7],B[2+i]]})});xmod(slot,{again:re})})}
+export function slPull(){if(!SLM||SLM.on)return;SLM.on=1;var o=slOut(SLM.v),lv=document.querySelector('#xmod .slv');SLM.o=o;turn('busy');var run;if(lv){lv.classList.add('dn');setTimeout(function(){lv.classList.remove('dn')},300)}haptic('tap');sfx('chip');
+  var reels=document.querySelectorAll('#slw .slr'),last=0,h=reels[0].firstChild.firstChild.offsetHeight||46;var len=function(i){return 18+i*6+(o.near&&i===2?8:0)};turn('busy',{reels:o.line.map(function(k,i){return slStrip(k,len(i),o.near&&i===2)})});
+  reels.forEach(function(r,i){var slow=o.near&&i===2,n=len(i),st=r.firstChild,d=wspd(slow?3.6:1.1+i*.45);
+    st.style.transition='none';st.style.transform='translateY('+(-(n-3)*h)+'px)';st.getBoundingClientRect();
     st.style.transition=d?'transform '+d+'s '+(slow?'cubic-bezier(.1,.6,.05,1)':'cubic-bezier(.2,.75,.25,1.02)'):'none';st.style.transform='translateY(0)';last=Math.max(last,d);setTimeout(function(){if(!run.go){haptic('tick');sfx('tap')}},d*1000)});
-  run=fxRun([].map.call(reels,function(r){return r.firstChild}),rs&&rs.lastChild,last*1000+150,slDone)}
-function slDone(){var o=SLM.o,v=o.v,w=$('slw'),say=$('slsay'),big=o.t==='777'||o.t==='three';if(!w)return;
-  if(o.t!=='mix'){w.classList.add('won');w.querySelectorAll('.slr').forEach(function(r,i){if(o.t!=='pair'||o.line[i]===o.line.filter(function(x,j,a){return a.indexOf(x)!==j})[0])r.classList.add('wf')})}
+  run=fxRun([].map.call(reels,function(r){return r.firstChild}),last*1000+150,slDone)}
+function slDone(){var o=SLM.o,big=o.t==='777'||o.t==='three';if(!$('slw'))return;
   var hd=o.near?['wink','So close…','Two sevens. The third one just rolled by.']:o.t==='777'?['wow','Jackpot!','Three sevens. Don\'t get used to it.']:o.t==='three'?['wow','Three of a kind!','Not bad at all.']:o.t==='pair'?['happy','A pair','Small win.']:['wink','No line','Have a little something anyway.'];
-  if(say){say.outerHTML='<div class="fmsay" id="slsay">'+fm(hd[0],76)+'<div class="fmb"><div class="xh">'+hd[1]+'</div><p style="margin:0">'+hd[2]+'</p></div></div>'}
-  haptic(big?'big':'good');if(big){celebrate(true)}
-  $('slres').innerHTML='<div'+(SLM.re?' class="row2" style="margin:0"><button class="btn" data-k="slre">Pull again £5</button>':'>')+'<button class="btn pri" data-k="mscol" style="width:100%" data-v="'+v+'">Collect '+dwLbl(v)+'</button></div>'}
+  turn('done',{won:o.v,mood:hd[0],title:hd[1],text:hd[2],lit:o.t==='mix'?[]:o.line.map(function(k,i){return o.t!=='pair'||o.line.indexOf(k)!==i||o.line.lastIndexOf(k)!==i})});
+  haptic(big?'big':'good');if(big){celebrate(true)}}
 function coinRain(cv,n){var all=n*cv;if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(all,'Coin rain');evToast(fm('wow',22)+' Coin rain! '+gbp(all)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
   evToast(fm('wow',22)+' Coin rain! Tap or swipe the coins');var fl=L.getBoundingClientRect().height+4;for(var i=0;i<n;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';L.appendChild(c);rainGone(c,c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY('+Math.round(fl-Math.random()*40)+'px) rotate(360deg)'}],{duration:1600+Math.random()*800,delay:Math.random()*2200,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'}))}
   RAIN={add:function(el){if(!el.isConnected)return;got++;el.remove();app.WALLET+=cv;saveW();haptic('coin');rainLeft(L)}};rainSweep(L);L.end=function(){L.end=function(){};L.classList.add('out');setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},400)};setTimeout(function(){L.end()},5200)}
@@ -147,8 +153,7 @@ export var RAIN=null;
 /* ---------- dark patterns ---------- */
 function repairCost(){return 50*Math.pow(2,DAY.rep||0)}
 export function streakLost(){var td=today();if(!DAY.streak||DAY.last>=td-1||DAY.lostSeen===td){return;}var lost=DAY.streak,canFix=DAY.last===td-2;DAY.lostSeen=td;if(!canFix){DAY.streak=0}saveDay();
-  xauto('<div class="sadm">'+fm('sad',76)+'</div><div class="xh" style="text-align:center">The floor manager is disappointed</div><div class="crack">🔥<b>'+lost+'</b></div><p style="text-align:center">You threw away a <b>'+lost+'-day streak</b>. I thought we had something going.</p>'+
-   (canFix?'<p class="note" style="text-align:center;margin:0 0 12px">You can still repair it today. Tomorrow it\'s gone for good.</p><div class="row2"><button class="btn" data-k="srgo">Let it go</button><button class="btn pri" data-k="srep">Repair for £'+repairCost()+'</button></div>':'<button class="btn" data-k="xclose" style="width:100%">Start again</button>'))}
+  xauto(streakGone,{days:lost,repair:canFix?repairCost():0})}
 export function streakRepair(){var c=repairCost();if(app.WALLET<c){noMoney();return}app.WALLET-=c;saveW();DAY.last=today()-1;DAY.rep=(DAY.rep||0)+1;saveDay();xclose();dayUI();celebrate(true);evToast('🔥 '+DAY.streak+'-day streak repaired. Next repair costs £'+repairCost())}
 /* flash sales */
 export function saleGet(){var s=ls('ct_sale');if(s&&s.until>Date.now())return s;return null}
@@ -160,5 +165,5 @@ export function saleLeft(){var s=saleGet();if(!s)return'';var m=Math.max(0,Math.
 export function coinExpire(){var now=Date.now(),n=app.PCOINS.length;var nts=app.PCOINS.some(function(c){return!c.ts});app.PCOINS=app.PCOINS.filter(function(c){c.ts=c.ts||now;return now-c.ts<7*864e5});if(nts&&app.PCOINS.length===n){ls('ct_coins',app.PCOINS)}if(app.PCOINS.length<n){ls('ct_coins',app.PCOINS);renderCoins();evToast('💨 '+(n-app.PCOINS.length)+' uncollected coin'+(n-app.PCOINS.length>1?'s':'')+' expired')}}
 /* win-back */
 var PSN=0,WBK=false;export function psnAdd(n){PSN+=n}export function hapNet(n,big){if(n>=big){return'big'}if(n>0){return'win'}return n<0?'lose':'tap'}
-export function winBack(){if(WBK||PSN>-30){return;}WBK=true;var dn=-PSN;setTimeout(function(){if(PSN>-30){WBK=false;return}xauto('<div class="xh">😬 Rough run</div><p>You\'re down £'+dn.toFixed(0)+' this session.</p><p class="note" style="margin:0 0 12px">Win it back: <b>2× practice coins for 10 minutes</b>, starting now.</p><div class="row2"><button class="btn" data-k="xclose">No thanks</button><button class="btn pri" data-k="wbgo">Win it back</button></div>')},1200)}
+export function winBack(){if(WBK||PSN>-30){return;}WBK=true;var dn=-PSN;setTimeout(function(){if(PSN>-30){WBK=false;return}xauto(roughRun,{down:dn})},1200)}
 export function badgeNow(){app.BCT=0;badgeCheck();pcDraw()}

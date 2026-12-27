@@ -10,7 +10,7 @@ import { G, GS, bhOff, bhTap, bjBig, bjDeal, bjKeep, bjSkip, canDeal, drawChart,
 import { HW, HWT, hTurn, histDay, histGo, histOpen, histRender, histRound, hwkSwipe, hwkTo } from '../history/history.ts';
 import { LZ, PLN, RBT, SPL, insideTap, placeR, rCoach, rTotal, rbSync, renderPlan, renderR, rlShut, rtTap, setRView, skipSpin, spinR, splClear, stkKeep } from '../roulette/roulette.ts';
 import { Engine, bestAct, info, isPair, rv } from '../../rules.js';
-import { FXSK, MSLAB, RAIN, SLM, dwLbl, dwSpin, evPrac, evTab, evToast, fxHold, lvlSet, noMoney, scratchOpen, slPull, streakRepair, wheelSpin, wspd } from './events.ts';
+import { FXSK, chipFlip, envOpen, MSLAB, RAIN, SLM, dwLbl, dwSpin, evPrac, evTab, evToast, fxHold, lvlSet, noMoney, scratchOpen, slPull, streakRepair, wheelSpin, wspd } from './events.ts';
 import { DAY, WARM, creditDay, dayUI, pushOff, pushOn, saveDay, warmAsk, warmDone, warmStart } from './daily.ts';
 import { pcDraw, pinGet, pinSet } from './player-card.ts';
 import { bootRest } from './start.ts';
@@ -290,7 +290,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'path':pathSheet();break;
     case'shop':shOpen();break;
     case'shopx':shShut();break;
-    case'shtab':app.SHF=v;app.SHX={};shAll();$('shbody').scrollTop=0;break;
+    case'shtab':app.SHF=v;shAll();$('shbody').scrollTop=0;break;
     case'shsee':xclose();shOpen(v);break;
     case'fmshop':xclose();shOpen('fm.'+v);break;
     case'shpick':shPick(v);break;
@@ -298,8 +298,8 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'shbuy':shBuy();break;
     case'shundo':shUndo();break;
     case'shearn':shShut();NAV.v='prac';show();break;
-    case'dwspin':dwSpin(b);break;
-    case'dwre':if(fxHold())break;if(app.WALLET<5){noMoney();break}app.WALLET-=5;saveW();var dr=$('dwres');dr.outerHTML='<div class="row2" style="margin-top:12px"><button class="btn" data-k="dwskip" disabled>Skip</button><button class="btn pri" data-k="dwspin" id="dwsb">Spin</button></div>';dwSpin($('dwsb'));break;
+    case'dwspin':dwSpin();break;
+    case'dwre':if(fxHold())break;if(app.WALLET<5){noMoney();break}app.WALLET-=5;saveW();dwSpin();break;
     case'srep':streakRepair();break;
     case'wbgo':DAY.dbl=Date.now()+10*60000;saveDay();xclose();dayUI();evToast('2× coins for 10 minutes. Go!');NAV.v='prac';show();break;
     case'slpull':if(SLM&&SLM.on){if(FXSK)FXSK()}else{slPull()}break;
@@ -336,12 +336,12 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'welend':welEnd();break;
     case'introskip':ls('ct_pnask',1);if(v==='new'){warmStart();break}xclose();setTimeout(bootRest,250);break;
     case'introon':ls('ct_pnask',1);pushOn();if(v==='new'){warmStart()}else{xclose();setTimeout(bootRest,250)}break;
-    case'gflip':if(b.classList.contains('gflp'))break;b.classList.add('gflp');haptic('tap');setTimeout(function(){b.innerHTML='<b>'+dwLbl(+v)+'</b>';b.setAttribute('aria-label','Gold chip: '+dwLbl(+v)+', tap to cash in');b.dataset.k='mscol';if($('gnote')){$('gnote').textContent='Tap again to cash in'}},wspd(250));break;
+    case'gflip':chipFlip();break;
     case'mscol':if(fxHold())break;if(MSLAB==='Streak bonus'&&app.MSS){DAY.ms[app.MSS]=1;app.MSS=0;saveDay()}reward(+v,MSLAB,b);xclose();if(MSLAB!=='Streak bonus'&&+v>=25){GS.lucky=1;saveGS()}break;
-    case'mwspin':wheelSpin(b);break;
+    case'mwspin':wheelSpin();break;
     case'fxskip':if(FXSK)FXSK();break;
     case'scrgo':app.FXT=Date.now();scratchOpen();break;
-    case'envopen':if(!b.classList.contains('open')){b.classList.add('open');haptic('good');setTimeout(function(){$('envtip').hidden=true;$('msok').hidden=false},700)}break;
+    case'envopen':envOpen();break;
     case'pkon':pushOn();break;case'pkoff':pushOff().then(renderSet);break;
     case'dgoal':DAY.goal=+v;saveDay();renderSet();dayUI();if(DAY.cd===today()&&DAY.cnt>=DAY.goal)creditDay('goal');break;
   }

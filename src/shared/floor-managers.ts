@@ -1,4 +1,5 @@
 /* The floor managers: their faces, moods and lines. */
+import { newFace } from '../shop/Popups.svelte';
 import { seasonHat } from './seasons.ts';
 import { SHOP, SHOPI, shCheck } from '../shop/shop.ts';
 import { DAY, PSUB, WARM } from '../shell/daily.ts';
@@ -80,7 +81,7 @@ export function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='pu
 
 export function fmCheck(){if(app.FMPOP||WEL||DAY.wu!==today()||WARM||UNIT||PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){shCheck();return}
   seen.push(id);ls('ct_fmu',seen);app.FMPOP=true;var d=FMD[id];haptic('win');
-  xmod('<div style="text-align:center">'+fm('happy',110,id)+'</div><div class="xh" style="text-align:center">New face: '+d[0]+'</div><p style="text-align:center">“'+d[15]+'”</p><p class="note" style="text-align:center;margin:0 0 12px">Now in the shop under Floor manager.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="fmshop" data-v="'+id+'">See shop</button></div>')}
+  xmod(newFace,{id:id,name:d[0],says:d[15]})}
 
 /* what this area listens for, once the page is there */
 export function init() {

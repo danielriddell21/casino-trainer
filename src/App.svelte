@@ -1,6 +1,8 @@
 <!-- The page: the header, one section for each tab of each game, and the cards, sheets and popups that open over them -->
 <script lang="ts">
   import History from './history/History.svelte';
+  import Shop from './shop/Shop.svelte';
+  import PopupHost from './shell/PopupHost.svelte';
 </script>
 
 <div class="wrap">
@@ -78,8 +80,8 @@
 </div>
 <div id="csmode"></div><div class="cpull"></div></div>
 <div id="psheet" class="hcard" role="dialog" aria-label="Player card"><div id="cbhead"><b>Settings</b><button data-k="setback">Flip back</button></div><div id="cbtabs"></div><div id="pfront"></div><div id="profbody"></div><div id="cbsig"><i id="cbname"></i><span id="cbver"></span></div><div class="cpull"></div></div></div>
-<div class="cmod" id="xmod" hidden><div><div class="xb"></div></div></div>
-<div id="shop" role="dialog" aria-modal="true" aria-label="Shop" hidden><div id="shhd"><b>Shop</b><span id="shpot"></span><button id="shx" data-k="shopx" aria-label="Close shop">✕</button></div><div id="shwin"><div id="shstg"></div><span id="shsale"></span></div><div id="shinf"></div><div id="shtab"></div><div id="shbody"></div></div>
+<PopupHost />
+<Shop />
 <History />
 <div id="oldset" hidden><div>
   <h3>Blackjack table rules</h3>

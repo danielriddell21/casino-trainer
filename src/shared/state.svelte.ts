@@ -73,7 +73,6 @@ class State {
 
   /* ---- the Shop */
   SHF = 'all';
-  SHX: Record<string, any> = {};
 
   /* ---- popups and random events */
   FMPOP = false;

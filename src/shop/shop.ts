@@ -1,15 +1,17 @@
 /* The shop: what there is, its window, buying and what unlocks what. */
 import { cardsShut, clubName } from '../shell/nav.ts';
 import { app } from '../shared/state.svelte.ts';
-import { $, gbp, haptic, ls, pcls, plbl, saveW, walFmt, xmod } from '../shared/core.ts';
+import { $, gbp, haptic, ls, saveW, walFmt, xmod } from '../shared/core.ts';
 import { buildWheel } from '../roulette/roulette.ts';
-import { FMD, fm, fmEq, fmOpen } from '../shared/floor-managers.ts';
+import { FMD, fmEq, fmOpen } from '../shared/floor-managers.ts';
 import { celebrate, saleGet, saleLeft, salePrice } from '../shell/events.ts';
 import { prizeCount, prizeRule, prizeWon } from '../shared/seasons.ts';
 import { DAY, pushSoon } from '../shell/daily.ts';
 import { BADGES, PATH, UNITS } from '../practice/practice.ts';
 import { bProg, pcDraw } from '../shell/player-card.ts';
-import { cH } from '../blackjack/blackjack.ts';
+import { faces } from '../shared/cards.ts';
+import { Screen } from '../shared/screen.svelte.ts';
+import { unlocked } from './Popups.svelte';
 import { Engine, bestAct } from '../../rules.js';
 
 /* ---------- shop ---------- */
@@ -36,7 +38,7 @@ export function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(fun
 /* free for everyone: no price and no rule */
 function shFree(c,id){return c!=='fm'&&!shIt(c,id)[2]&&!SHOPU[c+'.'+id]}
 export function owned(c,id){return shFree(c,id)||SHOP.own[c+'.'+id]||((SHOPU[c+'.'+id]||[])[0]==='season'&&uOpen(c,id))||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
-/* The window shows SHSEL, dressed over what you wear; only Use and Buy change SHOP.eq. SHF is the shelf tab, SHU the last purchase (for Undo), SHX each shelf's scroll */
+/* The window shows SHSEL, dressed over what you wear; only Use and Buy change SHOP.eq. SHF is the shelf tab, SHU the last purchase (for Undo) */
 var SHG: [string, string, string[]][]=[['table','Table',['felt','fd']],['cards','Cards',['cb','cf','look']],['chips','Chips',['chips','ce','coin']],['wheel','Wheel',['wheel','ball']],['you','You',['fm','frame','art','title','cel']]];
 var SHN={felt:'Table colour',fd:'Table pattern',cb:'Card back',cf:'Card faces',chips:'Chip set',ce:'Chip edge',coin:'Coins',wheel:'Wheel',ball:'Ball',fm:'Floor manager',frame:'Card colour',art:'Card design',look:'Strategy card',title:'Title',cel:'Win effect'};
 var SHSEL=['felt','green'];
@@ -54,79 +56,56 @@ function selParts(s){var o=[],p=0;for(var i=0;i<s.length;i++){if(s.charAt(i)!=='
 /* lets every body[data-s…] rule dress a .pv too, and keeps the body's own out of it. Safe to run again: career mode adds rules later */
 export function shRules(){var k=/^(html\[data-c2\] )?body\[data-s(felt|fd|cb|cf|chips|ce|coin|frame|art|look)\b/;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(!r.selectorText||!r.selectorText.includes('body[data-s')||r.selectorText.includes('.pv')){return}
   var out=[];selParts(r.selectorText).forEach(function(s){s=s.trim();if(!k.test(s)){out.push(s);return}var no=':not(:where(.pv *))';out.push(/^body(\[[^\]]*\])+$/.test(s)?s:s.includes('::')?s.replace('::',no+'::'):s+no,s.replace('body','.pv'))});r.selectorText=out.join(',')})})}
-function shData(eq){return Object.keys(eq).map(function(k){return' data-s'+k+'="'+eq[k]+'"'}).join('')}
-function shCard(r,s){return cH({r:r,s:s,shown:true})}
+/* the clothes of a .pv, as attributes: {felt:'blue'} is data-sfelt="blue" */
+export function dressed(eq){return Object.fromEntries(Object.keys(eq).map(function(k){return['data-s'+k,eq[k]]}))}
+export function showCard(r,s){return faces([{r:r,s:s,shown:true}])[0]}
 /* wheels: rim, band, cone, metal. The pockets and their numbers never change, and rims stay dark so every ball shows. balls: light, body, shade, and a ring that keeps them clear of any pocket */
 export var WHL={wood:['#3b2414','#5a3a1e','#0f4129','#d9b75f'],noir:['#000','#141414','#0a0a0a','#d4af37'],neon:['#03161d','#0b2633','#05121a','#2affd5'],mahogany:['#2a0e08','#6b1f12','#0f3a26','#e0bf63'],sapphire:['#081530','#1a3a7c','#0d2250','#d5dde8'],rose:['#2a1217','#6e3b40','#3f1c23','#f2bba9'],deco:['#0b0b0b','#23201a','#14120e','#e6cb7d'],marble:['#1a1a1e','#3c3b41','#ece7dc','#a87f33'],stars:['#090620','#251a52','#110b30','#c3b4ff']};
-var BLS={ivory:['#fff','#ececec','#8f8f8f','#0006'],gold:['#fff6cf','#e7c45a','#8a6a14','#fff3c4'],crystal:['#ffffff','#cdeeff','#6fa9c9','#0006'],ruby:['#ffd0d6','#d21f3c','#6b0a18','#fff'],rose:['#fff0ea','#eda893','#a45f50','#fff'],pearl:['#fff','#f6d3e4','#b48fb0','#fff'],jade:['#d9fff0','#3fc79a','#11694c','#fff'],eight:['#fff','#17171a','#000','#fff'],glow:['#fdffe6','#d2ff3a','#8fce00','#f4ffc0']};
+export var BLS={ivory:['#fff','#ececec','#8f8f8f','#0006'],gold:['#fff6cf','#e7c45a','#8a6a14','#fff3c4'],crystal:['#ffffff','#cdeeff','#6fa9c9','#0006'],ruby:['#ffd0d6','#d21f3c','#6b0a18','#fff'],rose:['#fff0ea','#eda893','#a45f50','#fff'],pearl:['#fff','#f6d3e4','#b48fb0','#fff'],jade:['#d9fff0','#3fc79a','#11694c','#fff'],eight:['#fff','#17171a','#000','#fff'],glow:['#fdffe6','#d2ff3a','#8fce00','#f4ffc0']};
 
 function blStop(b){var c=BLS[b]||BLS.ivory;return b==='eight'?[[c[0],0],[c[0],30],[c[1],34],[c[2],100]]:[[c[0],0],[c[1],55],[c[2],100]]}
-function blCss(b){return'background:radial-gradient(circle at 35% 35%,'+blStop(b).map(function(x){return x[0]+' '+x[1]*.7+'%'}).join()+') border-box;border:2px solid '+(BLS[b]||BLS.ivory)[3]}
+export function blCss(b){return'background:radial-gradient(circle at 35% 35%,'+blStop(b).map(function(x){return x[0]+' '+x[1]*.7+'%'}).join()+') border-box;border:2px solid '+(BLS[b]||BLS.ivory)[3]}
 /* what is drawn on the cone, on a radius of 93 */
 export function whDeco(w){var o='',i,P=function(r,d){var a=d*Math.PI/180;return(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)};
   if(w==='deco'){for(i=0;i<24;i++){o+='<path d="M'+P(36,i*15)+'L'+P(90,i*15-4)+'A90 90 0 0 1 '+P(90,i*15+4)+'Z" fill="#e6cb7d" opacity="'+(i%2?.28:.6)+'"/>'}}
   if(w==='marble'){o='<g fill="none" stroke="#a9a196" stroke-linecap="round"><path d="M-74 -46Q-40 -52 -30 -24T10 6T44 62" stroke-width="2"/><path d="M-30 -24Q-52 6 -40 40T-18 84M10 6Q40 -8 52 -40T80 -34" stroke-width="1.2"/><path d="M-86 14Q-62 10 -47 16M20 -86Q14 -60 30 -44T48 -26M44 62Q60 50 76 46" stroke-width=".8"/></g>'}
   if(w==='stars'){for(i=0;i<46;i++){o+='<circle transform="translate('+P(40+(i*29)%50,i*137.5)+')" r="'+(.8+i%4*.45)+'" fill="'+(i%5?'#fff':'#ffe9a8')+'" opacity="'+(.55+i%3*.2)+'"/>'}[[66,-58],[74,70],[62,195]].forEach(function(p){o+='<path transform="translate('+P(p[0],p[1])+')" d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" fill="#fff"/>'})}
   return o}
-function shWheel(w,b,big?){var c=WHL[w]||WHL.wood,a=2*Math.PI/37,P=function(r,t){return(r*Math.sin(t)).toFixed(1)+' '+(-r*Math.cos(t)).toFixed(1)},s='<svg class="shw" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="99" fill="'+c[0]+'"/><circle r="93" fill="'+c[1]+'"/><circle r="80" fill="'+c[3]+'"/>';
-  [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26].forEach(function(n,i){var t=(i-.5)*a,u=(i+.5)*a;s+='<path d="M'+P(78,t)+'A78 78 0 0 1 '+P(78,u)+'L'+P(48,u)+'A48 48 0 0 0 '+P(48,t)+'Z" fill="'+(n?i%2?'#b3212d':'#141414':'#1c8a4b')+'" stroke="'+c[3]+'" stroke-width=".5"/>'+(big?'<text transform="rotate('+(i*360/37)+') translate(0 -69)" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">'+n+'</text>':'')});
-  return s+'<circle r="48" fill="'+c[1]+'"/><circle r="34" fill="'+c[2]+'" stroke="'+c[3]+'" stroke-width="1.5"/><g transform="scale(.36)">'+whDeco(w)+'</g><path d="M-24 0H24M0-24V24" stroke="'+c[3]+'" stroke-width="5" stroke-linecap="round"/><circle r="9" fill="'+c[3]+'"/><circle cx="-26" cy="-50" r="'+(big?5:8)+'" fill="'+BLS[b][1]+'" stroke="'+BLS[b][3]+'"/></svg>'}
 /* the strategy card in the window: real plays from the chart, under the player's rules */
-var LKC: {k: string, h: string} | null=null;
-function shChart(){var u=[2,3,4,5,6,7,8,9,10,1],k=JSON.stringify(app.RULES);if(LKC&&LKC.k===k){return LKC.h}
-  var h='<table><tr><th></th>'+u.map(function(x){return'<th>'+(x===1?'A':x)+'</th>'}).join('')+'</tr>'+[[4,4],[5,5],[8,8],[9,9],[10,10]].map(function(c){return'<tr><th>'+c+'</th>'+u.map(function(x){var b=bestAct(Engine(x,app.RULES,app.RULES.peek,c).options(c));return'<td class="a'+b+'">'+(b==='P'?'Sp':b)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';LKC={k:k,h:h};return h}
-/* the money from Practice: its colour is its value, and data-scoin tints it */
-function shCoin(a){return'<span class="pcoin '+pcls(a)+'"><b>'+plbl(a)+'</b></span>'}
-function shStage(g,eq,h){var o,f=eq.fm,cw=Math.round(h*(g==='cards'?.3:.24));
-  if(g==='cards'){o='<div class="cards" style="--cw:'+cw+'px">'+shCard('9','♣')+'<div class="card back"></div></div><div class="cards" style="--cw:'+cw+'px">'+shCard('A','♠')+shCard('K','♥')+shCard('Q','♦')+'</div>'}
-  else if(g==='table'){o='<div class="cards" style="--cw:'+cw+'px">'+shCard('9','♣')+'<div class="card back"></div></div><div class="bt"><div class="cards hnd" style="--cw:'+cw+'px">'+shCard('A','♠')+shCard('K','♥')+'</div><div class="spt"><div class="stk1"><span class="chip c25" style="top:8px">£25</span><span class="chip c5" style="top:3px">£5</span><span class="chip c2" style="top:-2px">£2</span></div></div></div>'}
-  else if(g==='chips'){o='<div class="shfan">'+[2,5,10,25,100].map(function(c){return'<span class="chip c'+c+'">£'+c+'</span>'}).join('')+'</div><div class="shcn">'+[.25,.5,1,2].map(function(a){return shCoin(a)}).join('')+'</div>'}
-  else if(g==='wheel'||g==='ball'){o=shWheel(eq.wheel,eq.ball,true)+(g==='ball'?'<span class="shb shbb" style="'+blCss(eq.ball)+'">'+(eq.ball==='eight'?'<b>8</b>':'')+'</span>':'')}
-  else if(g==='look'){o='<div class="lkc big">Pairs'+shChart()+'</div>'}
-  else if(g==='art'){o='<div class="shm big"><small>Casino Trainer</small>'+(eq.frame==='none'?'House':shIt('frame',eq.frame)[1])+' card<b>'+gbp(app.WALLET)+'</b><small>'+shIt('title',eq.title)[1]+'</small></div>'}
-  else if(g==='fm'){var kn=fmOpen(f),wd=h>=200,px=Math.round(Math.min(300,h*(wd?.8:.72)));o='<div class="shfm'+(kn?'':' shdk')+'">'+fm('happy',px,f)+'<div style="height:'+Math.round(px*1.25)+'px"><div class="fmb">'+(kn?FMD[f][15]:'We haven\'t met yet.')+'</div>'+(kn&&wd?'<div class="rw"><span><i>'+fm('wow',54,f)+'</i>Win</span><span><i>'+fm('sad',54,f)+'</i>Loss</span>'+(eq.art==='plain'?'<span><i class="shm'+(['none','marquee'].includes(eq.frame)?' dk':'')+'">'+fm('happy',78,f)+'</i>Your card</span>':'')+'</div>':'')+'</div></div>'}
-  else{o='<div class="shm"><small>'+(eq.frame==='none'?'House':shIt('frame',eq.frame)[1])+' card</small>'+shIt('title',eq.title)[1]+'<b>'+gbp(app.WALLET)+'</b></div><div class="shboss'+(fmOpen(f)?'':' shdk')+'">'+fm('happy',Math.round(Math.min(170,h*.55)),f)+'</div>'}
-  return'<div class="pv"'+shData(eq)+' style="width:100%;height:100%"><div class="tbl"><div class="shs">'+o+'</div></div></div>'}
-var SHC={none:'<path d="M20 26l5 5 10-11" stroke="#b5c2b3" stroke-width="4" fill="none" stroke-linecap="round"/>',confetti:[[8,10,20],[24,6,0],[42,12,-30],[14,26,50],[34,24,0],[24,38,20],[44,36,40]].map(function(p,i){return'<rect x="'+p[0]+'" y="'+p[1]+'" width="7" height="4" fill="'+['#ff5d8f','#ffd76a','#6bd3ff','#86e0ac'][i%4]+'" transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'}).join(''),sparks:'<path d="M12 12h0M45 14h0M37 26h0M28 41h0M8 42h0" stroke="#ffd76a" stroke-width="5" stroke-linecap="round"/><path d="M28 7h0M19 28h0M48 38h0" stroke="#ffd76a" stroke-width="8" stroke-linecap="round"/>',fireworks:[0,1,2,3,4,5,6,7,8,9].map(function(i){return'<path d="M28 25V4" transform="rotate('+i*36+' 28 25)" stroke="#7ab0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 4"/>'}).join(''),flames:'<path d="M28 4c3 10 14 14 14 27a14 14 0 0 1-28 1c0-7 4-9 5-15 4 2 5 5 5 8 4-6 5-13 4-21z" fill="#ff7a1a"/><path d="M28 24c2 5 6 7 6 13a6 6 0 0 1-12 0c0-5 5-7 6-13z" fill="#ffd76a"/>',snow:[[17,17,12],[40,31,10],[40,9,5],[14,40,5]].map(function(q){return'<g transform="translate('+q[0]+' '+q[1]+') scale('+q[2]/12+')" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none">'+[0,60,120].map(function(a){return'<path d="M0 -11V11M-3.5 -9L0 -5.5L3.5 -9M-3.5 9L0 5.5L3.5 9" transform="rotate('+a+')"/>'}).join('')+'</g>'}).join(''),goldrain:'<path d="M10 5v10M24 2v10M38 7v10M50 3v10M16 21v10M31 18v10M45 23v10M9 36v9M24 36v9M39 38v9" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"/>'};
-/* a tile's picture: the real thing, not a swatch */
-export function shPic(c,id){var x=shIt(c,id),bg='#17573a',eq: any={},i='';eq[c]=id;
-  if(c==='felt'){return'<span class="shp pv" data-sfelt="'+id+'"><span class="tbl"></span></span>'}
-  if(c==='fd'){return'<span class="shp pv" data-sfd="'+(id==='logo'||id==='goldleaf'?'plain':id)+'"><span class="tbl">'+(id==='logo'||id==='goldleaf'?x[4]:'')+'</span></span>'}
-  if(c==='cb'){i='<span class="card back"></span>'}
-  else if(c==='cf'){i='<span class="two">'+shCard('A','♠')+shCard('K','♥')+(id==='four'?shCard('Q','♦')+shCard('J','♣'):'')+'</span>'}
-  else if(c==='chips'){i='<span class="two"><span class="chip c2">£2</span><span class="chip c5">£5</span></span>'}
-  else if(c==='ce'){i='<span class="two"><span class="chip c2">£2</span><span class="chip c10">£10</span></span>'}
-  else if(c==='coin'){i='<span class="two" style="align-items:center">'+shCoin(.5)+shCoin(2)+'</span>'}
-  else if(c==='wheel'){i='<span style="position:absolute;width:150%;left:-25%;top:6px">'+shWheel(id,'ivory')+'</span>'}
-  else if(c==='ball'){i='<span class="shb" style="'+blCss(id)+'"></span>'}
-  else if(c==='look'){i='<span class="lkc">'+['H','S','D','P'].map(function(a){return'<i class="a'+a+'">'+(a==='P'?'Sp':a)+'</i>'}).join('')+'</span>'}
-  else if(c==='frame'||c==='art'){if(c==='art'){eq.frame=SHOP.eq.frame}i='<span class="shm"></span>'}
-  else if(c==='fm'){i=fm('happy',62,id);bg='radial-gradient(circle at 50% 40%,#2a7a52,#123d27)'}
-  else{i=c==='title'?'<span class="ttl">'+x[1]+'</span>':'<svg viewBox="0 0 56 50" width="56" height="50" aria-hidden="true">'+SHC[id]+'</svg>';bg='#0f2f20'}
-  return'<span class="shp pv'+(c==='fm'&&!fmOpen(id)?' shdk':'')+'"'+shData(eq)+' style="background:'+bg+'">'+i+'</span>'}
-function shTile(c,id,bar){var s: any=shSt(c,id),n=s.lk?shNeed(c,id):null,t=n?n[0].replace(/ badge$/,'').replace('Turn on n','N'):s.use?'In use':s.car?'From '+s.car:s.x[6]?'Colour blind':s.own?'Yours':(s.sale?'<s>£'+s.x[2].toLocaleString()+'</s>':'')+'£'+s.pz.toLocaleString();
-  return'<button class="shi'+(SHSEL.join('.')===c+'.'+id?' on':'')+(n?' lk':'')+'" data-k="shpick" data-v="'+c+'.'+id+'"><span>'+shPic(c,id)+(n?'<u>🔒</u>':s.use?'<u class="use">✓</u>':s.sale?'<u class="sale">-'+saleGet().pct+'%</u>':'')+'</span><b>'+s.name+'</b><small>'+t+'</small>'+(bar?'<i><i style="width:'+Math.max(4,Math.min(100,n[2]*100))+'%"></i></i>':'')+'</button>'}
-function shBtn(c,id,s){var u=SHU&&SHU[0]===c&&SHU[1]===id;if(u){return'<button class="btn" data-k="shundo">Undo</button>'}if(s.lk){return'<button class="btn lk" disabled>🔒 '+shNeed(c,id)[0]+'</button>'}if(s.use){return'<button class="btn" disabled>✓ In use</button>'}if(s.own){return'<button class="btn pri" data-k="shuse">Use it</button>'}
-  if(app.WALLET<s.pz){return'<button class="btn" data-k="shearn">'+gbp(Math.ceil(s.pz-app.WALLET))+' short · Practise</button>'}return'<button class="btn pri" data-k="shbuy" data-v="'+s.pz+'">Buy · £'+s.pz.toLocaleString()+'</button>'}
-function shWin(){var c=SHSEL[0],id=SHSEL[1],s: any=shSt(c,id),e=Object.assign({},SHOP.eq,{fm:fmEq()});e[c]=id;
-  $('shstg').innerHTML=shStage(c==='art'||c==='look'||c==='fm'||c==='ball'?c:shGrp(c),e,$('shstg').clientHeight||220);$('shpot').textContent=walFmt(app.WALLET);$('shsale').hidden=!s.sale;$('shsale').textContent=s.sale?'−'+saleGet().pct+'%':'';
-  $('shinf').innerHTML='<div aria-live="polite"><b>'+s.name+'</b><small>'+(SHU?'Bought and in use':s.lk?shNeed(c,id)[1]:s.car?'Won in '+s.car:s.x[6]?s.x[6]+' · free':c==='cb'?'On the dealer\'s hidden card':SHN[c]+(s.sale?' · ends in '+saleLeft():''))+'</small></div>'+shBtn(c,id,s)}
+var LKC: any=null;
+export function shChart(){var u=[2,3,4,5,6,7,8,9,10,1],k=JSON.stringify(app.RULES);if(LKC&&LKC.k===k){return LKC}
+  LKC={k:k,up:u.map(function(x){return x===1?'A':x}),rows:[[4,4],[5,5],[8,8],[9,9],[10,10]].map(function(c){return{pair:c.join(),plays:u.map(function(x){return bestAct(Engine(x,app.RULES,app.RULES.peek,c).options(c))})}})};return LKC}
+/* the win effects, drawn on 56 by 50 */
+export var SHC={none:'<path d="M20 26l5 5 10-11" stroke="#b5c2b3" stroke-width="4" fill="none" stroke-linecap="round"/>',confetti:[[8,10,20],[24,6,0],[42,12,-30],[14,26,50],[34,24,0],[24,38,20],[44,36,40]].map(function(p,i){return'<rect x="'+p[0]+'" y="'+p[1]+'" width="7" height="4" fill="'+['#ff5d8f','#ffd76a','#6bd3ff','#86e0ac'][i%4]+'" transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'}).join(''),sparks:'<path d="M12 12h0M45 14h0M37 26h0M28 41h0M8 42h0" stroke="#ffd76a" stroke-width="5" stroke-linecap="round"/><path d="M28 7h0M19 28h0M48 38h0" stroke="#ffd76a" stroke-width="8" stroke-linecap="round"/>',fireworks:[0,1,2,3,4,5,6,7,8,9].map(function(i){return'<path d="M28 25V4" transform="rotate('+i*36+' 28 25)" stroke="#7ab0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 4"/>'}).join(''),flames:'<path d="M28 4c3 10 14 14 14 27a14 14 0 0 1-28 1c0-7 4-9 5-15 4 2 5 5 5 8 4-6 5-13 4-21z" fill="#ff7a1a"/><path d="M28 24c2 5 6 7 6 13a6 6 0 0 1-12 0c0-5 5-7 6-13z" fill="#ffd76a"/>',snow:[[17,17,12],[40,31,10],[40,9,5],[14,40,5]].map(function(q){return'<g transform="translate('+q[0]+' '+q[1]+') scale('+q[2]/12+')" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none">'+[0,60,120].map(function(a){return'<path d="M0 -11V11M-3.5 -9L0 -5.5L3.5 -9M-3.5 9L0 5.5L3.5 9" transform="rotate('+a+')"/>'}).join('')+'</g>'}).join(''),goldrain:'<path d="M10 5v10M24 2v10M38 7v10M50 3v10M16 21v10M31 18v10M45 23v10M9 36v9M24 36v9M39 38v9" stroke="#ffd76a" stroke-width="4" stroke-linecap="round"/>'};
+function tile(c,id,bar?){var s: any=shSt(c,id),n=s.lk?shNeed(c,id):null,sale=!n&&s.sale;
+  return{k:c+'.'+id,c:c,id:id,name:s.name,locked:!!n,near:bar?Math.max(4,Math.min(100,n[2]*100)):0,was:sale&&!s.use&&!s.car&&!s.x[6]?'£'+s.x[2].toLocaleString():'',
+    t:n?n[0].replace(/ badge$/,'').replace('Turn on n','N'):s.use?'In use':s.car?'From '+s.car:s.x[6]?'Colour blind':s.own?'Yours':'£'+s.pz.toLocaleString(),
+    mark:n?{t:'🔒'}:s.use?{t:'✓',look:'use'}:sale?{t:'-'+saleGet().pct+'%',look:'sale'}:null}}
+/* the one button: k is what it does, and without it there is nothing to do */
+function shBtn(c,id,s): any{if(SHU&&SHU[0]===c&&SHU[1]===id){return{k:'shundo',t:'Undo'}}if(s.lk){return{locked:true,t:'🔒 '+shNeed(c,id)[0]}}if(s.use){return{t:'✓ In use'}}if(s.own){return{k:'shuse',go:true,t:'Use it'}}
+  if(app.WALLET<s.pz){return{k:'shearn',t:gbp(Math.ceil(s.pz-app.WALLET))+' short · Practise'}}return{k:'shbuy',go:true,v:s.pz,t:'Buy · £'+s.pz.toLocaleString()}}
+/* `stock` draws the shelves and `picked` the window. Both are empty while the shop is shut */
+export const stock=new Screen(),picked=new Screen();
+var OPEN=false,WINH=220;
+export function inWindow(){if(!OPEN){return null}var c=SHSEL[0],id=SHSEL[1],s: any=shSt(c,id),e=Object.assign({},SHOP.eq,{fm:fmEq()});e[c]=id;
+  return{k:c+'.'+id,show:c==='art'||c==='look'||c==='fm'||c==='ball'?c:shGrp(c),eq:e,h:WINH,pot:walFmt(app.WALLET),off:s.sale?'−'+saleGet().pct+'%':'',name:s.name,button:shBtn(c,id,s),
+    about:SHU?'Bought and in use':s.lk?shNeed(c,id)[1]:s.car?'Won in '+s.car:s.x[6]?s.x[6]+' · free':c==='cb'?'On the dealer\'s hidden card':SHN[c]+(s.sale?' · ends in '+saleLeft():'')}}
+function shWin(){WINH=$('shstg').clientHeight||220;picked.redraw()}
+export function shelves(){return OPEN?shShelves().map(function(l: any){return{name:l[0],items:l[1].map(function(t){return tile(t[0],t[1],l[2])})}}):null}
 function shShelves(){if(app.SHF!=='all'){return SHG.find(function(g){return g[0]===app.SHF})[2].map(function(k){return[SHN[k],SHOPI[k].it.map(function(x){return[k,x[0]]})]})}
   var a=[];Object.keys(SHOPI).forEach(function(c){SHOPI[c].it.forEach(function(x,i){if(i){a.push([c,x[0],shSt(c,x[0])])}})});
   var nx=a.filter(function(t){return t[2].lk&&shNeed(t[0],t[1])[2]!==null}).map(function(t){return[t[0],t[1],shNeed(t[0],t[1])[2]]}).sort(function(p,q){return q[2]-p[2]});
   /** @type {any[]} */
   var shelves=[['Ready to buy',a.filter(function(t){return!t[2].own&&!t[2].lk}).sort(function(p,q){return p[2].pz-q[2].pz})],['Nearly unlocked',nx.slice(0,8),true],['Won in career mode',a.filter(function(t){return t[2].car&&t[2].own})],['Yours',a.filter(function(t){return t[2].own&&!t[2].car})]];
   return shelves.filter(function(l: any){return l[1].length})}
-export function shAll(){var b=$('shbody'),y=b.scrollTop;b.querySelectorAll('.shst').forEach(function(s){app.SHX[s.dataset.n]=s.scrollLeft});
-  $('shtab').innerHTML=[['all','For you']].concat(SHG as any[]).map(function(g){return'<button data-k="shtab" data-v="'+g[0]+'" aria-pressed="'+(g[0]===app.SHF)+'"'+(g[0]===app.SHF?' class="on"':'')+'>'+g[1]+'</button>'}).join('');var on=$('shtab').querySelector('.on');$('shtab').scrollLeft=on.offsetLeft-$('shtab').offsetLeft-120;
-  b.innerHTML=shShelves().map(function(l){return'<h3>'+l[0]+'</h3><div class="shf"><div class="shst" data-n="'+l[0]+'">'+l[1].map(function(t){return shTile(t[0],t[1],l[2])}).join('')+'</div></div>'}).join('');
-  b.scrollTop=y;b.querySelectorAll('.shst').forEach(function(s){s.scrollLeft=app.SHX[s.dataset.n]||0});shWin()}
+export var tabs: any[]=[['all','For you']].concat(SHG as any[]);
+export function shAll(){stock.redraw();var on=$('shtab').querySelector('.on');$('shtab').scrollLeft=on.offsetLeft-$('shtab').offsetLeft-120;shWin()}
 /* the page underneath rests while the shop is open */
 function shOver(on){['.wrap','.nav','#hang'].forEach(function(q){document.querySelector(q).inert=on})}
 /* k is "category.item"; without it the window shows the flash sale, or your table */
-export function shOpen(k?){var s=saleGet();SHU=null;app.SHX={};app.SHF=k?shGrp(k.split('.')[0]):'all';SHSEL=k?k.split('.'):s&&!owned(s.c,s.id)?[s.c,s.id]:['felt',SHOP.eq.felt];cardsShut();shRules();$('shop').hidden=false;shOver(true);$('shx').focus({preventScroll:true});$('shbody').innerHTML='';shAll();var t=$('shbody').querySelector('.on');if(k&&t){t.scrollIntoView({block:'nearest',inline:'center'})}}
-export function shShut(){if($('shop').hidden){return}$('shop').hidden=true;shOver(false);$('shstg').innerHTML=$('shbody').innerHTML=''}
-export function shPick(k){SHSEL=k.split('.');SHU=null;haptic('tap');$('shbody').querySelectorAll('.shi').forEach(function(b){b.classList.toggle('on',b.dataset.v===k)});shWin();if(SHSEL[0]==='cel'&&uOpen('cel',SHSEL[1])){var o=SHOP.eq.cel;SHOP.eq.cel=SHSEL[1];celebrate(true);SHOP.eq.cel=o}}
+export function shOpen(k?){var s=saleGet();SHU=null;app.SHF=k?shGrp(k.split('.')[0]):'all';SHSEL=k?k.split('.'):s&&!owned(s.c,s.id)?[s.c,s.id]:['felt',SHOP.eq.felt];cardsShut();shRules();$('shop').hidden=false;shOver(true);$('shx').focus({preventScroll:true});OPEN=true;shAll();var t=$('shbody').querySelector('.on');if(k&&t){t.scrollIntoView({block:'nearest',inline:'center'})}}
+export function shShut(){if($('shop').hidden){return}$('shop').hidden=true;shOver(false);OPEN=false;stock.redraw();picked.redraw()}
+export function shPick(k){SHSEL=k.split('.');SHU=null;haptic('tap');shWin();if(SHSEL[0]==='cel'&&uOpen('cel',SHSEL[1])){var o=SHOP.eq.cel;SHOP.eq.cel=SHSEL[1];celebrate(true);SHOP.eq.cel=o}}
 function shWear(c,id){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();pcDraw();shAll()}
 export function shUse(){if(!owned(SHSEL[0],SHSEL[1])){return}haptic('tap');shWear(SHSEL[0],SHSEL[1])}
 export function shBuy(){var c=SHSEL[0],id=SHSEL[1],s=shSt(c,id),b=$('shinf').querySelector('[data-k=shbuy]'),pz=Math.min(s.pz,b?+b.dataset.v:s.pz);/* the price shown stands, even if the sale just ended */
@@ -156,7 +135,7 @@ function uTxt(c,id){if(c==='fm'){return FMD[id][4]}var q=SHOPU[c+'.'+id];if(q[0]
 export function shSeed(){if(ls('ct_shmig')){return}var seen=ls('ct_shu')||[];Object.keys(SHOPU).forEach(function(k){var a=k.split('.');if(uOpen(a[0],a[1])&&!seen.includes(k)){seen.push(k)}});ls('ct_shu',seen);ls('ct_shmig',1)}
 export function shCheck(){shRules();var seen=ls('ct_shu')||[],k=Object.keys(SHOPU).find(function(k){var a=k.split('.');return!seen.includes(k)&&uOpen(a[0],a[1])});if(!k){return}
   var a=k.split('.'),x=SHOPI[a[0]].it.find(function(i){return i[0]===a[1]});seen.push(k);ls('ct_shu',seen);if(SHOP.own[k]||!x[2]){return}app.FMPOP=true;haptic('win');
-  xmod('<div style="text-align:center"><span style="display:inline-block;width:102px;height:72px">'+shPic(a[0],a[1])+'</span></div><div class="xh" style="text-align:center">Unlocked: '+x[1]+'</div><p style="text-align:center">'+SHOPI[a[0]].n+'. You can buy it for £'+x[2].toLocaleString()+'.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="shsee" data-v="'+k+'">See shop</button></div>')}
+  xmod(unlocked,{c:a[0],id:a[1],name:x[1],kind:SHOPI[a[0]].n,price:x[2]})}
 
 /* what this area listens for, once the page is there */
 export function init() {

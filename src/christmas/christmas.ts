@@ -1,4 +1,5 @@
 /* Christmas: snow, crackers and presents. Loaded only in season (js/seasons.js, which also has the dates, the Santa hat and the prizes), and joins the app through hook() */
+import { cracker, joke, motion, presents, won } from './Popups.svelte';
 import { prizeCount, prizeRule, prizeWon, seasonNow, seasonOf, seasonSave, seasonSaved, shakeAsks } from '../shared/seasons.ts';
 import { $, SET, fmToast, haptic, hook, ls, reward, rnd, saveSet, xclose, xmod, xq } from '../shared/core.ts';
 import { CARDS, CP, NAV, PSC, pgEl } from '../shell/nav.ts';
@@ -13,7 +14,7 @@ import { fm } from '../shared/floor-managers.ts';
 import { pcDraw } from '../shell/player-card.ts';
 import { sfx } from '../shared/sound.ts';
 import { G, fitMine, render } from '../blackjack/blackjack.ts';
-import { SHOP, shIt, shPic, shRules, shopApply } from '../shop/shop.ts';
+import { SHOP, shIt, shRules, shopApply } from '../shop/shop.ts';
 
 var CHRISTMAS=seasonOf('christmas');
 function xmOn(){return seasonNow()===CHRISTMAS}
@@ -277,7 +278,7 @@ function shkGet(){if(app.SHAKEOK||!shakeAsks()){return}window.DeviceMotionEvent.
 function shkNo(){SET.xshk='off';saveSet();syncUI();renderSet();var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
 document.addEventListener('click',function(e){var b=e.target.closest?.('[data-x=shkyes],[data-x=shkno]');if(!b){return}
   var y=b.dataset.x==='shkyes';SET.xshk=y?'on':'off';saveSet();syncUI();xclose();if(y){shkGet()}});
-function shkTell(){if(SET.xshk||!shakeAsks()||!xmOn()){return}xq(function(){xmod('<div class="fmsay">'+fm('wink',76)+'<div class="fmb"><div class="xh">Snowed in?</div><p>Shake your phone and it all slides off. It asks to use motion first. The switch is in Settings.</p></div></div><div class="row2"><button class="btn" data-x="shkno">Not now</button><button class="btn pri" data-x="shkyes">Continue</button></div>')})}
+function shkTell(){if(SET.xshk||!shakeAsks()||!xmOn()){return}xq(function(){xmod(motion)})}
 /* the presents come first: this waits for the next time the app is opened */
 if(ls('ct_xday')){setTimeout(shkTell,2300)}
 
@@ -293,16 +294,17 @@ var XCOL=['#8b4fc0','#2f9e5b','#e0457b','#e8a91c','#2f7fd0'];
 function crackSvg(){function half(s){var g='<g class="h '+(s<0?'l':'r')+'" style="transform-origin:160px 50px"><g transform="translate(160 50) scale('+s+' 1)"><path d="M0 -25 H62 Q70 0 62 25 H0Z" fill="#b3202c"/><path d="M0 -25 H62 Q64 -20 65 -14 H0Z" fill="#fff" opacity=".16"/><path d="M62 -25 Q76 -12 82 -9 Q84 0 82 9 Q76 12 62 25 Q70 0 62 -25Z" fill="#7d141e"/><path d="M80 -9 Q100 -20 132 -31 L124 -20 L136 -11 L126 0 L136 11 L124 20 L132 31 Q100 20 80 9 Q84 0 80 -9Z" fill="#b3202c"/><path d="M86 -5 L118 -17 M87 0 L120 0 M86 5 L118 17" stroke="#7d141e" stroke-width="2"/><rect x="76" y="-11" width="8" height="22" rx="4" fill="#e0bf63"/><rect x="48" y="-25" width="6" height="50" fill="#e0bf63"/>';return g+'</g></g>'}
   return'<svg viewBox="0 0 320 100" aria-hidden="true">'+half(-1)+half(1)+'<g class="h m"><circle cx="160" cy="50" r="17" fill="#f4ead2" stroke="#e0bf63" stroke-width="3"/><path d="M160 39 C153 47 149 50 149 54 C149 59 155 60 158 57 L156 62 H164 L162 57 C165 60 171 59 171 54 C171 50 167 47 160 39Z" fill="#1b1b20"/></g></svg>'}
 function crackShow(){xq(function(){var r=Math.random();XCK={v:r<.5?.25:r<.8?.5:1,j:XJ[XJI++%XJ.length]};haptic('good');
-  xmod('<div class="fmsay">'+fm('happy',76)+'<div class="fmb"><div class="xh">Pull a cracker?</div><p>That win earns you one. Grab an end.</p></div></div><div class="xck" id="xck">'+crackSvg()+'</div><button class="btn pri" data-x="pull" style="width:100%">Pull</button>');
+  xmod(cracker,{art:crackSvg()});
   var c=$('xck'),x0=null;c.addEventListener('pointerdown',function(e){x0=e.clientX;c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',function(e){if(x0===null){return}var d=Math.min(34,Math.abs(e.clientX-x0));c.querySelector('.l').style.transform='translateX('+(-d*.5)+'px)';c.querySelector('.r').style.transform='translateX('+(d*.5)+'px)';if(d>=34){x0=null;crackPull()}});
   ['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(){if(x0===null){return}x0=null;c.querySelectorAll('.h').forEach(function(h){h.style.transform=''})})})})}
 function crackPull(){var c=$('xck');if(!c||c.classList.contains('go')){return}c.classList.add('go');c.querySelectorAll('.h').forEach(function(h){h.style.transform=''});c.querySelector('.m').remove();c.insertAdjacentHTML('beforeend','<span class="bang">BANG!</span>');document.querySelector('#xmod [data-x=pull]').disabled=true;haptic('big');sfx('snap');xPaper(c);
-  setTimeout(function(){CHRISTMAS.worn=xCrown(XCOL[rnd(XCOL.length)]);xmod('<div class="fmsay">'+fm('proud',76)+'<div class="fmb"><div class="xh">The hat suits me</div><p>And there\'s a joke in here.</p></div></div><div class="xslip"><span>'+XCK.j[0]+'</span><b id="xans"></b></div><button class="btn pri" data-x="joke" style="width:100%">Go on…</button>')},xStill()?0:720)}
+  setTimeout(function(){CHRISTMAS.worn=xCrown(XCOL[rnd(XCOL.length)]);xmod(joke,{q:XCK.j[0],a:''})},xStill()?0:720)}
 function xPaper(el){if(xStill()){return}var r=el.getBoundingClientRect();for(var i=0;i<30;i++){var p=document.createElement('i'),a=Math.random()*6.3,d=60+Math.random()*130;p.className='cfx confetti';p.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;background:'+XCOL[i%5]+';--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d+90)+'px;--r:'+Math.random()*720+'deg';document.body.appendChild(p);setTimeout(function(q){q.remove()},1500,p)}}
-function crackJoke(b){$('xans').textContent=XCK.j[1];document.querySelector('#xmod .fmsay').innerHTML=fm('wink',76)+'<div class="fmb"><div class="xh">I\'m here all week</div><p>'+dwLbl(XCK.v)+' fell out too. It\'s yours.</p></div>';b.dataset.x='crack';b.textContent='Collect '+dwLbl(XCK.v);haptic('win')}
+/* the answer goes on the same slip, so the popup is only drawn again */
+function crackJoke(){xmod(joke,{q:XCK.j[0],a:XCK.j[1],won:dwLbl(XCK.v)});haptic('win')}
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-x]');if(!b){return}var k=b.dataset.x;
-  if(k==='pull'){crackPull()}else if(k==='joke'){crackJoke(b)}else if(k==='crack'){reward(XCK.v,'Cracker',b);xclose();xCount('crack')}});
+  if(k==='pull'){crackPull()}else if(k==='joke'){crackJoke()}else if(k==='crack'){reward(XCK.v,'Cracker',b);xclose();xCount('crack')}});
 /* one heavy piece at a time, with room for the page to draw in between: the grain, the painter, then the snow itself */
 setTimeout(function(){xNoiseTex();setTimeout(function(){xGl(function(){setTimeout(function(){fitMine();XRDY=true;xApply();if(xmOn()){xBars()[0].sync()}setTimeout(function(){XOPEN=false;fitMine();xSync()},400)},0)})},0)},0);
 /* ---- Open the app on any day of the season, 1 December to 5 January, and the snowman, snow coins, the snow win effect and a badge are yours for good */
@@ -311,8 +313,7 @@ function xDay(force){var d=new Date();if(!force&&(xDayGot()||!xmOn())){return}
   if(!xDayGot()){ls('ct_xday',d.getFullYear());SHOP.own['coin.snow']=SHOP.own['cel.snow']=1;ls('ct_shop',SHOP);app.BCT=0;
     var f=ls('ct_fmu')||[],s=ls('ct_shu')||[];if(!f.includes('m')){f.push('m');ls('ct_fmu',f)}['coin.snow','cel.snow'].forEach(function(k){if(!s.includes(k)){s.push(k)}});ls('ct_shu',s);
     if(!app.BGOT){app.BGOT=ls('ct_bdg')||[]}if(!app.BGOT.includes('Merry Christmas')){app.BGOT.push('Merry Christmas');ls('ct_bdg',app.BGOT)}pcDraw();if(typeof pushSoon==='function'){pushSoon()}}
-  shRules();xq(function(){haptic('win');function p(i,n){return'<span>'+i+'<b>'+n+'</b></span>'}
-    xmod('<div class="xdf">'+fm('happy',118,'m')+'</div><div class="xh" style="text-align:center">Merry Christmas!</div><p style="text-align:center">You dropped in for Christmas, so I\'m yours to keep. I brought presents.</p><div class="xdg">'+p(shPic('coin','snow'),'Snow coins')+p(shPic('cel','snow'),'Snowfall')+p('<span class="shp" style="background:#0f2f20;font-size:34px">☃️</span>','Badge')+'</div><div class="row2"><button class="btn" data-x="dlater">Keep my look</button><button class="btn pri" data-x="dwear">Use them all</button></div>');
+  shRules();xq(function(){haptic('win');xmod(presents);
     var o=SHOP.eq.cel;SHOP.eq.cel='snow';celebrate(true);SHOP.eq.cel=o})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-x=dlater],[data-x=dwear]');if(!b){return}if(b.dataset.x==='dwear'){SHOP.eq.fm='m';SHOP.eq.coin='snow';SHOP.eq.cel='snow';ls('ct_shop',SHOP);shopApply();pcDraw();fmRe();haptic('big')}xclose()});
 /* the manager's face wherever it is already on the page */
@@ -322,7 +323,7 @@ setTimeout(xDay,1800);document.addEventListener('visibilitychange',function(){if
 function xCount(k){if(prizeWon(k)||!xmOn()){return}var d=new Date();if(k==='day'){var l=seasonSaved('christmas').y===CHRISTMAS.year(d)&&seasonSaved('christmas').day||[],n=(d.getMonth()+1)*100+d.getDate();if(l.includes(n)){return}seasonSaved('christmas').y=CHRISTMAS.year(d);seasonSave('christmas','day',l.concat(n))}else{seasonSave('christmas',k,(seasonSaved('christmas')[k]||0)+1)}
   if(prizeCount(k)>=prizeRule(k)[1]){seasonSave('christmas','got',(seasonSaved('christmas').got||[]).concat(k));setTimeout(xWin,k==='day'?400:900,prizeRule(k)[2],prizeRule(k)[0])}}
 function xWin(k,why){var a=k.split('.'),x=shIt(a[0],a[1]),s=ls('ct_shu')||[];if(!s.includes(k)){s.push(k);ls('ct_shu',s)}shRules();
-  function go(){if(G.phase!=='bet'&&G.phase!=='done'||app.RSPIN){setTimeout(go,900);return}xq(function(){haptic('win');xmod('<div style="text-align:center"><span class="xwp">'+shPic(a[0],a[1])+'</span></div><div class="xh" style="text-align:center">Unlocked: '+x[1]+'</div><p style="text-align:center">'+why+': done. It\'s yours to keep.</p><div class="row2"><button class="btn" data-x="dlater">Later</button><button class="btn pri" data-x="wear" data-v="'+k+'">Use it</button></div>')})}go()}
+  function go(){if(G.phase!=='bet'&&G.phase!=='done'||app.RSPIN){setTimeout(go,900);return}xq(function(){haptic('win');xmod(won,{c:a[0],id:a[1],name:x[1],why:why})})}go()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-x=wear]');if(b){var a=b.dataset.v.split('.');SHOP.eq[a[0]]=a[1];ls('ct_shop',SHOP);shopApply();pcDraw();xclose()}});
 /* Snow angel: a finger has cleared nearly all of the snow off a table */
 function xAngel(S){if(seasonSaved('christmas').ang||Date.now()<XAVT||NAV.v!=='play'||S!==xPage()||!S.W){return}var e=S.root().querySelector('.tbl,.laywrap');if(!e||Date.now()-(S.at0||0)<250){return}S.at0=Date.now();var b=S.box(e.getBoundingClientRect()),n=0,t=0,q=14/S.X;for(var y=Math.max(0,Math.trunc(b[1]+q));y<Math.min(S.H,b[3]-q);y++){for(var x=Math.max(0,Math.trunc(b[0]+q));x<b[2]-q;x++){var i=y*S.W+x;if(S.cap[i]>.5){t++;if(S.d[i]>.42){n++}}}}

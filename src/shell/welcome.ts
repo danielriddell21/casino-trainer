@@ -8,6 +8,7 @@ import { LZ } from '../roulette/roulette.ts';
 import { shOpen, shShut } from '../shop/shop.ts';
 import { PBACK, SFLIP } from './settings.ts';
 import { pushOK, warmAsk, warmStart } from './daily.ts';
+import { invitation, notify, tourOver } from './Popups.svelte';
 import { bootRest } from './start.ts';
 
 /* welcome: shown once (ct_v2) to everyone opening v2, and to new players in place of an intro. The invitation, then a tour on the real controls. WEL: 0 off, 1 invitation, 2 tour */
@@ -18,7 +19,7 @@ var WT=[];
 export function welShow(){WEL=1;WELN=!ls('ct_intro');var c=function(k,i){return'<div class="ichip" style="background:'+chipCol(i)+'">'+ICO[k]+'</div>'},sc='<div class="iwht"><span>'+'HHSDHSSDHDSSHHD'.replace(/./g,'<i class="k$&"></i>')+'</span></div>',pc='<div class="iblk">'+walFmt(app.WALLET)+'</div>',
   R=WELN?[[c('bj',0),'Play','Full tables, practice chips only'],[c('prac',1),'Practice','Right answers earn chips'],[sc,'Strategy card','The right move for any hand'],[pc,'Player card','Your streak, badges and shop'],[c('hist',2),'History','Every round you play']]:
   [[c('bj',0),'Drag the chip','It moves you between pages'],[sc,'Strategy card','Pull it down for the right move'],[pc,'Player card','Pull it down for the shop'],[c('prac',1),'A new Practice page','Every drill is one tap away'],[c('hist',2),'Play history','Every round, kept for 30 days']];
-  xmod('<div class="stage"><div class="sign"><small>'+(WELN?'Welcome to':'Grand reopening')+'</small>Casino Trainer'+(WELN?'':' v2')+'</div>'+fm('proud',128)+'</div><div class="wab">'+R.map(function(x){return'<div class="wr"><span>'+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join('')+'<div class="row2"><button class="btn" data-k="welskip">Skip</button><button class="btn pri" data-k="welgo" data-v="0">Show me</button></div></div>');$('xmod').classList.add('inv')}
+  xmod(invitation,{isNew:WELN,rows:R});$('xmod').classList.add('inv')}
 var WAID=8000;
 var WST=[{el:function(){return document.querySelector('.nav>div')},at:function(){return $('cchip')},to:'translateX(105px)',h:'Drag the chip',p:'Slide it across to Practice.',aid:function(){pgGo(1)}},
   {el:function(){return document.querySelector('.ishub .phero')},h:'The new Practice page',n:'This is Practice',p:function(){return'Not sure where to start? '+document.querySelector('.ishub .phero b').textContent+' is picked for you.'}},
@@ -45,7 +46,7 @@ function welClear(){WT.forEach(function(x){x.remove()});WT=[]}
 function welAdd(h){document.body.insertAdjacentHTML('beforeend',h);var e=document.body.lastElementChild;WT.push(e);return e}
 /* ask: Skip was tapped, so it checks first. Skip sits on the left, away from where Next was a moment ago */
 export function welStep(i,ask?){welClear();$('xmod').hidden=true;WEL=2;app.HX=app.HX||hDemo();var pg=!i||!WST[i]?'play':WST[i].pg;if(pg&&NAV.v!==pg){NAV.v=pg;show()}
-  if(i>=WST.length){shShut();xmod('<div class="xh">'+(WELN?"That's the tour":"You've got it")+'</div><p>'+(WELN?'Now a quick warm-up: 10 hands and 3 payouts.':'Your table is ready.')+'</p><button class="btn pri" data-k="welend" style="width:100%">'+(WELN?'Start warm-up':"Let's play")+'</button>');return}
+  if(i>=WST.length){shShut();xmod(tourOver,{isNew:WELN});return}
   var s=WST[i],el=s.el(),k=s.c&&s.c(),was=false,fl=SET.swipe==='off',RK='';if(el&&s.pg==='hist'&&!k){el.scrollIntoView({block:'nearest'})}if(!el||!el.offsetWidth){welStep(i+1);return}
   var D=welAdd('<div id="wdim"></div>'),B=s.to?null:welAdd('<div id="wblk"></div>'),R=welAdd('<div id="wring"></div>'),H=s.to?welAdd('<div id="wgho" style="--to:'+welTxt(s.to)+'"></div>'):null,P=k||s.big?welAdd('<div id="wback"'+(k?'':' class="up"')+' hidden>'+(k?'Now push it back up':'Now close it')+'</div>'):null,
     S=welAdd('<div id="wsay" role="status"><div class="fmsay">'+fm('happy',76)+'<div class="fmb"><b>'+(ask?'Leave the tour?':welTxt(WELN&&s.n||s.h))+'</b><p>'+(ask?'It only shows once.':welTxt(s.p))+'</p><div class="wft">'+(ask?'<button data-k="welquit">Leave</button><button class="go" data-k="welstay">Keep going</button>':'<button data-k="welskip">Skip tour</button><small>'+(i+1)+' of '+WST.length+'</small>'+(s.to?'':'<button class="go" data-k="welgo" data-v="'+(i+1)+'">Next</button>'))+'</div></div></div></div>');
@@ -63,7 +64,7 @@ export function welEnd(skip?){welClear();cardsShut();shShut();WEL=0;app.HX=null;
   setTimeout(function(){if(WELN){warmAsk()}else if(pnAsk()){introShow('solo')}else{bootRest()}if($('xmod').hidden&&XQ.length){XQ.shift()()}},250)}
 export function pnAsk(){return pushOK()&&!ls('ct_pnask')&&Notification.permission==='default'}
 /* asks once about notifications: v is 'new' straight after the welcome, 'solo' on a later open */
-export function introShow(v){xmod('<div class="intro"><div class="ib">'+fm('happy',84)+'</div><div class="xh">Stay in the game</div><p>The floor manager will give you a nudge when your streak is on the line.</p><div class="row2"><button class="btn" data-k="introskip" data-v="'+v+'">Skip</button><button class="btn pri" data-k="introon" data-v="'+v+'">Continue</button></div></div>')}
+export function introShow(v){xmod(notify,{v:v})}
 
 /* what this area listens for, once the page is there */
 export function init() {

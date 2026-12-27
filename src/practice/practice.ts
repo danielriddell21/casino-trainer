@@ -9,6 +9,7 @@ import { GS, cH, draw, evMaybe, tl, why } from '../blackjack/blackjack.ts';
 import { ORD, RS, adj, bName, ncls, rTotal, rcR } from '../roulette/roulette.ts';
 import { seasonSaved } from '../shared/seasons.ts';
 import { fmCheck } from '../shared/floor-managers.ts';
+import { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units } from './Popups.svelte';
 import { qRes, qZero } from '../shell/settings.ts';
 
 export var UNITS=[
@@ -33,18 +34,15 @@ export var PATH={u:0,done:[],plc:0};
 export var UNIT=null;
 
 function unitPick(){var U=UNITS[UNIT.u],k=U.k();if(UNIT.u>0&&UNIT.u<6&&rnd(10)<3){var pu=rnd(UNIT.u);k=UNITS[pu].k()}return k[rnd(k.length)]}
-export function pathSheet(){var g=NAV.g,o=pathOf(g),P=o.P;xmod('<div class="xh">📘 '+(g==='rl'?'Roulette':'Blackjack')+' units</div><div class="upl">'+o.U.map(function(U,i){var st=P.done.indexOf(i)>=0?'d':i===P.u?'c':'l';
-    return'<button class="up '+st+'" data-k="ustart" data-v="'+i+'"><i>'+(st==='d'?'✓':i+1)+'</i><span>'+U.n+'</span>'+(st==='c'?'<em>Next</em>':'')+'</button>'}).join('')+'</div>'+
-  (g==='rl'||PATH.plc?'':'<button class="btn" data-k="plcgo" style="width:100%;margin-top:10px">Placement test: skip what you know (15 hands)</button>')+
-  '<button class="btn" data-k="xclose" style="width:100%;margin-top:8px">Close</button>')}
-export function unitCard(g,i){var U=pathOf(g).U[i],bj=g==='bj';xmod('<div class="xh">Unit '+(i+1)+': '+U.n+'</div><ul class="gl" style="margin:6px 0 10px">'+(typeof U.r==='function'?U.r():U.r).map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul><p class="note" style="margin:0 0 12px">10 '+(bj?'hands':'questions')+'. Get 9 right to pass'+(bj&&i>0&&i<6?'; a few earlier hands are mixed in':'')+'.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="ubegin" data-v="'+g+'|'+i+'">Begin</button></div>')}
+export function pathSheet(){var g=NAV.g,o=pathOf(g),P=o.P;xmod(units,{title:(g==='rl'?'Roulette':'Blackjack')+' units',list:o.U.map(function(U,i){return{n:U.n,is:P.done.indexOf(i)>=0?'d':i===P.u?'c':'l'}}),placement:g!=='rl'&&!PATH.plc})}
+export function unitCard(g,i){var U=pathOf(g).U[i],bj=g==='bj';xmod(unit,{g:g,i:i,name:U.n,rules:typeof U.r==='function'?U.r():U.r,note:'10 '+(bj?'hands':'questions')+'. Get 9 right to pass'+(bj&&i>0&&i<6?'; a few earlier hands are mixed in':'')+'.'})}
 export function unitBegin(g,i){xclose();if(WARM){return}runClear();UNIT={g:g,u:i,n:0,c:0,p:[]};runGo(g)}
 function unitAns(ok){if(!inG(UNIT))return;UNIT.n++;UNIT.p.push(ok?1:0);if(ok)UNIT.c++;dayUI()}
 export function unitEnd(){var g=UNIT.g,u=UNIT.u,c=UNIT.c,pass=c>=9,o=pathOf(g),U=o.U,P=o.P;UNIT=null;
   var all=false;if(pass){if(!P.done.includes(u)){P.done.push(u);}var nx=0;while(P.done.includes(nx)&&nx<U.length-1){nx++;}P.u=nx;all=P.done.length>=U.length;savePath()}
-  var ut=['Almost there','You need 9 to pass. Read the rules and try again.','<div class="row2"><button class="btn" data-k="xclose">Done</button><button class="btn pri" data-k="ustart" data-v="'+u+'">Try again</button></div>'];
-  if(all){ut=['🎓 Path complete','Every unit passed. Keep sharp with '+(g==='bj'?'Smart mix':'the mixed quiz')+'.','<button class="btn pri" data-k="xclose" style="width:100%">Done</button>']}else if(pass){ut=['🎉 Unit passed','Next up: '+U[P.u].n+'.','<div class="row2"><button class="btn" data-k="xclose">Done</button><button class="btn pri" data-k="ustart" data-v="'+P.u+'">Next unit</button></div>']}
-  xmod('<div class="xh">'+ut[0]+'</div><p><b>'+c+'/10</b> right. '+ut[1]+'</p>'+ut[2]);
+  if(all){xmod(unitOver,{title:'Path complete',mood:'wow',right:c,text:'Every unit passed. Keep sharp with '+(g==='bj'?'Smart mix':'the mixed quiz')+'.'})}
+  else if(pass){xmod(unitOver,{title:'Unit passed',mood:'wow',right:c,text:'Next up: '+U[P.u].n+'.',go:'Next unit',u:P.u})}
+  else{xmod(unitOver,{title:'Almost there',mood:'sad',right:c,text:'You need 9 to pass. Read the rules and try again.',go:'Try again',u:u})}
   if(pass)celebrate();if(pass)setTimeout(function(){reward(pr(15),'Unit passed',document.querySelector('#xmod .xb'))},300);dayUI()}
 export var PLACE=null;
 
@@ -52,7 +50,7 @@ export function plcStart(){if(WARM){xclose();return}xclose();var keys=[];for(var
   runClear();PLACE={g:'bj',i:0,keys:keys,res:{},p:[]};runGo('bj')}
 function plcAns(ok){if(!inG(PLACE))return;PLACE.p.push(ok?1:0);var u=Math.floor(PLACE.i/2);if(u<6){var r=PLACE.res[u]=PLACE.res[u]||[0,0];r[1]++;if(ok)r[0]++}PLACE.i++;dayUI()}
 export function plcEnd(){var res=PLACE.res;PLACE=null;PATH.plc=1;for(var u=0;u<6;u++){if(res[u]&&res[u][0]===res[u][1]){if(!PATH.done.includes(u))PATH.done.push(u)}else break}PATH.u=0;while(PATH.done.includes(PATH.u)&&PATH.u<6){PATH.u++;}savePath();
-  xmod('<div class="xh">📘 Placement done</div><p>'+(PATH.u?'Units 1–'+PATH.u+' done. ':'')+'Start at <b>Unit '+(PATH.u+1)+': '+UNITS[PATH.u].n+'</b>.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="ustart" data-v="'+PATH.u+'">Go</button></div>');dayUI()}
+  xmod(placed,{u:PATH.u,name:UNITS[PATH.u].n});dayUI()}
 export var STORM=null;
 var SUD=null;
 
@@ -61,15 +59,15 @@ export function stormStart(g){xclose();runClear();STORM={g:g,end:Date.now()+1800
 function stormTick(s){if(STORM!==s){return}if(NAV.g!==s.g||NAV.v!=='prac'||PTW||!$('xmod').hidden){s.end+=250;setTimeout(stormTick,250,s);return}var left=Math.max(0,s.end-Date.now());dayUI();if(left<=0){stormEnd();return}setTimeout(stormTick,250,s)}
 function stormAns(ok){var s=inG(STORM);if(!s){return false}var bj=s.g==='bj',tb=document.querySelector((bj?'#s_bd':'#s_rq')+' .dtbl');s.n++;if(ok){s.c++;s.combo++;s.coins+=pr(2);if(s.combo%5===0)s.end+=5000}else{s.combo=0;s.end-=10000}
   fbOn(bj?'fbw':'qfbw',!ok);tb.classList.remove('fg','fr');void tb.offsetWidth;tb.classList.add(ok?'fg':'fr');setTimeout(function(){if(STORM===s){if(bj){newDrill();drShow()}else{newQ()}}},ok?220:1300);dayUI();return true}
-function pbSave(k,g,v){k=pbKey(k,g);var best=app.PB[k]||0;if(v>best){app.PB[k]=v;ls('ct_pb',app.PB);return' · <b style="color:var(--gold)">New best!</b>'}return' · Best '+best}
+function pbSave(k,g,v){k=pbKey(k,g);var best=app.PB[k]||0;if(v>best){app.PB[k]=v;ls('ct_pb',app.PB)}return{isNew:v>best,was:best}}
 function stormEnd(){var s=STORM,bt;STORM=null;if(s.g==='bj'){var dst=dh();dst.st=Math.max(dst.st||0,s.c);dhSave()}if(s.c>(app.PB[pbKey('storm',s.g)]||0))celebrate();bt=pbSave('storm',s.g,s.c);fbOn('fbw',false);fbOn('qfbw',false);
-  xmod('<div class="xh">⚡ Storm over</div><p><b>'+s.c+'</b> right out of '+s.n+bt+'</p><p class="note" style="margin:0 0 12px">Coins earned: '+gbp(s.coins)+'</p><div class="row2"><button class="btn" data-k="xclose">Done</button><button class="btn pri" data-k="stormgo" data-v="'+s.g+'">Again</button></div>');
+  xmod(stormOver,{g:s.g,right:s.c,of:s.n,coins:s.coins,best:bt});
   if(s.coins)setTimeout(function(){reward(s.coins,'Storm',document.querySelector('#xmod .xb'))},300);dayUI()}
 export function sudStart(g){xclose();runClear();SUD={g:g,run:0,lives:3};runGo(g)}
 function sudAns(ok){var d=inG(SUD);if(!d){return}if(ok)d.run++;else d.lives--;dayUI();if(d.lives<=0){setTimeout(function(){if(SUD===d)sudEnd()},900)}}
 function sudEnd(){var d=SUD;SUD=null;fbOn('fbw',false);fbOn('qfbw',false);
-  xmod('<div class="xh">💀 '+(d.lives>0?'Run over':'Out of lives')+'</div><p>Run: <b>'+d.run+'</b> right'+pbSave('sudden',d.g,d.run)+'</p><div class="row2"><button class="btn" data-k="xclose">Done</button><button class="btn pri" data-k="sudgo" data-v="'+d.g+'">Again</button></div>');dayUI()}
-export function lockPick(){xmod('<div class="xh">🔒 Lock the dealer card</div><p>Every hand will be against this card.</p><div class="kb" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">'+[2,3,4,5,6,7,8,9,10,1].map(function(u){return'<button class="btn" data-k="lockset" data-v="'+u+'" style="padding:12px 0;font-weight:800">'+(u===1?'A':u)+'</button>'}).join('')+'</div><button class="btn" data-k="xclose" style="width:100%;margin-top:10px">Cancel</button>')}
+  xmod(sudOver,{g:d.g,title:d.lives>0?'Run over':'Out of lives',run:d.run,best:pbSave('sudden',d.g,d.run)});dayUI()}
+export function lockPick(){xmod(lock)}
 /* ---------- Practice: a hub, then one run at a time ---------- */
 export var SETS={bj:null,rl:null};
 /* the set of 10 in progress in each game */
@@ -100,10 +98,10 @@ export function begin(g,m,u?){runClear();SETS[g]={m:m,u:u||0,n:0,c:0,coins:0,p:[
 export function runStop(){if(inG(STORM)){stormEnd();return}if(inG(SUD)){sudEnd();return}runClear();SETS[NAV.g]=null;saveSets();fbOn('fbw',false);fbOn('qfbw',false);dayUI()}
 function setTick(ok,coins){var g=NAV.g,s=SETS[g];if(special()||!s||s.n>=10){return}s.n++;s.p.push(ok?1:0);if(ok){s.c++;s.coins+=coins}saveSets();dayUI();if(s.n>=10){setTimeout(function(){setPop(g)},900)}}
 export function setPop(g){var s=SETS[g];if(!s||s.n<10||s.pop){return}s.pop=1;var n=mistakes(g).length;
-  xauto('<div class="xh">'+drillName(g)+' done</div><p><b>'+s.c+'/10</b> right · +'+gbp(s.coins)+'</p>'+(n?'<p class="note" style="margin:0 0 8px">'+n+(n===1?' mistake':' mistakes')+' left to fix.</p>':'')+'<div class="row2"><button class="btn" data-k="setdone" data-v="'+g+'">Back to Practice</button><button class="btn pri" data-k="setagain" data-v="'+g+'">Go again</button></div>')}
+  xauto(setOver,{g:g,name:drillName(g),right:s.c,coins:s.coins,left:n})}
 function drillName(g){var s=SETS[g],m=drillMode(g);if(m==='weak'){return'Fix mistakes'}if(m==='lock'){return'Dealer shows '+uLbl(s.u)}return DRILLS[g].find(function(x){return x[0]===m})[1]}
 function pbKey(k,g){return g==='rl'?'r'+k:k}
-export function chalPop(k){var g=NAV.g,b=app.PB[pbKey(k,g)],st=k==='storm';xmod('<div class="xh">'+(st?'⚡ Storm':'💀 Sudden death')+'</div><p>'+(st?'3 minutes. Answer as many as you can.':'No timer. 3 wrong answers and the run ends.')+'</p>'+(st?'<p class="note" style="margin:0 0 12px">Right answers move on instantly. Every 5 in a row adds 5 seconds. A wrong answer costs 10 seconds.'+(b?' Best: '+b+'.':'')+'</p>':b?'<p class="note">Best run: '+b+'</p>':'')+'<div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="'+(st?'stormgo':'sudgo')+'" data-v="'+g+'">Start</button></div>')}
+export function chalPop(k){xmod(challenge,{g:NAV.g,storm:k==='storm',best:app.PB[pbKey(k,NAV.g)]})}
 /* the slim bar during a run */
 function pips(p,n){for(var h='',i=0;i<n;i++){h+='<i class="'+(i<p.length?(p[i]?'y':'n'):i===p.length?'c':'')+'"></i>'}return'<span class="ppips">'+h+'</span>'}
 function runBar(){var u=inG(UNIT),s=inG(STORM),d=inG(SUD),t,x;

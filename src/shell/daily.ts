@@ -1,4 +1,5 @@
 /* The warm-up, the streak, the daily goal, nudges and reminders. */
+import { warmUp, warmedUp } from './Popups.svelte';
 import { $, haptic, ls, reward, xclose, xmod, xq } from '../shared/core.ts';
 import { DS, RQ, badgeCheck, drShow, newDrill, pracUI, ptWaitSet, runClear, today, wkStat } from '../practice/practice.ts';
 import { evToast, milestone } from './events.ts';
@@ -23,13 +24,13 @@ export function goalTick(){var td=today();if(DAY.cd!==td){DAY.cd=td;DAY.cnt=0}DA
 export function dtStack(e){var n=0;document.querySelectorAll('.dtoast').forEach(function(x){if(x!==e)n+=Math.max(54,x.offsetHeight+8)});if(n){e.style.marginTop=n+'px'}}
 function toastDay(why){var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fm('wow',36)+(why==='goal'?'Daily goal hit!':'Warm-up done!')+' 🔥 '+DAY.streak+(DAY.streak===1?' day':' days');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},2600)}
 export function dayUI(){pracUI();badgeCheck()}
-export function warmAsk(force?){if(DAY.wu>=today()||WARM||WARMASK||(!force&&DAY.ask===today())){return}WARMASK=true;xq(function(){WARMASK=false;if(DAY.wu>=today()||WARM){return}DAY.ask=today();saveDay();xmod('<div class="xh">☀️ Daily warm-up</div><p>10 quick hands and 3 roulette payouts. About 2 minutes.</p><p class="note" style="margin:0 0 14px">Finish it to '+(curStreak()>0?'keep your streak going (🔥 '+curStreak()+'), ':'')+'earn £10 and get <b>2× coins for 15 minutes</b>.</p><div class="row2"><button class="btn" data-k="xclose">Later</button><button class="btn pri" data-k="warmgo">Start</button></div>')})}
+export function warmAsk(force?){if(DAY.wu>=today()||WARM||WARMASK||(!force&&DAY.ask===today())){return}WARMASK=true;xq(function(){WARMASK=false;if(DAY.wu>=today()||WARM){return}DAY.ask=today();saveDay();xmod(warmUp,{streak:curStreak()})})}
 var WARMASK=false;
 export function warmStart(){xclose();runClear();WARM={i:0,day:today(),p:[]};NAV.g='bj';NAV.v='prac';show();newDrill();drShow();ptWaitSet(false);dayUI()}
 export function warmStep(ok){if(!WARM)return;WARM.i++;WARM.p.push(ok?1:0);dayUI()}
 export function warmDone(){var wd=WARM.day||today();WARM=null;DAY.wu=Math.max(DAY.wu||0,wd);saveDay();var cr=creditDay('warm',wd);DAY.dbl=Date.now()+15*60000;saveDay();
   var s=DAY.streak,mk=[3,7,14,30].indexOf(s)>=0||(s>30&&s%30===0);
-  if(!(cr&&mk))xmod('<div class="xh">✅ Warm-up done</div><p>🔥 '+s+'-day streak'+(cr?'':'')+'</p><p class="note" style="margin:0 0 14px">+£10 now, and <b>2× coins</b> on practice for the next 15 minutes.</p><button class="btn pri" data-k="xclose" style="width:100%">Nice</button>');
+  if(!(cr&&mk))xmod(warmedUp,{streak:s});
   var q=WARMQ;WARMQ=[];q.forEach(function(f){xq(f)});if(!q.length){msPending()}
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
 /* ---------- nudges ---------- */

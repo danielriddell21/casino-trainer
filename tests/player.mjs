@@ -58,10 +58,10 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('Escape closes what is on top, one thing at a time', async () => {
     const a = await app.open(), key = k => a.p.keyboard.press(k);
-    await a.ev(() => xmod('<div class="xh">Hello</div><button class="btn pri" data-k="xclose">Nice</button>'));
+    await a.ev(() => unitCard('bj', 0));
     await key('Enter');
-    assert.equal(await a.ev(() => $('xmod').hidden), true, 'Enter presses the main button');
-    await a.ev(() => xmod('<div class="xh">Hello</div><button class="btn" data-k="xclose">Nice</button>'));
+    assert.equal(await a.ev(() => $('xmod').hidden && !!UNIT), true, 'Enter presses the main button');
+    await a.ev(() => { runClear(); NAV.v = 'play'; show(); lockPick(); });
     await key('Escape');
     assert.equal(await a.ev(() => $('xmod').hidden), true);
     await a.ev(() => shOpen());
