@@ -10,7 +10,7 @@ import { parts } from './parts.ts';
    season: it may have started or ended, or the setting changed     drawn: a table was redrawn     shown: another page or game
    dealing: a hand or spin of your own starts     wheelTurns     bigWin: 'blackjack', or 'number' for a number that came up     celebrated: with the win effect
    swept: cards or chips go off the table, with their path, seconds and size     dragged, letGo, leaving, arrived: a page or card under a finger     shakeWanted: its switch went on
-   soundNew: iPhone lost the sound and there is a new one */
+   soundNew: iPhone lost the sound and there is a new one     unsaved: the phone wouldn't save something */
 const HOOKS = {};
 export function hook(name, run) {
   (HOOKS[name] ||= []).push(run);
@@ -75,8 +75,8 @@ export function renderCoins(){coins.redraw();app.PCOINS.forEach(function(c){c.nw
 export function takeCoin(id,el){var i=-1;app.PCOINS.forEach(function(c,j){if(c.id===id)i=j});if(i<0)return;var c=app.PCOINS.splice(i,1)[0];ls('ct_coins',app.PCOINS);
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
-export const APPV='2.4.2';
-export const BUILD=5;
+export const APPV='2.4.3';
+export const BUILD=1;
 
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
@@ -138,7 +138,7 @@ export async function fetched<T>(name: string, load: () => Promise<T>) {
   await Promise.all([...files].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); })));
   return load();
 }
-export function ls(k,v?){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */return null}}
+export function ls(k,v?){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */if(v!==undefined){fire('unsaved')}return null}}
 function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_hist ct_m ct_pin ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_me ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
 export function rnd(n){return crypto.getRandomValues(new Uint32Array(1))[0]%n}
 export function rankOf(v){return v===1?'A':v===10?['10','J','Q','K'][rnd(4)]:String(v)}

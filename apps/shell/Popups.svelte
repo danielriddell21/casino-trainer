@@ -12,7 +12,7 @@
     return bonus.step === 'skip' ? { t: 'Tap to skip', k: 'fxskip', pri: true } : { t: 'Spin', k, pri: true, off: bonus.step === 'busy' };
   }
 
-  export { coachOff, dailySpin, envelope, goldChip, invitation, notify, prizeWheel, roughRun, scratch, slot, streakLost, tourOver, warmUp, warmedUp };
+  export { coachOff, dailySpin, envelope, goldChip, invitation, notify, prizeWheel, roughRun, scratch, slot, streakLost, tourOver, unsaved, warmUp, warmedUp };
 </script>
 
 {#snippet warmUp({ streak })}
@@ -96,6 +96,14 @@
     <p>The floor manager will give you a nudge when your streak is on the line.</p>
     <Buttons of={[{ t: 'Skip', k: 'introskip', v }, { t: 'Continue', k: 'introon', v, pri: true }]} />
   </div>
+{/snippet}
+
+{#snippet unsaved()}
+  <Popup title="I can't save your game" mood="sad">
+    {#snippet say()}<p>This phone is out of room, or this is a Private tab. Close the app now and you could lose what you win.</p>{/snippet}
+    <p class="note" style="margin:0 0 14px">Free some space, or open the app from your Home Screen.</p>
+    <Buttons of={[{ t: 'Got it', k: 'xclose', pri: true }]} />
+  </Popup>
 {/snippet}
 
 <!-- The bonuses. How far each has got is in bonus.svelte.ts, and `outcome` says how it ended to a screen reader -->

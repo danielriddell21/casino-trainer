@@ -5,4 +5,5 @@
 - `ct_me` is this phone's player ID and Table name (`me()`). It stays on the phone: Move my progress and Start again leave it alone.
 - A progress code can come from anyone, so `pxClean` (`apps/shell/settings.ts`) takes every tag out of it but the coach's coloured words. A new saved text that is drawn with `{@html}` has to be safe the same way. A code never brings a player ID or a table with friends.
 - Loading a code is all or nothing (`pxSwap`): if any of it can't be saved, what was on the phone comes back.
+- A save the phone refuses fires `unsaved`: the player is told once, between hands (`saveWarn` in `apps/shell/start.ts`). The app also asks the phone not to clear its save (`navigator.storage.persist`).
 - Change a stored shape with a one-off migration flag (as `ct_srmig` and `ct_pmig` do), not by renaming the key.

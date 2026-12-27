@@ -459,6 +459,22 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('a phone that cannot save says so once, between hands, and is asked to keep the save', async () => {
+    const a = await app.open({}, {before: () => { navigator.storage.persist = () => { window.kept = (window.kept || 0) + 1; return Promise.reject(new Error('no')); }; }});
+    assert.equal(await a.ev(() => window.kept), 1);
+    await a.ev(() => { G.phase = 'busy'; window.put = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('full'); }; ls('ct_w', 1); ls('ct_w', 2); });
+    await a.p.waitForTimeout(2300);
+    assert.equal(await a.ev(() => $('xmod').hidden), true, 'a hand is never interrupted');
+    await a.ev(() => { G.phase = 'bet'; });
+    await a.until(() => !$('xmod').hidden);
+    assert.match(await a.popup(), /can't save your game[\s\S]*Free some space/);
+    await a.tap('xclose');
+    await a.ev(() => { ls('ct_w', 3); });
+    await a.p.waitForTimeout(2300);
+    assert.equal(await a.ev(() => $('xmod').hidden), true, 'once is enough');
+    await a.done();
+  });
+
   test('settings that were never saved show their defaults', async () => {
     const a = await app.open({ct_setc: {bj: {m: 'nopeek'}}});
     const now = await a.ev(() => { for (const k of ['detail', 'tiph', 'ride', 'hap', 'snd', 'swipe', 'xdrop', 'xrev', 'xcol', 'xmas']) delete SET[k]; syncUI(); return ['s_det', 's_tiph', 's_ride', 's_hap', 's_snd', 's_swp', 's_xdrop', 's_xrev', 's_xcol', 's_xmas'].map(i => $(i).value); });

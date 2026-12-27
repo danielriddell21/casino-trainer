@@ -1,15 +1,30 @@
 /* Opens the app: brings back what was saved, draws the first page and starts the clocks. Loads last. */
 import { initSwipes } from './swipes.ts';
 import { DAY, NH, dayUI, pushGo, pushSync, pushWarm, riskBanner, warmAsk } from './daily.ts';
-import { $, addCoin, app, applyAnim, c2Put, C2S, fetched, ls, parts, PIECES, renderCoins, saveSet, seasonApply, SET, walFmt, xq } from '@casino/state';
+import { $, addCoin, app, applyAnim, c2Put, C2S, fetched, ls, parts, PIECES, renderCoins, saveSet, hook, seasonApply, SET, walFmt, xauto, xq } from '@casino/state';
 import { NAV, PSC, show } from './nav.ts';
 import { introShow, pnAsk, welShow } from './welcome.ts';
+import { unsaved } from './Popups.svelte';
 import { EVP, coinExpire, milestone, streakLost } from './events.ts';
 import { c2Mine, frLoad, rulesChanged, syncUI } from './settings.ts';
 /* career mode: its file loads only once the player has earned the invitation */
 function careerLoad(cb?){if(app.Career){if(cb)cb();return}fetched('career',()=>import('@casino/career')).then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
 function careerOk(){return parts.blackjack.GS.hands>=200&&parts.blackjack.GS.dec>0&&parts.blackjack.GS.ok/parts.blackjack.GS.dec>=.9&&parts.blackjack.GS.net>=10000}
 export function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||PSC.y<1||!['bet','done'].includes(parts.blackjack.G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}app.Career.ask()},1900)})}
+/* the phone wouldn't save something: the player is told once each time the app is open, when no hand or spin is under way */
+let told = false;
+function saveWarn() {
+  if (told) return;
+  told = true;
+  setTimeout(function wait() {
+    if (parts.blackjack.seatOpen() && !app.RSPIN) xauto(unsaved);
+    else setTimeout(wait, 600);
+  }, 1500);
+}
+/* asks the phone not to clear the save when it runs low on space. Without an answer, or on an older phone, nothing changes */
+function saveKeep() {
+  navigator.storage?.persist?.().catch(() => {});
+}
 // ---------- start
 function bootPops(){if(ls('ct_noask')){ls('ct_noask',null);return}if(!ls('ct_v2')){welShow();return}if(pnAsk()){introShow('solo');return}bootRest()}
 export function msPending(){var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===0);if(mk&&DAY.last>=parts.practice.today()-1&&!DAY.ms[s]&&app.MSS!==s){xq(function(){milestone(s)})}}
@@ -36,6 +51,8 @@ function soundMoves() {
 
 /* everything the app does as it opens, in order */
 export function start() {
+hook('unsaved', saveWarn);
+saveKeep();
 setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2000)dayUI()},1000);
 setInterval(parts.practice.ptBar,250);
 setInterval(parts.blackjack.tipCoins,400);
