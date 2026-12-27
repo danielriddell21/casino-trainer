@@ -70,7 +70,7 @@ function prizeWon(prize) {
 /* ---- shaking the phone. iPhone forgets it gave permission every time the app closes, so there the switch is off at each start and only turning it on asks: never ask by itself. SHAKEOK: allowed this visit */
 let SHAKEOK = false;
 function shakeAsks() {
-  return !!window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function';
+  return !!window.DeviceMotionEvent && typeof window.DeviceMotionEvent.requestPermission === 'function';
 }
 function shakeOn() {
   return SET.xshk !== 'off' && (SHAKEOK || !shakeAsks());

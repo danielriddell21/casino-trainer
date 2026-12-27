@@ -110,6 +110,8 @@ function pracUI(){var sec=$(NAV.g==='bj'?'s_bd':'s_rq'),on=!!(special()||SETS[NA
 var NPK=['H11|10','H11|1','H10|10','H10|1','P8|10','P8|1','P1|1'];
 function wkStat(pre){var n=0,m=0;Object.keys(WK).forEach(function(k){if(pre.some(function(p){return k.indexOf(p+'|')===0})){n+=WK[k][0];m+=WK[k][1]}});return[n,n?(n-m)/n:0]}
 function mastPct(){var c=0;ALLK.forEach(function(k){if(mastered(k))c++});return c/ALLK.length}
+/** icon, name, what to do, and whether it is done
+    @type {any[][]} */
 var BADGES=[
  ['🌱','First steps','10 right answers in Practice',function(){return DS.c+RQ.c>=10}],
  ['🔟','Keep the 20','Never split 10s, 20 times',function(){var s=wkStat(['P10']);return s[0]-Math.round(s[0]*(1-s[1]))>=20}],
@@ -165,7 +167,7 @@ function croupQ(){var n=1+rnd(36),p=rcR(n),bets=[],used={};
   if(check)return{html:html+'<div style="margin-top:8px"><b>Croupier pays you £'+paid+'. Right?</b></div>',opts:['✓ Correct','✗ Short'],ans:paid===win?'✓ Correct':'✗ Short',exp:exp,cat:'pay',key:'Check the croupier'};
   return{html:html+'<div style="margin-top:8px"><b>Winnings you should get?</b></div>',kp:true,ans:String(win),exp:exp,cat:'pay',key:'Picture bets'}}
 function callQ(){var t=rnd(4);
-  if(t===0){var C=[['Voisins du zéro',9],['Tiers du cylindre',6],['Orphelins',5],['Jeu zéro',4],['Neighbours of a number',5]],x=C[rnd(C.length)],u=[2,5][rnd(2)],a=x[1]*u,o=shuffle([a,a+u,a-u,a+2*u].filter(function(v,i,s){return v>0&&s.indexOf(v)===i})).slice(0,4);if(o.indexOf(a)<0)o[0]=a;
+  if(t===0){var /** @type {[string, number][]} */C=[['Voisins du zéro',9],['Tiers du cylindre',6],['Orphelins',5],['Jeu zéro',4],['Neighbours of a number',5]],x=C[rnd(C.length)],u=[2,5][rnd(2)],a=x[1]*u,o=shuffle([a,a+u,a-u,a+2*u].filter(function(v,i,s){return v>0&&s.indexOf(v)===i})).slice(0,4);if(o.indexOf(a)<0)o[0]=a;
     return{html:'<b>'+x[0]+' at £'+u+' a chip. Total stake?</b>',opts:shuffle(o).map(function(v){return'£'+v}),ans:'£'+a,exp:x[0]+' uses '+x[1]+' chips, so £'+u+' × '+x[1]+' = £'+a+'.',cat:'call',key:x[0]+' stake'}}
   if(t===1){var i=rnd(37),n=ORD[i],nb=[-2,-1,0,1,2].map(function(d){return ORD[(i+d+37)%37]}),wr=function(){var j=rnd(37);return[-2,-1,0,1,2].map(function(d){return ORD[(j+d+37)%37]}).join('-')},right=nb.join('-'),o2=[right];while(o2.length<4){var w=wr();if(o2.indexOf(w)<0&&w.indexOf('-'+n+'-')<0)o2.push(w)}
     return{html:'<b>Neighbours of '+n+' (2 each side on the wheel)?</b>',opts:shuffle(o2),ans:right,exp:'On the wheel '+n+' sits between '+nb[1]+' and '+nb[3]+'. The 5-number bet is '+nb.join(', ')+'.',cat:'call',key:'Neighbours'}}
@@ -216,7 +218,7 @@ function newDrill(){PTPEND=false;var LOCKU=SETS.bj?SETS.bj.u:0;
   if(PLACE){DR=genFromKey(PLACE.keys[Math.min(PLACE.i,PLACE.keys.length-1)]);drEval();return}
   var m=drillMode('bj'),tries=0;
   if(m==='weak'){var wk=mistakes('bj');if(!wk.length){wk=weakKeys()}wk=wk.filter(function(k){return RECENT.indexOf(k)<0});if(wk.length){DR=genFromKey(wk[rnd(Math.min(wk.length,4))]);drEval();return}m='smart'}/* no mistake to repeat yet: fill the set from the smart mix */
-  if(m==='lock'&&LOCKU){var lk=ALLK.filter(function(k){return+k.split('|')[1]===LOCKU&&k!=='H17|'+LOCKU&&k!=='H8|'+LOCKU});var du=lk.filter(function(k){return SR[k]&&SR[k].d<=today()&&RECENT.indexOf(k)<0});var pk=du.length&&rnd(2)?du[rnd(du.length)]:lk[rnd(lk.length)];DR=genFromKey(pk);drEval();return}
+  if(m==='lock'&&LOCKU){var lk=ALLK.filter(function(k){return+k.split('|')[1]===LOCKU&&k!=='H17|'+LOCKU&&k!=='H8|'+LOCKU});var ld=lk.filter(function(k){return SR[k]&&SR[k].d<=today()&&RECENT.indexOf(k)<0});var pk=ld.length&&rnd(2)?ld[rnd(ld.length)]:lk[rnd(lk.length)];DR=genFromKey(pk);drEval();return}
   if(m==='smart'){var du=srDue().filter(function(k){return RECENT.indexOf(k)<0}),un=srUnseen(),r=rnd(100);
     if(du.length&&r<65){du.sort(function(a,b){return SR[a].b-SR[b].b});var pick=du[rnd(Math.min(du.length,4))];DR=genFromKey(pick);drEval();return}
     if(un.length&&r<85){DR=genFromKey(un[rnd(un.length)]);drEval();return}m='tricky'}
@@ -224,7 +226,7 @@ function newDrill(){PTPEND=false;var LOCKU=SETS.bj?SETS.bj.u:0;
   if(m==='pairs'){DR=genFromKey('P'+(1+rnd(10))+'|'+rndUp());drEval();return}
   if(m==='soft'){DR=genFromKey('S'+(13+rnd(8))+'|'+rndUp());drEval();return}
   do{
-    DR={p:[mk(RK[rnd(13)]),mk(RK[rnd(13)])],d:mk(RK[rnd(13)])};var t=info(DR.p);if(t.t===21)continue;
+    var t;DR=/** @type {any} */({p:[mk(RK[rnd(13)]),mk(RK[rnd(13)])],d:mk(RK[rnd(13)])});t=info(DR.p);if(t.t===21)continue;
     drEval();var pr=isPair(DR.p);
     if(m==='hard'){if(t.soft||pr||t.t<8||(t.t>=17&&rnd(3)))continue;break}
     if(m!=='tricky')break;
@@ -279,7 +281,7 @@ function qOdds(){
   if(rnd(2)){var y=P[rnd(P.length)],po=shuffle(['35:1','17:1','11:1','8:1','5:1','2:1','1:1'].filter(function(v){return v!==y[1]})).slice(0,3).concat([y[1]]);return{html:'<b>What does '+y[0]+' pay?</b>',opts:shuffle(po),ans:y[1],exp:'A bet on '+y[0]+' pays '+y[1]+'.'}}
   var all=['2.7%','5.4%','8.1%','10.8%','16.2%','32.4%','48.6%'],oo=shuffle(all.filter(function(v){return v!==x[1]})).slice(0,3).concat([x[1]]);return{html:'<b>Chance that '+x[0]+' wins on one spin?</b>',opts:shuffle(oo),ans:x[1],exp:'There are 37 pockets including zero. '+x[1]+' = numbers covered ÷ 37. Zero is why it\'s just under the fair odds.'}}
 function qBetKey(t){if(t==='n'){return'n'+rnd(37)}if(t==='d'||t==='c'){return t+(1+rnd(3))}return t}
-function qBets(){var types=['n','n','n','red','black','odd','even','low','high','d','c'],nb=1+rnd(3),bets={};
+function qBets(){var types=['n','n','n','red','black','odd','even','low','high','d','c'],nb=1+rnd(3),/** @type {Bets} */bets={};
   while(Object.keys(bets).length<nb){var t=types[rnd(types.length)],k=qBetKey(t);if(bets[k]){continue}if(t==='red'&&bets.black||t==='black'&&bets.red){continue}bets[k]=k[0]==='n'?[2,5,10][rnd(3)]:[10,20][rnd(2)]}
   return bets}
 function qLand(bets){if(rnd(10)<7){var cand=[];for(var i=0;i<=36;i++){if(retFor(bets,i,SET.partage)>0){cand.push(i)}}return cand.length?cand[rnd(cand.length)]:rnd(37)}return rnd(37)}

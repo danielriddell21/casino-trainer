@@ -19,6 +19,11 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/conventions.mjs
+      - name: Check types
+        run: |
+          npm install --prefix /tmp/typescript --no-save --no-package-lock --ignore-scripts typescript@6.0.3
+          /tmp/typescript/node_modules/.bin/tsc -p .
+          /tmp/typescript/node_modules/.bin/tsc -p tests/tsconfig.rules.json
       - name: Run, noting what is covered
         run: |
           mkdir -p "$RUNNER_TEMP/cover/node"

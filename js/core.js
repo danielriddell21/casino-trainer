@@ -70,7 +70,7 @@ function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='ch
 /* £2 colours: flat, name, then the versions for Neon, Noir and the career sets */
 var C2S=[['#7b4bb3','Purple'],['#e0a019','Yellow','#ffb000','#ffe75e','#a87312'],['#e2701e','Orange','#ff7a1f','#ff8d3f','#a8461a'],['#1f9aa0','Teal','#00c2a8','#38d6d0','#0f6e73'],['#2f8a3c','Green','#a6f01e','#5fdc72','#23703a'],['#8a8f98','Grey','#dfe3f5','#e4e8ee','#626977']];
 function c2Put(v){var h=document.documentElement,c=C2S.find(function(x){return x[0]===v});h.toggleAttribute('data-c2',v!==C2S[0][0]);[['--chip2',v],['--chip2t',v==='#e0a019'?'#2a1c00':'#fff'],['--c2n',c[2]],['--c2l',c[3]],['--c2j',c[4]]].forEach(function(p){h.style.setProperty(p[0],p[1]||'')})}
-function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange();else e.dispatchEvent(new Event('change'));
+function setSel(id,v){var e=$(id);if(!e)return;e.value=v;if(e.onchange)e.onchange(null);else e.dispatchEvent(new Event('change'));
   if(id==='s_hap'&&v==='on')setTimeout(function(){haptic('good')},50);
   if(id==='s_snd'&&v!=='off')setTimeout(function(){sfx('land',true)},50);
   renderSet()}

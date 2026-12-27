@@ -28,7 +28,7 @@ function navBtn(i){return $('v_'+PGS[i])}
 function navIcons(){var a=[ICO[NAV.g],ICO.prac,ICO.hist];a.forEach(function(h,i){navBtn(i).querySelector('i').innerHTML=h});$('cchip').innerHTML='<span id="cedge"></span>'+a.join('');chipDraw(CP)}
 function chipDraw(p){CP=p;var R=p%1?Number:Math.round;/* whole pixels at rest keep the text sharp */
   var w=CW||(CW=$('cbar').parentNode.clientWidth),u=w/3.5,ic=$('cchip').querySelectorAll('svg'),nm=$('cbar').querySelectorAll('b'),x=0,r=$('cchip').offsetWidth/2||21;
-  for(var i=0;i<3;i++){var t=Math.max(0,1-Math.abs(i-p)),bw=u*(1+.5*t),b=navBtn(i);b.style.width=Math.round(u)+'px';b.style.transform='translateX('+R(x+bw/2-u/2)+'px)';b.style.opacity=Math.max(0,1-1.7*t);x+=bw;ic[i].style.opacity=nm[i].style.opacity=Math.max(0,2*t-1)}
+  for(var i=0;i<3;i++){var t=Math.max(0,1-Math.abs(i-p)),bw=u*(1+.5*t),b=navBtn(i);b.style.width=Math.round(u)+'px';b.style.transform='translateX('+R(x+bw/2-u/2)+'px)';b.style.opacity=String(Math.max(0,1-1.7*t));x+=bw;ic[i].style.opacity=nm[i].style.opacity=String(Math.max(0,2*t-1))}
   $('cbar').style.width=Math.round(1.5*u)+'px';$('cbar').style.transform='translateX('+R(p*u)+'px)';$('cchip').style.backgroundColor=chipCol(p);$('cedge').style.transform='rotate('+(p*u/r)+'rad)'}
 function chipTo(i,v){cancelAnimationFrame(CRAF);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){chipDraw(i);return}
   var x=CP,vel=v||0,k=SET.anim==='fast'?520:260,c=2*Math.sqrt(k)*.78,last=performance.now();if(Math.abs(x-i)<.001&&!vel){chipDraw(i);return}
@@ -49,7 +49,7 @@ function segDraw(p,drag){var s=document.querySelector('.seg');s.style.setPropert
 /* drag the chip along the bar: always on, it is a slider */
 (function(){var n=document.querySelector('.nav'),on=null,mv=false,sx=0,p0=0,lx=0,lt=0,v=0;
   function u(){return $('cbar').parentNode.getBoundingClientRect().width/3.5}
-  n.addEventListener('pointerdown',function(e){if(e.isPrimary===false||RSPIN){return}on=e.pointerId;mv=false;sx=lx=e.clientX;lt=e.timeStamp;v=0;p0=CP});
+  n.addEventListener('pointerdown',function(/** @type {any} */e){if(e.isPrimary===false||RSPIN){return}on=e.pointerId;mv=false;sx=lx=e.clientX;lt=e.timeStamp;v=0;p0=CP});
   addEventListener('pointermove',function(e){if(on===null||e.pointerId!==on){return}var dx=e.clientX-sx;if(!mv){if(Math.abs(dx)<7){return}mv=true;cancelAnimationFrame(CRAF);p0=CP;sx=e.clientX;dx=0;try{n.setPointerCapture(e.pointerId)}catch(x){}}
     var p=p0+dx/u(),o=Math.round(CP);if(p<0){p*=.2}if(p>2){p=2+(p-2)*.2}if(e.timeStamp>lt){v=.6*v+.4*(e.clientX-lx)/u()/((e.timeStamp-lt)/1000)}lx=e.clientX;lt=e.timeStamp;chipDraw(p);if(Math.round(p)!==o){haptic('tick')}});
   function up(e){if(on===null||e.pointerId!==on){return}on=null;if(!mv){return}SWIPED=Date.now();if(e.timeStamp-lt>80){v=0}var i=pgIdx(),j=Math.max(0,Math.min(2,Math.round(CP)));if(j===i&&Math.abs(v)>1.2){j=Math.max(0,Math.min(2,i+(v>0?1:-1)))}/* a flick counts, but never skips a page */
@@ -65,7 +65,7 @@ addEventListener('resize',function(){CW=0;setTimeout(function(){CW=0;chipDraw(pg
 if(window.ResizeObserver){(function(){var o=new ResizeObserver(function(){if(NAV.v==='hist'){histFit()}});['.top','.nav'].forEach(function(q){o.observe(document.querySelector(q),{box:'border-box'})})})()}
 /* the page never slides about: iPhone bounces all of it, the top bar too, when a drag starts where nothing can scroll. A list that does scroll keeps its own drags; one in a sheet or a card never hands them to the page behind. A long sheet scrolls back to its top first; from there a drag down moves the sheet itself */
 (function(){var on=false,sx=false,top=false,x=0,y=0;
-  document.addEventListener('touchstart',function(e){var a=e.composedPath(),i,q,c;on=e.touches.length===1;sx=top=false;x=e.touches[0].clientX;y=e.touches[0].clientY;
+  document.addEventListener('touchstart',function(e){var a=/** @type {any[]} */(e.composedPath()),i,q,c;on=e.touches.length===1;sx=top=false;x=e.touches[0].clientX;y=e.touches[0].clientY;
     for(i=0;on&&i<a.length;i++){q=a[i];if(q.nodeType!==1){continue}if(q.matches('input,select')||q===document.documentElement&&q.scrollHeight>innerHeight+2){on=false;break}
       c=getComputedStyle(q);if(/auto|scroll/.test(c.overflowY)&&q.scrollHeight>q.clientHeight+1){if(q.matches('.sheet>.sh,#sheet>div')&&q.scrollTop<=0){top=true}else{on=false}}else if(/auto|scroll/.test(c.overflowX)&&q.scrollWidth>q.clientWidth+1){sx=true}if(c.position==='fixed'){break}}},{passive:true});
   /* two fingers never zoom: iPhone can ignore touch-action and the viewport line, so its own pinch events are stopped as well */
@@ -78,7 +78,7 @@ function hangCard(btn,sheet,fill,grab){var c={y:1,raf:0,at:0},m=null;
   /* one card: it leaves the chip at its small size, its bottom edge stays with the finger, and it grows on the way down */
   function box(){var z=+getComputedStyle(document.documentElement).getPropertyValue('--z')||1,q=btn.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(btn).transform),w=btn.offsetWidth,h=btn.offsetHeight,k=sheet.style.transform;sheet.style.transform='none';var o=sheet.getBoundingClientRect();sheet.style.transform=k;
     return{w:w,h:h,r:q.left+(q.width+w*z)/2,b:q.top+(q.height+h*z)/2,z:z,a:Math.atan2(m.b,m.a)*180/Math.PI,W:o.width,R:o.right,B:o.bottom,s:o.width/sheet.offsetWidth}}
-  c.draw=function(y,w){var s=sheet.style,p=1-y,d=$('cdim');if(y<1&&(!c.g||c.y>=1||c.y<=0)){c.g=box()}c.y=y;s.visibility=y>=1?'hidden':'visible';d.style.opacity=.6*Math.max(0,Math.min(1,p));d.style.pointerEvents=y<.5?'auto':'none';btn.style.opacity=y<1?0:1;holdLift();
+  c.draw=function(y,w){var s=sheet.style,p=1-y,d=$('cdim');if(y<1&&(!c.g||c.y>=1||c.y<=0)){c.g=box()}c.y=y;s.visibility=y>=1?'hidden':'visible';d.style.opacity=String(.6*Math.max(0,Math.min(1,p)));d.style.pointerEvents=y<.5?'auto':'none';btn.style.opacity=y<1?0:1;holdLift();
     if(y>=1||y===0){s.transform=s.borderRadius='';if(!PSWP&&!SFLIP){s.transformOrigin=''}}
     else{var g=c.g,e=Math.sin(Math.min(1,p)*Math.PI/2),W=g.w*g.z+(g.W-g.w*g.z)*e,R=g.r+(g.R-g.r)*e,B=g.b+(g.B-g.b)*p,a=g.a*Math.max(0,1-p*1.15)+(w||0)*.5,k=W/g.W,q=(8+11*e)/k/g.s;
       s.transformOrigin='100% 100%';s.transform='translate('+(R-g.R)/g.s+'px,'+(B-g.B)/g.s+'px) rotate('+a+'deg) scale('+k+')';s.borderRadius='0 0 '+q+'px '+q+'px'}

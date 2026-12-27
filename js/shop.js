@@ -22,6 +22,7 @@ function shopApply(){var b=document.body;Object.keys(SHOP.eq).forEach(function(k
 function shFree(c,id){return c!=='fm'&&!shIt(c,id)[2]&&!SHOPU[c+'.'+id]}
 function owned(c,id){return shFree(c,id)||SHOP.own[c+'.'+id]||((SHOPU[c+'.'+id]||[])[0]==='season'&&uOpen(c,id))||(c==='fm'&&FMD[id]&&FMD[id][1]===0&&fmOpen(id))}
 /* The window shows SHSEL, dressed over what you wear; only Use and Buy change SHOP.eq. SHF is the shelf tab, SHU the last purchase (for Undo), SHX each shelf's scroll */
+/** @type {[string, string, string[]][]} */
 var SHG=[['table','Table',['felt','fd']],['cards','Cards',['cb','cf','look']],['chips','Chips',['chips','ce','coin']],['wheel','Wheel',['wheel','ball']],['you','You',['fm','frame','art','title','cel']]],SHN={felt:'Table colour',fd:'Table pattern',cb:'Card back',cf:'Card faces',chips:'Chip set',ce:'Chip edge',coin:'Coins',wheel:'Wheel',ball:'Ball',fm:'Floor manager',frame:'Card colour',art:'Card design',look:'Strategy card',title:'Title',cel:'Win effect'},SHF='all',SHSEL=['felt','green'],SHU=null,SHX={};
 function shGrp(c){return SHG.find(function(g){return g[2].includes(c)})[0]}
 function shIt(c,id){return SHOPI[c].it.find(function(x){return x[0]===id})}
@@ -69,7 +70,8 @@ var o={
   s+='<circle cx="306" cy="84" r="25"/>';for(var i=0;i<34;i++){s+='<circle cx="'+(i*97)%370+'" cy="'+(12+(i*53)%150)+'" r="'+(1+i%3*.5)+'"/>'}return s+'</g>'}};
 var e=document.createElement('style');e.id='arts';e.textContent=Object.keys(o).map(function(k){return'body[data-sart='+k+']{--art:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="370" height="690" viewBox="0 0 370 690">'+o[k]()+'</svg>').replaceAll("'",'%27')+'")}'}).join('\n');document.head.appendChild(e)})();
 /* the strategy card in the window: real plays from the chart, under the player's rules */
-var LKC='';
+/** @type {{k: string, h: string} | null} */
+var LKC=null;
 function shChart(){var u=[2,3,4,5,6,7,8,9,10,1],k=JSON.stringify(RULES);if(LKC&&LKC.k===k){return LKC.h}
   var h='<table><tr><th></th>'+u.map(function(x){return'<th>'+(x===1?'A':x)+'</th>'}).join('')+'</tr>'+[[4,4],[5,5],[8,8],[9,9],[10,10]].map(function(c){return'<tr><th>'+c+'</th>'+u.map(function(x){var b=bestAct(Engine(x,RULES,RULES.peek,c).options(c));return'<td class="a'+b+'">'+(b==='P'?'Sp':b)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';LKC={k:k,h:h};return h}
 /* the money from Practice: its colour is its value, and data-scoin tints it */
@@ -111,9 +113,11 @@ function shWin(){var c=SHSEL[0],id=SHSEL[1],s=shSt(c,id),e=Object.assign({},SHOP
 function shShelves(){if(SHF!=='all'){return SHG.find(function(g){return g[0]===SHF})[2].map(function(k){return[SHN[k],SHOPI[k].it.map(function(x){return[k,x[0]]})]})}
   var a=[];Object.keys(SHOPI).forEach(function(c){SHOPI[c].it.forEach(function(x,i){if(i){a.push([c,x[0],shSt(c,x[0])])}})});
   var nx=a.filter(function(t){return t[2].lk&&shNeed(t[0],t[1])[2]!==null}).map(function(t){return[t[0],t[1],shNeed(t[0],t[1])[2]]}).sort(function(p,q){return q[2]-p[2]});
-  return[['Ready to buy',a.filter(function(t){return!t[2].own&&!t[2].lk}).sort(function(p,q){return p[2].pz-q[2].pz})],['Nearly unlocked',nx.slice(0,8),true],['Won in career mode',a.filter(function(t){return t[2].car&&t[2].own})],['Yours',a.filter(function(t){return t[2].own&&!t[2].car})]].filter(function(l){return l[1].length})}
+  /** @type {any[]} */
+  var shelves=[['Ready to buy',a.filter(function(t){return!t[2].own&&!t[2].lk}).sort(function(p,q){return p[2].pz-q[2].pz})],['Nearly unlocked',nx.slice(0,8),true],['Won in career mode',a.filter(function(t){return t[2].car&&t[2].own})],['Yours',a.filter(function(t){return t[2].own&&!t[2].car})]];
+  return shelves.filter(function(l){return l[1].length})}
 function shAll(){var b=$('shbody'),y=b.scrollTop;b.querySelectorAll('.shst').forEach(function(s){SHX[s.dataset.n]=s.scrollLeft});
-  $('shtab').innerHTML=[['all','For you']].concat(SHG).map(function(g){return'<button data-k="shtab" data-v="'+g[0]+'" aria-pressed="'+(g[0]===SHF)+'"'+(g[0]===SHF?' class="on"':'')+'>'+g[1]+'</button>'}).join('');var on=$('shtab').querySelector('.on');$('shtab').scrollLeft=on.offsetLeft-$('shtab').offsetLeft-120;
+  $('shtab').innerHTML=[['all','For you']].concat(/** @type {any[]} */(SHG)).map(function(g){return'<button data-k="shtab" data-v="'+g[0]+'" aria-pressed="'+(g[0]===SHF)+'"'+(g[0]===SHF?' class="on"':'')+'>'+g[1]+'</button>'}).join('');var on=$('shtab').querySelector('.on');$('shtab').scrollLeft=on.offsetLeft-$('shtab').offsetLeft-120;
   b.innerHTML=shShelves().map(function(l){return'<h3>'+l[0]+'</h3><div class="shf"><div class="shst" data-n="'+l[0]+'">'+l[1].map(function(t){return shTile(t[0],t[1],l[2])}).join('')+'</div></div>'}).join('');
   b.scrollTop=y;b.querySelectorAll('.shst').forEach(function(s){s.scrollLeft=SHX[s.dataset.n]||0});shWin()}
 /* the page underneath rests while the shop is open */
@@ -127,6 +131,8 @@ function shUse(){if(!owned(SHSEL[0],SHSEL[1])){return}haptic('tap');shWear(SHSEL
 function shBuy(){var c=SHSEL[0],id=SHSEL[1],s=shSt(c,id),b=$('shinf').querySelector('[data-k=shbuy]'),pz=Math.min(s.pz,b?+b.dataset.v:s.pz);/* the price shown stands, even if the sale just ended */
   if(s.own||s.lk||WALLET<pz){shAll();return}SHU=[c,id,pz,c==='fm'?fmEq():SHOP.eq[c]];WALLET-=pz;saveW();SHOP.own[c+'.'+id]=1;pushSoon();haptic('big');shWear(c,id);celebrate(true)}
 function shUndo(){var u=SHU;if(!u){return}SHU=null;WALLET+=u[2];saveW();delete SHOP.own[u[0]+'.'+u[1]];pushSoon();shWear(u[0],u[3])}
+/** what unlocks each item, by category.item: a badge, streak, unit or season's prize
+    @type {Record<string, any[]>} */
 var SHOPU={'felt.blue':['badge','First steps'],'felt.red':['streak',3],'felt.black':['unit',0],'felt.purple':['unit',3],'felt.gold':['badge','Chart 50%'],
  'cb.wrap':['season','crack'],'felt.ginger':['season','day'],'cb.blue':['badge','First steps'],'cb.green':['unit',1],'cb.gold':['streak',7],'cb.deco':['badge','Keep the 20'],'cb.diamond':['badge','Chart master'],
  'chips.pastel':['streak',3],'chips.neon':['unit',2],'chips.noir':['badge','Soft touch'],

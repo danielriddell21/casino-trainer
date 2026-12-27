@@ -1,6 +1,6 @@
 /* The warm-up, the streak, the daily goal, nudges and reminders. */
 var DAY={last:0,streak:0,best:0,goal:20,cnt:0,cd:0,wu:0,dbl:0,ms:{},hist:[]},WARM=null;
-function saveDay(){ls('ct_day',DAY)}
+function saveDay(){ls('ct_day',DAY);pushSoon()}
 function curStreak(){return DAY.last>=today()-1?DAY.streak:0}
 function coinMult(){var s=curStreak(),m=s>=7?2:s>=3?1.5:1;if(Date.now()<DAY.dbl)m*=2;return Math.min(3,m)}
 function pr(a){return Math.round(a*coinMult())}
@@ -21,7 +21,7 @@ function warmDone(){var wd=WARM.day||today();WARM=null;DAY.wu=Math.max(DAY.wu||0
   var q=WARMQ;WARMQ=[];q.forEach(function(f){xq(f)});if(!q.length){msPending()}
   setTimeout(function(){reward(10,'Warm-up',document.querySelector('#xmod .xb')||$('wal'))},300);dayUI()}
 /* ---------- nudges ---------- */
-function badgeNear(){var out=[];function w(pre){return wkStat(pre)}
+function badgeNear(){var /** @type {[string, number][]} */out=[];function w(pre){return wkStat(pre)}
   var s1=w(['H12','H13','H14','H15','H16']),s2=w(['S13','S14','S15','S16','S17','S18','S19','S20']),s3=w(['P1','P2','P3','P4','P5','P6','P7','P8','P9','P10']);
   out.push(['🌱 First steps',10-DS.c],['🪨 Stiff upper lip',s1[1]>=.9?100-s1[0]:99],['🂡 Soft touch',s2[1]>=.9?50-s2[0]:99],['✂️ Pair master',s3[1]>=.9?50-s3[0]:99],['🎯 Payout pro',RQ.st>=6?10-RQ.st:99]);
   return out.filter(function(x){return x[1]>0&&x[1]<=3})}
@@ -64,5 +64,5 @@ function pushRow(){if(!pushShow()){return''}
 function pushHint(){var n=null;try{var u=new URL(location.href);n=u.searchParams.get('n');if(n!==null){u.searchParams.delete('n');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){n=null;console.warn('Notification link ignored',e)}return PUSHN.has(n)?n:null}
 function pushWarm(n){return n==='warmup'||n==='streak'||n==='comeback'}
 function pushGo(n){if(n==='shop'){shOpen()}else if(n==='coins'){NAV.v='prac';show()}else if(n==='milestone'){PSC.open()}else if(pushWarm(n)){warmAsk(true)}}
-(function(){try{localStorage.removeItem('ct_push')}catch(e){}var sd=saveDay;saveDay=function(){sd();pushSoon()};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){pushSync(true)}});
+(function(){try{localStorage.removeItem('ct_push')}catch(e){}document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){pushSync(true)}});
   if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){var n=e.data&&e.data.n;if(PUSHN.has(n)){pushSync(true);xq(function(){pushGo(n)})}})}})();

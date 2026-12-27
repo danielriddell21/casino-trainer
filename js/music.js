@@ -362,6 +362,7 @@ function plucked({bright, seconds, body = 0, level = 1, cut = 0.12}) {
 }
 
 /* bowed, blown and squeezed: a few waves a little out of tune with each other, through one filter */
+/** @param {any} how */
 function sustained({type = 'sawtooth', cents = [0], cutoff, bright = 0, attack, release, level, wobble = 0, rate = 5.2, sweep = 0, breath = 0}) {
   return (st, f, at, len, loud, out) => {
     const end = at + len + release * 1.6;
@@ -612,7 +613,7 @@ function studio(seconds, kept) {
 
 /* a few bars at a time, because a phone slows down with thousands of notes waiting. onPart gets each piece as it is ready, so a tune can start before it is finished.
    What rings on past the last bar goes back to the start, so the loop has no seam. go() says whether the tune is still wanted */
-async function draw(name, onPart = () => {}, go = () => true) {
+async function draw(name, onPart = (...part) => {}, go = () => true) {
   const tune = lineup(name);
   const barLen = tune.t.bar * 60 / tune.t.bpm;
   const rnd = dice(name.length * 7919 + name.codePointAt(name.length - 1));

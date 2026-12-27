@@ -68,7 +68,9 @@ function xGl(go){if(XGL!==null){if(go){go()}return XGL}var c=document.createElem
   XGL=false;up(go);
   /* iPhone drops it when the app goes to the background: build it again and repaint */
   c.addEventListener('webglcontextlost',function(e){e.preventDefault()});c.addEventListener('webglcontextrestored',function(){up();for(var k in XSN){XSN[k].dirty=true}CARDS.forEach(function(q){if(q.xs){q.xs.dirty=true}})});return XGL}
-function xBlur(a,o,W,H){var t=xBlur.t;if(!t||t.length!==a.length){t=xBlur.t=new Float32Array(a.length)}var x,y,i,L=W*H;for(y=0;y<H;y++){for(x=0;x<W;x++){i=y*W+x;t[i]=(6*a[i]+4*(a[x?i-1:i]+a[x<W-1?i+1:i])+a[x>1?i-2:i]+a[x<W-2?i+2:i])/16}}for(i=0;i<L;i++){o[i]=(6*t[i]+4*(t[i<W?i:i-W]+t[i+W<L?i+W:i])+t[i<2*W?i:i-2*W]+t[i+2*W<L?i+2*W:i])/16}}
+/** @type {any} */
+var XBLURT=null;
+function xBlur(a,o,W,H){var t=XBLURT;if(!t||t.length!==a.length){t=XBLURT=new Float32Array(a.length)}var x,y,i,L=W*H;for(y=0;y<H;y++){for(x=0;x<W;x++){i=y*W+x;t[i]=(6*a[i]+4*(a[x?i-1:i]+a[x<W-1?i+1:i])+a[x>1?i-2:i]+a[x<W-2?i+2:i])/16}}for(i=0;i<L;i++){o[i]=(6*t[i]+4*(t[i<W?i:i-W]+t[i+W<L?i+W:i])+t[i<2*W?i:i-2*W]+t[i+2*W<L?i+2*W:i])/16}}
 /* and sometimes it never gives it back: after a second and a half the painter is built afresh. Until then the page stays marked as unpainted */
 var XLOST=0;
 function xLost(S){S.dirty=true;XLOST=XLOST||performance.now();if(performance.now()-XLOST>1500){XLOST=0;XGL=null}}
@@ -85,7 +87,7 @@ function xSpr(){if(XSP){return XSP}function mk(st,x,y){var c=document.createElem
 /* o: root() the page to read, reg() where the snow lies, cov how much of it fills up in the end, host a pull-down card */
 function Snow(o){Object.assign(this,o);this.seen={};this.sk=0;this.c=document.createElement('canvas');this.c.className='xsnow'+(o.host?' xin':'');(o.host||(o.z?document.body:xClip())).appendChild(this.c);if(o.z){this.c.style.cssText='position:fixed;z-index:'+o.z}}
 function xClip(){var e=$('xclip');if(!e){e=document.createElement('div');e.id='xclip';if(xStill()){e.className='now'}document.body.appendChild(e)}return e}
-Snow.prototype={
+Snow.prototype=/** @type {ThisType<any>} */({
   size:function(){var r=this.reg();if(r.width<40||r.height<40){return false}var w=Math.round(r.width),h=Math.round(r.height),t=Math.round(r.top);this.top=this.host||this.bar?0:Math.max(0,Number.parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop)-10);if(!this.host&&t!==this.t){this.t=t;this.c.style.top=t+'px'}if(w===this.w&&h===this.h){return true}
     this.w=w;this.h=h;var X=this.X=Math.max(2,Math.sqrt(w*h/60000)),W=this.W=Math.ceil(w/X),H=this.H=Math.ceil(h/X);this.sig='';this.sf=0;if(!this.host){this.c.style.left=Math.round(r.left)+'px';this.c.style.width=w+'px';this.c.style.height=h+'px'}
     this.pat();
@@ -117,7 +119,7 @@ Snow.prototype={
     Z.forEach(function(z){var q=s.box(z[0]),g=z[1]/X,f=((z[3]===undefined?5:z[3])+5)/X,hx=(q[2]-q[0])/2+g,hy=(q[3]-q[1])/2+g,cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2,R=Math.min((z[2]||12)/X,hx,hy),x1=Math.min(W,cx+hx+f),y1=Math.min(H,cy+hy+f);
       for(var y=Math.max(0,Math.floor(cy-hy-f));y<y1;y++){for(var x=Math.max(0,Math.floor(cx-hx-f));x<x1;x++){var e=xSdf(x,y,cx,cy,hx,hy,R);if(e<f){var v=e<=0?0:xSt(.12+.88*e/f);m[y*W+x]*=v;w0[y*W+x]*=v}}}});this.cap=m;this.w0=w0},
   /* words, icons, buttons, and whatever lies on the table */
-  warm:function(){var z=[],R=this.c.getBoundingClientRect(),root=this.root(),els=[root].concat(this.bar||this.host?[]:xHead()),ws=els.map(function(e){return document.createTreeWalker(e,4)}),n,r=document.createRange();function on(q){return q.width&&q.bottom>R.top&&q.top<R.bottom&&q.right>R.left&&q.left<R.right}
+  warm:function(){var /** @type {any[][]} */z=[],R=this.c.getBoundingClientRect(),root=this.root(),els=[root].concat(this.bar||this.host?[]:xHead()),ws=els.map(function(e){return document.createTreeWalker(e,4)}),n,r=document.createRange();function on(q){return q.width&&q.bottom>R.top&&q.top<R.bottom&&q.right>R.left&&q.left<R.right}
     ws.forEach(function(w){while((n=w.nextNode())){if(!n.data.trim()){continue}r.selectNodeContents(n);var q=r.getBoundingClientRect();if(on(q)&&n.parentNode.checkVisibility({visibilityProperty:true})){z.push([q,2])}}});
     els.forEach(function(E){E.querySelectorAll('svg,img,input,.mini,.pin,.cs button,.stp>*,.bdg,#psheet button:not(.pbx),#chart,.rch,.rtog button,.sw,.tipk,.ptbar'+(this.host?',.btn,.seg':'')).forEach(function(e){if(e.querySelector('text')&&e.id==='tsvg'||e.closest('.chips button,.stk,.chw,.ch3s,.card')){return}var q=e.getBoundingClientRect();if(on(q)&&e.checkVisibility({visibilityProperty:true})){z.push([q,0,e.matches('button')?12:5,2])}})});
     
@@ -161,7 +163,7 @@ Snow.prototype={
   draw:function(){if(this.dirty&&this.W){this.dirty=false;xPaint(this);if(!this.bar&&!this.host){xClip().classList.add('on')}}},
   mvs:function(p,v){this.c.style[p]=v},
   tick:function(dt){var me=this;this.dr=(this.dr||[]).filter(function(o){o.t+=dt/o.s;var u=Math.min(1,o.t),q=o.p(u),x=q[0],y=q[1],dx=x-o.x,dy=y-o.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/7));XV=[dx/dt*.35,dy/dt*.35];for(var i=1;i<=n;i++){me.brush(o.x+dx*i/n,o.y+dy*i/n,o.r,dx,dy)}XV=[0,0];o.x=x;o.y=y;return u<1})}
-};
+});
 /* ---- bits in the air, over everything but popups */
 var XV=[0,0],XHOLD=0;
 function xPuff(x,y,n,rx,ry,big){if(xStill()||XP.length>260){return}for(var i=0;i<n;i++){var a=Math.random()*6.3,v=40+Math.random()*80,c=Math.cos(a),s=Math.sin(a);XP.push({x:x+c*rx*.8,y:y+s*ry*.8,vx:c*v+XV[0],vy:s*v-40+XV[1],t:0,l:(big?.6:.38)+Math.random()*.35,s:big?1.6+Math.random()*2.6:.8+Math.random()*1.5});if(i%2===0){XP.push({w:1,x:x+c*rx*.7,y:y+s*ry*.7,vx:c*v*.8+XV[0]*.7,vy:s*v*.6-16+XV[1]*.7,g:14,t:0,l:.55+Math.random()*.5,s:6+Math.random()*8})}}}
@@ -196,7 +198,7 @@ var XL=0,XG=0,XY=0,XCP=0;
 (function(){XFC=xCv('xair',21);XPAR=xCv('xair',78);var od=0;
   function loop(n){if(!xmOn()){XRUN=false;return}requestAnimationFrame(loop);if(document.hidden||n-XL<12){return}var dt=Math.min(.1,(n-XL)/1000);XL=n;xAir(dt);if(!$('shop').hidden||xCover()){return}od+=dt;if(od>.03){xFall(od);od=0}var S=xPage();
     /* a phone that can't keep up gets a coarser picture, not a jerky one */
-    xAvaRun(dt);if(S.dirty||XP.length){XSL=XSL*.95+dt*.05;if(XSL>.036&&XRES>1){XRES=Math.max(1,XRES-.5);XSL=0;S.dirty=true}}S.ease(dt);if(!S.mv&&S.sk&&!XP.length){S.sk=Math.max(0,S.sk-dt)}if(Math.abs(CP-XCP)>.004){XCP=CP;var ch=$('cchip').getBoundingClientRect(),nv=document.querySelector('.nav'),cx=ch.left+ch.width/2;slid(nv,cx,ch.width/2+4);if(!LZ.matches&&!S.mv){S.brush(cx,nv.getBoundingClientRect().top-4,15)}}var pop=!$('xmod').hidden||!$('wov').hidden,up=null;
+    xAvaRun(dt);if(S.dirty||XP.length){XSL=XSL*.95+dt*.05;if(XSL>.036&&XRES>1){XRES=Math.max(1,XRES-.5);XSL=0;S.dirty=true}}S.ease(dt);if(!S.mv&&S.sk&&!XP.length){S.sk=Math.max(0,S.sk-dt)}if(Math.abs(CP-XCP)>.004){XCP=CP;var ch=$('cchip').getBoundingClientRect(),nv=document.querySelector('.nav'),cx=ch.left+ch.width/2;slid(nv,cx,ch.width/2+4);if(!LZ.matches&&!S.mv){S.brush(cx,nv.getBoundingClientRect().top-4,15)}}var pop=!$('xmod').hidden||!$('wov').hidden,/** @type {any} */up=null;
     CARDS.forEach(function(c){var X=c.xs;if(c.y>=1){if(c.xb){for(var u in XSN){XSN[u].unplow();XSN[u].fast=6}S.fresh()}c.xb=null;return}up=c;if(!X){X=xSheet(c)}if(!c.xb){var q=X.host.style,k=[q.transform,q.visibility];q.transform='none';q.visibility='visible';X.sync();X.ease(1);X.grow(.5);q.transform=k[0];q.visibility=k[1]}var r=X.host.getBoundingClientRect();if(c.xb===null||c.xb===undefined||Math.abs(r.bottom-c.xb)>.5){X.shake(c.xb?Math.min(.2,Math.abs(r.bottom-c.xb)/1500):0,null,.45);S.plow(r,!c.xb||r.bottom>c.xb);c.xb=r.bottom;c.rest=0}else if(++c.rest===2){S.unplow()}});
     var slow=n-XG>100,g=Math.min(1,(n-XG)/1000);if(slow){XG=n}
     xBars().forEach(function(B){if(slow&&n-(B.sy||0)>900){B.sy=n;B.sync()}if(!B.W){return}B.ease(dt);if(slow){B.grow(g/12)}B.draw()});
@@ -255,7 +257,7 @@ function xMotion(e){if(document.hidden||!xmOn()||SET.xshk==='off'){return}var a=
   XSH={n:late?1:XSH.n+1,t:now,x:a.x,y:a.y,z:a.z};if(XSH.n>=4){XSH.n=0;xAva()}}
 addEventListener('devicemotion',xMotion);
 /* asks for motion, only ever from the switch in Settings or the popup */
-function shkGet(){if(SHAKEOK||!shakeAsks()){return}DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){SHAKEOK=true;syncUI();renderSet()}else{shkNo()}},shkNo)}
+function shkGet(){if(SHAKEOK||!shakeAsks()){return}window.DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){SHAKEOK=true;syncUI();renderSet()}else{shkNo()}},shkNo)}
 function shkNo(){SET.xshk='off';saveSet();syncUI();renderSet();var t=document.createElement('div');t.className='dtoast fmt';t.innerHTML=fmToast('No motion access. Reopen the app to try again','sad');document.body.appendChild(t);dtStack(t);setTimeout(function(){t.remove()},3200)}
 document.addEventListener('click',function(e){var b=e.target.closest?.('[data-x=shkyes],[data-x=shkno]');if(!b){return}
   var y=b.dataset.x==='shkyes';SET.xshk=y?'on':'off';saveSet();syncUI();xclose();if(y){shkGet()}});
