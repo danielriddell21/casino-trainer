@@ -4,7 +4,8 @@ import type { Snippet } from 'svelte';
 import { Screen } from './screen.svelte.ts';
 
 export const popup = new Screen();
-let what: Snippet<[any]> | null = null, props: any = null;
+let what: Snippet<[any]> | null = null;
+let props: any = null;
 
 export function popupShow(snippet: Snippet<[any]>, given = {}) {
   what = snippet;

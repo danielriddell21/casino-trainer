@@ -16,7 +16,7 @@ export function initSwipes(){
     end:function(d){var to=d>45&&NAV.g==='bj'?'rl':d<-45&&NAV.g==='rl'?'bj':null;var over=segDraw((to||NAV.g)==='rl'?1:0);if(!to){snapBack(pgEl());return}haptic(over?'tick':'tap');swapAnim(pgEl,to==='rl'?1:-1,function(){gameGo(to)})}});
   var csPg=function(){return $(NAV.g==='bj'?'chart':app.RCSEC==='pay'?'rpay':'rplan')};
   tabSwipe($('csheet'),csPg,function(){return NAV.g==='bj'?['H','S','P']:['pay','plan']},function(){return NAV.g==='bj'?app.CHSEC:app.RCSEC},function(v){if(NAV.g==='bj'){app.CHSEC=v;app.CHCOL=0}else{app.RCSEC=v}app.CSEL=null;csRender(false)},function(e){return!e.target.closest('.cs')});
-  ['seatpop','hround'].forEach(function(id){var sh=document.querySelector('#'+id+' .sh'),bg=$(id);addSwipe(sh,{axis:'y',down:true,ok:function(e){return e.target.closest('.shh,.sgrab')||(sh.scrollTop<=0&&!e.target.closest('.kb,.pls,button'))},
+  ['seatpop','hround'].forEach(function(id){var sh=document.querySelector<HTMLElement>('#'+id+' .sh'),bg=$(id);addSwipe(sh,{axis:'y',down:true,ok:function(e){return e.target.closest('.shh,.sgrab')||(sh.scrollTop<=0&&!e.target.closest('.kb,.pls,button'))},
     move:function(d){if(d>0&&!motionOff()){sh.style.transition='none';sh.style.transform='translateY('+d+'px)';bg.style.background='rgba(0,0,0,'+Math.max(.1,.55-d/600)+')'}},end:function(d){sh.style.transition='transform .22s cubic-bezier(.2,.8,.3,1)';if(d>90){sh.style.transform='translateY(110%)';setTimeout(function(){bg.hidden=true;sh.style.transform='';sh.style.transition='';bg.style.background=''},220)}else{sh.style.transform='';bg.style.background='';setTimeout(function(){sh.style.transition=''},220)}}})});
   [['fbw','drnx'],['qfbw','qnx']].forEach(function(p){var w=$(p[0]);addSwipe(w,{axis:'x',move:function(d){if(motionOff())return;w.style.transition='none';w.style.transform='translate(calc(-50% + '+(d<0?d:d*.25)+'px),0) rotate('+(d/40)+'deg)';w.style.opacity=String(Math.max(.4,1-Math.abs(d)/350))},
     end:function(d){if(d<-70&&!$(p[1]).hidden){w.style.transition='transform .18s ease-in,opacity .18s';w.style.transform='translate(calc(-50% - '+innerWidth+'px),0) rotate(-8deg)';w.style.opacity='0';setTimeout(function(){w.style.transition='';w.style.transform='';w.style.opacity='';app.SWIPED=0;$(p[1]).click();app.SWIPED=Date.now()},180)}
@@ -24,9 +24,9 @@ export function initSwipes(){
   /* the player card: sideways turns it over; with the streak, badges or trophies open, right goes back to its front */
   addSwipe($('psheet'),{axis:'x',ok:function(e){return!SFLIP&&PSC.y<.01&&(WEL!==2||$('wback'))&&e.clientX>22&&e.clientX<innerWidth-22&&!e.target.closest('input,textarea')&&!(PBACK&&e.target.closest('.pls')&&e.target.closest('.pls').querySelector('[data-v^="s_nb|"]'))},
     start:function(){app.PSWP=true},
-    move:function(d){if(!PBACK&&app.PCS){follow($('pfront').firstElementChild,d,d>0)}else if(!motionOff()){var s=$('psheet');s.style.transformOrigin='50% 50%';s.style.rotate='y '+Math.max(-50,Math.min(50,d/5))+'deg'}},
+    move:function(d){if(!PBACK&&app.PCS){follow($('pfront').firstElementChild as HTMLElement,d,d>0)}else if(!motionOff()){var s=$('psheet');s.style.transformOrigin='50% 50%';s.style.rotate='y '+Math.max(-50,Math.min(50,d/5))+'deg'}},
     end:function(d){app.PSWP=false;var s=$('psheet'),a=s.style.rotate;
-      if(!PBACK&&app.PCS){if(d<60){snapBack($('pfront').firstElementChild)}else{haptic('tap');swapAnim(function(){return $('pfront').firstElementChild},-1,function(){app.PCS='';app.PCP=null;pcDraw()})}return}
+      if(!PBACK&&app.PCS){if(d<60){snapBack($('pfront').firstElementChild as HTMLElement)}else{haptic('tap');swapAnim(function(){return $('pfront').firstElementChild as HTMLElement},-1,function(){app.PCS='';app.PCP=null;pcDraw()})}return}
       if(Math.abs(d)>=60){haptic('tap');setFlip(!PBACK,d<0?-1:1);return}
       s.style.rotate='';if(a){s.animate([{rotate:a},{rotate:'y 0deg'}],{duration:200,easing:'ease-out'}).onfinish=function(){if(!SFLIP&&!app.PSWP){s.style.transformOrigin=''}}}}});
   var nbBase=0,nbTo=0;addSwipe($('profbody'),{axis:'x',ok:function(e){var p=e.target.closest('.pls');return p&&p.querySelector('[data-v^="s_nb|"]')},

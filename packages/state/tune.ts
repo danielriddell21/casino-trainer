@@ -1,4 +1,5 @@
-/* Which tune plays behind the page that is open. The player (music.ts) and a page's tunes are fetched only when one is first needed, and never while music is switched off */
+/* Which tune plays behind the page that is open. The player (music.ts) and a page's tunes are fetched only when one is first needed, and never while music is
+   switched off */
 import { fetched, hook, SET } from './core.ts';
 import { ac } from './sound.ts';
 import { app } from './state.svelte.ts';
@@ -7,7 +8,7 @@ import { app } from './state.svelte.ts';
 export interface Tunes { file: string; load: () => Promise<{ TUNES: object }> }
 
 let playing = '';
-let from: Tunes = null;
+let from: Tunes;
 let coming = false;
 const learnt = new Set<string>();
 

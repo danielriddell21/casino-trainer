@@ -1,11 +1,11 @@
 /* How far career mode has come (ct_career), what it has given out, and the secret rewards */
-import { app, fmBosses, FMD, fmEq, ls, parts, saveW, SET } from '@casino/state';
+import { app, type Boss, fmBosses, FMD, fmEq, ls, parts, saveW, SET } from '@casino/state';
 import { BD, CB, CHP, FDB, LINES2 } from './art.ts';
 import { V } from './venues.ts';
 import LETTERS from './pinyon-script.woff2?inline';
 
 /* a won boss joins the app's own floor managers; before that they only exist in career mode */
-fmBosses(BD);
+fmBosses(BD as unknown as Record<string, Boss>);
 app.TIPX=(l,md)=>{const L=LINES2[fmEq()];return L&&l==='Result'?md==='wow'?L[0]:md==='sad'?L[1]:'':''};
 export const mgr=i=>V[i]?.boss[0],mgrN=i=>i===3?'Old-school gent':V[i]?.boss[1];
 function join(i){const k=mgr(i);if(!k)return;parts.shop.SHOP.own['fm.'+k]=1;if('bl'.includes(k)){FMD[k][2]='';FMD[k][15]='You beat me fair and square. I\'ll run your floor now.';return}if(FMD[k])return;const d=BD[k].d;d[0]=mgrN(i);d[4]='Beat '+d[0];d[15]=LINES2[k][2];FMD[k]=d;parts.shop.SHOPI.fm.it.push([k,d[0],0,'#1f5e3b','',V[i].c]);const seen=ls('ct_fmu')||[];if(!seen.includes(k)){seen.push(k);ls('ct_fmu',seen)}}

@@ -56,4 +56,4 @@ export function csRender(open?){
 function csBet(b){if(!b||app.RCSEC!=='pay'){return null}var em=b[3]===1,d=SET.detail||'why';
   return{t:b[1],tag:b[3]+' to 1',look:'P',html:'£10 wins £'+b[3]*10+', and your £10 comes back too.'+(d==='short'?'':' It covers '+b[2]+' of the 37 numbers. '+(em&&SET.partage?'If zero lands, you get £5 back.':em?'Zero loses it.':b[2]<5?'You can include zero in it.':'Zero loses it.'))+(d==='maths'?'<br>It wins '+(b[2]/37*100).toFixed(1)+'% of the time and costs about '+(em&&SET.partage?'14p':'27p')+' per £10 on average.':'')}}
 function csMark2(h){var k=app.CHSEC,l=csMark(h),s=app.CHSEC;app.CHSEC=k;return s===k?l:'none'}
-function csModes(){document.querySelectorAll('#csmode .cs').forEach(function(c){csDraw(c,csAt(c))})}
+function csModes(){document.querySelectorAll<HTMLElement>('#csmode .cs').forEach(function(c){csDraw(c,csAt(c))})}

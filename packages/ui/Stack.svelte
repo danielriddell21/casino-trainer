@@ -8,7 +8,10 @@
 {#if list.length}
   <span class="stk" style="width:{size}px;height:{size + (show.length - 1) * 3}px">
     {#each show as v, i}
-      <span class="chip {chipCls(v)}" style="width:{size}px;height:{size}px;bottom:{i * 3}px;font-size:{Math.round(size * 0.27)}px;border-width:{size < 26 ? 2 : 3}px">{i === show.length - 1 ? `£${v}` : ''}</span>
+      <span
+        class="chip {chipCls(v)}"
+        style="width:{size}px;height:{size}px;bottom:{i * 3}px;font-size:{Math.round(size * 0.27)}px;border-width:{size < 26 ? 2 : 3}px"
+      >{i === show.length - 1 ? `£${v}` : ''}</span>
     {/each}
     {#if more}<span class="stkm">+{more}</span>{/if}
   </span>

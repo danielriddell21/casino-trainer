@@ -162,7 +162,7 @@ document.addEventListener('click',function(e){if(CSC.y<.5&&e.target.closest('#cs
 /* player card: the frame you equip in the Shop is the colour of the card */
 PSC=hangCard($('wal'),$('psheet'),function(){app.PCS='';app.PCP=null;app.BCT=0;parts.practice.badgeCheck();setFace(false)},function(e){return!e.target.closest('#profbody')});
 document.addEventListener('click',function(e){
-  if(HSW&&HSW.contains(e.target)){return}
+  if(HSW&&HSW.contains(e.target as Node)){return}
   if(e.target.classList&&e.target.classList.contains('hpi'))return;
   var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(tapKind(b));
   if(!b){

@@ -11,9 +11,11 @@ function put(t: Toast, ms: number) {
   flushSync();
   setTimeout(() => { all = all.filter(x => x !== t); flushSync() }, ms);
 }
+
 /* the floor manager says it, in the mood that suits the words, so an emoji at the front makes way for him */
 export function toast(text: string, { mood = popMood(text), ms = 2800, gold = true } = {}) {
-  const says = popTitle(text), long = gold && says.length > 44;
+  const says = popTitle(text);
+  const long = gold && says.length > 44;
   put({ text: says, mood, gold, long }, long ? 5000 : ms);
 }
 /* "your streak ends at midnight", a button that starts the warm-up */

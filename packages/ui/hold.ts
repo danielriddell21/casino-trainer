@@ -1,4 +1,5 @@
-/* Keeps a screen reader and the keyboard inside a popup while it is open. box is the element with role="dialog" and tabindex="-1", before what had the focus until then.
+/* Keeps a screen reader and the keyboard inside a popup while it is open. box is the element with role="dialog" and tabindex="-1", before what had the focus
+   until then.
    What a tap draws again takes the focus away with it, so it is fetched back each time. Answers with how to let go: the focus returns to where it was */
 const TITLE = '.xh,.sign,h2';
 const STOPS = 'button:not(:disabled),input:not([tabindex="-1"]),[tabindex="0"]';

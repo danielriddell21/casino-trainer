@@ -1,4 +1,5 @@
-/* The music player: the instruments, and starting and stopping a tune. The tunes themselves belong to the pages they play on: apps/career/tunes.ts and apps/shop/background.ts.
+/* The music player: the instruments, and starting and stopping a tune. The tunes themselves belong to the pages they play on: apps/career/tunes.ts and
+   apps/shop/background.ts.
    There are no audio files: a tune is written out as notes and chords, drawn once into a loop when it is first needed, and played from memory.
    Fetched when the first tune is asked for: tune() in tune.ts. */
 import { app } from './state.svelte.ts';
@@ -17,28 +18,85 @@ const LEVEL = 0.4; // under the cards and chips
      drums: x a hit, o a soft one.
    mix: how loud each part is, measured so the melody always sits on top and no tune is louder than another.
    far: the band is heard through a wall that keeps out all above cutoff. around: draws what else is heard, a piece at a time. */
-const TUNES: Record<string, any> = {};
-const learn = tunes => Object.assign(TUNES, tunes);
+interface Section {
+  chords: string;
+  melody: string;
+}
+export interface Tune {
+  name: string;
+  bpm: number;
+  bar: number;
+  unit: number;
+  swing?: number;
+  sections: Record<string, Section>;
+  form: [section: string, lead: string, loud: number][];
+  comp: { ins: string; low: number; steps: string[]; vel: number; hold?: number }[];
+  bass: { ins: string; steps: string[]; vel: number; hold?: number };
+  drums: Record<string, string[]>;
+  drone?: string[];
+  room: number; // how much of the room is heard
+  mix: { lead: number[]; comp: number[]; bass: number; drums: number };
+  far?: { cutoff: number; level: number };
+  around?: (st: Studio, play: Tools, seconds: number, piece: number) => void;
+}
+
+/* what every piece of a tune is drawn with */
+interface Kept {
+  rnd: () => number;
+  noise: AudioBuffer;
+  echo: AudioBuffer;
+  strings: Record<string, AudioBuffer>;
+}
+/* where one piece is drawn. What goes into out is heard, and what goes into room is heard as the room's echo */
+export interface Studio extends Kept {
+  ctx: OfflineAudioContext;
+  waves: Record<string, PeriodicWave>;
+  out: AudioNode;
+  room: ConvolverNode;
+}
+type Instrument = (st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) => void;
+type Drum = (st: Studio, at: number, loud: number, out: AudioNode) => void;
+
+const TUNES: Record<string, Tune> = {};
+const learn = (tunes: Record<string, Tune>) => Object.assign(TUNES, tunes);
 
 /* ---- reading the notes ---- */
-const LETTER = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
-const SHIFT = {'#': 1, b: -1};
-const KIND = {'': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], dim: [0, 3, 6]};
-const pitchClass = s => LETTER[s[0]] + (SHIFT[s[1]] || 0);
-const midi = s => pitchClass(s) + 12 * (Number(s.at(-1)) + 1);
-const hertz = m => 440 * 2 ** ((m - 69) / 12);
+const LETTER: Record<string, number> = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+const SHIFT: Record<string, number> = {'#': 1, b: -1};
 
-function chordOf(text) {
-  const [, root, kind, under] = /^([A-G][#b]?)([^/]*)(?:\/(.+))?$/.exec(text);
+const KIND: Record<string, number[]> = {
+  '': [0, 4, 7],
+  m: [0, 3, 7],
+  7: [0, 4, 7, 10],
+  m7: [0, 3, 7, 10],
+  maj7: [0, 4, 7, 11],
+  6: [0, 4, 7, 9],
+  m6: [0, 3, 7, 9],
+  dim: [0, 3, 6],
+};
+const pitchClass = (s: string) => LETTER[s[0]] + (SHIFT[s[1]] || 0);
+const midi = (s: string) => pitchClass(s) + 12 * (Number(s.at(-1)) + 1);
+const hertz = (m: number) => 440 * 2 ** ((m - 69) / 12);
+
+interface Chord {
+  root: number;
+  bass: number;
+  notes: number[];
+  fifth: number;
+  third: number;
+}
+
+function chordOf(text: string): Chord {
+  const [, root, kind, under] = /^([A-G][#b]?)([^/]*)(?:\/(.+))?$/.exec(text) as RegExpExecArray;
   const from = pitchClass(root);
   return {root: from, bass: under ? pitchClass(under) : from, notes: KIND[kind].map(n => (from + n) % 12), fifth: KIND[kind][2], third: KIND[kind][1]};
 }
 
 /* the melody as bars of {m, at, len}, in steps from the start of the bar */
-function melodyOf(text) {
+function melodyOf(text: string) {
   return text.split('|').map(bar => {
     let at = 0;
-    const notes = [];
+    const notes: { m: number; at: number; len: number }[] = [];
     for (const word of bar.trim().split(/\s+/)) {
       const [note, times] = word.split('*');
       const len = Number(times || 1);
@@ -50,12 +108,12 @@ function melodyOf(text) {
 }
 
 /* the notes of a chord, from low upwards, so chords next to each other move as little as they can */
-function voicing(chord, low) {
+function voicing(chord: Chord, low: number) {
   return chord.notes.map(n => low + ((n - low) % 12 + 12) % 12).sort((a, b) => a - b);
 }
 
 /* ---- instruments: each is play(studio, hertz, start, seconds, loudness) ---- */
-function dice(seed) {
+function dice(seed: number) {
   let s = seed;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -64,7 +122,7 @@ function dice(seed) {
 }
 
 /* attack, hold and release of one note */
-function shape(st, at, len, loud, attack, release) {
+function shape(st: Studio, at: number, len: number, loud: number, attack: number, release: number) {
   const g = st.ctx.createGain();
   const end = at + Math.max(len, attack);
   g.gain.setValueAtTime(0, at);
@@ -74,7 +132,7 @@ function shape(st, at, len, loud, attack, release) {
   return g;
 }
 
-function ring(st, at, loud, decay) {
+function ring(st: Studio, at: number, loud: number, decay: number) {
   const g = st.ctx.createGain();
   g.gain.setValueAtTime(0, at);
   g.gain.linearRampToValueAtTime(loud, at + 0.004);
@@ -82,9 +140,9 @@ function ring(st, at, loud, decay) {
   return g;
 }
 
-function osc(st, type, f, at, end, cents = 0) {
+function osc(st: Studio, type: OscillatorType | PeriodicWave, f: number, at: number, end: number, cents = 0) {
   const o = st.ctx.createOscillator();
-  if (typeof type === 'string') o.type = type;
+  if (typeof type === 'string') o.type = type as OscillatorType;
   else o.setPeriodicWave(type);
   o.frequency.value = f;
   o.detune.value = cents;
@@ -93,7 +151,7 @@ function osc(st, type, f, at, end, cents = 0) {
   return o;
 }
 
-function filter(st, type, f, q = 0.7) {
+function filter(st: Studio, type: BiquadFilterType, f: number, q = 0.7) {
   const b = st.ctx.createBiquadFilter();
   b.type = type;
   b.frequency.value = f;
@@ -102,13 +160,13 @@ function filter(st, type, f, q = 0.7) {
 }
 
 /* a wave from the strength of each harmonic */
-function wave(st, key, parts) {
+function wave(st: Studio, key: string, parts: number[]) {
   st.waves[key] ||= st.ctx.createPeriodicWave(new Float32Array(parts.length + 1), new Float32Array([0, ...parts]));
   return st.waves[key];
 }
 
 /* a slow wobble on pitch that comes in after the note has started, as a player's would */
-function vibrato(st, list, at, end, rate, cents, wait = 0.18) {
+function vibrato(st: Studio, list: OscillatorNode[], at: number, end: number, rate: number, cents: number, wait = 0.18) {
   const lfo = osc(st, 'sine', rate, at, end);
   const g = st.ctx.createGain();
   g.gain.setValueAtTime(0, at);
@@ -119,7 +177,7 @@ function vibrato(st, list, at, end, rate, cents, wait = 0.18) {
 }
 
 /* a real string's sound: a burst of noise that goes round and round and loses its brightness (Karplus and Strong) */
-function stringBuffer(st, f, bright, seconds) {
+function stringBuffer(st: Studio, f: number, bright: number, seconds: number) {
   const key = [f.toFixed(2), bright, seconds].join();
   if (st.strings[key]) return st.strings[key];
   const n = Math.floor(RATE * seconds);
@@ -146,8 +204,8 @@ function stringBuffer(st, f, bright, seconds) {
   return buf;
 }
 
-function plucked({bright, seconds, body = 0, level = 1, cut = 0.12}) {
-  return (st, f, at, len, loud, out) => {
+function plucked({bright, seconds, body = 0, level = 1, cut = 0.12}: {bright: number, seconds: number, body?: number, level?: number, cut?: number}): Instrument {
+  return (st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) => {
     const s = st.ctx.createBufferSource();
     s.buffer = stringBuffer(st, f, bright, seconds);
     const g = shape(st, at, Math.max(len, 0.1), loud * level, 0.002, cut * 4);
@@ -162,10 +220,38 @@ function plucked({bright, seconds, body = 0, level = 1, cut = 0.12}) {
 }
 
 /* bowed, blown and squeezed: a few waves a little out of tune with each other, through one filter */
-function sustained({type = 'sawtooth', cents = [0], cutoff, bright = 0, attack, release, level, wobble = 0, rate = 5.2, sweep = 0, breath = 0}: any) {
-  return (st, f, at, len, loud, out) => {
+/* type: a wave, or the strength of each harmonic. cents: how far each wave is out of tune. cutoff and bright: the filter, and how much it opens with the pitch.
+   wobble and rate: vibrato. sweep: the filter opens as the note starts. breath: air heard in it */
+interface Sustained {
+  type?: OscillatorType | number[];
+  cents?: number[];
+  cutoff: number;
+  bright?: number;
+  attack: number;
+  release: number;
+  level: number;
+  wobble?: number;
+  rate?: number;
+  sweep?: number;
+  breath?: number;
+}
+
+function sustained({
+  type = 'sawtooth',
+  cents = [0],
+  cutoff,
+  bright = 0,
+  attack,
+  release,
+  level,
+  wobble = 0,
+  rate = 5.2,
+  sweep = 0,
+  breath = 0,
+}: Sustained): Instrument {
+  return (st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) => {
     const end = at + len + release * 1.6;
-    const g = shape(st, at, len * 0.96, loud * level / Math.sqrt(cents.length), attack, release);
+    const g = shape(st, at, len * 0.96, (loud * level) / Math.sqrt(cents.length), attack, release);
     const lp = filter(st, 'lowpass', Math.min(cutoff + f * bright, RATE * 0.45));
     if (sweep) {
       lp.frequency.setValueAtTime(cutoff * 0.5 + f, at);
@@ -188,8 +274,22 @@ function sustained({type = 'sawtooth', cents = [0], cutoff, bright = 0, attack, 
 }
 
 /* struck: a sine with a second one bending it, which gives bells, vibes and electric piano */
-function struck({ratio, depth, decay, level, tine = 0, tremolo = 0}) {
-  return (st, f, at, len, loud, out) => {
+function struck({
+  ratio,
+  depth,
+  decay,
+  level,
+  tine = 0,
+  tremolo = 0,
+}: {
+  ratio: number;
+  depth: number;
+  decay: number;
+  level: number;
+  tine?: number;
+  tremolo?: number;
+}): Instrument {
+  return (st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) => {
     const long = Math.max(decay, Math.min(len, 1.5));
     const end = at + long * 1.6;
     const g = ring(st, at, loud * level, long);
@@ -201,7 +301,9 @@ function struck({ratio, depth, decay, level, tine = 0, tremolo = 0}) {
     mod.connect(bend).connect(o.frequency);
     if (tine) {
       const t = ring(st, at, loud * tine, 0.12);
-      osc(st, 'sine', Math.min(f * 4, 14000), at, at + 0.3).connect(t).connect(out);
+      osc(st, 'sine', Math.min(f * 4, 14000), at, at + 0.3)
+        .connect(t)
+        .connect(out);
     }
     if (tremolo) {
       const lfo = osc(st, 'sine', 5.5, at, end);
@@ -216,7 +318,7 @@ function struck({ratio, depth, decay, level, tine = 0, tremolo = 0}) {
 }
 
 /* two or three strings a note, bright at first and darker as they fade */
-function pianoNote(st, f, at, len, loud, out) {
+function pianoNote(st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) {
   const decay = Math.min(3, 520 / f);
   const g = st.ctx.createGain();
   const off = at + Math.max(len, 0.12);
@@ -234,7 +336,7 @@ function pianoNote(st, f, at, len, loud, out) {
   hiss(st, at, at + 0.08).connect(filter(st, 'bandpass', 1800, 0.8)).connect(knock).connect(out);
 }
 
-function synthBass(st, f, at, len, loud, out) {
+function synthBass(st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) {
   const g = shape(st, at, Math.min(len, 0.16), loud * 0.5, 0.004, 0.08);
   const lp = filter(st, 'lowpass', 300, 5);
   lp.frequency.setValueAtTime(1500, at);
@@ -243,42 +345,76 @@ function synthBass(st, f, at, len, loud, out) {
   lp.connect(g).connect(out);
 }
 
-const together = (...all) => (...a) => all.forEach(f => f(...a));
+const together = <A extends unknown[]>(...all: ((...a: A) => void)[]) => (...a: A) => all.forEach(f => f(...a));
 const FAIR = [1, 0.7, 0.5, 0.45, 0.1, 0.2, 0, 0.25];
-const PLAY = {
-  nylon: plucked({bright: 0.35, seconds: 1.8, body: 220, level: 0.75}),
-  harp: plucked({bright: 0.45, seconds: 2.4, level: 0.7, cut: 0.6}),
-  steel: plucked({bright: 0.7, seconds: 1.8, body: 180, level: 0.6}),
-  banjo: plucked({bright: 0.95, seconds: 0.7, body: 700, level: 0.5}),
-  twang: plucked({bright: 0.8, seconds: 2, body: 900, level: 0.6}),
-  harpsi: together(plucked({bright: 0.98, seconds: 1.4, level: 0.4, cut: 0.05}), (st, f, at, len, loud, out) => PLAY.harpsi2(st, f * 2, at, len, loud * 0.45, out)),
-  harpsi2: plucked({bright: 0.98, seconds: 0.9, level: 0.4, cut: 0.05}),
-  upright: together(plucked({bright: 0.18, seconds: 1.3, body: 110, level: 0.75, cut: 0.05}), (st, f, at, len, loud, out) => osc(st, 'sine', f, at, at + 0.8).connect(ring(st, at, loud * 0.4, 0.55)).connect(out)),
-  finger: sustained({type: [1, 0.55, 0.3, 0.14, 0.08], cutoff: 500, bright: 1.5, attack: 0.006, release: 0.08, level: 0.5}),
-  tuba: sustained({type: [1, 0.6, 0.35, 0.15, 0.06], cutoff: 420, bright: 1, attack: 0.02, release: 0.08, level: 0.55}),
-  cello: sustained({cents: [-4, 4], cutoff: 700, bright: 2, attack: 0.03, release: 0.12, level: 0.38, wobble: 8}),
-  drone: sustained({cents: [-3, 3], cutoff: 260, bright: 2, attack: 0.25, release: 0.5, level: 0.5}),
+
+const PLAY: Record<string, Instrument> = {
+  nylon: plucked({ bright: 0.35, seconds: 1.8, body: 220, level: 0.75 }),
+  harp: plucked({ bright: 0.45, seconds: 2.4, level: 0.7, cut: 0.6 }),
+  steel: plucked({ bright: 0.7, seconds: 1.8, body: 180, level: 0.6 }),
+  banjo: plucked({ bright: 0.95, seconds: 0.7, body: 700, level: 0.5 }),
+  twang: plucked({ bright: 0.8, seconds: 2, body: 900, level: 0.6 }),
+  harpsi: together(
+    plucked({ bright: 0.98, seconds: 1.4, level: 0.4, cut: 0.05 }),
+    (st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) => PLAY.harpsi2(st, f * 2, at, len, loud * 0.45, out),
+  ),
+  harpsi2: plucked({ bright: 0.98, seconds: 0.9, level: 0.4, cut: 0.05 }),
+  upright: together(
+    plucked({ bright: 0.18, seconds: 1.3, body: 110, level: 0.75, cut: 0.05 }),
+    (st: Studio, f: number, at: number, len: number, loud: number, out: AudioNode) =>
+      osc(st, 'sine', f, at, at + 0.8)
+        .connect(ring(st, at, loud * 0.4, 0.55))
+        .connect(out),
+  ),
+  finger: sustained({ type: [1, 0.55, 0.3, 0.14, 0.08], cutoff: 500, bright: 1.5, attack: 0.006, release: 0.08, level: 0.5 }),
+  tuba: sustained({ type: [1, 0.6, 0.35, 0.15, 0.06], cutoff: 420, bright: 1, attack: 0.02, release: 0.08, level: 0.55 }),
+  cello: sustained({ cents: [-4, 4], cutoff: 700, bright: 2, attack: 0.03, release: 0.12, level: 0.38, wobble: 8 }),
+  drone: sustained({ cents: [-3, 3], cutoff: 260, bright: 2, attack: 0.25, release: 0.5, level: 0.5 }),
   synthbass: synthBass,
   piano: pianoNote,
-  epiano: struck({ratio: 1, depth: 1.6, decay: 1.4, level: 0.4, tine: 0.05}),
-  vibes: struck({ratio: 4, depth: 0.7, decay: 1.8, level: 0.5, tremolo: 0.35}),
-  glock: struck({ratio: 3.5, depth: 1.1, decay: 1.1, level: 0.36, tine: 0.05}),
-  neon: sustained({cents: [-7, 7], cutoff: 1100, bright: 1, attack: 0.004, release: 0.14, level: 0.34, sweep: 3500}),
-  synth: sustained({cents: [-9, 0, 9], cutoff: 1800, bright: 2, attack: 0.02, release: 0.25, level: 0.42, wobble: 12}),
-  flute: sustained({type: [1, 0.28, 0.1, 0.03], cutoff: 5000, attack: 0.045, release: 0.12, level: 0.42, wobble: 14, rate: 5, breath: 0.35}),
-  whistle: sustained({type: [1, 0.04, 0.02], cutoff: 6000, attack: 0.05, release: 0.12, level: 0.46, wobble: 26, rate: 5.6, breath: 0.2}),
-  clarinet: sustained({type: [1, 0.04, 0.55, 0.04, 0.3, 0.03, 0.14, 0.02, 0.06], cutoff: 1500, bright: 2, attack: 0.03, release: 0.08, level: 0.4, wobble: 7}),
-  fiddle: sustained({cents: [-5, 5], cutoff: 1500, bright: 2.2, attack: 0.045, release: 0.1, level: 0.36, wobble: 16, rate: 5.8}),
-  pipes: sustained({type: [1, 0.9, 0.8, 0.7, 0.5, 0.45, 0.3, 0.25, 0.15, 0.1], cents: [-3, 4], cutoff: 2600, bright: 1, attack: 0.012, release: 0.04, level: 0.24}),
-  accordion: sustained({type: [1, 0.75, 0.6, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1], cents: [-9, 0, 9], cutoff: 2600, bright: 1, attack: 0.03, release: 0.08, level: 0.36}),
-  fair: sustained({type: FAIR, cents: [-6, 6], cutoff: 6000, attack: 0.012, release: 0.05, level: 0.34, wobble: 9, rate: 6.5, breath: 0.15}),
-  fairsoft: sustained({type: [1, 0.4, 0.2, 0.2], cents: [-5, 5], cutoff: 2200, attack: 0.012, release: 0.05, level: 0.26}),
-  strings: sustained({cents: [-10, 0, 10], cutoff: 1300, bright: 1.6, attack: 0.09, release: 0.35, level: 0.34}),
-  brass: sustained({cents: [-6, 0, 6], cutoff: 900, bright: 1.6, attack: 0.03, release: 0.09, level: 0.42, sweep: 2600, wobble: 9}),
+  epiano: struck({ ratio: 1, depth: 1.6, decay: 1.4, level: 0.4, tine: 0.05 }),
+  vibes: struck({ ratio: 4, depth: 0.7, decay: 1.8, level: 0.5, tremolo: 0.35 }),
+  glock: struck({ ratio: 3.5, depth: 1.1, decay: 1.1, level: 0.36, tine: 0.05 }),
+  neon: sustained({ cents: [-7, 7], cutoff: 1100, bright: 1, attack: 0.004, release: 0.14, level: 0.34, sweep: 3500 }),
+  synth: sustained({ cents: [-9, 0, 9], cutoff: 1800, bright: 2, attack: 0.02, release: 0.25, level: 0.42, wobble: 12 }),
+  flute: sustained({ type: [1, 0.28, 0.1, 0.03], cutoff: 5000, attack: 0.045, release: 0.12, level: 0.42, wobble: 14, rate: 5, breath: 0.35 }),
+  whistle: sustained({ type: [1, 0.04, 0.02], cutoff: 6000, attack: 0.05, release: 0.12, level: 0.46, wobble: 26, rate: 5.6, breath: 0.2 }),
+  clarinet: sustained({
+    type: [1, 0.04, 0.55, 0.04, 0.3, 0.03, 0.14, 0.02, 0.06],
+    cutoff: 1500,
+    bright: 2,
+    attack: 0.03,
+    release: 0.08,
+    level: 0.4,
+    wobble: 7,
+  }),
+  fiddle: sustained({ cents: [-5, 5], cutoff: 1500, bright: 2.2, attack: 0.045, release: 0.1, level: 0.36, wobble: 16, rate: 5.8 }),
+  pipes: sustained({
+    type: [1, 0.9, 0.8, 0.7, 0.5, 0.45, 0.3, 0.25, 0.15, 0.1],
+    cents: [-3, 4],
+    cutoff: 2600,
+    bright: 1,
+    attack: 0.012,
+    release: 0.04,
+    level: 0.24,
+  }),
+  accordion: sustained({
+    type: [1, 0.75, 0.6, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1],
+    cents: [-9, 0, 9],
+    cutoff: 2600,
+    bright: 1,
+    attack: 0.03,
+    release: 0.08,
+    level: 0.36,
+  }),
+  fair: sustained({ type: FAIR, cents: [-6, 6], cutoff: 6000, attack: 0.012, release: 0.05, level: 0.34, wobble: 9, rate: 6.5, breath: 0.15 }),
+  fairsoft: sustained({ type: [1, 0.4, 0.2, 0.2], cents: [-5, 5], cutoff: 2200, attack: 0.012, release: 0.05, level: 0.26 }),
+  strings: sustained({ cents: [-10, 0, 10], cutoff: 1300, bright: 1.6, attack: 0.09, release: 0.35, level: 0.34 }),
+  brass: sustained({ cents: [-6, 0, 6], cutoff: 900, bright: 1.6, attack: 0.03, release: 0.09, level: 0.42, sweep: 2600, wobble: 9 }),
 };
 
 /* ---- drums ---- */
-function hiss(st, at, end) {
+function hiss(st: Studio, at: number, end: number) {
   const s = st.ctx.createBufferSource();
   s.buffer = st.noise;
   s.loop = true;
@@ -286,14 +422,22 @@ function hiss(st, at, end) {
   s.stop(end);
   return s;
 }
-const beat = (type, f, q, decay, level) => (st, at, loud, out) => hiss(st, at, at + decay * 1.6).connect(filter(st, type, f, q)).connect(ring(st, at, loud * level, decay)).connect(out);
-const thud = (from, to, drop, decay, level) => (st, at, loud, out) => {
+
+const beat =
+  (type: BiquadFilterType, f: number, q: number, decay: number, level: number): Drum =>
+  (st: Studio, at: number, loud: number, out: AudioNode) =>
+    hiss(st, at, at + decay * 1.6)
+      .connect(filter(st, type, f, q))
+      .connect(ring(st, at, loud * level, decay))
+      .connect(out);
+const thud = (from: number, to: number, drop: number, decay: number, level: number): Drum => (st: Studio, at: number, loud: number, out: AudioNode) => {
   const o = osc(st, 'sine', from, at, at + decay * 1.6);
   o.frequency.setValueAtTime(from, at);
   o.frequency.exponentialRampToValueAtTime(to, at + drop);
   o.connect(ring(st, at, loud * level, decay)).connect(out);
 };
-const HIT = {
+
+const HIT: Record<string, Drum> = {
   kick: together(thud(130, 48, 0.09, 0.32, 0.85), beat('lowpass', 1800, 0.7, 0.02, 0.2)),
   snare: together(thud(230, 170, 0.05, 0.12, 0.3), beat('highpass', 1700, 0.7, 0.2, 0.32)),
   march: together(thud(260, 210, 0.03, 0.06, 0.14), beat('highpass', 2200, 0.7, 0.11, 0.2)),
@@ -306,18 +450,23 @@ const HIT = {
   brush: beat('bandpass', 3000, 0.5, 0.16, 0.2),
   rim: together(beat('bandpass', 2100, 7, 0.05, 0.5), thud(820, 780, 0.02, 0.03, 0.14)),
   cymbal: beat('highpass', 4500, 0.6, 1.5, 0.16),
-  bell: (st, at, loud, out) => [1, 2.01, 2.76, 5.4].forEach((r, i) => osc(st, 'sine', 164.8 * r, at, at + 4).connect(ring(st, at, loud * 0.2 / (i + 1), 3 / (i + 1))).connect(out)),
+  bell: (st: Studio, at: number, loud: number, out: AudioNode) =>
+    [1, 2.01, 2.76, 5.4].forEach((r, i) =>
+      osc(st, 'sine', 164.8 * r, at, at + 4)
+        .connect(ring(st, at, (loud * 0.2) / (i + 1), 3 / (i + 1)))
+        .connect(out),
+    ),
 };
 
 /* ---- from notes to sound ---- */
-function lineup(name) {
+function lineup(name: string) {
   const t = TUNES[name];
-  const read = Object.fromEntries(Object.entries<any>(t.sections).map(([k, s]) => [k, {chords: s.chords.split(' ').map(chordOf), bars: melodyOf(s.melody)}]));
+  const read = Object.fromEntries(Object.entries(t.sections).map(([k, s]) => [k, {chords: s.chords.split(' ').map(chordOf), bars: melodyOf(s.melody)}]));
   const bars = t.form.flatMap(([k, lead, vel], part) => read[k].bars.map((melody, i) => ({melody, chord: read[k].chords[i], lead, vel, part})));
   return {t, bars, seconds: bars.length * t.bar * 60 / t.bpm};
 }
 
-function roomBuffer(ctx, rnd) {
+function roomBuffer(ctx: BaseAudioContext, rnd: () => number) {
   const n = Math.floor(RATE * 1.8);
   const b = ctx.createBuffer(2, n, RATE);
   for (let c = 0; c < 2; c++) {
@@ -332,7 +481,7 @@ function roomBuffer(ctx, rnd) {
 }
 
 /* one instrument's place in the room: left to right, and how much of the room is heard */
-function place(st, pan, room, loud = 1) {
+function place(st: Studio, pan: number, room: number, loud = 1) {
   const inp = st.ctx.createGain();
   inp.gain.value = loud;
   const p = st.ctx.createStereoPanner();
@@ -345,24 +494,24 @@ function place(st, pan, room, loud = 1) {
 }
 
 /* where a step falls, in seconds: off-beats come late in a swinging tune, and nobody plays like a clock */
-function clockOf(st, t) {
+function clockOf(st: Studio, t: Tune) {
   const beatLen = 60 / t.bpm;
-  return (bar, pos) => {
+  return (bar: number, pos: number) => {
     const inBeat = pos - Math.floor(pos);
     const late = Math.abs(inBeat - 0.5) < 0.01 ? t.swing || 0 : 0;
     return Math.max(0, (bar * t.bar + pos + late) * beatLen + (st.rnd() - 0.5) * 0.009);
   };
 }
 
-function eachStep(steps, bar, t, go) {
+function eachStep(steps: string[], bar: number, t: Tune, go: (step: string, pos: number, len: number) => void) {
   const row = steps[bar % steps.length];
   [...row].forEach((c, i) => {
     if (c !== '.') go(c, i * t.bar / row.length, t.bar / row.length);
   });
 }
 
-function bassNote(c, chord, next, low = 28) {
-  const up = pc => low + ((pc - low) % 12 + 12) % 12;
+function bassNote(c: string, chord: Chord, next: Chord, low = 28) {
+  const up = (pc: number) => low + ((pc - low) % 12 + 12) % 12;
   const root = up(chord.bass);
   if (c === '8') return root + 12;
   if (c === '5') return root + (root + chord.fifth > low + 16 ? chord.fifth - 12 : chord.fifth);
@@ -371,7 +520,7 @@ function bassNote(c, chord, next, low = 28) {
   return root;
 }
 
-function playBand(st, {t, bars}, from, to) {
+function playBand(st: Studio, {t, bars}: ReturnType<typeof lineup>, from: number, to: number) {
   const when = clockOf(st, t);
   const beatLen = 60 / t.bpm;
   const human = () => 0.88 + st.rnd() * 0.24;
@@ -387,7 +536,7 @@ function playBand(st, {t, bars}, from, to) {
     }
     t.comp.forEach((c, i) => eachStep(c.steps, bar, t, (s, pos, len) => {
       const notes = voicing(b.chord, c.low);
-      const pick = s === 'x' ? notes : [notes[s % notes.length] + 12 * Math.floor(s / notes.length)];
+      const pick = s === 'x' ? notes : [notes[Number(s) % notes.length] + 12 * Math.floor(Number(s) / notes.length)];
       pick.forEach((m, k) => PLAY[c.ins](st, hertz(m), when(n, pos) + k * 0.006, (c.hold || len) * beatLen, c.vel * human(), seats[i]));
     }));
     eachStep(t.bass.steps, bar, t, (s, pos, len) => {
@@ -401,7 +550,7 @@ function playBand(st, {t, bars}, from, to) {
   });
 }
 
-function studio(seconds, kept) {
+function studio(seconds: number, kept: Kept): Studio {
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
   const st = {...kept, ctx, waves: {}, out: ctx.createGain(), room: ctx.createConvolver()};
   st.room.buffer = kept.echo;
@@ -411,7 +560,7 @@ function studio(seconds, kept) {
 }
 
 /* a band in another room: its sound and its echo both come through the wall */
-function farStudio(st, {cutoff, level}) {
+function farStudio(st: Studio, {cutoff, level}: {cutoff: number, level: number}): Studio {
   const wall = filter(st, 'lowpass', cutoff, 0.6);
   const room = st.ctx.createConvolver();
   room.buffer = st.echo;
@@ -422,13 +571,15 @@ function farStudio(st, {cutoff, level}) {
   return {...st, out: wall, room};
 }
 const TOOLS = {osc, filter, ring, hiss, beat, place, PLAY}; // what around draws with
+export type Tools = typeof TOOLS;
 
-/* a few bars at a time, because a phone slows down with thousands of notes waiting. onPart gets each piece as it is ready, so a tune can start before it is finished.
+/* a few bars at a time, because a phone slows down with thousands of notes waiting. onPart gets each piece as it is ready, so a tune can start before it is
+   finished.
    What rings on past the last bar goes back to the start, so the loop has no seam. go() says whether the tune is still wanted */
-async function draw(name, onPart = (...part) => {}, go = () => true) {
+async function draw(name: string, onPart: (part: AudioBuffer, at: number, seconds: number) => void = () => {}, go = () => true) {
   const tune = lineup(name);
   const barLen = tune.t.bar * 60 / tune.t.bpm;
-  const rnd = dice(name.length * 7919 + name.codePointAt(name.length - 1));
+  const rnd = dice(name.length * 7919 + (name.codePointAt(name.length - 1) as number));
   const paper = new OfflineAudioContext(2, 1, RATE);
   const loop = paper.createBuffer(2, Math.round(tune.seconds * RATE), RATE);
   const noise = paper.createBuffer(1, RATE * 2, RATE);
@@ -452,11 +603,17 @@ async function draw(name, onPart = (...part) => {}, go = () => true) {
 }
 
 /* ---- playing ---- */
-let now = null; // the tune playing: its name, its own volume, and the pieces that sound
+interface Playing {
+  name: string;
+  ctx: AudioContext;
+  out: GainNode;
+  playing: AudioBufferSourceNode[];
+}
+let now: Playing | null = null; // the tune playing: its name, its own volume, and the pieces that sound
 let wanted = ''; // the tune the screen asks for, kept while the app is out of sight
-const loops = new Map(); // the last two tunes, so map and table don't draw theirs again
+const loops = new Map<string, AudioBuffer>(); // the last two tunes, so map and table don't draw theirs again
 
-function source(ctx, buffer, out, at, late = 0) {
+function source(ctx: AudioContext, buffer: AudioBuffer, out: AudioNode, at: number, late = 0) {
   const s = ctx.createBufferSource();
   s.buffer = buffer;
   s.connect(out);
@@ -464,20 +621,20 @@ function source(ctx, buffer, out, at, late = 0) {
   return s;
 }
 
-function loopFrom(tune, ctx, buffer, at) {
+function loopFrom(tune: Playing, ctx: AudioContext, buffer: AudioBuffer, at: number) {
   const s = source(ctx, buffer, tune.out, at);
   s.loop = true;
   tune.playing.push(s);
 }
 
-function keep(name, buffer) {
+function keep(name: string, buffer: AudioBuffer) {
   loops.delete(name);
   loops.set(name, buffer);
-  if (loops.size > 2) loops.delete(loops.keys().next().value);
+  if (loops.size > 2) loops.delete(loops.keys().next().value as string);
 }
 
 /* the first time round, each piece plays as it is drawn; the finished loop takes over when it comes round again */
-async function begin(ctx, tune) {
+async function begin(ctx: AudioContext, tune: Playing) {
   try {
     if (ctx.state !== 'running') await ctx.resume(); // no work for a phone that isn't letting us play yet
   } catch { /* a lost sound: a new one follows */ }
@@ -502,7 +659,7 @@ async function begin(ctx, tune) {
   loopFrom(tune, ctx, loop, Math.max(start + lineup(tune.name).seconds, ctx.currentTime + 0.05));
 }
 
-function hush(seconds) {
+function hush(seconds: number) {
   if (!now) return;
   const {ctx, out, playing} = now;
   now = null;
@@ -511,7 +668,7 @@ function hush(seconds) {
   playing.forEach(s => s.stop(ctx.currentTime + seconds));
 }
 
-function start(ctx) {
+function start(ctx: AudioContext) {
   const out = ctx.createGain();
   out.gain.value = LEVEL;
   out.connect(ctx.destination);
@@ -520,8 +677,8 @@ function start(ctx) {
 }
 
 /* ctx is the app's own sound, already allowed to play by a tap */
-let sound = null;
-function play(name, ctx) {
+let sound: AudioContext;
+function play(name: string, ctx: AudioContext) {
   wanted = name;
   sound = ctx;
   if ((now?.name === name && now.ctx === ctx) || document.hidden) return;

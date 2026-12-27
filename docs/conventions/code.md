@@ -2,7 +2,7 @@
 
 The app is in `apps/`, a folder for each part, and what they share is in `packages/` ([parts.md](parts.md)). The first line of each file says what it owns. `apps/shell/main.ts` puts the page together and opens the app.
 
-`packages/rules/rules.js`, `packages/state/seasons.ts` and the components are the models to follow. Most `.ts` files came over from the old scripts and are denser: they move towards this as areas are worked on, never in one reformat.
+`packages/rules/rules.js`, `packages/state/seasons.ts` and the components are the models to follow. The other `.ts` files came over from the old scripts and are denser. They are being tidied an area at a time, in pushes that change nothing a player sees. The areas that are done are listed in `tools/strict.ts`.
 
 - **Components draw, `.ts` files decide.** What the app keeps (`G`, `SHOP`, `HS`) is plain data. Each area works out what it shows in one function (`feltNow`, `frontNow`), and its component reads that and nothing else. After a change the area redraws (`Screen`, in `packages/state/screen.svelte.ts`). Always hand the component a new object, or it won't notice.
 - **No markup in strings,** except drawings (`{@html fm(…)}`) and the coach's own bold words. Popups are snippets, opened with `xmod(snippet, props)`.
@@ -18,6 +18,6 @@ The app is in `apps/`, a folder for each part, and what they share is in `packag
 - **Names are open to the tests.** The test build puts every name at the top of a `.ts` file on the page (`tools/for-tests.ts`), career mode and friends aside. Two files with one name would hide one of them from the tests.
 - **A push moves code or changes what it does,** one or the other, so a move can be checked by nothing having changed.
 - **Unused code goes** in the push that stops using it. Git keeps it.
-- **Types are checked** by `npm run check`, warnings included. New code says its types; the older files say only what the check can't work out.
+- **Types are checked** by `npm run check`, warnings included. The areas in `tools/strict.ts` are checked strictly, and no line in them is over 200 characters. In the others new code says its types, and the older files say only what the check can't work out.
 - **Files carry a fingerprint** in their names, put there by the build. A phone keeps a file for as long as its name stays the same, and `public/sw.js` replaces the version it has only once all of the new one has arrived.
 - **What goes live is not what the tests open:** `tests/live.mjs` opens the real build, where a name one file changes in another shows up as an error.

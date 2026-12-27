@@ -13,7 +13,7 @@
     "dev": "vite",
     "build": "node tools/build.ts",
     "build:test": "node tools/build.ts --test",
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node tools/strict.ts"
   },
   "devDependencies": {
     "@jridgewell/sourcemap-codec": "1.6.0",
