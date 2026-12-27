@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone that teaches the real odds and shows how casinos play on people. One static page with no build step, served by GitHub Pages from the root of `trunk`: a push to `trunk` is live for every player.
+A blackjack and roulette trainer for iPhone that teaches the real odds and shows how casinos play on people. Svelte 5 and TypeScript, built by Vite into one static page. GitHub builds it and puts it on GitHub Pages: a push to `trunk` is live for every player.
 
 ## Ground rules
 
@@ -9,8 +9,8 @@ A blackjack and roulette trainer for iPhone that teaches the real odds and shows
 - Commits are authored and committed by Dan Riddell. Commits, releases and files carry no AI mentions or co-author lines.
 - The VAPID private key and every other secret live only in Cloudflare and GitHub.
 - Make small, exact changes. Reformatting old code hides the real change.
-- After changing anything in `js/`, `css/` or `rules.js`, run `node tools/stamp.mjs`, or phones keep the old file.
-- A release gets a semver tag and a GitHub release with short bullet notes: minor for anything a player can see or choose, patch for fixes and polish. It bumps `APPV` in `js/core.js`; `BUILD` beside it goes up with every push that changes the app, and back to 1 for a new version.
+- `npm ci` once, then `npm run dev` to work on it. The browser tests run on `npm run build:test`, so build again after every change.
+- A release gets a semver tag and a GitHub release with short bullet notes: minor for anything a player can see or choose, patch for fixes and polish. It bumps `APPV` in `src/shared/core.ts`; `BUILD` beside it goes up with every push that changes the app, and back to 1 for a new version.
 
 ## What must stay true
 
@@ -35,7 +35,7 @@ A blackjack and roulette trainer for iPhone that teaches the real odds and shows
 | A setting, or anything a setting affects | [settings.md](docs/conventions/settings.md) |
 | Hints, bets advice, bonuses, prizes or nudges | [coaching-and-tricks.md](docs/conventions/coaching-and-tricks.md) |
 | Anything saved | [saving.md](docs/conventions/saving.md) |
-| `rules.js`, `js/friends.js` or `workers/tables` | [shared-code.md](docs/conventions/shared-code.md) |
+| `rules.js`, `src/friends/friends.ts` or `workers/tables` | [shared-code.md](docs/conventions/shared-code.md) |
 | A test, or getting ready to push | [testing.md](docs/conventions/testing.md) |
 
 For a new feature, first check `docs/ideas/` and `docs/declined/`: it may have been planned or turned down. The reasons behind the rules are in `docs/decisions/`.

@@ -1,3 +1,4 @@
+<!-- The short messages that drop in from the top and leave by themselves -->
 <script lang="ts">
   import { toasts } from '../toasts.svelte.ts';
   import Manager from './Manager.svelte';

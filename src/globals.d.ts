@@ -1,4 +1,4 @@
-// What the type check (tsconfig.json) can't see for itself. Only the check reads this file.
+/* What the type check (tsconfig.json) can't see for itself. Only the check reads this file. */
 
 // Elements are read by id and selector everywhere, so what they hold isn't checked: the check is for the app's own values
 interface EventTarget {

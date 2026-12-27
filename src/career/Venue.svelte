@@ -10,7 +10,7 @@
 </script>
 
 {#snippet table(k, title, text)}
-  {const got = P[i][k], ok = open && (k < 3 ? k <= n : met)}
+  {const got = $derived(P[i][k]), ok = $derived(open && (k < 3 ? k <= n : met))}
   <button class={['ms', open && !got && k === n && 'next']} disabled={!ok} data-a="play" data-v="{i},{k}"><span>{title}<small>{text}</small></span>{#if got}<Stars n={got} /><em>Replay</em>{:else if ok}<em>Play</em>{:else}<em class="mut">Locked</em>{/if}</button>
 {/snippet}
 

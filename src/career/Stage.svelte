@@ -6,13 +6,13 @@
 
 {#if on.scene}
   {#key on.scene}
-    {const Scene = on.scene.what}
+    {const Scene = $derived(on.scene.what)}
     <section class="sc" id={on.scene.id}><Scene {...on.scene.props} /></section>
   {/key}
 {/if}
 {#if on.sheet}
   {#key on.sheet}
-    {const Sheet = on.sheet.what}
+    {const Sheet = $derived(on.sheet.what)}
     <div id="sheet"><div role="dialog" aria-label={on.sheet.name}><i class="grab"></i><Sheet {...on.sheet.props} /></div></div>
   {/key}
 {/if}

@@ -18,7 +18,7 @@
 {/snippet}
 
 <!-- fitMine() shrinks the hands to fit, so each hand's own style is left to it -->
-<div class="mine" id="mine" class:on={you.active} data-lab={you.label}>
+<div class={['mine', you.active && 'on']} id="mine" data-lab={you.label}>
   {#if you.spots}
     <div class="spots">
       <div class="srow">{#each you.spots.slice(0, 3) as s}{@render spot(s)}{/each}</div>

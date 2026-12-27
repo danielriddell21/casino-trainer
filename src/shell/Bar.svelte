@@ -7,6 +7,7 @@
 
 {#snippet tab(v, name, of)}<button id="v_{v}" role="tab" data-k="view" data-v={v}><i><Icon {of} /></i>{name}</button>{/snippet}
 
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
 <nav class="nav" role="tablist">
   <div>
     {@render tab('play', 'Play', game)}{@render tab('prac', 'Practice', 'prac')}{@render tab('hist', 'History', 'hist')}

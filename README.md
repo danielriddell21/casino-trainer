@@ -17,4 +17,14 @@ Progress is saved in your browser and never leaves your device. To move it betwe
 
 ## Development
 
-It's a single static page (`index.html`, with its scripts in `js/` and styles in `css/`) with no build step. Serve the folder with any static server, and run `node tools/stamp.mjs` after changing a script or style. GitHub Pages serves it from the `trunk` branch root.
+Svelte 5 and TypeScript, built with Vite. It needs Node 22.18 or newer.
+
+```
+npm ci
+npm run dev         # the app on your computer, updating as you save
+npm run check       # types
+npm run build:test  # the build the tests use, then: node --test tests/shop.mjs
+npm run build       # what goes live, in dist/
+```
+
+A push to `trunk` is built and put on GitHub Pages by `.github/workflows/deploy-app.yml`.

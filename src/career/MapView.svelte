@@ -27,7 +27,7 @@
 {/each}
 {#if on.next}<span class="qm" style="left:{on.next.x}px;top:{on.next.y}px" role="img" aria-label="Next stop, unknown">?</span>{/if}
 {#if on.london}
-  {const [x, y] = on.london}
+  {const [x, y] = $derived(on.london)}
   <svg style="position:absolute;left:{x - 6}px;top:{y - 6}px" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#e0bf63" stroke="#2a1f05" /></svg>
   <span style="position:absolute;left:{x - 10}px;top:{y - 22}px;transform:translateX(-100%);font-weight:800;font-size:13px;text-shadow:0 1px 3px #021">London</span>
 {/if}

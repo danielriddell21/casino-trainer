@@ -15,7 +15,7 @@ Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 - The strategy card and the player card hang on the right at about portrait width (440px at most),
   with the table still showing beside them. A round in History and another player's details open in
   a floating box in the middle, which scrolls inside when it is long.
-- Every landscape rule lives in one `@media (orientation:landscape)` block in `css/landscape.css`, so it cannot reach portrait.
+- Every landscape rule lives in one `@media (orientation:landscape)` block in `src/styles/landscape.css`, so it cannot reach portrait.
 
 ## Portrait lock
 

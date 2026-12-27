@@ -1,4 +1,4 @@
-/* Christmas: snow, crackers and presents. Loaded only in season (js/seasons.js, which also has the dates, the Santa hat and the prizes), and joins the app through hook() */
+/* Christmas: snow, crackers and presents. Loaded only in season (src/shared/seasons.ts, which also has the dates, the Santa hat and the prizes), and joins the app through hook() */
 import './christmas.css';
 import { cracker, joke, motion, presents, won } from './Popups.svelte';
 import { prizeCount, prizeRule, prizeWon, seasonNow, seasonOf, seasonSave, seasonSaved, shakeAsks } from '../shared/seasons.ts';

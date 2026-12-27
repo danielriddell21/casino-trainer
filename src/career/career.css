@@ -1,3 +1,4 @@
+/* Career mode: its page is a shadow root, so none of this reaches the app, and none of the app reaches it */
 #ph{color-scheme:dark;--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:#e0bf63;--line:rgba(255,255,255,.16);--red:#ff8b82;--ok:#86e0ac}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
