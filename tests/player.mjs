@@ -320,7 +320,7 @@ test.describe('player', {concurrency: 2}, () => {
   test('a progress code that does not fit leaves everything as it was', async () => {
     const a = await app.open({ct_w: 777, ct_bdg: ['First steps'], ct_day: {...STORE.ct_day, streak: 9}});
     await a.ev(() => { SET.anim = 'off'; PSC.open(); setFlip(true); setAsk('paste'); });
-    const all = () => a.ev(() => JSON.stringify(Object.entries(localStorage).sort())), before = await all();
+    const all = () => a.ev(() => JSON.stringify(Object.entries(localStorage).sort(([a], [b]) => a.localeCompare(b)))), before = await all();
     const says = await a.ev(() => {
       const o = {ct_day: '{"streak":5}', ct_bad: JSON.stringify('x'.repeat(6e6)), ct_w: '900'};
       $('pxt').value = 'nonsense'; pxLoad();
@@ -344,7 +344,7 @@ test.describe('player', {concurrency: 2}, () => {
     const code = await a.ev(bad => {
       const o = JSON.parse(decodeURIComponent(escape(atob(pxCode().slice(4))))), t = {g: 'bj', a: 10, at: 'play', r: bjPack()};
       t.r.sideMsg = `Behind Ava: <b class="g">+£10</b>${bad}`; t.r.log = [{side: bad, amt: 5, edge: 0}]; t.r.behind = {[bad]: 10};
-      return 'CT1.' + btoa(unescape(encodeURIComponent(JSON.stringify({...o, ct_stake: JSON.stringify(t).replace('<img', '\\u003cimg'), ct_fr: '{"code":"ABCDE"}', ct_me: '{"id":"x"}'}))));
+      return 'CT1.' + btoa(unescape(encodeURIComponent(JSON.stringify({...o, ct_stake: JSON.stringify(t).replace('<img', String.raw`\u003cimg`), ct_fr: '{"code":"ABCDE"}', ct_me: '{"id":"x"}'}))));
     }, bad);
     await a.done();
     const b = await app.open();

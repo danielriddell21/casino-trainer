@@ -293,7 +293,9 @@ test('timezones: UTC+1 and UTC+5:30 send at local times', () => {
 
 class KV {
   // m: the phones, puts: how often one was written, counts: new phones by address, with how long they are kept
-  constructor() { this.m = new Map(); this.puts = 0; this.counts = new Map(); }
+  m = new Map();
+  puts = 0;
+  counts = new Map();
   async get(k, t) {
     if (k.startsWith('n:')) return this.counts.get(k)?.[0] ?? null;
     const v = this.m.get(k);
