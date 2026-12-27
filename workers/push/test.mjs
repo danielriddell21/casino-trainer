@@ -484,3 +484,26 @@ test('words for one of a thing, and prizes past day 30', () => {
     assert.match(day(rec({ last: DAY0, streak: s }), 0).sends.map(x => x.msg.body).join(' '), prize, `day ${s + 1}`);
   }
 });
+
+// ---------- the live set-up, written down in settings.json ----------
+
+const S = await import('./settings.mjs');
+
+test('settings.json lists everything the Worker reads, with the key the app uses and no private key', async () => {
+  const used = new Set([...src.matchAll(/env\.([A-Z_]+)/g)].map(m => m[1])), listed = [...S.want.bindings.map(b => b.name), ...S.want.optional];
+  assert.deepEqual([...used].filter(n => !listed.includes(n)), [], 'the Worker reads something the file leaves out');
+  assert.deepEqual(listed.filter(n => !used.has(n)), [], 'the file lists something the Worker never reads');
+  const app = await readFile(new URL('../../apps/shell/daily.ts', import.meta.url), 'utf8');
+  assert.equal(S.want.bindings.find(b => b.name === 'VAPID_PUBLIC').text, /PUSHCFG=\{url:'[^']+',key:'([^']+)'/.exec(app)[1]);
+  assert.deepEqual(Object.keys(S.want.bindings.find(b => b.name === 'VAPID_PRIVATE')), ['name', 'type']);
+});
+
+test('a live set-up that is missing or different stops the deploy, and an extra is only pointed out', () => {
+  const live = () => S.want.bindings.map(b => ({ ...b })), crons = S.want.crons;
+  assert.deepEqual(S.compare(live(), crons), { wrong: [], extra: [] });
+  assert.deepEqual(S.compare(live().slice(1), []).wrong, ['SUBS is missing', 'the timer */15 * * * * is missing']);
+  const other = live(); other[1].text = 'another key'; other[2].type = 'plain_text';
+  assert.deepEqual(S.compare(other, crons).wrong, ['VAPID_PUBLIC has another value', 'VAPID_PRIVATE is a plain_text, not a secret_text']);
+  const more = S.compare([...live(), { name: 'ALLOWED_ORIGIN', type: 'plain_text' }, { name: 'OLD', type: 'plain_text' }], [...crons, '0 0 * * *']);
+  assert.deepEqual(more, { wrong: [], extra: ['OLD is not in settings.json', 'the timer 0 0 * * * is not in settings.json'] });
+});

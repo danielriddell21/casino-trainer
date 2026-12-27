@@ -8,6 +8,8 @@ It stores one record per phone: the push address, timezone, streak, last day pra
 
 ## Setup
 
+The finished set-up is written down in [`settings.json`](settings.json): the bindings, the public key and the timer. The private key is only named there.
+
 1. Make the keys. This prints a public and a private key:
 
    ```
@@ -34,4 +36,4 @@ It stores one record per phone: the push address, timezone, streak, last day pra
 
 ## Updating it later
 
-On GitHub, open Actions → Deploy push → Run workflow. It runs the Worker's tests, then uploads only `worker.js`: bindings, variables, secrets and the cron trigger stay as they are. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Account → Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+On GitHub, open Actions → Deploy push → Run workflow. It runs the Worker's tests, checks the live set-up against `settings.json` (it stops if something is missing or different, and points out anything extra), then uploads only `worker.js`: bindings, variables, secrets and the cron trigger stay as they are. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Account → Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID`.

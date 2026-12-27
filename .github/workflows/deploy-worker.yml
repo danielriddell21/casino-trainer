@@ -3,7 +3,8 @@ name: Deploy push
 # Keep this filename: GitHub ties past runs to it, so renaming the file hides them.
 
 # Uploads workers/push/worker.js to Cloudflare and nothing else: bindings, variables,
-# secrets and the cron trigger stay as they are. Only runs when started by hand.
+# secrets and the cron trigger stay as they are. First it checks them against
+# workers/push/settings.json, and stops if one is missing or different. Only runs when started by hand.
 on: workflow_dispatch
 
 permissions:
@@ -33,6 +34,9 @@ jobs:
             call "$url/settings" | jq -Sc '[.result.bindings[] | [.type, .name]] | sort'
             call "$url/schedules" | jq -Sc '[.result.schedules[].cron] | sort'
           }
+          call "$url/settings" > "$RUNNER_TEMP/bindings.json"
+          call "$url/schedules" > "$RUNNER_TEMP/schedules.json"
+          node workers/push/settings.mjs "$RUNNER_TEMP/bindings.json" "$RUNNER_TEMP/schedules.json"
           before=$(kept)
           call -X PUT "$url/content" \
             -F 'metadata={"main_module":"worker.js"};type=application/json' \
