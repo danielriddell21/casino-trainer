@@ -59,7 +59,7 @@ export function takeCoin(id,el){var i=-1;app.PCOINS.forEach(function(c,j){if(c.i
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 export var APPV='2.2.1';
-export var BUILD=8;
+export var BUILD=9;
 
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
