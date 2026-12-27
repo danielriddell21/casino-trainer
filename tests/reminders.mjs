@@ -1,4 +1,4 @@
-// Reminders: asking once, turning them on and off, what is sent to the Worker, and what a tapped notification opens.
+// Reminders, and the Home Screen they need: asking once, turning them on and off, what is sent to the Worker, and what a tapped notification opens.
 // The phone's push service is played by a stand-in. Run: node --test tests/reminders.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -45,6 +45,49 @@ test.describe('reminders', {concurrency: 2}, () => {
       assert.equal(await a.ev(() => { const on = !!WARM; WARM = null; return on; }), true, 'a new player goes on to the warm-up');
     }
     await a.done();
+  });
+
+  test('a player in a browser tab is asked after a few rounds to use the Home Screen, and can take their progress', async () => {
+    const tab = o => {
+      Object.defineProperty(navigator, 'standalone', {value: o.home ?? false});
+      Object.defineProperty(navigator, 'maxTouchPoints', {value: o.touch ?? 5});
+      Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { if (window.full) throw new Error('no'); window.copied = t; }}});
+    };
+    const rounds = (a, hands, spins) => a.ev(([hands, spins]) => { GS.hands += hands; RS.spins += spins; render(); }, [hands, spins]);
+    let a = await app.open({}, {before: tab, arg: {}});
+    await rounds(a, 2, 2);
+    await a.p.waitForTimeout(3300);
+    assert.equal(await a.ev(() => $('xmod').hidden), true, 'not before a few rounds');
+    await a.ev(() => { G.phase = 'busy'; });
+    await rounds(a, 0, 1);
+    await a.p.waitForTimeout(3300);
+    assert.equal(await a.ev(() => $('xmod').hidden), true, 'a hand is never interrupted');
+    await a.ev(() => { G.phase = 'bet'; });
+    await a.until(() => !$('xmod').hidden);
+    assert.match(await a.popup(), /Keep your game safe[\s\S]*Copy your progress[\s\S]*Add to Home Screen[\s\S]*Paste[\s\S]*Not now/);
+    await a.ev(() => { window.full = true; });
+    await a.tap('homecopy');
+    await a.p.locator('#xmod [role=alert]', {hasText: 'Move my progress'}).waitFor();
+    await a.ev(() => { window.full = false; });
+    await a.tap('homecopy');
+    await a.p.locator('#xmod', {hasText: 'Copied ✓'}).waitFor();
+    assert.equal(await a.p.locator('#xmod [role=alert]').isVisible(), false);
+    assert.match(await a.ev(() => copied), /^CT1\./);
+    await a.tap('xclose');
+    assert.equal(await a.saved('ct_hsask'), day());
+    await a.done();
+    const later = async (store, arg) => {
+      const a = await app.open(store, {before: tab, arg});
+      await rounds(a, 5, 0);
+      await a.p.waitForTimeout(3300);
+      const came = await a.ev(() => !$('xmod').hidden);
+      await a.done();
+      return came;
+    };
+    assert.equal(await later({ct_hsask: day(29)}, {}), false, 'asked this month');
+    assert.equal(await later({ct_hsask: day(30)}, {}), true, 'asked a month ago');
+    assert.equal(await later({}, {home: true}), false, 'on the Home Screen');
+    assert.equal(await later({}, {touch: 0}), false, 'on a Mac');
   });
 
   test('the switch in Settings turns them on and off', async () => {

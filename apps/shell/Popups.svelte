@@ -3,6 +3,7 @@
   import { fmFace, pTxt } from '@casino/state';
   import { Buttons, Icon, Manager, Popup } from '@casino/ui';
   import { chipCol } from './nav.ts';
+  import HomeScreen from './HomeScreen.svelte';
   import PrizeWheel from './PrizeWheel.svelte';
   import { bonus } from './bonus.svelte.ts';
   import { slSym } from './events.ts';
@@ -12,7 +13,7 @@
     return bonus.step === 'skip' ? { t: 'Tap to skip', k: 'fxskip', pri: true } : { t: 'Spin', k, pri: true, off: bonus.step === 'busy' };
   }
 
-  export { coachOff, dailySpin, envelope, goldChip, invitation, notify, prizeWheel, roughRun, scratch, slot, streakLost, tourOver, unsaved, warmUp, warmedUp };
+  export { coachOff, dailySpin, envelope, goldChip, homeScreen, invitation, notify, prizeWheel, roughRun, scratch, slot, streakLost, tourOver, unsaved, warmUp, warmedUp };
 </script>
 
 {#snippet warmUp({ streak }: { streak: number })}
@@ -98,6 +99,8 @@
     <Buttons of={[{ t: 'Skip', k: 'introskip', v }, { t: 'Continue', k: 'introon', v, pri: true }]} />
   </div>
 {/snippet}
+
+{#snippet homeScreen()}<HomeScreen />{/snippet}
 
 {#snippet unsaved()}
   <Popup title="I can't save your game" mood="sad">

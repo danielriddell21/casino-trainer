@@ -33,7 +33,7 @@ import {
   WAITR,
   xclose,
 } from '@casino/state';
-import { PBACK, SFLIP, frOn, meName, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
+import { PBACK, SFLIP, frOn, meName, pxHome, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
 import { WEL, welAid, welEnd, welStep } from './welcome.ts';
 
 import {
@@ -1242,6 +1242,9 @@ export function init() {
       case 'mename':
         meName(v);
         renderSet();
+        break;
+      case 'homecopy':
+        pxHome();
         break;
       case 'pxout':
         pxOut();

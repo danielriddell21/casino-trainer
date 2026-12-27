@@ -14,6 +14,7 @@ import { init as daily } from './daily.ts';
 import { init as welcome } from './welcome.ts';
 import { init as settings } from './settings.ts';
 import { init as nav } from './nav.ts';
+import { init as homeScreen } from './home-screen.ts';
 import { start } from './start.ts';
 
 join('shell', contract);
@@ -35,5 +36,6 @@ flushSync();
   parts.roulette.init,
   settings,
   nav,
+  homeScreen,
 ].forEach(init => init());
 start();

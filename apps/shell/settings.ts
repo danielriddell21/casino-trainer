@@ -25,6 +25,7 @@ import { DAY, pushRow } from './daily.ts';
 import { PSC, shTitle } from './nav.ts';
 import { pcDraw } from './player-card.ts';
 import { badgeNow, evToast } from './events.ts';
+import { home } from './HomeScreen.svelte';
 
 /* ---- Settings: one list on the back of the player card. PBACK: the back is showing; SROW: the open row; SASK: copy, paste or reset while it asks ---- */
 export let PBACK = false;
@@ -263,6 +264,22 @@ export function pxOut() {
     }, no);
   } catch {
     /* no clipboard here: show the code to copy by hand */
+    no();
+  }
+}
+
+/* the same from the popup about the Home Screen */
+export function pxHome() {
+  const no = () => {
+    home.failed = true;
+  };
+  try {
+    navigator.clipboard.writeText(pxCode()).then(() => {
+      home.copied = true;
+      home.failed = false;
+    }, no);
+  } catch {
+    /* no clipboard in this browser */
     no();
   }
 }
