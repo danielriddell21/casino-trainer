@@ -478,7 +478,9 @@ function keep(name, buffer) {
 
 /* the first time round, each piece plays as it is drawn; the finished loop takes over when it comes round again */
 async function begin(ctx, tune) {
-  if (ctx.state !== 'running') await ctx.resume().catch(() => { /* a lost sound: a new one follows */ }); // no work for a phone that isn't letting us play yet
+  try {
+    if (ctx.state !== 'running') await ctx.resume(); // no work for a phone that isn't letting us play yet
+  } catch { /* a lost sound: a new one follows */ }
   if (now !== tune) return;
   const ready = loops.get(tune.name);
   if (ready) {

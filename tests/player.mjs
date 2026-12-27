@@ -162,6 +162,7 @@ test.describe('player', {concurrency: 2}, () => {
     interrupted: 'resume',
     'running, but stopped': 'restart',
     gone: 'never',
+    refused: 'refuses',
   };
   for (const [says, needs] of Object.entries(leaves)) {
     test('sound comes back after leaving the app: ' + says, async () => {
@@ -174,6 +175,7 @@ test.describe('player', {concurrency: 2}, () => {
           get currentTime() { return this.lost ? 1 : super.currentTime; }
           resume() {
             if (this.lost?.needs === 'never') return new Promise(() => {});
+            if (this.lost?.needs === 'refuses') return Promise.reject(new Error('refused'));
             if (this.lost && (this.lost.needs === 'resume' || this.lost.stopped)) this.lost = null;
             return super.resume();
           }
@@ -186,10 +188,10 @@ test.describe('player', {concurrency: 2}, () => {
       await a.p.click('#g_rl');
       await a.ev(() => { window.renewed = 0; hook('soundNew', () => { window.renewed++; }); });
       assert.equal(await a.ev(() => made.length), 1);
-      await a.ev(([says, needs]) => { made[0].lost = {says: says === 'interrupted' ? says : 'running', needs}; document.dispatchEvent(new Event('visibilitychange')); }, [says, needs]);
+      await a.ev(([says, needs]) => { made[0].lost = {says: ['interrupted', 'refused'].includes(says) ? 'interrupted' : 'running', needs}; document.dispatchEvent(new Event('visibilitychange')); }, [says, needs]);
       await a.p.waitForTimeout(1800);
       await a.p.click('#g_bj');
-      assert.deepEqual(await a.ev(() => [made.length, renewed]), needs === 'never' ? [2, 1] : [1, 0]);
+      assert.deepEqual(await a.ev(() => [made.length, renewed]), ['never', 'refuses'].includes(needs) ? [2, 1] : [1, 0]);
       assert.equal(await a.ev(() => !!made.at(-1).lost), false, 'the sound in use works');
       await a.until(() => made.at(-1).state === 'running');
       await a.done();

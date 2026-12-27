@@ -74,7 +74,7 @@ function renew() {
   ROLL = null;
   ac();
   fire('soundNew');
-  old.close().catch(() => { /* already gone */ });
+  void ask(old.close());
 }
 
 /* what this area listens for, once the page is there */
