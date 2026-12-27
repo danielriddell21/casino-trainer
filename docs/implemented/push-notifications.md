@@ -9,4 +9,4 @@ Shipped: v1.0.1, popup in v1.1.0.
 - A test notification can be sent by adding `"test":true` to a phone's KV entry.
 - One internet address can add 5 new phones a day, so made-up ones can't fill the 200 places (v2.4.2).
 - What it sends is said where it is switched on: in the popup and beside the switch in Settings (v2.4.3). Keep both true to `pushBody` in `apps/shell/daily.ts`.
-- Setup: `workers/push/README.md`.
+- Setup: `workers/push/README.md`, and `workers/setup/README.md` to make it all again if it is deleted.

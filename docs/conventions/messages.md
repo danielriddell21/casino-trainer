@@ -26,4 +26,4 @@ Pick the lightest one that does the job.
 - Changes to `workers/push/worker.js` only go live when the Worker is redeployed in Cloudflare.
 - The page needs `PUSHCFG` (Worker address and public VAPID key) and only offers notifications in the Home Screen app.
 - The "Stay in the game" popup asks once: new users see it after the welcome, existing users on their next open if they never decided.
-- Worker setup and its env vars are in `workers/push/README.md`. To send a test notification, add `"test":true` to a phone's KV entry.
+- Worker setup is in `workers/push/wrangler.jsonc`, and how to make it again in `workers/setup/README.md`. To send a test notification, add `"test":true` to a phone's KV entry.

@@ -8,27 +8,12 @@ It stores one record per phone: the push address, timezone, streak, last day pra
 
 ## Setup
 
-The finished set-up is written down in [`settings.json`](settings.json): the bindings, the public key and the timer. The private key is only named there.
-
-1. Make the keys. This prints a public and a private key:
-
-   ```
-   npx web-push generate-vapid-keys
-   ```
-
-2. In the Cloudflare dashboard, go to **Workers & Pages → Create → Start with Hello World**. Name it `casino-trainer-push` and deploy. Then **Edit code**, replace everything with `worker.js` from this folder, and deploy.
-3. Go to **Storage & Databases → KV → Create**, name it `casino-trainer-subs`.
-4. Open the Worker, then **Settings → Bindings → Add → KV namespace**. Set the variable name to `SUBS` and choose the namespace from step 3.
-5. In **Settings → Variables and Secrets**, add:
-   - `VAPID_PUBLIC`, type Text, the public key
-   - `VAPID_PRIVATE`, type Secret, the private key
-6. In **Settings → Trigger Events → Cron Triggers**, add `*/15 * * * *`.
-7. Copy the Worker's address from its overview page (it ends in `.workers.dev`). Put it and the public key in `PUSHCFG` at the top of the reminders block in `apps/shell/daily.ts`.
+The set-up is written down in [`wrangler.jsonc`](wrangler.jsonc): the timer, the public key and the store. The private key is only named there. [`workers/setup`](../setup/README.md) says which secrets GitHub needs, and how to make everything again if it is deleted.
 
 ## Notes
 
-- The private key only ever lives in Cloudflare. The public key and the Worker address are safe in the app.
-- Only the app's own web address can call the Worker. Set `ALLOWED_ORIGIN` if it moves.
+- The private key only ever lives in Cloudflare and GitHub. The public key and the Worker address are safe in the app.
+- Only the app's own web address can call the Worker. Set `ALLOWED_ORIGIN` in `vars` in `wrangler.jsonc` if it moves.
 - It accepts up to 200 phones, at most 5 new ones a day from one internet address (`JOINS`; a phone turned away tries again each time the app opens), and only real push addresses from Apple (`web.push.apple.com`), Google (`fcm.googleapis.com`), Mozilla (`updates.push.services.mozilla.com`) and Microsoft (`*.notify.windows.com`). Records are dropped after 8 failed sends in a row or 60 days without the app opening.
 - To send a test notification, add `"test":true` to a phone's entry in KV. The next cron run sends it and clears the flag.
 - Tests: `node --test workers/push/test.mjs` (Node 22+).
@@ -36,4 +21,4 @@ The finished set-up is written down in [`settings.json`](settings.json): the bin
 
 ## Updating it later
 
-On GitHub, open Actions → Deploy push → Run workflow. It runs the Worker's tests, checks the live set-up against `settings.json` (it stops if something is missing or different, and points out anything extra), then uploads only `worker.js`: bindings, variables, secrets and the cron trigger stay as they are. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Account → Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+On GitHub, open Actions → Deploy push → Run workflow, from `trunk` only. It runs the Worker's tests, then deploys the Worker as `wrangler.jsonc` says, on the store of phones it already uses. If there is no Worker or no store, it stops: Set up Cloudflare makes them. Change settings in that file, not in Cloudflare: a deploy drops what the file doesn't have. Before it deploys, `check.mjs` compares the live Worker with the file and stops if a setting or a timer would be lost or changed.

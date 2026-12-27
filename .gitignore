@@ -1,5 +1,7 @@
 tests/portrait/*.actual.png
-workers/tables/.wrangler/
+workers/*/.wrangler/
+workers/setup/.terraform/
+*.tfstate*
 node_modules/
 dist/
 dist-test/

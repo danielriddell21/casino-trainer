@@ -1,0 +1,61 @@
+name: Set up Cloudflare
+
+# Makes everything on Cloudflare again after it was deleted: see workers/setup/README.md. A Worker that is
+# live is left exactly as it is. For missing reminders, Terraform first finds or makes the store of signed-up phones.
+# It needs a token that can make things, CLOUDFLARE_SETUP_TOKEN. Only runs when started by hand, and only from trunk.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/trunk'
+    outputs:
+      reminders: ${{ steps.missing.outputs.reminders }}
+      tables: ${{ steps.missing.outputs.tables }}
+      store: ${{ steps.terraform.outputs.store }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: See what is missing
+        id: missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_SETUP_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::add the secret CLOUDFLARE_SETUP_TOKEN: see workers/setup/README.md"; exit 1; fi
+          node workers/setup/missing.mjs
+      - name: Find or make the store
+        id: terraform
+        if: steps.missing.outputs.reminders == 'true'
+        working-directory: workers/setup
+        env:
+          TERRAFORM: 1.17.3
+          SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_SETUP_TOKEN }}
+          TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          curl -sSf -o /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$TERRAFORM/terraform_${TERRAFORM}_linux_amd64.zip"
+          echo "$SHA256  /tmp/terraform.zip" | sha256sum -c
+          unzip -q /tmp/terraform.zip terraform -d /tmp
+          /tmp/terraform init -input=false -lockfile=readonly
+          /tmp/terraform apply -input=false -auto-approve
+          echo "store=$(/tmp/terraform output -raw subs_id)" >> "$GITHUB_OUTPUT"
+  reminders:
+    needs: store
+    if: needs.store.outputs.reminders == 'true'
+    uses: ./.github/workflows/deploy-worker.yml
+    with:
+      store: ${{ needs.store.outputs.store }}
+    secrets: inherit
+  tables:
+    needs: store
+    if: needs.store.outputs.tables == 'true'
+    uses: ./.github/workflows/deploy-tables.yml
+    with:
+      setup: true
+    secrets: inherit

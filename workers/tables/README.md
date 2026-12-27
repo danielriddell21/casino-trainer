@@ -35,7 +35,7 @@ One player can send 200 messages in a row, then one a second (`BURST` and `EVERY
 
 ## Deploying
 
-Actions → Deploy tables → Run workflow, from `trunk` only. It puts the server at `casino-trainer-tables.<your subdomain>.workers.dev`, a Worker of its own beside the reminders one, then plays a round on it with two players (`check.mjs`). It uses the same two secrets as Deploy push.
+Actions → Deploy tables → Run workflow, from `trunk` only. It puts the server at `casino-trainer-tables.<your subdomain>.workers.dev`, a Worker of its own beside the reminders one, then plays a round on it with two players (`check.mjs`). It uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, as Deploy push does. If the server is deleted, Set up Cloudflare makes it again: see [`workers/setup`](../setup/README.md).
 
 To run it on your own computer: `npx wrangler dev` in this folder, then `node check.mjs http://127.0.0.1:8787`.
 
