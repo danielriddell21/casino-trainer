@@ -1,4 +1,4 @@
-// Career mode's music: every tune is written correctly and sounds, and the right one plays on each screen.
+// The music in career mode and the shop: every tune is written correctly and sounds, and the right one plays on each screen.
 // Run: node --test tests/music.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,16 +9,19 @@ import {chunk, page} from './serve.mjs';
 const browser = await pw.chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
 test.after(() => browser.close());
 
-const NAMES = ['uk', 'intl', ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => ['venue' + i, 'boss' + i])];
+const NAMES = ['shop', 'uk', 'intl', ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => ['venue' + i, 'boss' + i])];
 
 async function alone() {
   const p = await browser.newPage();
   await p.goto(page);
-  await p.evaluate(f => import(f), './' + chunk('music'));
+  await p.evaluate(async ([music, ...tunes]) => {
+    await import(music);
+    for (const f of tunes) Music.learn((await import(f)).TUNES);
+  }, ['music', 'tunes', 'background'].map(f => './' + chunk(f)));
   return p;
 }
 
-test('there is a tune for every map, casino and boss, and every bar adds up', async () => {
+test('there is a tune for the shop and every map, casino and boss, and every bar adds up', async () => {
   const p = await alone();
   const {names, wrong} = await p.evaluate(() => {
     const wrong = [];
@@ -98,7 +101,7 @@ async function career(store = {}) {
   p.errs = [];
   p.asked = [];
   p.on('pageerror', e => p.errs.push(e.message));
-  p.on('request', r => { if (r.url().includes(chunk('music'))) p.asked.push(r.url()); });
+  p.on('request', r => { if (['music', 'tunes', 'background'].some(f => r.url().includes(chunk(f)))) p.asked.push(r.url()); });
   await offSeason(p);
   await p.addInitScript(s => {
     const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ...s, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', ''], ...s.ct_set}};
@@ -166,23 +169,59 @@ test('it stops while the app is out of sight, and comes back', {timeout: 60000},
   await p.context().close();
 });
 
-test('the switch turns it off, and shows only once career mode is open', {timeout: 60000}, async () => {
-  const row = p => p.evaluate(() => { document.querySelector('[data-k=prof]').click(); setFlip(true); return document.getElementById('profbody').textContent.includes('Career music'); });
-  const [none, quiet, on, muted] = await Promise.all([career(), career({ct_career: {on: true}, ct_set: {snd: 'off'}}), career({ct_career: {on: true}}), career({ct_career: {on: true}, ct_set: {mus: 'off'}})]);
-  assert.equal(await row(none), false, 'a secret before the invitation');
+test('one switch turns it all off, and it says nothing about career mode', {timeout: 60000}, async () => {
+  const row = p => p.evaluate(() => { document.querySelector('[data-k=prof]').click(); setFlip(true); return !!document.querySelector('#profbody [data-v^="s_mus"]'); });
+  const [none, quiet, muted] = await Promise.all([career(), career({ct_career: {on: true}, ct_set: {snd: 'off'}}), career({ct_career: {on: true}, ct_set: {mus: 'off'}})]);
+  assert.equal(await row(none), true);
+  assert.doesNotMatch(await none.evaluate(() => document.getElementById('profbody').textContent), /career/i, 'a secret before the invitation');
   assert.equal(await row(quiet), false, 'nothing to switch with all sounds off');
-  assert.equal(await row(on), true);
-  await on.evaluate(() => setSel('s_mus', 'off'));
-  assert.equal(await on.evaluate(() => JSON.parse(localStorage.getItem('ct_set')).mus), 'off');
+  await none.evaluate(() => setSel('s_mus', 'off'));
+  assert.equal(await none.evaluate(() => JSON.parse(localStorage.getItem('ct_set')).mus), 'off');
   for (const p of [quiet, muted]) {
+    await p.evaluate(() => { shOpen(); shShut(); });
     await enter(p);
     await p.waitForTimeout(500);
     assert.equal(p.asked.length, 0, 'switched off, it is not even loaded');
   }
-  for (const p of [none, quiet, on, muted]) {
+  for (const p of [none, quiet, muted]) {
     assert.deepEqual(p.errs, []);
     await p.context().close();
   }
+});
+
+test('the shop has its own tune while it is open, and career mode still has its own after it', {timeout: 60000}, async () => {
+  const p = await career({ct_career: {on: true}});
+  assert.equal(p.asked.length, 0, 'not loaded before it is needed');
+  await p.click('[data-k=prof]');
+  await p.click('#psshop');
+  await plays(p, 'shop');
+  assert.ok(!p.asked.some(f => f.includes(chunk('tunes'))), 'career mode keeps its tunes until it is opened');
+  await p.click('#shx');
+  await plays(p, '');
+  await enter(p);
+  await plays(p, 'uk');
+  await tap(p, '[data-a=profile]');
+  await plays(p, '');
+  await p.evaluate(() => shOpen());
+  await plays(p, 'shop');
+  await p.evaluate(() => gameGo('rl'));
+  await plays(p, '');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('a shop closed before its tune arrives stays silent', {timeout: 60000}, async () => {
+  const p = await career();
+  let send;
+  const held = new Promise(done => { send = done; });
+  await p.route('**/background-*.js', async r => { await held; await r.continue(); });
+  await p.evaluate(() => { shOpen(); shShut(); shOpen(); shShut(); });
+  send();
+  await p.waitForFunction(() => window.Music?.TUNES.shop);
+  await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => Music.playing()), '');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
 });
 
 test('without a connection the music and shared tables stay away, and the music is asked for again on the next screen', {timeout: 60000}, async () => {

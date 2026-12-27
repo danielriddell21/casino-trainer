@@ -41,7 +41,7 @@
 <div class="grp">
   <Pick {on} id="s_anim" name="Animations" of={[['on', 'On'], ['fast', 'Fast'], off]} about="Tap the table or wheel to skip" />
   <Pick {on} id="s_snd" name="Sounds" of={[['on', 'On'], ['fallback', 'If no haptics'], off]} about="Cards, ball and winnings" />
-  {#if on.music}<Toggle {v} id="s_mus" name="Career music" />{/if}
+  {#if on.music}<Toggle {v} id="s_mus" name="Music" />{/if}
   <Toggle {v} id="s_hap" name="Haptics" />
   <Toggle {v} id="s_swp" name="Swipe gestures" />
   <Toggle {v} id="s_xmas" name="Seasonal effects" />

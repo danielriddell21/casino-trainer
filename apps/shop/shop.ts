@@ -1,6 +1,6 @@
 /* The shop: what there is, its window, buying and what unlocks what. */
 import { bestAct, Engine } from '@casino/rules';
-import { $, app, faces, FMD, fmEq, fmOpen, gbp, haptic, ls, parts, prizeCount, prizeRule, prizeWon, saveW, Screen, walFmt, xmod } from '@casino/state';
+import { $, app, faces, FMD, fmEq, fmOpen, gbp, haptic, ls, parts, prizeCount, prizeRule, prizeWon, saveW, Screen, tune, walFmt, xmod } from '@casino/state';
 import { unlocked } from './Popups.svelte';
 
 /* ---------- shop ---------- */
@@ -88,11 +88,13 @@ function shShelves(){if(app.SHF!=='all'){return SHG.find(function(g){return g[0]
   return shelves.filter(function(l: any){return l[1].length})}
 export var tabs: any[]=[['all','For you']].concat(SHG as any[]);
 export function shAll(){stock.redraw();var on=$('shtab').querySelector('.on');$('shtab').scrollLeft=on.offsetLeft-$('shtab').offsetLeft-120;shWin()}
+/* the shop's own music, fetched the first time you come in */
+const SHOPTUNE = { file: 'background', load: () => import('./background.ts') };
 /* the page underneath rests while the shop is open */
 function shOver(on){['.wrap','.nav','#hang'].forEach(function(q){document.querySelector(q).inert=on})}
 /* k is "category.item"; without it the window shows the flash sale, or your table */
-export function shOpen(k?){var s=parts.shell.saleGet();SHU=null;app.SHF=k?shGrp(k.split('.')[0]):'all';SHSEL=k?k.split('.'):s&&!owned(s.c,s.id)?[s.c,s.id]:['felt',SHOP.eq.felt];parts.shell.cardsShut();shRules();$('shop').hidden=false;shOver(true);$('shx').focus({preventScroll:true});OPEN=true;shAll();var t=$('shbody').querySelector('.on');if(k&&t){t.scrollIntoView({block:'nearest',inline:'center'})}}
-export function shShut(){if($('shop').hidden){return}$('shop').hidden=true;shOver(false);OPEN=false;stock.redraw();picked.redraw()}
+export function shOpen(k?){var s=parts.shell.saleGet();SHU=null;app.SHF=k?shGrp(k.split('.')[0]):'all';SHSEL=k?k.split('.'):s&&!owned(s.c,s.id)?[s.c,s.id]:['felt',SHOP.eq.felt];parts.shell.cardsShut();shRules();$('shop').hidden=false;shOver(true);$('shx').focus({preventScroll:true});OPEN=true;tune('shop',SHOPTUNE);shAll();var t=$('shbody').querySelector('.on');if(k&&t){t.scrollIntoView({block:'nearest',inline:'center'})}}
+export function shShut(){if($('shop').hidden){return}$('shop').hidden=true;shOver(false);OPEN=false;tune('');stock.redraw();picked.redraw()}
 export function shPick(k){SHSEL=k.split('.');SHU=null;haptic('tap');shWin();if(SHSEL[0]==='cel'&&uOpen('cel',SHSEL[1])){var o=SHOP.eq.cel;SHOP.eq.cel=SHSEL[1];parts.shell.celebrate(true);SHOP.eq.cel=o}}
 function shWear(c,id){SHOP.eq[c]=id;ls('ct_shop',SHOP);shopApply();parts.shell.pcDraw();shAll()}
 export function shUse(){if(!owned(SHSEL[0],SHSEL[1])){return}haptic('tap');shWear(SHSEL[0],SHSEL[1])}
