@@ -104,9 +104,9 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .spot:active{background:rgba(224,191,99,.15)}
 .bchips{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .bchips .note{font-size:11.5px;color:var(--mut)}
-.bchips .chips button{width:40px;height:40px;min-width:40px;opacity:.55;font-size:11px;border-width:3px}
+.bchips .chips button{width:40px;height:40px;min-width:40px;font-size:11px;border-width:3px}
 .bchips .chips{gap:7px}
-.bchips .chips button.on{opacity:1;box-shadow:0 0 0 3px var(--gold)}
+.bchips .chips button.on{box-shadow:0 0 0 3px var(--gold)}
 .stk{position:relative;display:inline-block;vertical-align:middle;flex:none}
 .stk .chip{position:absolute;left:0;margin:0!important;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.55)}
 .stkm{position:absolute;right:-12px;top:-4px;font-size:9px;font-weight:800;color:var(--gold)}

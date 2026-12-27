@@ -16,6 +16,7 @@ Shipped: v2.0.0.
 - Player card: see [player-card.md](player-card.md). Swipe it sideways to turn it over to Settings and back. With the streak, badges or trophies open, swipe right to go back to its front.
 - The cards sit side by side. Overlapped, a thumb hit the wrong one too easily.
 - Chip bar: a casino chip rolls to the page you're on and opens into a gold bar with its name. Red for Play, blue for Practice, green for History. It can be dragged.
+- The betting chips are always in full colour (v2.4.3), at both games; a gold ring marks the picked one. Before, the others were faded and looked switched off. Only a chip you can't use fades.
 - The game switch slides with your finger, on every page.
 - Swiping is on by default, and switched on once for existing players. The sideways swipe between the roulette board and the wheel track was removed, because it sat where you bet. So were the casino hand signals (tap your cards to hit, swipe across to stand), so that a swipe on the table always changes page. Every gesture is listed in `docs/conventions/gestures.md`.
 - A sideways swipe on the roulette board or racetrack changes page, like the rest of the table. It takes a slide of 22px, and the tap under it is dropped, so it never bets.

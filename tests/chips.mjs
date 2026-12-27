@@ -48,3 +48,22 @@ test('chip sets, edges and the £2 colour', async () => {
     assert.deepEqual(errs, []);
   } finally { await browser.close(); }
 });
+
+test('a chip you can bet with is never faded, at both games: only the ring marks the picked one', async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {p, errs} = await phone(browser, {every: {ct_noask: 1, ct_set: {anim: 'off'}}});
+    for (const [g, sel] of [['bj', '.bchips .chips button'], ['rl', '.rch']]) {
+      await p.evaluate(g => { NAV.g = g; NAV.v = 'play'; show(); }, g);
+      await p.waitForTimeout(300);
+      const chips = await p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).map(e => ({off: e.disabled, on: e.classList.contains('on'), op: getComputedStyle(e).opacity, ring: getComputedStyle(e).boxShadow !== 'none'})), sel);
+      const ready = chips.filter(c => !c.off);
+      assert.ok(ready.length >= 4, `${g}: ${ready.length} chips to bet with`);
+      assert.deepEqual(ready.filter(c => c.op !== '1'), [], `${g}: none is faded`);
+      assert.equal(ready.filter(c => c.on).length, 1, `${g}: one is picked`);
+      assert.ok(ready.find(c => c.on).ring, `${g}: the picked one has its ring`);
+      assert.ok(chips.filter(c => c.off).every(c => +c.op < .5), `${g}: a chip you can't use still looks it`);
+    }
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+});

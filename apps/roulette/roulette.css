@@ -42,8 +42,8 @@
 #s_rp .rstrip{gap:6px;margin:0}
 #s_rp .rball{width:34px;height:34px;font-size:15px}
 #s_rp .rstrip .rtog button{width:34px;height:30px;font-size:15px}
-.rch{width:40px;height:40px;min-width:40px;font-size:11px!important;padding:0;aspect-ratio:1;border-radius:50%;border:3px dashed #fff;font-weight:800;color:#fff;opacity:.55;flex:none}
-.rch.on{opacity:1;box-shadow:0 0 0 3px var(--gold)}
+.rch{width:40px;height:40px;min-width:40px;font-size:11px!important;padding:0;aspect-ratio:1;border-radius:50%;border:3px dashed #fff;font-weight:800;color:#fff;flex:none}
+.rch.on{box-shadow:0 0 0 3px var(--gold)}
 .rch:disabled{opacity:.25;box-shadow:none}
 .lay{display:grid;grid-template-columns:.85fr .85fr 1fr 1fr 1fr;grid-auto-rows:26px;gap:3px;padding:6px;border-radius:12px;background:var(--felt-dark);border:4px solid var(--wood)}
 .lay.hz{grid-template-columns:1.2fr repeat(12,1fr) 1.2fr;grid-auto-rows:34px}
