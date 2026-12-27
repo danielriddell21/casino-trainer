@@ -1069,7 +1069,7 @@ function rndUp() {
 }
 
 /* the last few squares asked, so none comes back at once */
-const RECENT: string[] = [];
+let RECENT: string[] = []; // the tests empty it
 
 function dealKey(k: string) {
   app.DR = genFromKey(k);

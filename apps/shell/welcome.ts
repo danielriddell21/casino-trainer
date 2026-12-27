@@ -36,7 +36,7 @@ export function welShow() {
   $('xmod').classList.add('inv');
 }
 
-const WAID = 8000;
+let WAID = 8000; // the tests make it shorter
 
 const WST = [
   {
