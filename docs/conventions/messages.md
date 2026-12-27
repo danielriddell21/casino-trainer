@@ -9,15 +9,16 @@ Pick the lightest one that does the job.
 | Panel | Card at the bottom of the table with two buttons | A choice mid-play: mistake check ("Keep stand / Use hit"), big bet, tipping the dealer | When a button is tapped or the next hand or spin starts |
 | Toast | Small gold pill under the header | Rewards and short status: coins, sale started | After about 3 seconds |
 | Banner | Amber bar across the top, tappable (`riskBanner`) | Only the evening warning that a streak ends at midnight | On tap or after 7 seconds |
+| Push notification | The phone's own notification, title signed 🎩 | Reaching a player while the app is closed, when there is something for them to come back to: a streak at risk or just lost, a prize tomorrow, coins about to expire, a flash sale, the day's warm-up, a few days away, Christmas Day | When tapped, which opens the page it is about, or cleared |
 
 - Popups queue (`xq`, `xauto`), one at a time, and wait for the tour and the day's warm-up.
 - In panels the recommended action is the gold (primary) button, on the right.
-- The equipped floor manager voices every message type. Popups, panels (`fmPan`) and the reset confirm put the text in a speech bubble beside their figure (`fmPop` drops the leading emoji); tips lead with their face (`fmTip`: wow for a win, sad for a loss or warning, happy otherwise); toasts (`fmToast`) and the streak-risk banner start with it. The intro cards keep their own icons.
+- The equipped floor manager voices every message type in the app; push notifications are signed 🎩 whoever is equipped. Popups, panels (`fmPan`) and the reset confirm put the text in a speech bubble beside their figure (`fmPop` drops the leading emoji); tips lead with their face (`fmTip`: wow for a win, sad for a loss or warning, happy otherwise); toasts (`fmToast`) and the streak-risk banner start with it. The intro cards keep their own icons.
 - Tips and panels are body-level elements positioned over the table, so the table's own stacking can't hide them.
 
 ## Push notifications
 
-- Settings has one on/off switch. The Cloudflare Worker chooses the times, with a daily cap and quiet hours. Texts are in the floor manager's voice, signed 🎩, with guilt levels for ignored pushes (`voice()` in `workers/push/worker.js`).
+- Settings has one on/off switch. The Cloudflare Worker chooses the times, at most 2 a day and none from 21:30 to 08:00. Texts are in the floor manager's voice, signed 🎩, with guilt levels for ignored pushes (`voice()` in `workers/push/worker.js`).
 - Changes to `workers/push/worker.js` only go live when the Worker is redeployed in Cloudflare.
 - The page needs `PUSHCFG` (Worker address and public VAPID key) and only offers notifications in the Home Screen app.
 - The "Stay in the game" popup asks once: new users see it after the welcome, existing users on their next open if they never decided.
