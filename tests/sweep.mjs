@@ -2,7 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
 import {phone} from './app.mjs';
 
 test('old cards, lost bets and losing chips are gathered up, once, without holding up play', async t => {

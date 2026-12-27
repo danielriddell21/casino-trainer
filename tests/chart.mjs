@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
 import {phone} from './app.mjs';
 
 const LOOKS = ['classic', 'clear', 'vintage', 'midnight', 'blueprint', 'neon'];

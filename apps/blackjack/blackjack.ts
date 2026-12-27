@@ -256,7 +256,7 @@ function showSideBoxes(){
   sel.hidden=false;var tb=$('tbl').getBoundingClientRect(),bc=document.querySelector('#mine .spot.pl');
   if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop;
     els.forEach(function(e,i){e.style.left=(cx+(i-(els.length-1)/2)*46-e.offsetWidth/2)+'px';e.style.top=(cy-e.offsetHeight/2)+'px'})}
-  ks.forEach(function(s,i){var bx=els[i],st=bx.querySelector('.stk'),p=G.sp&&G.sp[s[0]];if(!p||!st)return;var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
+  ks.forEach(function(s,i){var bx=els[i],st=bx.querySelector('.stk'),p=G.sp?.[s[0]];if(!p||!st){return}var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
     bx.style.animation='none';bx.style.transition='none';bx.style.transform='translate('+dx+'px,'+dy+'px)';bx.style.opacity='.0';bx.getBoundingClientRect();
     bx.style.transition='transform calc(.55s*var(--spd)) cubic-bezier(.3,.7,.3,1),opacity calc(.3s*var(--spd))';bx.style.transform='none';bx.style.opacity='1'});
 }
@@ -279,7 +279,8 @@ export async function bjFrom(at){if(at==='deal'){await bjDealOut()}return bjPlay
 /* what the coach says about a side bet once the cards are out. won: its name and what £1 wins, or null. behind: whose bet it was, if not yours */
 export function sideText(kind: string, amount: number, won: [string, number?] | null, behind: string) {
   const bet = sideName(kind, behind), prize = won?.[1] ? ` +£${amount * won[1]}` : '';
-  return `${bet}: ${won ? `<b class="g">${won[0]}${prize}</b>` : `<span class="b">lost £${amount}</span>`}`;
+  const result = won ? `<b class="g">${won[0]}${prize}</b>` : `<span class="b">lost £${amount}</span>`;
+  return `${bet}: ${result}`;
 }
 export function sideName(kind: string, behind: string) {
   return SIDE_NAMES[kind] + (behind ? ` behind ${behind}` : '');
@@ -302,12 +303,12 @@ async function bjDealOut(){
   var yc=you().hands[0].cards,sm=[],w0=app.WALLET;
   var own=['pp','t3','top'].filter(function(k){return app.SIDE[k]}).map(function(k){var s=sideSettle(k,app.SIDE[k],yc,'');if(s.won){G.wk[k]=1}sm.push(s.text);return{k:k,am:app.SIDE[k],res:s.won}});
   for(var bsn in app.BEHSIDE){var bsx=G.seats.filter(function(s){return s.name===bsn})[0];if(!bsx)continue;var bcs=bsx.hands[0].cards;
-    ['pp','t3','top'].forEach(function(kd){var am=app.BEHSIDE[bsn][kd];if(!am)return;var s=sideSettle(kd,am,bcs,bsn);
+    ['pp','t3','top'].forEach(function(kd){var am=app.BEHSIDE[bsn][kd];if(!am){return}var s=sideSettle(kd,am,bcs,bsn);
       G.bsRes[bsn]=G.bsRes[bsn]||{};G.bsRes[bsn][kd]=s.won?{c:'w',t:'+£'+am*s.won[1]}:{c:'l',t:'✕'};if(s.won){G.wk['s:'+bsn+':'+kd]=1}sm.push(s.text)})}
   for(var bn in app.BEHIND){var bs=G.seats.filter(function(s){return s.name===bn})[0];if(bs)G.log.push({behind:bn,type:bs.type,amt:app.BEHIND[bn]})}
   /* from here the side bets are paid, so the pot and the hand are saved together. The pot shows it once the chips land */
   var bhx=0;for(var bk in app.BEHIND){bhx+=app.BEHIND[bk];}G.sideMsg=sm.join(' · ');ls('ct_w',app.WALLET);bjStk(G.bet+bhx,'play');
-  if(own.length&&!motionOff()){var sel=$('sanim'),over=sel.classList.contains('bes');sidesSay(own.map(function(x){var won=x.res&&x.am*x.res[1];return{k:x.k,look:x.res?'w':'l',says:over?(x.res?'+£'+won:'-£'+x.am):x.res?x.res[0]+' +£'+won:'Lost £'+x.am}}));
+  if(own.length&&!motionOff()){var sel=$('sanim'),over=sel.classList.contains('bes');sidesSay(own.map(function(x){var won=x.res&&x.am*x.res[1],says=over?'-£'+x.am:'Lost £'+x.am;if(x.res){says=(over?'':x.res[0]+' ')+'+£'+won}return{k:x.k,look:x.res?'w':'l',says:says}}));
     sel.hidden=false;await wait(900);sel.classList.add('go');await wait(1000);sel.hidden=true;sel.className='sanim'}else $('sanim').hidden=true;
   if(Object.keys(G.bsRes).length&&SET.anim!=='off'){render();await wait(1500)}G.bsDone=true;render();
   if(sm.length){saveW();chipFly($('mine'),app.WALLET-w0,app.WALLET-w0);G.coach={hd:'Result',html:G.sideMsg};render();await wait(1300)}

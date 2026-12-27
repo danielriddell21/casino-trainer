@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {now} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
 import {phone} from './app.mjs';
 
 const SHOTS = process.env.SHOTS;

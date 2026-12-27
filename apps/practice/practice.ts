@@ -193,7 +193,7 @@ export var SR=ls('ct_sr')||{};
 
 var SRI=[0,1,3,7,14];
 export function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
-var ALLK=(function(){var a=[];UPS.forEach(function(u){for(var t=8;t<=17;t++)a.push('H'+t+'|'+u);for(t=13;t<=20;t++)a.push('S'+t+'|'+u);for(t=1;t<=10;t++)a.push('P'+t+'|'+u)});return a})();
+var ALLK=(function(){var a=[];UPS.forEach(function(u){for(let t=8;t<=17;t++){a.push('H'+t+'|'+u)}for(let t=13;t<=20;t++){a.push('S'+t+'|'+u)}for(let t=1;t<=10;t++){a.push('P'+t+'|'+u)}});return a})();
 function srRec(k,ok){var e=SR[k]||(SR[k]={b:0,d:0,n:0,m:0}),td=today();e.n++;
   if(!ok){e.m++;e.b=0;e.d=td}else if(e.d<=td){e.b=Math.min(4,e.b+1);e.d=td+SRI[e.b]}
   ls('ct_sr',SR)}
@@ -281,7 +281,8 @@ function ptEarn(score) {
 }
 function earned(amount) {
   const times = parts.shell.coinMult() * parts.shell.evMult();
-  return `<span class="rwd">+${pTxt(amount)}${times > 1 ? ` (×${times})` : ''}</span>`;
+  const more = times > 1 ? ` (×${times})` : '';
+  return `<span class="rwd">+${pTxt(amount)}${more}</span>`;
 }
 /* everything an answer counts towards, in both games, and its reward. `from` is the box the coins fly out of. False when a storm has already moved on */
 function answered(ok, score, amount, from) {

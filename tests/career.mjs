@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pw from './pw.mjs';
-import {chunk, page} from './serve.mjs';
+import {chunk} from './serve.mjs';
 import {phone, touches} from './app.mjs';
 
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional

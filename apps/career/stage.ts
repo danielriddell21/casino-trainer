@@ -1,6 +1,6 @@
 /* The page career mode is played on: it covers the app and has styles of its own. One scene is open at a time, with a sheet and a popup over it */
 import { mount } from 'svelte';
-import { haptic, hapWatch, isFast, motionOff, Screen, SET, tune as pageTune } from '@casino/state';
+import { haptic, hapWatch, isFast, motionOff, Screen, tune as pageTune } from '@casino/state';
 import { cur } from './progress.ts';
 import CSS from './career.css?inline';
 import Stage from './Stage.svelte';

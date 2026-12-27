@@ -18,8 +18,8 @@ export function addSwipe(el,o){if(!el)return;var sx,sy,act=false,lock=null,pid,S
 }
 export function curPanel(){return document.querySelector('section.panel:not([hidden])')}
 // follow the finger; rubber-band when there is nowhere to go
-export function follow(el,d,can){if(!el)return;fire('dragged',el,d,can);if(motionOff())return;var x=can?d:d*.25;el.style.transition='none';el.style.transform='translateX('+x+'px)';}
-export function snapBack(el){if(!el)return;fire('letGo',el);if(motionOff()){el.style.transform='';el.style.filter='';el.style.opacity='';return}el.style.transition='transform .25s cubic-bezier(.2,.8,.3,1),filter .2s,opacity .2s';el.style.transform='';el.style.filter='';el.style.opacity='';setTimeout(function(){el.style.transition=''},260)}
+export function follow(el,d,can){if(!el){return}fire('dragged',el,d,can);if(motionOff()){return}var x=can?d:d*.25;el.style.transition='none';el.style.transform='translateX('+x+'px)';}
+export function snapBack(el){if(!el){return}fire('letGo',el);if(motionOff()){el.style.transform='';el.style.filter='';el.style.opacity='';return}el.style.transition='transform .25s cubic-bezier(.2,.8,.3,1),filter .2s,opacity .2s';el.style.transform='';el.style.filter='';el.style.opacity='';setTimeout(function(){el.style.transition=''},260)}
 export function swapAnim(get,dir,cb){var a=get();if(!a||motionOff()){cb();if(a){a.style.transform='';a.style.filter='';a.style.opacity=''}return}
   fire('leaving',a,dir);var sp=spd(),w=Math.min(innerWidth,600);
   a.style.transition='transform '+(.16*sp)+'s ease-in,opacity '+(.16*sp)+'s';a.style.transform='translateX('+(dir*-w*.6)+'px)';a.style.opacity='0';

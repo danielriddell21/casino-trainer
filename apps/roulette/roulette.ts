@@ -125,7 +125,7 @@ export function rCoach(pre?){
   if(!tot){if(!pre){$('rmsg').hidden=true;return}}
   else{
     var win=0,lose=0,best=0,mean=meanRet(app.RB,SET.partage);
-    for(var n=0;n<=36;n++){var r=retFor(app.RB,n,SET.partage);if(r>tot)win++;if(r===0)lose++;if(r>best)best=r}
+    for(var n=0;n<=36;n++){var r=retFor(app.RB,n,SET.partage);if(r>tot){win++}if(r===0){lose++}if(r>best){best=r}}
     if(SET.level!=='coach'){if(!pre){$('rmsg').hidden=true;return}parts.blackjack.rShow(h,pre);return}
     var dt=SET.detail||'why',rc=tot-mean,cost=Math.round(rc*100)/100;
     h+=dt==='short'?'Win chance <b>'+winPct(win)+'</b>':'Win chance <b>'+winPct(win)+'</b> · best <b class="g">'+sgn(best-tot).replace('.00','')+'</b> · avg cost <b>'+gbp(cost)+'</b>';
@@ -191,12 +191,12 @@ var TSEC={};
 function placeGroup(list,label,cb?){
   if(rlShut()){return}var tot=0;list.forEach(function(x){tot+=x[1]});
   if(rTotal()+tot>app.WALLET){rCoach(NO_MONEY);return}
-  list.forEach(function(x){app.RB[x[0]]=(app.RB[x[0]]||0)+x[1]});if(cb)app.RCALL[cb]=(app.RCALL[cb]||0)+tot;app.RSTK.push({g:list,cb:cb,tot:tot});sfx('chip');renderR();
+  list.forEach(function(x){app.RB[x[0]]=(app.RB[x[0]]||0)+x[1]});if(cb){app.RCALL[cb]=(app.RCALL[cb]||0)+tot}app.RSTK.push({g:list,cb:cb,tot:tot});sfx('chip');renderR();
   rCoach('<b>'+label+'</b>: '+list.length+' bets, £'+tot+' total.');
 }
 export function rtTap(v){
   var p=v.split(':');
-  if(p[0]==='nb'){var i=WHEEL.indexOf(+p[1]),l: [string, number][]=[];for(var d=-2;d<=2;d++)l.push(['n'+WHEEL[(i+d+37)%37],app.RCHIP]);placeGroup(l,p[1]+' and neighbours ('+l.map(function(x){return x[0].slice(1)}).join(', ')+')')}
+  if(p[0]==='nb'){var i=WHEEL.indexOf(+p[1]),l: [string, number][]=[];for(var d=-2;d<=2;d++){l.push(['n'+WHEEL[(i+d+37)%37],app.RCHIP])}placeGroup(l,p[1]+' and neighbours ('+l.map(function(x){return x[0].slice(1)}).join(', ')+')')}
   else{var c=CALLS[p[1]];placeGroup(c[1].map(function(x){return[x[0],x[1]*app.RCHIP]}),c[0],p[1])}
 }
 /* the racetrack's shape: each number's place round it, and the four called bets in the middle */
@@ -204,7 +204,7 @@ export const track=(function(){
   var W=360,H=176,m=13,R=H/2-m,cx1=m+R,cx2=W-m-R,cy=H/2,L=cx2-cx1,P=2*L+2*Math.PI*R,off=-L/2-P/74,w=(L+64)/4;
   function pos(s){s=((s%P)+P)%P;if(s<L)return[cx1+s,cy-R];s-=L;if(s<Math.PI*R){var a=-Math.PI/2+s/R;return[cx2+R*Math.cos(a),cy+R*Math.sin(a)]}s-=Math.PI*R;if(s<L)return[cx2-s,cy+R];s-=L;var b=Math.PI/2+s/R;return[cx1+R*Math.cos(b),cy+R*Math.sin(b)]}
   return{w:W,h:H,r:R,
-    numbers:WHEEL.map(function(n,i){var q=TPOS[n]=pos(off+(i+.5)*P/37);return{n:n,x:q[0],y:q[1],fill:n===0?'#1f8a4c':isRed(n)?'#b3262c':'#1b1b1b'}}),
+    numbers:WHEEL.map(function(n,i){var q=TPOS[n]=pos(off+(i+.5)*P/37),dark=isRed(n)?'#b3262c':'#1b1b1b';return{n:n,x:q[0],y:q[1],fill:n===0?'#1f8a4c':dark}}),
     sections:[['zero','Zéro',4],['voisins','Voisins',9],['orph','Orphelins',5],['tiers','Tiers',6]].map(function(s: any,i){var x=cx1-32+i*w;TSEC[s[0]]=[x+w/2,cy+24];return{k:s[0],name:s[1],chips:s[2],x:x,w:w}})}})();
 var LAYH=0;
 export function viewNow(){return{show:RVIEW,height:LAYH?LAYH+'px':''}}

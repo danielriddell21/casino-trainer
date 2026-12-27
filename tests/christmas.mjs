@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shift} from './season.mjs';
 import pw from './pw.mjs';
-import {chunk, page} from './serve.mjs';
+import {chunk} from './serve.mjs';
 import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();

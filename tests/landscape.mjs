@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
 import {phone} from './app.mjs';
 
 // iPhone SE, 15 and Pro Max sideways, iPad, laptops, 1080p

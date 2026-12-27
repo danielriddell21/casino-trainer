@@ -29,7 +29,7 @@ function walDraw(){$('walv').textContent=walFmt(Math.max(0,app.WALLET-FLY))}
 function walLand(v){FLY=Math.max(0,Math.round((FLY-v)*100)/100);walDraw()}
 /* got: what this win has just added to the pot, stake included */
 export function winSnd(net,from,got){if(net>0){sfx('chips');chipFly(from,net,got)}}
-export function chipFly(from,net,got){var w=document.getElementById('wal');if(got<=0||motionOff()||!from||!w||!w.animate){return}var fr=from.getBoundingClientRect(),n=net>=30?8:4,x=fr.left+fr.width/2,y=fr.top+fr.height/2;
+export function chipFly(from,net,got){var w=document.getElementById('wal');if(got<=0||motionOff()||!from||!w?.animate){return}var fr=from.getBoundingClientRect(),n=net>=30?8:4,x=fr.left+fr.width/2,y=fr.top+fr.height/2;
   FLY+=got;walDraw();function upTo(k){return k===n?got:Math.floor(got*k/n)}
   for(var i=0;i<n;i++){let v=upTo(i+1)-upTo(i),cls=i%2?'c5':'c2';flyToPot('flyc '+(i%3===0?'c10':cls),x+(Math.random()-.5)*60,y+(Math.random()-.5)*30,0,[.7,1.1],{duration:650,delay:i*60,easing:'ease-in'},function(){walLand(v);sfx('chip')})}}
 /* one chip or coin on its way to the pot, from x and y. drift: how far it may stray halfway. sizes: at the start and halfway */
@@ -76,7 +76,7 @@ export function takeCoin(id,el){var i=-1;app.PCOINS.forEach(function(c,j){if(c.i
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
 export const APPV='2.4.1';
-export var BUILD=2;
+export const BUILD=2;
 
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
@@ -157,7 +157,7 @@ export var SET=Object.assign({},DEF,ls('ct_set')||{});
 /* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS in rules.js), so the first two players sit in the middle.
    Before v2.1.6 the first nbots of the list played: having that number marks an old save. You always act first, so the old choice of seat goes */
 if(SET.nbots!==undefined||SET.seat!==undefined){if(SET.nbots!==undefined){SET.bots=[0,1,2,3].map(function(i){return i<SET.nbots?(SET.bots[i]||'avg'):''})}delete SET.nbots;delete SET.seat;ls('ct_set',SET)}
-app.RULES = Object.assign({...HOUSE_RULES,csm:true},ls('ct_r')||{});
+app.RULES = {...HOUSE_RULES,csm:true,...ls('ct_r')};
 
 app.WALLET = ls('ct_w');
 if(typeof app.WALLET!=='number')app.WALLET=200;

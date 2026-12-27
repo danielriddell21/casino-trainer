@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {now} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
 import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
@@ -267,7 +266,7 @@ test('no text can be highlighted, except where you type or copy', async () => {
 });
 
 test('nothing makes the page wider than the screen', async () => {
-  const {touch, tap, go, p, ev, done} = await finger();
+  const {touch, go, p, ev, done} = await finger();
   const wide = () => ev(() => document.documentElement.scrollWidth - document.documentElement.clientWidth + Math.abs(scrollX) + Math.abs(visualViewport.pageLeft));
   assert.equal(await wide(), 0);
   for (const [g, v] of [['bj', 'play'], ['bj', 'prac'], ['bj', 'hist'], ['rl', 'play'], ['rl', 'prac']]) {
@@ -369,7 +368,7 @@ test('in the Home Screen app the two cards sit under the status bar at their usu
 // v2.0.2 faded the small card out before the big one was on screen, so a pull moved nothing you could see
 test('a pulled card stays under the finger all the way down and back', async () => {
   for (const [size, dist] of [[[393, 852], 320], [[375, 667], 320], [[852, 393], 190], [[1920, 1080], 320]]) {
-    const {touch, drag, mid, ev, p, done} = await finger({ct_v2: 1}, size);
+    const {touch, mid, ev, p, done} = await finger({ct_v2: 1}, size);
     for (const [card, sheet] of [['#wal', 'psheet'], ['#scard', 'csheet']]) {
       const [x, y0] = await mid(card), y = y0 + 14, at = () => ev(s => { const r = $(s).getBoundingClientRect(); return {b: r.bottom, r: r.right, l: r.left, w: r.width, seen: getComputedStyle($(s)).visibility === 'visible'}; }, sheet);
       const gap = await ev(q => document.querySelector(q).getBoundingClientRect().bottom, card) - y;

@@ -281,7 +281,7 @@ export function retFor(bets, n, half) { return Object.keys(bets).reduce((m, k) =
 export function meanRet(bets, half) { return WHEEL.reduce((m, n) => m + retFor(bets, n, half), 0) / WHEEL.length; }
 // on numbers, not on an outside bet such as red or a dozen
 /** @param {string} k */
-export function isInside(k) { return k[0] === 'n' || k[0] === 'm'; }
+export function isInside(k) { return k.startsWith('n') || k.startsWith('m'); }
 // the least a bet may be
 /** @param {string} k */
 export function leastBet(k) { return isInside(k) ? 2 : 10; }
