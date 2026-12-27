@@ -54,6 +54,14 @@ test('every row saves what you pick', async () => {
   await done();
 });
 
+test('your £2 colour says when it matches a chip set you wear', async () => {
+  for (const [chips, says] of [['classic', false], ['neon', true]]) {
+    const {ev, done} = await settings({ct_shmig: 1, ct_shop: {own: {[`chips.${chips}`]: 1}, eq: {chips}}});
+    assert.equal((await ev(() => document.querySelector('#profbody').textContent)).includes('Matches your chip set'), says, chips);
+    await done();
+  }
+});
+
 test('table rules and other players open in the list', async () => {
   const {p, ev, row, pick, done} = await settings();
   const edge = () => ev(() => document.querySelector('#profbody [data-v=rules] .val').textContent), was = await edge();

@@ -542,6 +542,28 @@ test('the dealer shift: every mistake is explained, and too many end it', {timeo
   assert.deepEqual(errs, []);
 }));
 
+test('a win with mistakes says how to earn the next star', {timeout: 60000}, () => withBrowser(async b => {
+  await Promise.all([[1, 2, 'Make every move right for 3 stars.'], [2, 1, 'Play 90% right for 2 stars.']].map(async ([wrong, stars, tip]) => {
+    const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[3, 0, 0, 0], ...new Array(6).fill([0, 0, 0, 0])], let: 0, seen: 0, job: false, sh: [0, 0, 0, 0], got: []}}});
+    await profile(p, '.cgc');
+    await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,1"]'); // 10 right moves in a row
+    await p.evaluate(() => { rnd = n => Math.trunc(n * 0.72); }); // every card is a ten, so taking one on 20 is always wrong
+    for (let n = 0; n < wrong; n++) {
+      for (let i = 0; i < 20 && !await has(p, '[data-a=deal]:not(:disabled)'); i++) await p.clock.runFor(700);
+      await tap(p, '[data-a=deal]');
+      for (let i = 0; i < 20 && !await has(p, '[data-a=mv1][data-v=h]:not(:disabled)'); i++) await p.clock.runFor(700);
+      await tap(p, '[data-a=mv1][data-v=h]');
+      await p.clock.runFor(700);
+    }
+    assert.equal(await play(p), 'Mission complete');
+    const says = await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop').textContent);
+    assert.ok(says.includes(tip), says);
+    assert.equal((await saved(p, 'ct_career')).P[0][1], stars);
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }));
+}));
+
 test('out of chips ends the mission, and it can be started again', {timeout: 90000}, () => withBrowser(async b => {
   const {p, errs} = await open(b, {store: upTo(1)});
   await profile(p, '.cgc');
