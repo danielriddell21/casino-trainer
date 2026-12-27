@@ -1,12 +1,13 @@
 <!-- The wheel that comes up when you spin. wheelGo() in roulette.ts turns it and runs the ball, frame by frame, on #wheel, #ball, #rhub and #wskip -->
 <script lang="ts">
+  import { WHEEL } from '@casino/rules';
   import { parts } from '@casino/state';
-  import { ORD, rBg, wheel } from './roulette.ts';
+  import { rBg, wheel } from './roulette.ts';
   const [rim, band, cone, metal] = $derived((wheel.now, parts.shop.WHL[parts.shop.SHOP.eq.wheel] || parts.shop.WHL.wood));
   const deco = $derived((wheel.now, parts.shop.whDeco(parts.shop.SHOP.eq.wheel))), ball = $derived((wheel.now, parts.shop.SHOP.eq.ball));
   const at = (deg: number, r: number, places = 2) => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r].map(n => n.toFixed(places));
   const STEP = 360 / 37;
-  const POCKETS = ORD.map((n, i) => {
+  const POCKETS = WHEEL.map((n, i) => {
     const from = (i - 0.5) * STEP - 90, to = (i + 0.5) * STEP - 90, mid = i * STEP - 90;
     return {
       n, mid, text: at(mid, 118, 1), fill: n === 0 ? '#1f8a4c' : rBg(n) === '#b3262c' ? '#c3262e' : '#161616',

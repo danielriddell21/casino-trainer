@@ -1,7 +1,8 @@
 <!-- The strategy card: what one square or bet means, then the chart or the payouts, and the two switches for how much the coach says -->
 <script lang="ts">
+  import { UPS } from '@casino/rules';
   import { app, csSlide, parts, RBETS } from '@casino/state';
-  import { UPS, card, cardNow, chartNow } from './strategy-card.ts';
+  import { card, cardNow, chartNow } from './strategy-card.ts';
   const on = $derived((card.now, cardNow())), rows = $derived((card.now, chartNow()));
   const pick = $derived((card.now, { sec: app.CHSEC, col: app.CHCOL, page: app.RCSEC }));
   /* the picked square, or else your own hand, with its row and column */

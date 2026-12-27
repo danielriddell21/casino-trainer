@@ -1,9 +1,9 @@
 <!-- The boarding pass for the next casino abroad, under the map the plane crosses -->
 <script lang="ts">
+  import { gbp } from '@casino/state';
   import Maps from './Maps.svelte';
   import { PLANE } from './art.ts';
   import { V } from './venues.ts';
-  import { gbp } from './progress.ts';
   import { flyNow, maps } from './map.ts';
   let { d, from, to }: { d: number; from: string; to: string } = $props();
   const gone = $derived((maps.now, flyNow()));

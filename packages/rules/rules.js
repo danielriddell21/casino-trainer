@@ -39,6 +39,10 @@ export function shoeOf(decks, rnd) {
 // R is the table's rules: decks, peek, h17 (hits soft 17), dbl ('any', '911' or '1011'), das (double after split)
 export const P0 = [0, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 1 / 13, 4 / 13];
 export const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// the dealer's card as the charts list it, the ace last
+export const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 1];
+// the table everyone starts at. The server's tables and career mode always play it
+export const HOUSE_RULES = { decks: 8, peek: false, h17: false, dbl: 'any', das: true };
 /** @param {TableRules} R
     @param {number[]} [known] */
 export function probs(R, known) {
@@ -198,6 +202,8 @@ export function outcome(cards, dealer, split) {
 }
 
 // ---------- blackjack side bets: [name, what £1 wins], or null
+/** @type {Record<string, string>} */
+export const SIDE_NAMES = { pp: 'Perfect Pairs', top: 'Top 3', t3: '21+3' };
 /** @type {Record<string, number>} */
 export const TOP3 = { 'Suited trips': 270, 'Straight flush': 180, 'Three of a kind': 90 };
 /** @param {Card} c */
@@ -236,6 +242,8 @@ export function sideRes(kind, c1, c2, dc) {
 }
 
 // ---------- roulette. A bet is a key and a stake: red, d1 (first dozen), c1 (first column), n17, or m1-2-4-5 for several numbers
+// the numbers as they lie round the wheel
+export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 /** @type {Record<string, number>} */
 export const EVEN = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 };
@@ -258,7 +266,7 @@ export function covers(k, n) {
     @param {number} n
     @param {boolean} half */
 export function betBack(k, a, n, half) {
-  if (k[0] === 'n' || k[0] === 'm') { const ns = k.slice(1).split('-').map(Number); return ns.includes(n) ? a * 36 / ns.length : 0; }
+  if (isInside(k)) { const ns = k.slice(1).split('-').map(Number); return ns.includes(n) ? a * 36 / ns.length : 0; }
   if (covers(k, n)) { return a * (1 + PAY[k]); }
   return n === 0 && half && EVEN[k] ? a / 2 : 0;
 }
@@ -266,6 +274,17 @@ export function betBack(k, a, n, half) {
     @param {number} n
     @param {boolean} half */
 export function retFor(bets, n, half) { return Object.keys(bets).reduce((m, k) => m + betBack(k, bets[k], n, half), 0); }
+
+// what these bets get back on average, over every number
+/** @param {Bets} bets
+    @param {boolean} half */
+export function meanRet(bets, half) { return WHEEL.reduce((m, n) => m + retFor(bets, n, half), 0) / WHEEL.length; }
+// on numbers, not on an outside bet such as red or a dozen
+/** @param {string} k */
+export function isInside(k) { return k[0] === 'n' || k[0] === 'm'; }
+// the least a bet may be
+/** @param {string} k */
+export function leastBet(k) { return isInside(k) ? 2 : 10; }
 
 // what a bot puts down for a spin. pro: one even-money bet, avg: a dozen and a few numbers, bad: chases the last number and scatters the rest
 /** @param {string} type

@@ -1,6 +1,6 @@
 /* Settings, on the back of the player card, and moving progress to another phone. */
 import { NAMES } from '@casino/rules';
-import { $, app, C2S, hapSync, haptic, houseEdge, ls, noA, parts, saveSet, Screen, seasonApply, seasonNow, seasonSave, seasonSaved, SET, shakeOn } from '@casino/state';
+import { $, app, C2S, hapSync, haptic, houseEdge, ls, motionOff, parts, saveSet, Screen, seasonApply, seasonNow, seasonSave, seasonSaved, SET, shakeOn, spd } from '@casino/state';
 import { DAY, pushRow } from './daily.ts';
 import { PSC, shTitle } from './nav.ts';
 import { pcDraw } from './player-card.ts';
@@ -38,13 +38,13 @@ function setMark(v){SSEC=v;$('cbtabs').querySelectorAll('button').forEach(functi
 export function setSpy(){if(!PBACK||Date.now()<SJUMP){return}var b=$('profbody'),y=b.offsetTop+b.scrollTop,cur='table';setSecs().forEach(function(h){if(h.offsetTop-y<90){cur=h.dataset.sec}});
   setMark(b.scrollTop>4&&b.scrollTop+b.clientHeight>=b.scrollHeight-24?'you':cur)}
 export function setJump(v){var b=$('profbody'),h=setSecs().find(function(x){return x.dataset.sec===v});SJUMP=Date.now()+600;setMark(v);haptic('tap');
-  b.scrollTo({top:h.offsetTop-b.offsetTop-8,behavior:noA()?'auto':'smooth'})}
+  b.scrollTo({top:h.offsetTop-b.offsetTop-8,behavior:motionOff()?'auto':'smooth'})}
 export function setAsk(v){SASK=v||'';SJUMP=Date.now()+600;SSEC='you';renderSet();var q=document.querySelector('.nset .ask');if(q){q.scrollIntoView({block:'nearest'})}}
 /* which side of the card is showing */
 export function setFace(back){PBACK=back;app.SROW='';SASK='';SSEC='table';SJUMP=0;$('psheet').classList.toggle('back',back);$('psheet').setAttribute('aria-label',back?'Settings':'Player card');$('profbody').classList.toggle('nset',back);if(back){renderSet()}else{pcDraw()}$('profbody').scrollTop=0}
 /* half a turn out, swap sides, half a turn in */
-export function setFlip(back,d?){var s=$('psheet'),g=(d||(back?1:-1))*90,f=SET.anim==='fast'?.6:1,at=s.style.rotate||'y 0deg';if(SFLIP||PBACK===back){return}
-  if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){s.style.rotate='';setFace(back);return}
+export function setFlip(back,d?){var s=$('psheet'),g=(d||(back?1:-1))*90,f=spd(),at=s.style.rotate||'y 0deg';if(SFLIP||PBACK===back){return}
+  if(motionOff()){s.style.rotate='';setFace(back);return}
   SFLIP=true;s.style.transformOrigin='50% 50%';
   s.style.rotate='';s.animate([{rotate:at},{rotate:'y '+g+'deg'}],{duration:190*f,easing:'ease-in'}).onfinish=function(){if(PSC.y<1){setFace(back)}
     s.animate([{rotate:'y '+-g+'deg'},{rotate:'y 0deg'}],{duration:260*f,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=function(){s.style.transformOrigin='';SFLIP=false}}}

@@ -1,5 +1,5 @@
 /* The Practice page: the hub, units, drills, quizzes, Storm and Sudden death. */
-import { bestAct, covers, Engine, EVEN, info, isPair, PAY, retFor, RK, rv } from '@casino/rules';
+import { bestAct, covers, Engine, EVEN, info, isPair, meanRet, PAY, retFor, RK, rv, UPS, WHEEL } from '@casino/rules';
 import { $, addCoin, app, dealSnd, faces, fbOn, fmCheck, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, seasonSaved, SET, sgn, toast, upName, xauto, xclose, xmod } from '@casino/state';
 import { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units } from './Popups.svelte';
 
@@ -15,12 +15,12 @@ export var UNITS=[
 function kHard(t){if(t<=8){return[2,6]}if(t<=11){return[[2,7],[3,7],[2,9]][t-9]}return t>=17?[10,7]:[10,t-10]}
 function kCards(k){var t=+k.slice(1);if(k[0]==='P'){return[t,t]}return k[0]==='S'?[1,t-11]:kHard(t)}
 function kAct(k,u){var c=kCards(k);return bestAct(Engine(u,app.RULES,app.RULES.peek,c).options(c))}
-function kLines(ks2){var U=[2,3,4,5,6,7,8,9,10,1],out=[],by={};ks2.forEach(function(x){var g={},ord=[];U.forEach(function(u,i){var a=kAct(x[0],u);if(!g[a]){g[a]=[];ord.push(a)}g[a].push(i)});
+function kLines(ks2){var U=UPS,out=[],by={};ks2.forEach(function(x){var g={},ord=[];U.forEach(function(u,i){var a=kAct(x[0],u);if(!g[a]){g[a]=[];ord.push(a)}g[a].push(i)});
   var body=ord.length===1?'always '+NAME[ord[0]].toLowerCase():ord.map(function(a){var rs=[],st=g[a][0],pv=st;g[a].slice(1).concat([99]).forEach(function(i){if(i!==pv+1){rs.push(st===pv?uLbl(U[st]):uLbl(U[st])+'–'+uLbl(U[pv]));st=i}pv=i});return NAME[a].toLowerCase()+' vs '+rs.join(', ')}).join('; ');
   if(by[body]!==undefined){out[by[body]][0].push(x[1])}else{by[body]=out.length;out.push([[x[1]],body])}});
   return out.map(function(o){var l=o[0];return(l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0])+': '+o[1]+'.'})}
 function uLbl(u){return u===1?'A':String(u)}
-function ks(pre){var a=[];[2,3,4,5,6,7,8,9,10,1].forEach(function(u){pre.forEach(function(p){a.push(p+'|'+u)})});return a}
+function ks(pre){var a=[];UPS.forEach(function(u){pre.forEach(function(p){a.push(p+'|'+u)})});return a}
 export var PATH={u:0,done:[],plc:0};
 export var UNIT=null;
 
@@ -181,18 +181,19 @@ function croupQ(){var n=1+rnd(36),p=parts.roulette.rcR(n),bets=[];
 function callQ(){var t=rnd(4);
   if(t===0){var C: [string, number][]=[['Voisins du zéro',9],['Tiers du cylindre',6],['Orphelins',5],['Jeu zéro',4],['Neighbours of a number',5]],x=C[rnd(C.length)],u=[2,5][rnd(2)],a=x[1]*u,o=shuffle([a,a+u,a-u,a+2*u].filter(function(v,i,s){return v>0&&s.indexOf(v)===i})).slice(0,4);if(o.indexOf(a)<0)o[0]=a;
     return{html:'<b>'+x[0]+' at £'+u+' a chip. Total stake?</b>',opts:shuffle(o).map(function(v){return'£'+v}),ans:'£'+a,exp:x[0]+' uses '+x[1]+' chips, so £'+u+' × '+x[1]+' = £'+a+'.',cat:'call',key:x[0]+' stake'}}
-  if(t===1){var i=rnd(37),n=parts.roulette.ORD[i],nb=[-2,-1,0,1,2].map(function(d){return parts.roulette.ORD[(i+d+37)%37]}),wr=function(){var j=rnd(37);return[-2,-1,0,1,2].map(function(d){return parts.roulette.ORD[(j+d+37)%37]}).join('-')},right=nb.join('-'),o2=[right];while(o2.length<4){var w=wr();if(o2.indexOf(w)<0&&w.indexOf('-'+n+'-')<0)o2.push(w)}
+  if(t===1){var i=rnd(37),n=WHEEL[i],nb=[-2,-1,0,1,2].map(function(d){return WHEEL[(i+d+37)%37]}),wr=function(){var j=rnd(37);return[-2,-1,0,1,2].map(function(d){return WHEEL[(j+d+37)%37]}).join('-')},right=nb.join('-'),o2=[right];while(o2.length<4){var w=wr();if(o2.indexOf(w)<0&&w.indexOf('-'+n+'-')<0)o2.push(w)}
     return{html:'<b>Neighbours of '+n+' (2 each side on the wheel)?</b>',opts:shuffle(o2),ans:right,exp:'On the wheel '+n+' sits between '+nb[1]+' and '+nb[3]+'. The 5-number bet is '+nb.join(', ')+'.',cat:'call',key:'Neighbours'}}
   var n2=rnd(37),sec=secOf(n2);
   return{html:'<b>Which sector is '+n2+' in?</b>',opts:['Voisins','Tiers','Orphelins'],ans:sec,exp:n2+' is in '+sec+'. Voisins: 22 to 25 round zero. Tiers: 27 to 33 opposite. Orphelins: the two gaps between.',cat:'call',key:'Sectors'}}
-function secOf(n){var V=[22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25],T=[27,13,36,11,30,8,23,10,5,24,16,33];return V.indexOf(n)>=0?'Voisins':T.indexOf(n)>=0?'Tiers':'Orphelins'}
+/* the wheel in three: Voisins is 9 pockets one side of zero and 7 the other, Tiers the 12 opposite */
+function secOf(n){var at=WHEEL.indexOf(n);if(at<=7||at>=28){return'Voisins'}return at>=11&&at<=22?'Tiers':'Orphelins'}
 // ---------- weak-spot tracking
 export var WK=ls('ct_wk')||{};
 export var SR=ls('ct_sr')||{};
 
 var SRI=[0,1,3,7,14];
 export function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
-var ALLK=(function(){var a=[],ups=[2,3,4,5,6,7,8,9,10,1];ups.forEach(function(u){for(var t=8;t<=17;t++)a.push('H'+t+'|'+u);for(t=13;t<=20;t++)a.push('S'+t+'|'+u);for(t=1;t<=10;t++)a.push('P'+t+'|'+u)});return a})();
+var ALLK=(function(){var a=[];UPS.forEach(function(u){for(var t=8;t<=17;t++)a.push('H'+t+'|'+u);for(t=13;t<=20;t++)a.push('S'+t+'|'+u);for(t=1;t<=10;t++)a.push('P'+t+'|'+u)});return a})();
 function srRec(k,ok){var e=SR[k]||(SR[k]={b:0,d:0,n:0,m:0}),td=today();e.n++;
   if(!ok){e.m++;e.b=0;e.d=td}else if(e.d<=td){e.b=Math.min(4,e.b+1);e.d=td+SRI[e.b]}
   ls('ct_sr',SR)}
@@ -274,6 +275,35 @@ export function drShow(){ptReset();var o=app.DR.o;
   hand.redraw();drill.redraw();fbOn('fbw',false);app.DR.locked=false;app.DR.t0=performance.now();document.querySelector('#s_bd .dtbl').classList.toggle('golden',parts.shell.GOLD);
 }
 export function drUpd(){ls('ct_t',DS)}
+/* what a right answer earns now, with every fifth in a row worth more. `score` is DS or RQ */
+function ptEarn(score) {
+  return ptAmt(parts.shell.pr(score.st % 5 === 0 ? 12 : 2) * parts.shell.evMult());
+}
+function earned(amount) {
+  const times = parts.shell.coinMult() * parts.shell.evMult();
+  return `<span class="rwd">+${pTxt(amount)}${times > 1 ? ` (×${times})` : ''}</span>`;
+}
+/* everything an answer counts towards, in both games, and its reward. `from` is the box the coins fly out of. False when a storm has already moved on */
+function answered(ok, score, amount, from) {
+  const fifth = score.st % 5 === 0, right = fifth ? 'win' : 'good', DAY = parts.shell.DAY;
+  setTimeout(() => { haptic(ok ? right : 'bad'); }, 30);
+  unitAns(ok);
+  parts.shell.warmStep(ok);
+  if (ok) parts.shell.goalTick();
+  if (stormAns(ok)) return false;
+  sudAns(ok);
+  parts.shell.evUse(ok);
+  if (ok && DAY.dw !== today() && DAY.cd === today() && DAY.cnt >= 5 && !special()) setTimeout(parts.shell.dailyWheel, 1000);
+  else {
+    parts.shell.evCheck(ok);
+    parts.shell.nudge();
+  }
+  setTick(ok, ok ? amount : 0);
+  if (!ok) return true;
+  if (SET.xcol === 'on') addCoin(amount);
+  else reward(amount, fifth ? `🔥 ${score.st} in a row` : '', $(from));
+  return true;
+}
 export function drAnswer(a){
   if(app.DR.locked||PTW||(inG(SUD)&&SUD.lives<=0)){return;}app.DR.locked=true;
   var o=app.DR.o,loss=o[app.DR.best]-o[a],close=loss<.005,ok=a===app.DR.best||close,up=rv(app.DR.d.r);
@@ -281,13 +311,10 @@ export function drAnswer(a){
   DS.n++;if(ok){DS.c++;DS.st++;DS.bs=Math.max(DS.bs||0,DS.st)}else{DS.st=0;DS.cost+=loss*10}
   var head=a===app.DR.best?'<b class="g">✓ '+NAME[app.DR.best]+'</b>':close?'<b class="g">Close call.</b> '+NAME[app.DR.best]+' is a hair better, '+NAME[a]+' is fine.':'<b class="b">✗ Best play: '+NAME[app.DR.best]+'</b> <span class="b">(your pick costs ~£'+(loss*10).toFixed(2)+' per £10)</span>';
   var dt=app.DR.t0?(performance.now()-app.DR.t0)/1000:0;head+='<span class="dtm'+(dt<=3?' f':'')+'">'+dt.toFixed(1)+'s</span>';
-  var em=parts.shell.evMult(),ramt=ptAmt(parts.shell.pr(DS.st%5===0?12:2)*em);if(ok){head+='<span class="rwd">+'+pTxt(ramt)+(parts.shell.coinMult()*em>1?' (×'+parts.shell.coinMult()*em+')':'')+'</span>'}SAID.look='fb '+(ok?'good':'bad');SAID.html=head+'<div class="note" style="color:var(--ink)">'+parts.blackjack.why(app.DR.p,up,app.DR.best)+'</div>'+parts.blackjack.evMaybe(o,app.DR.best,10,a);
+  var ramt=ptEarn(DS);if(ok){head+=earned(ramt)}SAID.look='fb '+(ok?'good':'bad');SAID.html=head+'<div class="note" style="color:var(--ink)">'+parts.blackjack.why(app.DR.p,up,app.DR.best)+'</div>'+parts.blackjack.evMaybe(o,app.DR.best,10,a);
   SAID.can=function(){return false};SAID.next='Next hand';app.DR.next=null;
   if(a==='H'&&app.DR.best==='H'&&!inG(UNIT)&&!inG(PLACE)&&!parts.shell.WARM){var np=app.DR.p.concat([parts.blackjack.draw()]),t=info(np);if(t.t<21){app.DR.next=np;SAID.next='Next card'}else{SAID.html+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>'}}
-  drill.redraw();fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad')},30);unitAns(ok);plcAns(ok);parts.shell.warmStep(ok);if(ok)parts.shell.goalTick();
-  if(stormAns(ok)){return}sudAns(ok);
-  parts.shell.evUse(ok);var dwf=ok&&parts.shell.DAY.dw!==today()&&parts.shell.DAY.cd===today()&&parts.shell.DAY.cnt>=5&&!special();if(dwf){setTimeout(parts.shell.dailyWheel,1000)}else{parts.shell.evCheck(ok);parts.shell.nudge()}setTick(ok,ok?ramt:0);if(ok&&DS.st%5===0)parts.shell.celebrate();
-  if(ok){var ra=[ramt,DS.st%5===0?'🔥 '+DS.st+' in a row':''];if(SET.xcol==='on')addCoin(ra[0]);else reward(ra[0],ra[1],$('fb'))}
+  drill.redraw();fbOn('fbw',true);drUpd();plcAns(ok);if(answered(ok,DS,ramt,'fb')&&ok&&DS.st%5===0){parts.shell.celebrate()}
 }
 // ---------- roulette practice (quiz)
 export var RQ=Object.assign({c:0,n:0,st:0,bs:0},ls('ct_rq')||{});
@@ -314,10 +341,9 @@ function qSpin(){
   var wonOnly=0,withStake=0,p36=0;ks.forEach(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n);if(win){var p=b[0]==='n'?35:PAY[b];wonOnly+=a*p;withStake+=a*(p+1);p36+=a*(b[0]==='n'?36:p)}else{withStake-=a;p36-=a}});
   [wonOnly,withStake,p36,net+10,net-10,-net,net+2].forEach(function(v){if(opts.indexOf(v)<0&&opts.length<4)opts.push(v)});
   var exp=ks.map(function(b){var a=bets[b],win=b[0]==='n'?+b.slice(1)===n:covers(b,n),p=b[0]==='n'?35:PAY[b],hb=!win&&n===0&&SET.partage&&EVEN[b];return parts.roulette.bName(b)+': '+parts.shell.qRes(a,p,win,hb)}).join('<br>');
-  var er=0;for(var q=0;q<=36;q++){er+=retFor(bets,q,SET.partage)}var tot=parts.roulette.rTotal(bets),avg=tot-er/37,mx='Maths: over all 37 pockets these bets get back £'+(er/37).toFixed(2)+' of your £'+tot+' on average, a loss of £'+avg.toFixed(2)+' a spin ('+(avg/tot*100).toFixed(1)+'%).';
+  var mean=meanRet(bets,SET.partage),tot=parts.roulette.rTotal(bets),avg=tot-mean,mx='Maths: over all 37 pockets these bets get back £'+mean.toFixed(2)+' of your £'+tot+' on average, a loss of £'+avg.toFixed(2)+' a spin ('+(avg/tot*100).toFixed(1)+'%).';
   return{html:'<div class="note" style="margin:0 0 4px">Your bets</div><div class="qbets">'+ks.map(function(b){return'<span>£'+bets[b]+' on '+parts.roulette.bName(b)+'</span>'}).join('')+'</div>Ball lands on <span class="ball '+parts.roulette.ncls(n)+'">'+n+'</span><div style="margin-top:10px"><b>What\'s your result for this spin?</b></div>',opts:shuffle(opts.map(function(v){return sgn(v).replace('.00','')})),ans:sgn(net).replace('.00',''),exp:exp+'<br><b>Total: '+sgn(net).replace('.00','')+'</b>'+parts.shell.qZero(n),mx:mx};}
 function qKeySet(m){Q.cat=m;Q.key=m==='pay'?'Spin results':qShort(Q.html.replace(/<[^<>]+>/g,''));Q.key=Q.key.charAt(0).toUpperCase()+Q.key.slice(1)}
-function qHap(ok){if(!ok){return'bad'}return RQ.st%5===0?'win':'good'}
 function qMake(m){if(m==='mix'){m=qMix()}Q=m==='croup'?croupQ():m==='call'?callQ():m==='odds'?qOdds():qSpin();if(!Q.key){qKeySet(m)}}
 /* the drill a saved question comes from, so a mistake is looked for in the right place */
 function qCat(k){if(k==='Spin results'){return'pay'}if(k==='Picture bets'||k==='Check the croupier'){return'croup'}return/ stake$|^Neighbours$|^Sectors$/.test(k)?'call':'odds'}
@@ -331,14 +357,13 @@ export function newQ(){PTPEND=false;ptReset();var last=Q&&Q.key,m=parts.shell.WA
   if(m==='weak'){var wk=mistakes('rl').filter(function(k){return k!==last}),t=0;do{qMake(wk.length?qCat(wk[rnd(wk.length)]):'mix')}while(wk.length&&wk.indexOf(Q.key)<0&&++t<300)}else{qMake(m)}
   Q.done=false;QSAID={look:'fb',html:'Pick an answer.',blank:false,pick:null};QKEY='';quiz.redraw();$('qcard').classList.toggle('golden',parts.shell.GOLD);fbOn('qfbw',false);
 }
-function qOk(){var m=parts.shell.coinMult()*parts.shell.evMult();return'<b class="g">✓ Correct.</b><span class="rwd">+'+pTxt(ptAmt(parts.shell.pr(RQ.st%5===0?12:2)*parts.shell.evMult()))+(m>1?' (×'+m+')':'')+'</span> '}
 function qBad(){return'<b class="b">✗ It\'s '+(Q.kp?'£':'')+Q.ans+'.</b> '}
 function qExp(){if(SET.detail==='short'){return''}var mx=SET.detail==='maths'?'<br><small>'+(Q.mx||'Maths: 37 pockets, but every bet pays as if there were 36. Each £1 comes back as 36/37 = 97.3p on average: a 2.7% house edge.')+'</small>':'';return'<div class="note" style="color:var(--ink)">'+Q.exp+mx+'</div>'}
 export function hdet(a,b,c){var d=SET.detail||'why';return a+(d==='short'?'':' '+b)+(d==='maths'?' '+c:'')}
 export function qAnswer(v){
   if(Q.done||(inG(SUD)&&SUD.lives<=0)){return;}Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok){tc[1]++;}var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=parts.shell.dh();dq.qn++;if(ok){dq.qc++;}parts.shell.dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else {RQ.st=0;}if(Q.cat==='pay'){RQ.pst=ok?(RQ.pst||0)+1:0;RQ.pbs=Math.max(RQ.pbs||0,RQ.pst)}
-  QSAID.pick=v;QSAID.look='fb '+(ok?'good':'bad');QSAID.html=(ok?qOk():qBad())+qExp();quiz.redraw();
-  fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(qHap(ok))},30);unitAns(ok);parts.shell.warmStep(ok);if(ok){parts.shell.goalTick()}if(stormAns(ok)){return}sudAns(ok);var qam=ptAmt(parts.shell.pr(RQ.st%5===0?12:2)*parts.shell.evMult());parts.shell.evUse(ok);var dwq=ok&&parts.shell.DAY.dw!==today()&&parts.shell.DAY.cd===today()&&parts.shell.DAY.cnt>=5&&!special();if(dwq){setTimeout(parts.shell.dailyWheel,1000)}else{parts.shell.evCheck(ok);parts.shell.nudge()}setTick(ok,ok?qam:0);if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
+  var amt=ptEarn(RQ);QSAID.pick=v;QSAID.look='fb '+(ok?'good':'bad');QSAID.html=(ok?'<b class="g">✓ Correct.</b>'+earned(amt)+' ':qBad())+qExp();quiz.redraw();
+  fbOn('qfbw',true);qUpd();answered(ok,RQ,amt,'qfb');
 }
 
 /* what this area listens for, once the page is there */

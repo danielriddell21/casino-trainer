@@ -3,7 +3,7 @@ import { Screen } from './screen.svelte.ts';
 import { popupShow } from './popup.svelte.ts';
 import { app } from './state.svelte.ts';
 import { sfx } from './sound.ts';
-import { bestAct, Engine, P0, probs, SU } from '@casino/rules';
+import { bestAct, Engine, HOUSE_RULES, P0, probs, SU } from '@casino/rules';
 import { parts } from './parts.ts';
 
 /* moments that a file loaded later can join in with: hook('drawn', f) there, fire('drawn') here. A name nothing has joined does nothing.
@@ -29,11 +29,28 @@ function walDraw(){$('walv').textContent=walFmt(Math.max(0,app.WALLET-FLY))}
 function walLand(v){FLY=Math.max(0,Math.round((FLY-v)*100)/100);walDraw()}
 /* got: what this win has just added to the pot, stake included */
 export function winSnd(net,from,got){if(net>0){sfx('chips');chipFly(from,net,got)}}
-export function chipFly(from,net,got){var w=document.getElementById('wal');if(got<=0||SET.anim==='off'||!from||!w||!w.animate){return}var fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=net>=30?8:4,tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,cx=fr.left+fr.width/2,cy=fr.top+fr.height/2,spd=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
+export function chipFly(from,net,got){var w=document.getElementById('wal');if(got<=0||motionOff()||!from||!w||!w.animate){return}var fr=from.getBoundingClientRect(),n=net>=30?8:4,x=fr.left+fr.width/2,y=fr.top+fr.height/2;
   FLY+=got;walDraw();function upTo(k){return k===n?got:Math.floor(got*k/n)}
-  for(var i=0;i<n;i++){chipOne(i,cx,cy,tx,ty,spd,w,upTo(i+1)-upTo(i))}}
-function chipOne(i,cx,cy,tx,ty,spd,w,v){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*30,cls=i%2?'c5':'c2';c.className='flyc '+(i%3===0?'c10':cls);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);var dx=tx-(cx+jx),dy=ty-(cy+jy);
-  c.animate([{opacity:1,transform:'translate(0,0) scale(.7)'},{opacity:1,transform:'translate('+(dx*.35)+'px,'+(dy*.35-40)+'px) scale(1.1)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:650*spd,delay:i*60*spd,easing:'ease-in'}).onfinish=function(){c.remove();walLand(v);sfx('chip');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120)}}
+  for(var i=0;i<n;i++){let v=upTo(i+1)-upTo(i),cls=i%2?'c5':'c2';flyToPot('flyc '+(i%3===0?'c10':cls),x+(Math.random()-.5)*60,y+(Math.random()-.5)*30,0,[.7,1.1],{duration:650,delay:i*60,easing:'ease-in'},function(){walLand(v);sfx('chip')})}}
+/* one chip or coin on its way to the pot, from x and y. drift: how far it may stray halfway. sizes: at the start and halfway */
+function flyToPot(look: string, x: number, y: number, drift: number, sizes: [number, number], time: KeyframeAnimationOptions, landed: () => void) {
+  const pot = $('wal'), to = pot.getBoundingClientRect(), piece = document.createElement('i');
+  const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+  piece.className = look;
+  piece.style.cssText = `left:${x - 11}px;top:${y - 11}px;opacity:0`;
+  document.body.appendChild(piece);
+  const steps = [
+    { opacity: 1, transform: `translate(0,0) scale(${sizes[0]})` },
+    { opacity: 1, transform: `translate(${dx * 0.35 + (Math.random() - 0.5) * drift}px,${dy * 0.35 - 40}px) scale(${sizes[1]})`, offset: 0.35 },
+    { opacity: 1, transform: `translate(${dx}px,${dy}px) scale(.55)` },
+  ];
+  piece.animate(steps, { ...time, duration: Number(time.duration) * spd(), delay: time.delay * spd() }).onfinish = () => {
+    piece.remove();
+    landed();
+    pot.classList.add('bump');
+    setTimeout(() => { pot.classList.remove('bump'); }, 120);
+  };
+}
 var DSND=0;export function dealSnd(){if(parts.practice.PTW){return}var n=Date.now();if(n-DSND<70){return}DSND=n;sfx('deal')}
 export function haptic(kind){
   if(GSND[kind])sfx(kind);
@@ -50,7 +67,6 @@ export var PIECES=[50,25,10,5,2,1,.5,.25];
 export function pieces(a){a=Math.round(a*4)/4;var out=[];PIECES.forEach(function(v){while(a>=v-1e-9){out.push(v);a=Math.round((a-v)*4)/4}});return out}
 export function pcls(a){var v=PIECES.find(function(x){return a>=x-1e-9})||.25;if(v>=5){return'nt n'+v}return v<1?'m'+Math.round(v*100):'m'+v}
 export function pTxt(a){return a<1?Math.round(a*100)+'p':gbp(a)}
-export function plbl(a){return a<1?Math.round(a*100)+'p':'£'+a}
 export function addCoin(a){pieces(a).forEach(function(v,i){var p=coinPos();if(v>=5){p.x=Math.max(13,Math.min(87,p.x))}app.PCOINS.push({id:Date.now()+''+i+Math.floor(Math.random()*1e4),a:v,x:p.x,y:p.y,nw:1,ts:Date.now()})});ls('ct_coins',app.PCOINS);renderCoins()}
 /* the coins lying on the practice tables */
 export const coins=new Screen();
@@ -87,16 +103,12 @@ export function xq(f){if($('xmod').hidden&&!parts.shell.WEL)f();else XQ.push(f)}
 export function xauto(what,given?){xq(function(){xmod(what,given)})}
 export function reward(amt,lab,from?){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
   var w=$('wal');app.WALLET+=amt;ls('ct_w',app.WALLET);parts.shell.rPot();
-  var spd=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
-    if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
-  if(SET.anim==='off'||!from||!w.animate){sfx('coin');walDraw();if(SET.anim!=='off'){txt()}return}
-  var PS=pieces(amt).slice(0,8),fr=from.getBoundingClientRect(),wr=w.getBoundingClientRect(),n=PS.length||1,cx=fr.left+fr.width/2,cy=fr.top+Math.min(40,fr.height/2),tx=wr.left+wr.width/2,ty=wr.top+wr.height/2,left=n,rest=amt;FLY+=amt;walDraw();
-  for(var i=0;i<n;i++)(function(i){var c=document.createElement('i'),jx=(Math.random()-.5)*60,jy=(Math.random()-.5)*20;c.className='flyk '+pcls(PS[i]||amt);c.style.left=(cx+jx-11)+'px';c.style.top=(cy+jy-11)+'px';c.style.opacity='0';document.body.appendChild(c);
-    var dx=tx-(cx+jx),dy=ty-(cy+jy);
-    var a=c.animate([{opacity:1,transform:'translate(0,0) scale(.6)'},{opacity:1,transform:'translate('+(dx*.35+(Math.random()-.5)*50)+'px,'+(dy*.35-40)+'px) scale(1.15)',offset:.35},{opacity:1,transform:'translate('+dx+'px,'+dy+'px) scale(.55)'}],{duration:700*spd,delay:i*70*spd,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'});
-    var v=i===n-1?rest:PS[i];rest-=v;
-    a.onfinish=function(){c.remove();walLand(v);haptic('coin');w.classList.add('win');w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},120);if(--left===0){txt();setTimeout(function(){w.classList.remove('win')},350)}}})(i);
+    if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd(),easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
+  if(motionOff()||!from||!w.animate){sfx('coin');walDraw();if(SET.anim!=='off'){txt()}return}
+  var PS=pieces(amt).slice(0,8),fr=from.getBoundingClientRect(),n=PS.length||1,x=fr.left+fr.width/2,y=fr.top+Math.min(40,fr.height/2),left=n,rest=amt;FLY+=amt;walDraw();
+  for(var i=0;i<n;i++){let v=i===n-1?rest:PS[i];rest-=v;
+    flyToPot('flyk '+pcls(PS[i]||amt),x+(Math.random()-.5)*60,y+(Math.random()-.5)*20,50,[.6,1.15],{duration:700,delay:i*70,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'},function(){walLand(v);haptic('coin');w.classList.add('win');if(--left===0){txt();setTimeout(function(){w.classList.remove('win')},350)}})}
 }
 // overall player return with perfect play (fraction of initial bet)
 export function houseEdge(R){
@@ -145,13 +157,18 @@ export var SET=Object.assign({},DEF,ls('ct_set')||{});
 /* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS in rules.js), so the first two players sit in the middle.
    Before v2.1.6 the first nbots of the list played: having that number marks an old save. You always act first, so the old choice of seat goes */
 if(SET.nbots!==undefined||SET.seat!==undefined){if(SET.nbots!==undefined){SET.bots=[0,1,2,3].map(function(i){return i<SET.nbots?(SET.bots[i]||'avg'):''})}delete SET.nbots;delete SET.seat;ls('ct_set',SET)}
-app.RULES = Object.assign({decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true},ls('ct_r')||{});
+app.RULES = Object.assign({...HOUSE_RULES,csm:true},ls('ct_r')||{});
 
 app.WALLET = ls('ct_w');
 if(typeof app.WALLET!=='number')app.WALLET=200;
 
 export function saveW(){ls('ct_w',app.WALLET);var w=$('wal');walDraw();w.classList.add('bump');setTimeout(function(){w.classList.remove('bump')},200);parts.shell.rPot()}
-export function spd(){return SET.anim==='fast'?.5:1}
+/* how things move. Every movement asks here, so Settings and the iPhone's Reduce Motion count everywhere. The pauses of a hand (wait) aren't movement: they only go with the setting */
+export function motionOff(){return SET.anim==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches}
+export function isFast(){return SET.anim==='fast'}
+export function spd(){return isFast()?.5:1}
+/* how long a movement takes, 0 for none */
+export function pace(time){return motionOff()?0:time*spd()}
 export function applyAnim(){document.body.classList.toggle('noanim',SET.anim==='off');document.documentElement.style.setProperty('--spd',spd())}
 export function saveSet(){ls('ct_set',parts.shell.frOn()?app.Friends.own():SET);applyAnim()}
 // ---------- timing (skippable)

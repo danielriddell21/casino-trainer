@@ -1,5 +1,5 @@
 /* The header, the bottom bar, swiping between pages, the pull-down cards, and what every button does. */
-import { $, addSwipe, app, csSlide, curPanel, fbOn, fire, follow, gbp, give, haptic, HSW, ls, noA, parts, reward, saveSet, saveW, Screen, SET, setSel, snapBack, swapAnim, takeCoin, WAITR, xclose } from '@casino/state';
+import { $, addSwipe, app, chipThatFits, csSlide, curPanel, fbOn, fire, follow, gbp, give, haptic, HSW, isFast, ls, motionOff, NO_MONEY, parts, reward, saveSet, saveW, Screen, SET, setSel, sideBetsClear, snapBack, spd, swapAnim, takeCoin, WAITR, xclose } from '@casino/state';
 import { PBACK, SFLIP, frOn, meName, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
 import { WEL, welAid, welEnd, welStep } from './welcome.ts';
 import { FXSK, chipFlip, envOpen, MSLAB, RAIN, SLM, dwSpin, evPrac, evTab, evToast, fxHold, lvlSet, noMoney, scratchOpen, slPull, streakRepair, wheelSpin } from './events.ts';
@@ -29,8 +29,8 @@ function chipDraw(p){CP=p;var R=p%1?Number:Math.round;/* whole pixels at rest ke
   var w=CW||(CW=$('cbar').parentNode.clientWidth),u=w/3.5,ic=$('cchip').querySelectorAll('svg'),nm=$('cbar').querySelectorAll('b'),x=0,r=$('cchip').offsetWidth/2||21;
   for(var i=0;i<3;i++){var t=Math.max(0,1-Math.abs(i-p)),bw=u*(1+.5*t),b=navBtn(i);b.style.width=Math.round(u)+'px';b.style.transform='translateX('+R(x+bw/2-u/2)+'px)';b.style.opacity=String(Math.max(0,1-1.7*t));x+=bw;ic[i].style.opacity=nm[i].style.opacity=String(Math.max(0,2*t-1))}
   $('cbar').style.width=Math.round(1.5*u)+'px';$('cbar').style.transform='translateX('+R(p*u)+'px)';$('cchip').style.backgroundColor=chipCol(p);$('cedge').style.transform='rotate('+(p*u/r)+'rad)'}
-function chipTo(i,v?){cancelAnimationFrame(CRAF);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){chipDraw(i);return}
-  var x=CP,vel=v||0,k=SET.anim==='fast'?520:260,c=2*Math.sqrt(k)*.78,last=performance.now();if(Math.abs(x-i)<.001&&!vel){chipDraw(i);return}
+function chipTo(i,v?){cancelAnimationFrame(CRAF);if(motionOff()){chipDraw(i);return}
+  var x=CP,vel=v||0,k=isFast()?520:260,c=2*Math.sqrt(k)*.78,last=performance.now();if(Math.abs(x-i)<.001&&!vel){chipDraw(i);return}
   (function step(n){var dt=Math.min(.032,Math.max(0,(n-last)/1000));last=n;for(var q=0;q<4;q++){vel+=(-k*(x-i)-c*vel)*dt/4;x+=vel*dt/4}
     if(Math.abs(x-i)<.002&&Math.abs(vel)<.02){chipDraw(i);return}chipDraw(x);CRAF=requestAnimationFrame(step)})(last)}
 function pgIdx(){return Math.max(0,PGS.indexOf(NAV.v))}
@@ -71,7 +71,7 @@ function hangCard(btn,sheet,fill,grab){var c: any={y:1,raf:0,at:0},m=null;
     var f=c.f,o=1-(p-.05)/.1;if(y>=1||o<=0){if(f){f.remove();c.f=null}return}
     if(!f){f=c.f=btn.cloneNode(true);f.className=btn.id+'f hface';f.setAttribute('aria-hidden','true');f.tabIndex=-1;[f].concat([].slice.call(f.querySelectorAll('[id]'))).forEach(function(x){x.removeAttribute('id');x.removeAttribute('data-k')});f.style.width=g.w+'px';f.style.height=g.h+'px';$('hang').appendChild(f)}
     f.style.left=R-g.w+'px';f.style.top=B-g.h+'px';f.style.transform='rotate('+a+'deg) scale('+W/g.w+')';f.style.opacity=Math.min(1,o)};
-  c.to=function(t){cancelAnimationFrame(c.raf);sheet.toggleAttribute('inert',!!t);if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){c.draw(t);return}var a=c.y,s=performance.now(),d=(t?220:420)*(SET.anim==='fast'?.6:1);
+  c.to=function(t){cancelAnimationFrame(c.raf);sheet.toggleAttribute('inert',!!t);if(motionOff()){c.draw(t);return}var a=c.y,s=performance.now(),d=(t?220:420)*spd();
     (function f(n){var k=Math.max(0,Math.min(1,(n-s)/d)),e=1-Math.pow(1-k,3);c.draw(a+(t-a)*e,t?0:-2.4*Math.sin(Math.PI*k)*k*Math.min(1,a*2));if(k<1){c.raf=requestAnimationFrame(f)}})(s)};
   c.open=function(){CARDS.forEach(function(o){if(o!==c&&o.y<1){o.to(1)}});c.at=Date.now();fill();c.to(0)};
   function reach(){var g=c.g&&c.y>0&&c.y<1?c.g:box();return Math.max(120,g.B-g.b)}
@@ -101,7 +101,7 @@ export function shTitle(){var t=parts.shop.SHOPI.title.it.find(function(x){retur
 export const club=new Screen();
 export function clubName(){club.redraw()}
 export function rPot(){var sp=$('rspin');if(!sp||!app.RB){return}var low=!app.RSPIN&&!parts.roulette.rTotal()&&app.WALLET<2;if((sp.dataset.k==='earn')!==low){parts.roulette.renderR()}}
-function bjPot(){if(parts.blackjack.G.phase==='broke'&&app.WALLET>=10){parts.blackjack.G.phase='bet';parts.blackjack.G.bet=0;parts.blackjack.previewSeats();parts.blackjack.render();return}if((parts.blackjack.G.phase==='bet'||parts.blackjack.G.phase==='done')&&app.WALLET<10){parts.blackjack.G.phase='broke';parts.blackjack.G.bet=0;app.SIDE={pp:0,top:0,t3:0};app.BEHIND={};app.BEHSIDE={};app.BSTK=[];parts.blackjack.previewSeats();parts.blackjack.render()}}
+function bjPot(){if(parts.blackjack.G.phase==='broke'&&app.WALLET>=10){parts.blackjack.G.phase='bet';parts.blackjack.G.bet=0;parts.blackjack.previewSeats();parts.blackjack.render();return}if((parts.blackjack.G.phase==='bet'||parts.blackjack.G.phase==='done')&&app.WALLET<10){parts.blackjack.G.phase='broke';parts.blackjack.G.bet=0;sideBetsClear();app.BSTK=[];parts.blackjack.previewSeats();parts.blackjack.render()}}
 function showPre(){if(frOn()&&NAV.v==='play'){NAV.g=app.Friends.at}if(app.RSPIN&&(NAV.g!=='rl'||NAV.v!=='play')){NAV.g='rl';NAV.v='play'}}
 export function show(){parts.blackjack.offClear();parts.practice.pracUI();setTimeout(function(){parts.blackjack.fitBars();parts.blackjack.fitMine()},0);showPre();
   if(!PGS.includes(NAV.v)){NAV.v='play'}evTab();var id={bj:{play:'s_bp',prac:'s_bd'},rl:{play:'s_rp',prac:'s_rq'}}[NAV.g][NAV.v];
@@ -192,7 +192,7 @@ document.addEventListener('click',function(e){
     case'spot':if(parts.blackjack.G.phase==='done'){parts.blackjack.bjKeep();parts.blackjack.render()}
       if(parts.blackjack.G.phase==='bet'){
       var cur=v==='main'?parts.blackjack.G.bet:app.SIDE[v];
-      var room=app.WALLET-parts.blackjack.G.bet-parts.blackjack.extras();if(app.CHIPB>room){var fc=[100,25,10,5].find(function(c){return c<=room});if(!fc){parts.blackjack.G.coach={hd:'Table',html:'<span class="b">Not enough in the pot for that.</span>'};parts.blackjack.render();break}app.CHIPB=fc}
+      var room=app.WALLET-parts.blackjack.G.bet-parts.blackjack.extras();if(app.CHIPB>room){var fc=chipThatFits([5,10,25,100],room);if(!fc){parts.blackjack.G.coach={hd:'Table',html:NO_MONEY};parts.blackjack.render();break}app.CHIPB=fc}
       if(v==='main'){parts.blackjack.G.bet=cur+app.CHIPB;parts.blackjack.you().hands[0].bet=parts.blackjack.G.bet}else app.SIDE[v]=cur+app.CHIPB;
       app.BSTK.push([k,v,app.CHIPB]);parts.blackjack.G.coach=null;
       if(SET.level==='coach'&&!cur){
@@ -202,7 +202,7 @@ document.addEventListener('click',function(e){
       }
       parts.blackjack.render()}break;
     case'bundo':if(parts.blackjack.G.phase==='bet'){var u=app.BSTK.pop();if(u){if(u[0]!=='spot'){parts.blackjack.bhOff(u)}else if(u[1]==='main'){parts.blackjack.G.bet-=u[2];parts.blackjack.you().hands[0].bet=parts.blackjack.G.bet}else app.SIDE[u[1]]-=u[2]}parts.blackjack.G.coach=null;parts.blackjack.render()}break;
-    case'clr':if(parts.blackjack.G.phase==='done'){parts.blackjack.G.phase='bet';parts.blackjack.previewSeats()}if(parts.blackjack.G.phase==='bet'){parts.blackjack.G.bet=0;app.SIDE={pp:0,top:0,t3:0};app.BEHIND={};app.BEHSIDE={};app.BSTK=[];parts.blackjack.you().hands[0].bet=0;parts.blackjack.G.coach=null;parts.blackjack.render()}break;
+    case'clr':if(parts.blackjack.G.phase==='done'){parts.blackjack.G.phase='bet';parts.blackjack.previewSeats()}if(parts.blackjack.G.phase==='bet'){parts.blackjack.G.bet=0;sideBetsClear();app.BSTK=[];parts.blackjack.you().hands[0].bet=0;parts.blackjack.G.coach=null;parts.blackjack.render()}break;
     case'deal':if(parts.blackjack.G.phase==='bet'&&!parts.blackjack.bjBig())parts.blackjack.bjDeal();break;
     case'bbigok':if(parts.blackjack.G.phase==='bet'){parts.blackjack.G.coach=null;parts.blackjack.bjDeal()}break;
     case'blow':if(parts.blackjack.G.phase==='bet'){var bl=Math.max(10,Math.floor((app.WALLET*.1-parts.blackjack.extras())/5)*5);if(parts.blackjack.G.bet>bl){parts.blackjack.G.bet=bl;app.BSTK=app.BSTK.filter(function(u){return!(u[0]==='spot'&&u[1]==='main')});parts.blackjack.greedyChips(bl).forEach(function(x){app.BSTK.push(['spot','main',x])});parts.blackjack.you().hands[0].bet=parts.blackjack.G.bet}parts.blackjack.G.coach={hd:'Coach',html:parts.blackjack.tbT()>Math.max(app.WALLET*.1,10)?'Side bets and bets behind keep it over 10%. Take some off.':'Lowered to '+gbp(parts.blackjack.tbT())+'.'};parts.blackjack.render()}break;
@@ -223,7 +223,7 @@ document.addEventListener('click',function(e){
     case'tipno':parts.blackjack.tipClose();break;
 case'tipk':parts.blackjack.tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .laywrap'));break;
     case'rbigok':app.RBOK=true;void parts.roulette.spinR();break;
-    case'rlow':parts.blackjack.tipClose();while(app.RSTK.length>1&&parts.roulette.rTotal()>app.WALLET*.1){var lw=app.RSTK.pop();(lw.g||[lw]).forEach(function(x){app.RB[x[0]]-=x[1];if(app.RB[x[0]]<=0)delete app.RB[x[0]]})}app.RSTK=parts.roulette.stkKeep(app.RSTK);parts.roulette.renderR();parts.roulette.rCoach(parts.roulette.rTotal()>app.WALLET*.1?'One chip is already over 10% of your pot. Pick a smaller chip.':'Lowered to '+gbp(parts.roulette.rTotal())+'.');break;
+    case'rlow':parts.blackjack.tipClose();while(app.RSTK.length>1&&parts.roulette.rTotal()>app.WALLET*.1){parts.roulette.rTakeBack()}parts.roulette.renderR();parts.roulette.rCoach(parts.roulette.rTotal()>app.WALLET*.1?'One chip is already over 10% of your pot. Pick a smaller chip.':'Lowered to '+gbp(parts.roulette.rTotal())+'.');break;
     case'earn':NAV.v='prac';show();break;
     case'dr':parts.practice.drAnswer(v);break;
     case'drnx':if(parts.practice.inG(parts.practice.UNIT)&&parts.practice.UNIT.n>=10){parts.practice.unitEnd();parts.practice.newDrill();parts.practice.drShow();break}if(parts.practice.setFull()){parts.practice.setPop('bj');break}if(parts.practice.inG(parts.practice.PLACE)&&parts.practice.PLACE.i>=parts.practice.PLACE.keys.length){parts.practice.plcEnd();parts.practice.newDrill();parts.practice.drShow();break}if(WARM&&WARM.i>=10&&!app.DR.next){NAV.g='rl';NAV.v='prac';show();parts.practice.newQ();parts.practice.ptWaitSet(false);break}if(app.DR.next){app.DR={p:app.DR.next,d:app.DR.d};parts.practice.drEval()}else parts.practice.newDrill();parts.practice.drShow();break;
@@ -231,7 +231,7 @@ case'tipk':parts.blackjack.tipPan(b.dataset.v==='bj'?$('tbl'):document.querySele
     case'qkey':if(parts.practice.Q.done)break;if(v==='⌫'){parts.practice.qkSet(parts.practice.QKEY.slice(0,-1))}else if(v==='OK'){if(parts.practice.QKEY)parts.practice.qAnswer(parts.practice.QKEY);break}else if(parts.practice.QKEY.length<5){parts.practice.qkSet(parts.practice.QKEY+v)}break;
     case'pln':var pp=v.split('|');parts.roulette.PLN[pp[0]]=Number.isNaN(+pp[1])?pp[1]:+pp[1];parts.roulette.renderPlan();break;
     case'rchip':app.RCHIP=+v;parts.roulette.renderR();break;
-    case'rundo':if(!parts.roulette.rlShut()){var l=app.RSTK.pop();if(l){(l.g||[l]).forEach(function(x){app.RB[x[0]]-=x[1];if(app.RB[x[0]]<=0)delete app.RB[x[0]]});app.RSTK=parts.roulette.stkKeep(app.RSTK);parts.roulette.renderR();parts.roulette.rCoach()}}break;
+    case'rundo':if(!parts.roulette.rlShut()){if(parts.roulette.rTakeBack()){parts.roulette.renderR();parts.roulette.rCoach()}}break;
     case'rt':parts.roulette.rtTap(v);break;
     case'rview':parts.roulette.setRView(v);break;
     case'rclr':if(!parts.roulette.rlShut()){app.RB={};app.RSTK=[];app.RCALL={};parts.roulette.renderR();parts.roulette.rCoach()}break;

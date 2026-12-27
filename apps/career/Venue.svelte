@@ -1,8 +1,9 @@
 <!-- A casino: its three missions, and the boss once they are done -->
 <script lang="ts">
+  import { gbp } from '@casino/state';
   import { Manager } from '@casino/ui';
   import Stars from './Stars.svelte';
-  import { P, cur, gbp, nextM } from './progress.ts';
+  import { cur, nextM, P } from './progress.ts';
   import { PRIZE, V } from './venues.ts';
   import { art } from './art.ts';
   let { i }: { i: number } = $props();

@@ -1,5 +1,6 @@
 <!-- Practice's popups: the units, and what comes before and after a run -->
 <script module lang="ts">
+  import { UPS } from '@casino/rules';
   import { gbp } from '@casino/state';
   import { Popup } from '@casino/ui';
 
@@ -69,7 +70,7 @@
   <Popup title="Lock the dealer card">
     {#snippet say()}<p>Every hand will be against this card.</p>{/snippet}
     <div class="kb" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
-      {#each [2, 3, 4, 5, 6, 7, 8, 9, 10, 1] as up}
+      {#each UPS as up}
         <button class="btn" data-k="lockset" data-v={up} style="padding:12px 0;font-weight:800">{up === 1 ? 'A' : up}</button>
       {/each}
     </div>

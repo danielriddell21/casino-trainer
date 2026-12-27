@@ -7,8 +7,8 @@ import './friends.css';
 import Clock from './Clock.svelte';
 import { table } from './Sheet.svelte';
 import { flushSync, mount, unmount } from 'svelte';
-import { bestAct, info, retFor, rv, SEATS, sideRes } from '@casino/rules';
-import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, VERB, wait, xclose, xmod } from '@casino/state';
+import { bestAct, HOUSE_RULES, info, retFor, rv, SEATS, sideRes } from '@casino/rules';
+import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, sideBetsClear, VERB, wait, xclose, xmod } from '@casino/state';
 import { evToast } from '../events.ts';
 import { c2Deal, c2Mine, me, rulesChanged, syncUI } from '../settings.ts';
 import { pinAll } from '../player-card.ts';
@@ -16,7 +16,7 @@ import { NAV, gameGo, show } from '../nav.ts';
 import * as Rules from '@casino/rules';
 
 
-const SRV=window.FRSRV||'wss://casino-trainer-tables.cloudflare-vu79m.workers.dev/t/',TABLE={decks:8,peek:false,h17:false,dbl:'any',das:true,csm:true};
+const SRV=window.FRSRV||'wss://casino-trainer-tables.cloudflare-vu79m.workers.dev/t/',TABLE={...HOUSE_RULES,csm:true};
 const BACK=[400,1000,2000,4000,8000],CODE=/^[BCDFGHJ-NP-TV-XZ2-9]{5}$/;
 let S=ls('ct_fr')||null,on=false,ws=null,up=false,V=null,due=0,Q=[],busy=false,tries=0,asked='',rd=0,cards={},bye=false,first=true,pong=0,retry=0,say='',zero=true,sent='{}',polled='',took=false;
 
@@ -139,7 +139,7 @@ async function play(v){
 function pot(m){const d=m.pot-S.b;S.b=m.pot;if(V.phase!=='act'&&V.phase!=='spin'){S.p=m.pot}if(d){app.WALLET=Math.max(0,app.WALLET+d);saveW()}keep()}
 // the table has changed game, or you have just sat down: its page, with a clean layout
 function move(old){
-  parts.blackjack.G.bet=0;Object.assign(app.SIDE,{pp:0,top:0,t3:0});backed({});app.BSTK=[];if(old){$('seatpop').hidden=true}parts.blackjack.G.phase='bet';parts.blackjack.G.out=false;parts.blackjack.G.coach=null;app.PEND=null;asked='';app.RB={};app.RCALL={};app.RSTK=[];sent='{}';parts.blackjack.tipClose();
+  parts.blackjack.G.bet=0;sideBetsClear();app.BSTK=[];if(old){$('seatpop').hidden=true}parts.blackjack.G.phase='bet';parts.blackjack.G.out=false;parts.blackjack.G.coach=null;app.PEND=null;asked='';app.RB={};app.RCALL={};app.RSTK=[];sent='{}';parts.blackjack.tipClose();
   if(wheel()){app.RHIST=V.spins.slice()}
   seats();if(NAV.v==='play'){show()}
   if(old&&old.game!==V.game){toast('The table moved to '+GAME[V.game])}
@@ -203,7 +203,7 @@ function betting(m,fresh,old){
   parts.blackjack.G.out=false;parts.blackjack.G.phase=m.ready?'busy':'bet';app.CM='bet';const back=parts.blackjack.bhPrune();seats();parts.blackjack.render();parts.blackjack.seatSeen();
   if(back&&!fresh&&old&&old.phase==='bet'&&!m.ready){send({k:'bet',b:myBets()})}
   // chips left down from the last hand play again, as in roulette
-  if(old&&old.phase!=='bet'&&!fresh&&parts.blackjack.tbT()){if(idle()){parts.blackjack.G.bet=0;Object.assign(app.SIDE,{pp:0,top:0,t3:0});backed({});parts.blackjack.render()}else if(parts.blackjack.canDeal()){send({k:'bet',b:myBets()})}}
+  if(old&&old.phase!=='bet'&&!fresh&&parts.blackjack.tbT()){if(idle()){parts.blackjack.G.bet=0;sideBetsClear();parts.blackjack.render()}else if(parts.blackjack.canDeal()){send({k:'bet',b:myBets()})}}
 }
 // Left to right the others sit in the order they play: the host first, then the seats
 function order(v){const m=mine(v),s=m.at<0?SEATS:[-1].concat(SEATS.filter(a=>a!==m.at));return at=>at===m.at?null:SEATS[s.indexOf(at)]}
@@ -225,15 +225,17 @@ function begin(v,m){
   parts.blackjack.G.bet=m.bets.main||0;parts.blackjack.coolTick(sum(m.bets));
   // only side bets are paid before the hands are, so what is won so far is theirs
   const c=m.hands.length?m.hands[0].cards:[],out=[];parts.blackjack.G.sideNet=m.won-m.hands.reduce((t,h)=>t+(h.w||0)*h.bet,0)-rode(m).reduce((t,x)=>t+x[1]*x[0],0);
+  // name: what the server says it won. The amount is only shown when this phone reads the cards the same way
+  const side=(k,a,name,r,behind)=>{
+    parts.blackjack.G.log.push({side:parts.blackjack.sideName(k,behind),amt:a,edge:parts.blackjack.sideEdge(k).e});
+    out.push(parts.blackjack.sideText(k,a,name?[name,r&&r[0]===name?r[1]:0]:null,behind))};
   ['pp','top','t3'].forEach(k=>{const a=m.bets[k]||0;app.SIDE[k]=a;if(!a){return}
-    const nm={pp:'Perfect Pairs',top:'Top 3',t3:'21+3'}[k],r=c[1]?sideRes(k,c[0],c[1],v.dealer[0]):null;
-    parts.blackjack.G.log.push({side:nm,amt:a,edge:parts.blackjack.sideEdge(k).e});
-    if(m.side[k]){parts.blackjack.G.wk[k]=1;out.push(nm+': <b class="g">'+m.side[k]+(r&&r[0]===m.side[k]?' +£'+a*r[1]:'')+'</b>')}else{out.push(nm+': <span class="b">lost £'+a+'</span>')}});
+    const r=c[1]?sideRes(k,c[0],c[1],v.dealer[0]):null;if(m.side[k]){parts.blackjack.G.wk[k]=1}
+    side(k,a,m.side[k],r,'')});
   backs(m.bets).forEach(([p,k,a,id])=>{
     if(k==='main'){parts.blackjack.G.log.push({behind:p.name,type:p.bot||'friend',amt:a});return}
-    const nm={pp:'Perfect Pairs',top:'Top 3',t3:'21+3'}[k]+' behind '+p.name,q=p.hands[0].cards,r=q[1]?sideRes(k,q[0],q[1],v.dealer[0]):null,won=m.side[id];
-    parts.blackjack.G.log.push({side:nm,amt:a,edge:parts.blackjack.sideEdge(k).e});
-    if(won){parts.blackjack.G.wk['s:'+p.name+':'+k]=1;out.push(nm+': <b class="g">'+won+(r&&r[0]===won?' +£'+a*r[1]:'')+'</b>')}else{out.push(nm+': <span class="b">lost £'+a+'</span>')}});
+    const q=p.hands[0].cards,r=q[1]?sideRes(k,q[0],q[1],v.dealer[0]):null;if(m.side[id]){parts.blackjack.G.wk['s:'+p.name+':'+k]=1}
+    side(k,a,m.side[id],r,p.name)});
   parts.blackjack.G.sideMsg=out.join(' · ');
 }
 // the bets behind that are paid with somebody's first hand: [what £1 won, stake]

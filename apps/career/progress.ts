@@ -26,7 +26,6 @@ export const ST=Object.assign({on:false,P:null,job:false,sh:[0,0,0,0],got:[],sec
 ST.x=Object.assign({nc:[0,0,0,0,0,0,0],cl:[0,0,0,0,0,0,0],cr:['','','','','','',''],n:0,w:''},ST.x);
 if(ST.P&&ST.P.length===6){ST.P.splice(5,0,[0,0,0,0]);ST.got=ST.got.filter(i=>i<5);ST.job=false;ST.sh=[0,0,0,0]}
 export const save=()=>{ST.P=P;ls('ct_career',ST)};
-export const gbp=n=>(n<0?'-£':'£')+Math.abs(n).toLocaleString('en-GB');
 export const kk=n=>n>=1000?'£'+(n/1000).toString().replace(/\.0$/,'')+'k':'£'+n;
 export const P: number[][]=ST.P||Array.from({length:7},()=>[0,0,0,0]);
 export const starsN=()=>P.flat().concat(ST.sh).reduce((a,b)=>a+b,0);

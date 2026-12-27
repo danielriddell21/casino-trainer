@@ -1,9 +1,9 @@
 <!-- A roulette wheel as the shop shows it: `wheel` and `ball` are item names from WHL and BLS in shop.ts -->
 <script module lang="ts">
-  const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  import { WHEEL } from '@casino/rules';
   const STEP = (2 * Math.PI) / 37;
   const at = (r: number, a: number) => `${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`;
-  const POCKETS = ORDER.map((n, i) => {
+  const POCKETS = WHEEL.map((n, i) => {
     const from = (i - 0.5) * STEP, to = (i + 0.5) * STEP;
     return { n, d: `M${at(78, from)}A78 78 0 0 1 ${at(78, to)}L${at(48, to)}A48 48 0 0 0 ${at(48, from)}Z`, fill: !n ? '#1c8a4b' : i % 2 ? '#b3212d' : '#141414', turn: (i * 360) / 37 };
   });

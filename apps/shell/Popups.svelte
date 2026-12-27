@@ -1,11 +1,11 @@
 <!-- Popups about the day (warm-up, streak, daily spin), the bonuses, and what the floor manager says of his own accord -->
 <script module lang="ts">
-  import { fmFace } from '@casino/state';
+  import { fmFace, pTxt } from '@casino/state';
   import { Icon, Manager, Popup } from '@casino/ui';
   import { chipCol } from './nav.ts';
   import PrizeWheel from './PrizeWheel.svelte';
   import { bonus } from './bonus.svelte.ts';
-  import { dwLbl, slSym } from './events.ts';
+  import { slSym } from './events.ts';
 
   export { coachOff, dailySpin, envelope, goldChip, invitation, notify, prizeWheel, roughRun, scratch, slot, streakLost, tourOver, warmUp, warmedUp };
 </script>
@@ -99,8 +99,8 @@
   {const open = $derived(bonus.step === 'done')}
   <Popup {title} {mood}>
     {#snippet say()}<p>Scratch all three panels.</p>{/snippet}
-    <div class="scr" id="scr"><div class="sv">{#each [0, 1, 2] as _}<span>{dwLbl(amt)}</span>{/each}</div><canvas id="scc"></canvas></div>
-    <button class={open ? 'btn pri' : 'btn'} id="msok" data-k={open ? 'mscol' : 'scrgo'} data-v={amt} style="width:100%;margin-top:12px">{open ? `Collect ${dwLbl(amt)}` : 'Scratch, or tap to reveal'}</button>
+    <div class="scr" id="scr"><div class="sv">{#each [0, 1, 2] as _}<span>{pTxt(amt)}</span>{/each}</div><canvas id="scc"></canvas></div>
+    <button class={open ? 'btn pri' : 'btn'} id="msok" data-k={open ? 'mscol' : 'scrgo'} data-v={amt} style="width:100%;margin-top:12px">{open ? `Collect ${pTxt(amt)}` : 'Scratch, or tap to reveal'}</button>
   </Popup>
 {/snippet}
 
@@ -113,9 +113,9 @@
       class={bonus.step === 'ready' ? 'gchip' : 'gchip gflp'}
       data-k={up ? 'mscol' : 'gflip'}
       data-v={amt}
-      aria-label={up ? `Gold chip: ${dwLbl(amt)}, tap to cash in` : 'Gold chip, tap to turn it over'}
+      aria-label={up ? `Gold chip: ${pTxt(amt)}, tap to cash in` : 'Gold chip, tap to turn it over'}
     >
-      {#if up}<b>{dwLbl(amt)}</b>{:else}<span class="gfm">{@html fmFace('happy', 58)}</span>{/if}
+      {#if up}<b>{pTxt(amt)}</b>{:else}<span class="gfm">{@html fmFace('happy', 58)}</span>{/if}
     </button>
   </div>
   <p class="note" id="gnote" style="text-align:center;margin:8px 0 0">{up ? 'Tap again to cash in' : 'Tap the chip to turn it over'}</p>
@@ -134,7 +134,7 @@
     {#snippet say()}<p>Spin the bonus wheel. Every slice wins.</p>{/snippet}
     <PrizeWheel {prizes} />
     {#if bonus.step === 'done'}
-      <button class="btn pri" data-k="mscol" data-v={bonus.won} style="width:100%;margin-top:12px">Collect {dwLbl(bonus.won)}</button>
+      <button class="btn pri" data-k="mscol" data-v={bonus.won} style="width:100%;margin-top:12px">Collect {pTxt(bonus.won)}</button>
     {:else}
       {@render spinButton('mwspin', 'width:100%;margin-top:12px')}
     {/if}
@@ -147,7 +147,7 @@
     <PrizeWheel {prizes} {fill} />
     {#if bonus.step === 'done'}
       <div id="dwres">
-        <p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>{dwLbl(bonus.won)}</b>{#if bonus.won >= 25}{' 🎉'}{:else if bonus.near}{' '}<small class="note">so close…</small>{/if}</p>
+        <p style="text-align:center;font-size:18px;margin:12px 0 6px"><b>{pTxt(bonus.won)}</b>{#if bonus.won >= 25}{' 🎉'}{:else if bonus.near}{' '}<small class="note">so close…</small>{/if}</p>
         <div class="row2"><button class="btn" data-k="dwre">Re-spin £5</button><button class="btn pri" data-k="dwcol" data-v={bonus.won}>Collect</button></div>
       </div>
     {:else}
@@ -161,11 +161,11 @@
   <div class={bonus.step === 'ready' ? 'env' : 'env open'} data-k="envopen">
     <div class="eflap"></div>
     <div class="ebody"></div>
-    <div class="enote"><small><Manager px={30} /> From the floor manager</small><b>{days} days in a row.</b><span>Here's {dwLbl(amt)} on the house.</span></div>
+    <div class="enote"><small><Manager px={30} /> From the floor manager</small><b>{days} days in a row.</b><span>Here's {pTxt(amt)} on the house.</span></div>
     <div class="eseal">G</div>
   </div>
   <p class="note" style="text-align:center;margin:10px 0 0" id="envtip" hidden={bonus.step === 'done'}>Tap the envelope</p>
-  <button class="btn pri" id="msok" data-k="mscol" data-v={amt} style="width:100%;margin-top:10px" hidden={bonus.step !== 'done'}>Collect {dwLbl(amt)}</button>
+  <button class="btn pri" id="msok" data-k="mscol" data-v={amt} style="width:100%;margin-top:10px" hidden={bonus.step !== 'done'}>Collect {pTxt(amt)}</button>
 {/snippet}
 
 {#snippet slot({ again })}
@@ -186,7 +186,7 @@
       {:else if bonus.step === 'done'}
         <div class={again ? 'row2' : undefined} style={again ? 'margin:0' : undefined}>
           {#if again}<button class="btn" data-k="slre">Pull again £5</button>{/if}
-          <button class="btn pri" data-k="mscol" style="width:100%" data-v={bonus.won}>Collect {dwLbl(bonus.won)}</button>
+          <button class="btn pri" data-k="mscol" style="width:100%" data-v={bonus.won}>Collect {pTxt(bonus.won)}</button>
         </div>
       {:else}
         <button class="btn pri" style="width:100%" data-k={bonus.step === 'skip' ? 'fxskip' : undefined} disabled={bonus.step === 'busy'}>{bonus.step === 'skip' ? 'Tap to skip' : 'Good luck…'}</button>

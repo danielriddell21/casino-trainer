@@ -1,6 +1,6 @@
 /* The dealer shifts at the Lucky Comet: settle every bet, spot the late chips, keep your reputation */
-import { haptic, Screen } from '@casino/state';
-import { ST, gbp, prize, save } from './progress.ts';
+import { gbp, haptic, Screen } from '@casino/state';
+import { prize, save, ST } from './progress.ts';
 import { map } from './map.ts';
 import { finalePop, fussPop, reportPop, startPop } from './Popups.svelte';
 import { act, every, later, play, pop, popShut, quiet, scene } from './stage.ts';
