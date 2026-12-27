@@ -68,7 +68,7 @@ function origins(name, source) {
   return {file, at};
 }
 const built = path.join(root, 'dist-test/assets');
-const chunks = fs.readdirSync(built).filter(f => f.endsWith('.js')).map(f => ({name: f, source: fs.readFileSync(path.join(built, f), 'utf8')}));
+const chunks = fs.readdirSync(built).filter(f => fs.existsSync(path.join(built, f + '.map'))).map(f => ({name: f, source: fs.readFileSync(path.join(built, f), 'utf8')}));
 const seen = new Map();
 function merge(key, source, from, ran, fns) {
   const s = seen.get(key) ?? {source, from: from(), ran: new Uint8Array(source.length), fns: {}};
