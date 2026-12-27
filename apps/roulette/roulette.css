@@ -39,6 +39,8 @@
 #s_rp .laywrap{position:relative;border:6px solid var(--wood);border-radius:22px;padding:10px 8px 12px;background:radial-gradient(120% 90% at 50% 10%,var(--felt-light),var(--felt-dark));box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4)}
 #s_rp .laywrap .lay,#s_rp .laywrap .track{border:0;border-radius:0;padding:0;background:none;box-shadow:none}
 #s_rp .rhead{position:relative;margin-bottom:8px;z-index:6}
+/* a short phone gives the numbers every bit of the felt: 24px tall from a 737px screen up. The frame stays where blackjack has it */
+@media (orientation:portrait) and (max-width:699px) and (max-height:770px){#s_rp .laywrap{padding:5px 8px 6px}#s_rp .rhead{margin-bottom:4px}#s_rp .lay{row-gap:1px}}
 #s_rp .rstrip{gap:6px;margin:0}
 #s_rp .rball{width:34px;height:34px;font-size:15px}
 #s_rp .rstrip .rtog button{width:34px;height:30px;font-size:15px}

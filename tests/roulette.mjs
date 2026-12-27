@@ -32,6 +32,16 @@ test.describe('roulette', {concurrency: 2}, () => {
       await a.done();
     }
   });
+  test('the numbers are 24px tall or more, inside the same frame as blackjack', async () => {
+    for (const size of [[393, 737], [393, 771], [390, 844], [430, 932]]) {
+      const {p, ev, done} = await table({}, {}, {size});
+      const box = s => ev(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom].map(Math.round); }, s);
+      assert.ok(await ev(() => Math.min(...[...document.querySelectorAll('#lay .cell')].map(e => e.getBoundingClientRect().height))) >= 24, size.join('x'));
+      const frame = await box('#s_rp .laywrap'); await p.click('#g_bj'); await p.waitForTimeout(300); assert.deepEqual(await box('#tbl'), frame);
+      await done();
+    }
+  });
+
   test('inside bets: every shape, from any number', async () => {
     const a = await table();
     const got = await a.ev(() => {

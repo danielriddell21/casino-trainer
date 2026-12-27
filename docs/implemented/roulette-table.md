@@ -6,6 +6,7 @@ Shipped: v0.1.0, refined through v1.5.1.
 
 - European single zero, half back on zero for even-money bets by default.
 - The layout fills the page inside a felt border (v0.2.0).
+- Numbers are at least 24px tall on screens 737px tall and up. Shorter ones give the numbers all the felt there is: 19px at 667px, 16px at 568px, as the frame stays where blackjack has it (v2.4.5).
 - Tap a number for a straight bet; long-press for the bet ring: slide to Split, Street, Corner or Six line and let go. Split then asks for the neighbouring number. Short taps go back to straight bets (v1.1.0).
 - Drop the ball (a Feel setting): the ball keeps its speed until you tap; an early tap still drops it (v1.1.2). Smoother landing since v0.5.0.
 - Spin button greys out until the bets are valid (v1.0.1). Longer spin history once the coach switch moved to the header (v1.1.0).
