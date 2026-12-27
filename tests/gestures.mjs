@@ -12,7 +12,7 @@ test.after(() => browser.close());
 
 // one finger on a phone; `store` is what localStorage holds before the first load
 async function finger(store = {}, size = undefined) {
-  const at = Math.floor(now() / 1000), hist = Array.from({length: 40}, (_, i) => ['b', at - i * 4000, i % 2 ? 10 : -10, [['T♣5♦', 10, 'Win', 0]], '7♥T♠', [], '', 0]);
+  const noon = Math.floor(now() / 1000), hist = Array.from({length: 40}, (_, i) => ['b', noon - i * 4000, i % 2 ? 10 : -10, [['T♣5♦', 10, 'Win', 0]], '7♥T♠', [], '', 0]);
   const {p, ctx, ev, done} = await phone(browser, {size, timeout: 5000, store: {ct_hist: hist, ...store}, every: {ct_noask: 1}}); // the app clears ct_noask, so every load needs it
   await p.waitForTimeout(1200);
   const cdp = await ctx.newCDPSession(p);

@@ -2,7 +2,7 @@
 
 ## `rules.js`
 
-`packages/rules/rules.js` holds everything both games are decided by: the shoe, the strategy engine, which moves are open, what bots do, when the dealer stops, and what every hand, side bet and roulette bet pays. No page, no pot, no saving. The app, career mode, the tests and the table server all read it (`Rules`), so a rule lives there once. Raise `Rules.PROTO` when a change would make an older app disagree with the table server. Its loops are plain on purpose: opening the app runs thousands of hands through it.
+`packages/rules/rules.js` holds everything both games are decided by: the shoe, the strategy engine, which moves are open, what bots do, when the dealer stops, and what every hand, side bet and roulette bet pays, the smallest bet, the wheel's order and what a table's code looks like. No page, no pot, no saving. The app, career mode, the tests and the table server all read it (`Rules`), so a rule lives there once. Raise `Rules.PROTO` when a change would make an older app disagree with the table server. Its loops are plain on purpose: opening the app runs thousands of hands through it.
 
 ## Shared tables
 
