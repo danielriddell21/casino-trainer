@@ -29,7 +29,7 @@ var LIST: any=null;
 export function settingsNow(){return LIST}
 function setList(){var value={};$('oldset').querySelectorAll('select').forEach(function(e){value[e.id]=e.value});
   return{value:value,open:app.SROW,ask:SASK,code:SASK==='copy'?pxCode():'',title:String(shTitle()),edge:app.EDGE,bots:parts.blackjack.botN(),goal:DAY.goal,name:(ls('ct_me')||{}).name||'',reminders:pushRow(),
-    matches:parts.shop.SHOP.eq.chips&&parts.shop.SHOP.eq.chips!=='classic'&&$('s_c2').value===C2S[0][0],music:(ls('ct_career')||{}).on&&SET.snd!=='off',shake:(seasonNow()||{}).shake&&window.DeviceMotionEvent}}
+    matches:parts.shop.SHOP.eq.chips&&parts.shop.SHOP.eq.chips!=='classic'&&$('s_c2').value===C2S[0][0],music:SET.snd!=='off',shake:(seasonNow()||{}).shake&&window.DeviceMotionEvent}}
 export function renderSet(){if(!PBACK){return}
   var b=$('profbody'),at=b.scrollTop;LIST=setList();settings.redraw();b.scrollTop=at;setMark(SSEC);setSpy()}
 /* the printed names jump to a section, and follow the list as it scrolls */

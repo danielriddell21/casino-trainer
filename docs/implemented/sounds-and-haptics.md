@@ -22,5 +22,5 @@ Shipped: haptics v0.4.0, sounds reworked in v1.1.2 and v1.2.0.
 - Nothing sounds before the first tap: a phone would hold it back and play it late.
 - Sounds are on by default (v2.0.0). Before, they played only when the phone couldn't vibrate. Off stays off; the old default moved to On once (`ct_sndmig`).
 - Coming back to the app brings the sound back (v2.4.1). iPhone can return it stopped while it says it runs, so `packages/state/sound.ts` watches its clock, stops and starts it, and makes a new one at the next tap if that fails. `soundNew` tells the music.
-- Career mode has its own music, with its own switch (see [career mode](career-mode.md)).
+- Music plays in the [shop](shop.md) (v2.4.1) and in [career mode](career-mode.md) (v2.3.0). One switch, Music, turns both off, and so does turning Sounds off. A page asks for its tune with `tune()` (`packages/state/tune.ts`).
 - Chips fly to the wallet on a Play win (v1.2.0). The pot goes up as each chip or coin lands, in Play and Practice, and side bet wins fly too (v2.0.3).

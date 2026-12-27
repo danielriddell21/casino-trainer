@@ -13,7 +13,7 @@ The app is in `apps/`, a folder for each part, and what they share is in `packag
 - **Names say it.** New functions are whole words, starting with their area: `shopOpen`, `historyDay`. An old short name changes when its code does.
 - **One statement a line** in new code, and no nested ternaries (SonarCloud flags them).
 - **One writer for each `ct_` key.** Everyone else asks that area.
-- **Files loaded later plug in.** Career mode, its music, friends and the season are fetched only when needed (`fetched()` in `packages/state/core.ts`, then `import()`). They join the app at named moments, `hook('drawn', …)`, listed above `HOOKS` in `packages/state/core.ts`, or are called by name like `app.Friends`. They never replace its functions: a built file can't be changed from outside.
+- **Files loaded later plug in.** Career mode, the music, friends and the season are fetched only when needed (`fetched()` in `packages/state/core.ts`, then `import()`). They join the app at named moments, `hook('drawn', …)`, listed above `HOOKS` in `packages/state/core.ts`, or are called by name like `app.Friends`. They never replace its functions: a built file can't be changed from outside.
 - **A new season** is an entry in `SEASONS` (`packages/state/seasons.ts`) and a file. Nothing else in the app knows which season it is.
 - **Names are open to the tests.** The test build puts every name at the top of a `.ts` file on the page (`tools/for-tests.ts`), career mode and friends aside. Two files with one name would hide one of them from the tests.
 - **A push moves code or changes what it does,** one or the other, so a move can be checked by nothing having changed.
