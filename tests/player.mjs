@@ -141,7 +141,7 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('the game switch ticks once, for a tap or a drag', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
-    await a.ev(() => { window.heard = []; const real = sfx; sfx = k => { heard.push(k); real(k); }; });
+    await a.ev(() => { window.heard = []; const real = sfx; window.sfx = k => { heard.push(k); real(k); }; });
     const heard = () => a.ev(() => heard.splice(0).filter(k => k === 'tick').length);
     await a.p.click('#g_rl'); assert.equal(await heard(), 1, 'a tap');
     await a.p.click('#g_rl'); assert.equal(await heard(), 0, 'the game that is already open');
@@ -177,11 +177,14 @@ test.describe('player', {concurrency: 2}, () => {
             if (this.lost && (this.lost.needs === 'resume' || this.lost.stopped)) this.lost = null;
             return super.resume();
           }
-          suspend() { if (this.lost) this.lost.stopped = true; return super.suspend(); }
+          suspend() {
+            if (this.lost) this.lost.stopped = true;
+            return super.suspend();
+          }
         };
       }});
       await a.p.click('#g_rl');
-      await a.ev(() => { window.renewed = 0; hook('soundNew', () => { renewed++; }); });
+      await a.ev(() => { window.renewed = 0; hook('soundNew', () => { window.renewed++; }); });
       assert.equal(await a.ev(() => made.length), 1);
       await a.ev(([says, needs]) => { made[0].lost = {says: says === 'interrupted' ? says : 'running', needs}; document.dispatchEvent(new Event('visibilitychange')); }, [says, needs]);
       await a.p.waitForTimeout(1800);

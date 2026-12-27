@@ -155,7 +155,7 @@ test('a finger, a swipe and a pulled card move the snow; Undo only touches its o
   await p.click('#mine .spot.mn'); await p.waitForTimeout(500); await ev(fill); let a = await sum();
   await ev(() => document.querySelector('[data-k=bundo]').click()); await p.waitForTimeout(150); let b = await sum();
   assert.ok(b > a * 0.95, `undo: ${a} to ${b}`);
-  await ev(() => { window.heard = []; window.felt = []; const sound = sfx, buzz = haptic; sfx = k => { heard.push(k); sound(k); }; haptic = k => { felt.push(k); buzz(k); }; });
+  await ev(() => { window.heard = []; window.felt = []; const sound = sfx, buzz = haptic; window.sfx = k => { heard.push(k); sound(k); }; window.haptic = k => { felt.push(k); buzz(k); }; });
   await ev(fill); a = await sum(); await drag(120, 250, 0, 160); b = await sum(); assert.ok(b < a, 'a finger leaves a trail');
   assert.deepEqual(await ev(() => [heard, felt.includes('brush')]), [[], true], 'clearing snow is felt, never heard');
   await ev(fill); a = await sum(); await pull(); await p.waitForFunction(() => PSC.y < 0.01); // the card is open

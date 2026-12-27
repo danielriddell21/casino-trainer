@@ -59,7 +59,7 @@ export function renderCoins(){coins.redraw();app.PCOINS.forEach(function(c){c.nw
 export function takeCoin(id,el){var i=-1;app.PCOINS.forEach(function(c,j){if(c.id===id)i=j});if(i<0)return;var c=app.PCOINS.splice(i,1)[0];ls('ct_coins',app.PCOINS);
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
-export var APPV='2.4.1';
+export const APPV='2.4.1';
 export var BUILD=1;
 
 /* the £2 chip as the equipped set draws it */

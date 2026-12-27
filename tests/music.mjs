@@ -153,8 +153,11 @@ test('it stops while the app is out of sight, and comes back', {timeout: 60000},
   await p.evaluate(() => {
     window.lost = AC;
     const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...when) { if (this.context === AC && AC !== lost) window.again = true; return start.apply(this, when); };
-    dead = true;
+    AudioBufferSourceNode.prototype.start = function (...when) {
+      if (this.context === AC && AC !== lost) window.again = true;
+      return start.apply(this, when);
+    };
+    window.dead = true;
   });
   await p.mouse.click(5, 5);
   await p.waitForFunction(() => window.again);
