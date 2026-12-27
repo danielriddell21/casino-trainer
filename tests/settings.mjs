@@ -46,6 +46,9 @@ test('every row saves what you pick', async () => {
     await p.click(`#profbody .sw[data-v^="${k}|"]`);
     assert.equal(await ev(key => ls('ct_set')[key], key), was === 'on' ? 'off' : 'on', key);
   }
+  await ev(() => { window.heard = []; const real = sfx; window.sfx = (kind, force) => { heard.push(kind); real(kind, force); }; });
+  await p.click('#profbody .sw[data-v^="s_snd|"]'); assert.equal(await ev(() => ls('ct_set').snd), 'on');
+  await p.waitForFunction(() => heard.includes('land')); // Sounds turned on lets you hear one
   await pick('s_c2', '#1f9aa0'); assert.equal(await ev(() => ls('ct_c2')), '#1f9aa0');
   await row('dgoal'); await p.click('#profbody [data-k=dgoal][data-v="40"]'); assert.equal(await ev(() => ls('ct_day').goal), 40);
   await done();
