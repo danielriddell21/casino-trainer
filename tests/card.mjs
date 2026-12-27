@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {now, offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
@@ -13,6 +13,7 @@ const streak = (n, x = {}) => ({last: today(), streak: n, best: Math.max(n, 9), 
 const career = n => ({on: true, P: Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : [0, 0, 0, 0]), let: Math.min(n, 6), seen: Math.min(n, 6), job: n > 7, sh: new Array(4).fill(n > 7 ? 1 : 0), got: Array.from({length: Math.min(n, 8)}, (_, i) => i), ...(n > 8 ? {sec: [0, 1, 2, 3, 4, 5]} : {})});
 const CAREER = ['Pier pressure', 'Encore', 'Second opinion', 'Old money', 'Coup de grâce', 'Last one standing', 'End of the legend', 'Both sides of the table', 'Clean gloves', 'No earpiece', 'Quick exit'];
 const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_day: streak(5), ct_bdg: ['First steps', 'Bankroll', 'Week streak'], ct_set: {anim: 'off'}, ct_shop: {own: {'frame.diamond': 1}, eq: {frame: 'diamond'}}};
+const CAREER_ON = {on: true, P: Array.from({length: 7}, () => [0, 0, 0, 0]), let: 0, seen: 0, job: false, sh: [0, 0, 0, 0], got: []};
 async function open(store = {}, size = [393, 737]) {
   const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
   const p = await ctx.newPage(), errs = [];
@@ -87,6 +88,22 @@ test.describe('player card', {concurrency: 4}, () => {
     await p.reload(); await p.waitForFunction(() => window.Career); await p.waitForTimeout(500);
     await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; }); await wal();
     assert.deepEqual(await pins(), ['First steps', 'Bankroll'], 'kept after a reload'); await done();
+  });
+
+  test('career mode that arrives late shows up on the open card, and in the open shop', async () => {
+    for (const where of ['card', 'shop']) {
+      const ctx = await browser.newContext({viewport: {width: 393, height: 737}, reducedMotion: 'reduce'}), p = await ctx.newPage(), errs = [];
+      p.on('pageerror', e => errs.push(e.message)); await offSeason(p);
+      await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ct_career: CAREER_ON});
+      let go; const wait = new Promise(r => { go = r; });
+      await p.route('**/*' + chunk('career') + '*', async r => { await wait; await r.continue(); });
+      await p.goto(page); await p.waitForTimeout(500); await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; });
+      await p.click('#wal'); if (where === 'shop') { await p.waitForTimeout(400); await p.locator('[data-k=shop]:visible').first().click(); }
+      assert.equal(await p.evaluate(() => !!window.Career), false);
+      go(); await p.waitForFunction(() => window.Career);
+      if (where === 'card') await p.locator('#pfront .cgc').waitFor(); else assert.equal(await p.evaluate(() => $('shop').hidden), false);
+      assert.deepEqual(errs, []); await ctx.close();
+    }
   });
 
   test('a design from the shop stays on the card once it is open', async () => {

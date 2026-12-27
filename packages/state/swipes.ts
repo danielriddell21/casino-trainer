@@ -20,7 +20,7 @@ export function addSwipe(el,o){if(!el)return;var sx,sy,act=false,lock=null,pid,S
 }
 export function curPanel(){return document.querySelector('section.panel:not([hidden])')}
 // follow the finger; rubber-band when there is nowhere to go
-export function follow(el,d,can,blur?){if(!el)return;fire('dragged',el,d,can);if(noA())return;var x=can?d:d*.25;el.style.transition='none';el.style.transform='translateX('+x+'px)';if(blur){el.style.filter='blur('+Math.min(4,Math.abs(d)/30)+'px)';el.style.opacity=Math.max(.5,1-Math.abs(d)/400)}}
+export function follow(el,d,can){if(!el)return;fire('dragged',el,d,can);if(noA())return;var x=can?d:d*.25;el.style.transition='none';el.style.transform='translateX('+x+'px)';}
 export function snapBack(el){if(!el)return;fire('letGo',el);if(noA()){el.style.transform='';el.style.filter='';el.style.opacity='';return}el.style.transition='transform .25s cubic-bezier(.2,.8,.3,1),filter .2s,opacity .2s';el.style.transform='';el.style.filter='';el.style.opacity='';setTimeout(function(){el.style.transition=''},260)}
 export function swapAnim(get,dir,cb){var a=get();if(!a||SET.anim==='off'){cb();if(a){a.style.transform='';a.style.filter='';a.style.opacity=''}return}
   fire('leaving',a,dir);var sp=SET.anim==='fast'?.6:1,w=Math.min(innerWidth,600);
