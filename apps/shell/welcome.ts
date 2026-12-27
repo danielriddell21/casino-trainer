@@ -20,6 +20,13 @@ const ROWS = {
     ['pot', 'Player card', 'Your streak, badges and shop'],
     ['hist', 'History', 'Every round you play'],
   ],
+  mouse: [
+    ['bj', 'A new page bar', 'Click a name to go there'],
+    ['chart', 'Strategy card', 'Click it for the right move'],
+    ['pot', 'Player card', 'Click it for the shop'],
+    ['prac', 'A new Practice page', 'Every drill is one click away'],
+    ['hist', 'Play history', 'Every round, kept for 30 days'],
+  ],
   v2: [
     ['bj', 'Drag the chip', 'It moves you between pages'],
     ['chart', 'Strategy card', 'Pull it down for the right move'],
@@ -29,15 +36,22 @@ const ROWS = {
   ],
 };
 
+/* a computer with a mouse or a trackpad, where nobody swipes */
+function mouse() {
+  return matchMedia('(hover:hover) and (pointer:fine)').matches;
+}
+
 export function welShow() {
   WEL = 1;
   WELN = !ls('ct_intro');
-  xmod(invitation, { isNew: WELN, rows: ROWS[WELN ? 'new' : 'v2'], pot: walFmt(app.WALLET) });
+  const back = mouse() ? 'mouse' : 'v2';
+  xmod(invitation, { isNew: WELN, rows: ROWS[WELN ? 'new' : back], pot: walFmt(app.WALLET) });
   $('xmod').classList.add('inv');
 }
 
 let WAID = 8000; // the tests make it shorter
 
+/* m: what a step says, and where it points, to someone with a mouse */
 const WST = [
   {
     el() {
@@ -49,6 +63,7 @@ const WST = [
     to: 'translateX(105px)',
     h: 'Drag the chip',
     p: 'Slide it across to Practice.',
+    m: { h: 'Click Practice', p: 'The bar takes you from page to page.', at: () => $('v_prac'), to: 'scale(.7)' },
     aid() {
       pgGo(1);
     },
@@ -82,6 +97,7 @@ const WST = [
     to: 'translateX(105px)',
     h: 'Drag it once more',
     p: 'Slide it across to History.',
+    m: { h: 'Now click History', p: 'Every round you play is kept here.', at: () => $('v_hist'), to: 'scale(.7)' },
     aid() {
       pgGo(2);
     },
@@ -97,6 +113,7 @@ const WST = [
     to: 'scale(.7)',
     h: 'Go back a week',
     p: 'These are examples. Yours are saved from today. Tap ‹ or swipe right.',
+    m: { p: 'These are examples. Yours are saved from today. Click ‹.' },
     end() {
       return (
         parts.history.HW < 0 && parts.history.HWT === null && Math.abs($('hwks').scrollLeft - (parts.history.HW + 3) * $('hwks').clientWidth) < 2
@@ -110,6 +127,7 @@ const WST = [
     },
     to: 'scale(.7)',
     h: 'Tap a day',
+    m: { h: 'Click a day' },
     p() {
       return `It opens to show every ${hWord()}.`;
     },
@@ -127,6 +145,7 @@ const WST = [
     h() {
       return `Now tap a ${hWord()}`;
     },
+    m: { h: () => `Now click a ${hWord()}` },
     p() {
       return NAV.g === 'bj' ? 'See the cards and your moves.' : 'See your bets and where it landed.';
     },
@@ -149,6 +168,7 @@ const WST = [
     p() {
       return `Drag it ${parts.roulette.LZ.matches ? 'down' : 'across'}, or tap it.`;
     },
+    m: { h: 'Click Over time', p: 'It draws your month as graphs.', at: () => $('hsec').lastElementChild, to: 'scale(.7)' },
     aid() {
       ($('hsec').lastElementChild as HTMLElement).click();
     },
@@ -186,6 +206,7 @@ const WST = [
     to: 'translateY(110px)',
     h: 'Pull down the strategy card',
     p: 'It shows the right move for any hand.',
+    m: { h: 'Click the strategy card', to: 'scale(.7)' },
     c() {
       return CSC;
     },
@@ -198,6 +219,7 @@ const WST = [
     to: 'translateY(110px)',
     h: 'Pull down your player card',
     p: 'Your streak and badges are here. Settings are on the back.',
+    m: { h: 'Click your player card', to: 'scale(.7)' },
     flip: 1,
     c() {
       return PSC;
@@ -213,6 +235,7 @@ const WST = [
     },
     to: 'scale(.7)',
     h: 'Now tap Shop',
+    m: { h: 'Now click Shop' },
     p: 'Your pot buys new looks for the table.',
     aid() {
       parts.shop.shOpen();
@@ -235,6 +258,7 @@ const WST = [
     to: 'scale(.7)',
     side: 1,
     h: 'Tap something you like',
+    m: { h: 'Click something you like' },
     p: 'You can try on anything, even before you own it.',
     end() {
       return WSH && WSH.classList.contains('on');
@@ -322,7 +346,8 @@ export function welStep(i: number, ask?: boolean) {
     xmod(tourOver, { isNew: WELN });
     return;
   }
-  const s = WST[i];
+  const hov = mouse();
+  const s = hov ? { ...WST[i], ...WST[i].m } : WST[i];
   let el = s.el();
   const k = s.c && s.c();
   let was = false;
@@ -336,7 +361,7 @@ export function welStep(i: number, ask?: boolean) {
     return;
   }
   let back = '';
-  if (k) back = 'Now push it back up';
+  if (k) back = hov ? 'Click outside to close it' : 'Now push it back up';
   else if (s.big) back = 'Now close it';
   TOUR = {
     key: {},
@@ -430,7 +455,10 @@ export function welStep(i: number, ask?: boolean) {
           if (PBACK) {
             fl = true;
           }
-          const pt = PBACK ? 'Now swipe it back' : 'Swipe it sideways';
+          let pt = PBACK ? 'Now swipe it back' : 'Swipe it sideways';
+          if (hov) {
+            pt = PBACK ? 'Now click Flip back' : 'Click ⚙ to turn it over';
+          }
           if (P.textContent !== pt) {
             P.textContent = pt;
           }

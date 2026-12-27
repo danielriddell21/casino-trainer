@@ -1,4 +1,4 @@
-// On a computer: every drag ends when the mouse lets go, wherever that is.
+// On a computer: every drag ends when the mouse lets go, wherever that is, and the tour speaks of clicks.
 // Run: node --test tests/mouse.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,6 +37,32 @@ test('the player card turns over and back, let go outside it or not', async () =
   for (const [from, to, back] of [[right, left, true], [left, right, false], [right, [r.x - 300, y], true]]) {
     await drag(from, to); assert.deepEqual(await ev(() => [PBACK, $('psheet').style.rotate]), [back, '']);
   }
+  await done();
+});
+
+for (const [who, size, seen] of [['new player', [1440, 900], {ct_intro: null}], ['returning player, narrow window', [800, 900], {}]]) test(`${who}: every step of the tour says click, and a click does it`, {timeout: 60000}, async () => {
+  const {p, ev, done} = await open({ct_v2: null, ct_noask: null, ct_set: {anim: 'fast', snd: 'off'}, ...seen}, {size, context: {hasTouch: false, isMobile: false}});
+  const said = [], pill = () => ev(() => $('wback').hidden ? '' : $('wback').textContent), step = async h => {
+    await p.waitForFunction(h => document.querySelector('#wsay b')?.textContent === h, h); said.push(await ev(() => $('wsay').innerText));
+    assert.ok(await ev(() => { const g = $('wgho'); if (!g) return true; const r = g.getBoundingClientRect(), q = $('wring').getBoundingClientRect(); return r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom; }), h + ': the hand points inside the ring');
+  };
+  const next = () => p.click('#wsay [data-k=welgo]'), ring = async () => { const b = await p.locator('#wring').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  said.push(await ev(() => $('xmod').innerText)); await p.click('#xmod [data-k=welgo]');
+  await step('Click Practice'); await p.click('#v_prac');
+  await step(seen.ct_intro === null ? 'This is Practice' : 'The new Practice page'); await next(); await step('Or pick a drill'); await next();
+  await step('Now click History'); await p.click('#v_hist');
+  await step('Go back a week'); await p.click('#hwkh button >> nth=0');
+  await step('Click a day'); await p.waitForTimeout(400); await ring();
+  await step('Now click a hand'); await p.waitForTimeout(400); await ring(); await p.waitForTimeout(300); assert.equal(await pill(), 'Now close it'); await p.keyboard.press('Escape');
+  await step('Click Over time'); await p.click('#hsec [data-v=time]');
+  await step('Money won or lost'); await next(); await step('Right moves'); await next();
+  await step('Click the strategy card'); await p.click('#scard'); await p.waitForTimeout(700); assert.equal(await pill(), 'Click outside to close it'); await p.mouse.click(12, size[1] - 12);
+  await step('Click your player card'); await p.click('#wal'); await p.waitForTimeout(700); assert.equal(await pill(), 'Click ⚙ to turn it over');
+  await p.click('#psheet [data-k=open]'); await p.waitForTimeout(700); assert.equal(await pill(), 'Now click Flip back'); await p.click('#psheet [data-k=setback]');
+  await step('Now click Shop'); await p.click('#psshop');
+  await step('Click something you like'); await p.waitForTimeout(300); await ring();
+  await step('See it on your table'); await next(); await step('Locked ones are earned'); await next(); await p.waitForTimeout(300);
+  assert.equal(await ev(() => $('wdim')), null); assert.doesNotMatch(said.join(' '), /\b(drag|swipe|slide|pull|push|tap)\b/i);
   await done();
 });
 });
