@@ -63,7 +63,7 @@ function renderCoins(){document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forE
 function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j});if(i<0)return;var c=PCOINS.splice(i,1)[0];ls('ct_coins',PCOINS);
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
-var APPV='2.2.1',BUILD=7;
+var APPV='2.3.0',BUILD=1;
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put(c2Mine());return b}
@@ -86,7 +86,7 @@ function xclose(){$('xmod').hidden=true;if(XQ.length){var f=XQ.shift();setTimeou
 var XQ=[];function xq(f){if($('xmod').hidden&&!WEL)f();else XQ.push(f)}function xauto(h){xq(function(){xmod(h)})}
 function reward(amt,lab,from){if(amt>0)amt=Math.max(.25,Math.round(amt*4)/4);
   var w=$('wal');WALLET+=amt;ls('ct_w',WALLET);rPot();
-  var spd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
+  var spd=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd'))||1;
   function txt(){var r=w.getBoundingClientRect(),f=document.createElement('span');f.className='ftx';f.textContent=(lab?lab+' ':'')+'+'+pTxt(amt);document.body.appendChild(f);f.style.top=(r.bottom+4)+'px';f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,r.left+r.width/2-f.offsetWidth/2))+'px';
     if(f.animate)f.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-8px)'}],{duration:(lab?2200:1300)*spd,easing:'ease-out'}).onfinish=function(){f.remove()};else setTimeout(function(){f.remove()},1200)}
   if(SET.anim==='off'||!from||!w.animate){sfx('coin');walDraw();if(SET.anim!=='off'){txt()}return}
@@ -120,7 +120,7 @@ function houseEdge(R){
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */return null}}
 function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_hist ct_m ct_pin ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_me ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
-function rnd(n){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
+function rnd(n){return crypto.getRandomValues(new Uint32Array(1))[0]%n}
 function rankOf(v){return v===1?'A':v===10?['10','J','Q','K'][rnd(4)]:String(v)}
 function mk(r){return{r:r,s:SU[rnd(4)]}}
 function walFmt(a){if(a<1000){return gbp(a)}if(a<1e6){return'£'+Math.floor(a).toLocaleString('en-GB')}return'£'+(Math.floor(a/1e4)/100).toFixed(2)+'m'}

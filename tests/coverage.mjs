@@ -85,7 +85,8 @@ for (const file of FILES) {
     let area = 'start of the script', pos = 0;
     const lines = text[file].slice(0, s.at).split('\n').length, starts = [];
     s.source.split('\n').forEach((l, n) => {
-      area = l.match(/^(?:\/\/|\/\*) -{3,} (.*?)\s*(?:-{3,}|\*\/|$)/)?.[1] ?? area;
+      const title = l.match(/^(?:\/\/|\/\*) -{3,} (.*)/)?.[1];
+      if (title) area = title.split(/-{3,}|\*\//)[0].trim();
       const a = areas.get(area) ?? [0, 0, 0, 0];
       areas.set(area, a);
       starts.push([pos, n + lines, a]);
@@ -101,11 +102,14 @@ for (const file of FILES) {
       if (f.ran) a[2]++; else gaps.push([1e6, `${file}:${line}`, `never run: ${f.name || 'unnamed'} (column ${+k - start + 1}) ${s.source.slice(+k, +k + 90).replace(/\s+/g, ' ')}`]);
       if (MONEY[file] === 'all' || MONEY[file]?.includes(f.name)) money.set(`${file} ${f.name}`, missed(s, file, +k, f.end));
     }
-    for (let i = 0; i < s.ran.length; i++) {
-      if (s.ran[i] || !s.source[i].trim() || skip[file][s.at + i]) continue;
-      let j = i;
-      while (j < s.ran.length && !s.ran[j] && !skip[file][s.at + j]) j++;
-      gaps.push([j - i, `${file}:${where(i)[1]}`, s.source.slice(i, j).replace(/\s+/g, ' ').slice(0, 140)]);
+    const gap = i => i < s.ran.length && !s.ran[i] && !skip[file][s.at + i];
+    let i = 0;
+    while (i < s.ran.length) {
+      let j = i + 1;
+      if (gap(i) && s.source[i].trim()) {
+        while (gap(j)) j++;
+        gaps.push([j - i, `${file}:${where(i)[1]}`, s.source.slice(i, j).replace(/\s+/g, ' ').slice(0, 140)]);
+      }
       i = j;
     }
   }

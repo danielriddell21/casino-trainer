@@ -20,7 +20,7 @@ const phone = o => {
   const real = window.fetch;
   window.fetch = async (u, x) => {
     if (!String(u).includes('casino-trainer-push')) return real(u, x);
-    window.PU.sent.push([String(u).replace(/.*\//, '/'), JSON.parse(x.body)]);
+    window.PU.sent.push([new URL(u).pathname, JSON.parse(x.body)]);
     return new Response(JSON.stringify({sale: window.PU.sale}), {status: window.PU.down ? 500 : 200});
   };
 };

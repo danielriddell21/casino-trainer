@@ -31,7 +31,7 @@ function pcStreak(){var s=curStreak(),b=Math.floor(Math.max(0,s-1)/30)*30,h='',d
   else{t='Day '+d;x=d<=s?'Stamped. Your best streak is '+pcDays(DAY.best)+'.':'Hit your daily goal or do the warm-up to get a stamp.'}
   return pcSub(pcHead('Your streak',pcDays(s),true),'<div class="stp pcg" style="--n:5">'+h+'</div>','<b>'+t+'</b><p>'+x+'</p>')}
 function pcBadges(){if(PCP===null){PCP=Math.max(0,BADGES.indexOf(bNext()))}var b=BADGES[PCP],q=bGot(b)?null:bProg(b[1]);
-  return pcSub(pcHead('Your badges',BGOT.length+' of '+BADGES.length,true),'<div class="pcg" style="--n:'+Math.ceil(BADGES.length/6)+'">'+BADGES.map(pcPin).join('')+'</div>',(bGot(b)?pinBtn('b'+b[1]):'')+'<b>'+b[1]+(bGot(b)?' ✓':'')+'</b><p>'+b[2]+(q?' · '+bTxt(q):'')+'</p>'+(q?bBar(q):''))}
+  return pcSub(pcHead('Your badges',BGOT.length+' of '+BADGES.length,true),'<div class="pcg" style="--n:'+Math.ceil(BADGES.length/6)+'">'+BADGES.map(function(b,i){return pcPin(b,i)}).join('')+'</div>',(bGot(b)?pinBtn('b'+b[1]):'')+'<b>'+b[1]+(bGot(b)?' ✓':'')+'</b><p>'+b[2]+(q?' · '+bTxt(q):'')+'</p>'+(q?bBar(q):''))}
 function pcTrophies(){var t=PCAR.trophies(PCP);return pcSub(pcHead('Career mode',t.n+(t.n===1?' trophy':' trophies'),true),t.all,pinBtn('t'+t.i)+t.tell,'<div class="pcar">'+t.card+'</div>')}
 function pcCard(){var f=SHOPI.frame.it.find(function(x){return x[0]===SHOP.eq.frame}),s=curStreak(),a=Math.max(1,s-4),h='',n=bNext(),q=n&&bProg(n[1]),pot=gbp(WALLET);for(var d=a;d<a+7;d++){h+=pcStamp(d,s)}
   var got=BGOT.map(function(x){return BADGES.find(function(b){return b[1]===x})}).filter(Boolean).reverse(),row=got.concat(BADGES.filter(function(b){return!bGot(b)})).slice(0,6);
