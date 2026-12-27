@@ -164,7 +164,7 @@ test.describe('player', {concurrency: 2}, () => {
     await a.p.click('#mine .spot.mn'); assert.deepEqual(await heard(), ['chip'], 'a chip on blackjack');
     await a.p.click('#g_rl'); await heard();
     await a.ev(() => placeR('red')); assert.deepEqual(await heard(), ['chip'], 'a chip on roulette');
-    await a.ev(() => { RCHIP = 5000; WALLET = 1; placeR('red'); }); assert.deepEqual(await heard(), [], 'a chip you cannot afford');
+    await a.ev(() => { window.RCHIP = 5000; window.WALLET = 1; placeR('red'); }); assert.deepEqual(await heard(), [], 'a chip you cannot afford');
     await a.p.click('#v_hist'); await a.p.waitForTimeout(700); assert.deepEqual(await heard(), ['tick'], 'the bar');
     await a.p.click('#v_hist'); assert.deepEqual(await heard(), [], 'the page that is already open');
     const [rounds, time] = [a.p.locator('#hsec button').first(), a.p.locator('#hsec button').last()];
@@ -175,7 +175,7 @@ test.describe('player', {concurrency: 2}, () => {
     assert.deepEqual(await heard(), ['tick'], 'the same switch, dragged');
     await a.ev(() => { const s = document.querySelector('#hsec'), r = s.getBoundingClientRect(), at = (type, x) => (type === 'pointerdown' ? s : window).dispatchEvent(new PointerEvent(type, {pointerId: 9, isPrimary: true, bubbles: true, clientX: x, clientY: r.top + 5})); at('pointerdown', r.left + 20); at('pointermove', r.left + 55); at('pointerup', r.left + 55); });
     assert.deepEqual(await heard(), ['tick'], 'a short swipe moves it one');
-    await a.ev(() => { BGOT = []; BADGES[0][3] = BADGES[1][3] = () => true; badgeCheck(); });
+    await a.ev(() => { window.BGOT = []; BADGES[0][3] = BADGES[1][3] = () => true; badgeCheck(); });
     assert.equal((await heard()).filter(k => k === 'win').length, 1, 'one chime, however many badges');
     for (const [ok, sound] of [[true, 'good'], [false, 'bad']]) {
       await a.ev(ok => { begin('rl', 'mix'); newQ(); qAnswer(ok ? Q.ans : 'no'); }, ok);
@@ -189,7 +189,7 @@ test.describe('player', {concurrency: 2}, () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => {
       Object.defineProperty(navigator, 'userActivation', {value: {hasBeenActive: false}});
       window.made = 0;
-      window.AudioContext = class { constructor() { window.made++; } };
+      window.AudioContext = function () { window.made++; };
     }});
     assert.equal(await a.ev(() => { sfx('win'); return made; }), 0);
     await a.done();
