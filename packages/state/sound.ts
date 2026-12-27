@@ -54,7 +54,17 @@ export function rollStart(d) {
     ROLL = { s, v };
   } catch { /* no rolling sound: the spin goes on without it */ }
 }
-export function rollStop(){if(!ROLL||!AC)return;try{let t=AC.currentTime;ROLL.v.gain.cancelScheduledValues(t);ROLL.v.gain.setValueAtTime(ROLL.v.gain.value,t);ROLL.v.gain.exponentialRampToValueAtTime(.0001,t+.12);ROLL.s.stop(t+.15)}catch(e){}ROLL=null}
+export function rollStop() {
+  if (!ROLL || !AC) return;
+  try {
+    const t = AC.currentTime;
+    ROLL.v.gain.cancelScheduledValues(t);
+    ROLL.v.gain.setValueAtTime(ROLL.v.gain.value, t);
+    ROLL.v.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    ROLL.s.stop(t + 0.15);
+  } catch { /* already stopped */ }
+  ROLL = null;
+}
 
 /* iPhone takes the sound away when the app is left, and may hand it back 'interrupted', or 'running' with its clock stopped, and then nothing is heard.
    So coming back is checked by the clock: ask it to go on, then stop and start it, and if it still stands, make a new one at the next tap */
