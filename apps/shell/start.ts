@@ -27,6 +27,11 @@ if(!ls('ct_srmig')){Object.keys(parts.practice.WK).forEach(function(k){var w=par
 if(!ls('ct_swmig')){SET.swipe='on';saveSet();ls('ct_swmig',1)}
 /* sounds became on by default. 'fallback' was the old default, saved with any other setting, so it moves once; Off stays off */
 if(!ls('ct_sndmig')){if(SET.snd==='fallback'){SET.snd='on';saveSet()}ls('ct_sndmig',1)}
+/* 'If no haptics' could be picked until v2.4.1. It becomes what that player was hearing: nothing on a phone that vibrates, sounds on one that can't */
+if (SET.snd === 'fallback') {
+  SET.snd = typeof navigator.vibrate === 'function' && SET.hap !== 'off' ? 'off' : 'on';
+  saveSet();
+}
 if(SET.friends){delete SET.friends;saveSet()}
 if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}
 Object.assign(DAY,ls('ct_day')||{});

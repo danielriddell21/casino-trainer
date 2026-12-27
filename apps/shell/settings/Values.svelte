@@ -18,7 +18,7 @@
     s_anim: ['on', 'fast', 'off'],
     s_hap: ['on', 'off'],
     s_swp: ['on', 'off'],
-    s_snd: ['on', 'fallback', 'off'],
+    s_snd: ['on', 'off'],
     s_xdrop: ['off', 'on'],
     s_xrev: ['off', 'on'],
     s_mus: ['off', 'on'],
