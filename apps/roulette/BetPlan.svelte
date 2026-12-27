@@ -1,5 +1,6 @@
 <!-- The Bet plan on the payouts card: what an evening would cost with this budget, and why doubling up fails -->
 <script lang="ts">
+  import { Pills } from '@casino/ui';
   import { plan, planNow } from './roulette.ts';
   const p = $derived((plan.now, planNow()));
 </script>
@@ -8,7 +9,7 @@
   <b>Plan a session</b>
   {#each p.choices as c}
     <div class="lkl">{c.t}</div>
-    <div class="pls" style="margin-bottom:8px">{#each c.of as [v, t]}<button data-k="pln" data-v="{c.k}|{v}" class={String(c.on) === String(v) ? 'on' : undefined}>{t}</button>{/each}</div>
+    <Pills of={c.of.map(([v, t]) => [String(v), t])} value={String(c.on)} k="pln" id={c.k} style="margin-bottom:8px" />
   {/each}
   <div class="res" style="display:block;margin-top:6px;font-weight:400;color:var(--ink)">
     <b>{p.style}</b>: {p.bets} (£{p.stake} a spin){#if p.over}{' '}<b class="b">More than your whole budget.</b>{/if}

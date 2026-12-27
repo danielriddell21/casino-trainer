@@ -8,14 +8,13 @@ export const GUESTS = 4; // the seats beside the host
 // milliseconds. bet: the time to put chips down, at both games; then the cards or the wheel start by themselves. grace: how long the table waits for someone who has just dropped off, as a quick look at another app cuts the line. alone: with no friend at the table a turn has no hurry. vote: the time to answer when the host wants the other game. calm: how long before they can ask again after a no. late: what is left to bet once a vote has ended
 export const TIME = { bet: 25000, turn: 20000, away: 4000, grace: 10000, bot: 1100, pay: 7000, spin: 6500, look: 4000, vote: 15000, calm: 20000, late: 10000, seat: 180000, alone: 1800000, empty: 3600000 };
 // the app's default table
-const TABLE = { decks: 8, peek: false, h17: false, dbl: 'any', das: true, partage: true };
-const SIDES = ['pp', 'top', 't3'], KINDS = new Set(['', ...Object.keys(R.BOTN)]);
+const TABLE = { ...R.HOUSE_RULES, partage: true };
+const SIDES = Object.keys(R.SIDE_NAMES), KINDS = new Set(['', ...Object.keys(R.BOTN)]);
 // what a player wears. The table itself (TLOOK) is the host's for everyone; the rest stays each player's own
 const TLOOK = ['cb', 'felt', 'fd'], LOOK = [...TLOOK, 'chips', 'ce', 'art', 'frame', 'title', 'fm'];
 
 const sum = b => Object.values(b).reduce((m, a) => m + a, 0);
 const pounds = a => Number.isSafeInteger(a) && a > 0;
-const inside = k => k[0] === 'n' || k[0] === 'm';
 function numbers(k) {
   const n = k.slice(1).split('-');
   return n.every(x => /^\d{1,2}$/.test(x) && Number(x) <= 36) && new Set(n.map(Number)).size === n.length && (k[0] === 'n' ? n.length === 1 : [2, 3, 4, 6].includes(n.length));
@@ -23,10 +22,10 @@ function numbers(k) {
 // a bet behind another player is a key too: b2.main or b-1.pp, with their number (n)
 const BEHIND = /^b(-?\d{1,9})\.(main|pp|top|t3)$/;
 const behind = k => { const m = BEHIND.exec(k); return m ? { n: Number(m[1]), k: m[2] } : null; };
-const spot = (k, game) => (game === 'bj' ? k === 'main' || SIDES.includes(k) || BEHIND.test(k) : Object.hasOwn(R.PAY, k) || (inside(k) && numbers(k)));
+const spot = (k, game) => (game === 'bj' ? k === 'main' || SIDES.includes(k) || BEHIND.test(k) : Object.hasOwn(R.PAY, k) || (R.isInside(k) && numbers(k)));
 const least = (k, game) => {
   if (game === 'bj') { return k.endsWith('main') ? 10 : 5; }
-  return inside(k) ? 2 : 10;
+  return R.leastBet(k);
 };
 // badges and trophies pinned to their player card. Phones look the names up, so one they don't know is never shown
 const pins = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string' && /^[bt][\w ,%.-]{1,30}$/.test(x)).slice(0, 3) : []);

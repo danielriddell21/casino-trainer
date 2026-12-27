@@ -1,6 +1,6 @@
 /* History: rounds, weeks and the charts. */
 import { info, retFor } from '@casino/rules';
-import { $, app, csAt, csDraw, faces, gbp, haptic, ls, NAME, noA, parts, Screen, SET, upName } from '@casino/state';
+import { $, app, csAt, csDraw, faces, gbp, haptic, ls, motionOff, NAME, parts, Screen, SET, spd, upName } from '@casino/state';
 
 /* play history: every hand and spin in Play for 30 days (HMAX at most), newest first, in ct_hist. Practice and career mode are not saved.
    Hand: ['b',seconds,net,[[cards,bet,result,doubled]],dealer cards,[[move,your hand,dealer up,best move or 0,cost]],side and behind results]. Hands saved long ago may have an eighth item, what insurance won or lost
@@ -108,13 +108,13 @@ export function hTurn(){var t=$('hwks');if(t){t.scrollTo({left:(HW+3)*t.clientWi
 export var HWT=null;
 var HRAF=0;
 
-export function hwkTo(w){var t=$('hwks');cancelAnimationFrame(HRAF);HWT=null;if(!t){return}w=Math.max(-3,Math.min(0,w));var a=t.scrollLeft,to=(w+3)*t.clientWidth,s=performance.now(),d=SET.anim==='fast'?160:260;
-  if(noA()||matchMedia('(prefers-reduced-motion:reduce)').matches){t.scrollLeft=to;return}HWT=w;
+export function hwkTo(w){var t=$('hwks');cancelAnimationFrame(HRAF);HWT=null;if(!t){return}w=Math.max(-3,Math.min(0,w));var a=t.scrollLeft,to=(w+3)*t.clientWidth,s=performance.now(),d=260*spd();
+  if(motionOff()){t.scrollLeft=to;return}HWT=w;
   (function f(n){if(!t.isConnected){HWT=null;return}var k=Math.max(0,Math.min(1,(n-s)/d));t.scrollLeft=a+(to-a)*(1-Math.pow(1-k,3));if(k<1){HRAF=requestAnimationFrame(f)}else{HWT=null}})(s)}
 export function hwkSwipe(b){var m=null;b.addEventListener('pointerdown',function(e){if(e.button||e.isPrimary===false||!e.target.closest('.hscard')){return}m={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,w:HWT===null?HW:HWT,mv:false}});
   b.addEventListener('pointermove',function(e){if(!m||e.pointerId!==m.id){return}var dx=e.clientX-m.x,dy=e.clientY-m.y,t=$('hwks');if(!t){m=null;return}m.lx=e.clientX;
     if(!m.mv){if(Math.abs(dx)<14&&Math.abs(dy)<14){return}if(Math.abs(dy)>Math.abs(dx)){m=null;return}m.mv=true;cancelAnimationFrame(HRAF);HWT=null;m.l=t.scrollLeft+dx;try{e.target.closest('.hscard').setPointerCapture(e.pointerId)}catch(x){}}
-    if(!noA()){t.scrollLeft=m.l-dx}});
+    if(!motionOff()){t.scrollLeft=m.l-dx}});
   function up(e){if(!m||e.pointerId!==m.id){return}var q=m,d=(e.type==='pointerup'?e.clientX:q.lx)-q.x;m=null;if(!q.mv){return}app.SWIPED=Date.now();hwkTo(Math.abs(d)<30?q.w:q.w+(d>0?-1:1))}
   addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 /* a swipe or an arrow ends here once the strip is past halfway */

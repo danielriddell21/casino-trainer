@@ -1,8 +1,7 @@
 <!-- The blackjack table's rules -->
 <script lang="ts">
   import { setSel } from '@casino/state';
-  import { Label } from '@casino/ui';
-  import Pills from './Pills.svelte';
+  import { Label, Pills } from '@casino/ui';
   import Toggle from './Toggle.svelte';
   let { v } = $props();
   const DOUBLE = [['any', 'Any 2 cards'], ['911', '9, 10, 11 only'], ['1011', '10, 11 only']];

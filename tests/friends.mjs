@@ -2,9 +2,9 @@
 // Run: node --test tests/friends.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 import {Room, TIME} from '../workers/tables/room.js';
 
 globalThis.WebSocketRequestResponsePair ??= class { constructor(ask, answer) { Object.assign(this, {ask, answer}); } };
@@ -54,17 +54,13 @@ function cloud() {
   return {wire, tables, drop, make};
 }
 
-async function phone(net, {set = {}, seed = {}, size = [393, 737]} = {}) {
-  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, isMobile: true});
-  const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(6000);
-  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404|vibrate/.test(m.text())) errs.push(m.text()); });
-  await offSeason(p); await net.wire(p);
-  await p.addInitScript(seed => {
-    if (localStorage.getItem('seeded')) return;
-    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
-  }, {seeded: 1, ct_noask: 1, ct_v2: 1, ct_pmig: 1, ct_w: 200, ct_set: {anim: 'off', explain: 'off', level: 'clean', bots: ['', '', '', ''], ...set}, ...seed});
-  const ev = (f, a) => p.evaluate(f, a), until = (f, a) => p.waitForFunction(f, a);
+async function player(net, {set = {}, seed = {}, size = [393, 737]} = {}) {
+  const {p, ev, errs, done} = await phone(browser, {
+    size, timeout: 6000, load: false, store: {ct_noask: 1, ct_v2: 1, ct_pmig: 1, ct_w: 200, ct_set: {anim: 'off', explain: 'off', level: 'clean', bots: ['', '', '', ''], ...set}, ...seed},
+  });
+  p.on('console', m => { if (m.type() === 'error' && !/404|vibrate/.test(m.text())) errs.push(m.text()); });
+  await net.wire(p);
+  const until = (f, a) => p.waitForFunction(f, a);
   const open = async () => { await p.goto(page); await p.waitForTimeout(300); await ev(() => { $('xmod').hidden = true; NAV.g = 'bj'; NAV.v = 'play'; show(); }); };
   await open(); await until(() => window.Friends);
   const spot = (n = 1) => ev(n => { document.querySelector('[data-k=bchip][data-v="10"]').click(); for (let i = 0; i < n; i++) { document.querySelector('[data-k=spot][data-v=main]').click(); } }, n);
@@ -72,7 +68,6 @@ async function phone(net, {set = {}, seed = {}, size = [393, 737]} = {}) {
   const host = async () => { await p.tap('[data-k=seatadd]'); await p.tap('[data-k=frhost]'); await until(() => window.Friends.on && !$('seatpop').hidden); await p.tap('[data-k=spclose]'); };
   const join = async (code = 'K7PQM') => { await p.tap('[data-k=seatadd]'); await p.tap('[data-k=frjoin]'); await p.fill('#frc', code); await p.tap('[data-k=frgo]'); };
   const phase = x => until(x => G.phase === x, x), names = () => ev(() => G.seats.map(s => s.name));
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
   return {p, ev, until, spot, deal, host, join, phase, names, done, errs, open};
 }
 // stands on every turn until the hand is paid
@@ -88,7 +83,7 @@ async function stand(...L) {
 const cardsOf = x => x.ev(() => JSON.stringify([G.dealer, ...G.seats.flatMap(s => s.hands.map(h => h.cards))].map(c => c.map(y => y.r + y.s).join('')).sort((a, b) => a.localeCompare(b))));
 
 test('without a shared table nothing starts by itself, with bots or without', async () => {
-  const net = cloud(), a = await phone(net, {set: {bots: ['pro', 'bad', '', ''], ride: 'auto', friends: 'off'}});
+  const net = cloud(), a = await player(net, {set: {bots: ['pro', 'bad', '', ''], ride: 'auto', friends: 'off'}});
   assert.equal(await a.ev(() => 'friends' in ls('ct_set')), false, 'the old switch is cleaned up');
   await a.spot(2); await a.ev(() => { NAV.g = 'rl'; show(); placeR('n7'); }); const was = await a.ev(() => JSON.stringify([WALLET, RB, G.phase, G.bet, RHIST]));
   await a.p.clock.install(); await a.p.clock.runFor(120000); assert.equal(await a.ev(() => JSON.stringify([WALLET, RB, G.phase, G.bet, RHIST])), was);
@@ -96,7 +91,7 @@ test('without a shared table nothing starts by itself, with bots or without', as
 });
 
 test('two friends play a hand: same cards, both pots right, and it counts as a normal hand', async () => {
-  times({pay: 5000}); const net = cloud(), a = await phone(net, {seed: {ct_r: {decks: 6, h17: true}}, set: {bots: ['', 'pro', '', '']}}), b = await phone(net, {seed: {ct_w: 500}, set: {anim: 'on'}});
+  times({pay: 5000}); const net = cloud(), a = await player(net, {seed: {ct_r: {decks: 6, h17: true}}, set: {bots: ['', 'pro', '', '']}}), b = await player(net, {seed: {ct_w: 500}, set: {anim: 'on'}});
   await a.host(); await b.join(); await b.until(() => window.Friends.on);
   await a.until(() => G.seats.length === 3); assert.deepEqual(await a.names(), ['You', 'Player 2', 'Marcus']); assert.deepEqual(await b.names(), ['You', 'Player', 'Marcus'], 'the host sits first');
   assert.equal(await a.ev(() => RULES.decks), 8, 'the table has its own rules'); assert.equal(await a.ev(() => ls('ct_r').decks), 6);
@@ -116,7 +111,7 @@ test('two friends play a hand: same cards, both pots right, and it counts as a n
 });
 
 test('fifty hands with every move: the pot always matches the table', async () => {
-  times({pay: 60, bot: 5}); const net = cloud(), a = await phone(net, {seed: {ct_w: 5000}}), b = await phone(net, {seed: {ct_w: 5000}});
+  times({pay: 60, bot: 5}); const net = cloud(), a = await player(net, {seed: {ct_w: 5000}}), b = await player(net, {seed: {ct_w: 5000}});
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
   for (const x of [a, b]) {
     await x.ev(() => { setInterval(() => {
@@ -134,7 +129,7 @@ test('fifty hands with every move: the pot always matches the table', async () =
 
 test('betting behind a friend and a bot: every pot stays right, and pins show on their card', async () => {
   times({pay: 700, bot: 1}); const net = cloud(), seed = {ct_bdg: ['Sharp', 'Natural'], ct_pin: ['bSharp', 'bNatural', 't3', 'bNo such badge']};
-  const a = await phone(net, {set: {bots: ['pro', '', '', '']}, seed: {...seed, ct_w: 5000}}), b = await phone(net, {seed: {ct_w: 5000}});
+  const a = await player(net, {set: {bots: ['pro', '', '', '']}, seed: {...seed, ct_w: 5000}}), b = await player(net, {seed: {ct_w: 5000}});
   await a.ev(() => { SHOP.eq.frame = 'gold'; SHOP.eq.title = 'shark'; SHOP.eq.fd = 'logo'; }); await a.host(); await b.join(); await b.until(() => window.Friends.on && G.seats.length === 3);
   // a's card on b's phone: what they wear and pin, and nothing b's phone doesn't know
   const boss = await a.ev(() => me().name || 'Player'), put = (n, k) => b.p.tap(`[data-k=${k}]`);
@@ -165,7 +160,7 @@ test('betting behind a friend and a bot: every pot stays right, and pins show on
 });
 
 test('dropping off keeps the seat, and what happened meanwhile is paid', async () => {
-  times({away: 200}); const net = cloud(), a = await phone(net), b = await phone(net);
+  times({away: 200}); const net = cloud(), a = await player(net), b = await player(net);
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
   await a.spot(); await b.spot(); await a.deal(); await b.deal();
   await a.until(() => G.dealer.length); 
@@ -179,7 +174,7 @@ test('dropping off keeps the seat, and what happened meanwhile is paid', async (
 });
 
 test('a dropped or silent line is dialled again by itself', async () => {
-  times(); const net = cloud(), a = await phone(net); await a.host();
+  times(); const net = cloud(), a = await player(net); await a.host();
   await net.drop('K7PQM', 0); await a.until(() => document.querySelector('#ctl').textContent.includes('Reconnecting'));
   await a.until(() => !document.querySelector('#ctl').textContent.includes('Reconnecting'));
   await a.ev(() => { const real = window.WebSocket; window.WebSocket = class extends EventTarget { close() { /* never opens */ } }; setTimeout(() => { window.WebSocket = real; }, 600); });
@@ -195,7 +190,7 @@ test('a dropped or silent line is dialled again by itself', async () => {
 });
 
 test('a table that has gone gives an unfinished bet back, once', async () => {
-  times(); const net = cloud(), a = await phone(net); await a.host();
+  times(); const net = cloud(), a = await player(net); await a.host();
   await a.spot(3); await a.deal(); await a.until(() => G.phase === 'act' || G.phase === 'done');
   const [w, stake] = await a.ev(() => { const f = ls('ct_fr'); return [WALLET, Math.max(0, f.p - f.b)]; });
   net.tables.clear(); await a.open(); await a.until(() => !ls('ct_fr'));
@@ -204,15 +199,16 @@ test('a table that has gone gives an unfinished bet back, once', async () => {
 });
 
 test('a saved code that no table could have gives the unfinished bet back, and calls nobody', async () => {
-  times(); const net = cloud(), a = await phone(net, {seed: {ct_w: 300, ct_fr: {c: '../new?x=1', n: 1, b: 300, p: 340, f: 0}}});
+  times(); const net = cloud(), a = await player(net, {seed: {ct_w: 300, ct_fr: {c: '../new?x=1', n: 1, b: 300, p: 340, f: 0}}});
   await a.until(() => !ls('ct_fr')); assert.equal(await a.ev(() => WALLET), 340); assert.equal(await a.ev(() => window.Friends.on), false); assert.equal(net.tables.size, 0);
   await a.done();
 });
 
 test('wrong codes, a full table and leaving', async () => {
-  times(); const net = cloud(), a = await phone(net, {set: {bots: ['', '', '', 'avg']}}), b = await phone(net, {set: {bots: ['', 'avg', '', '']}, seed: {ct_r: {decks: 6}}});
-  await b.join('AAAAA'); assert.equal(await b.p.isVisible('.frbad'), true); await b.p.tap('#xmod [data-k=xclose]');
-  await b.join('ZZZZZ'); await b.until(() => !$('xmod').hidden && document.querySelector('.frbad')?.textContent.includes('No table')); await b.p.tap('#xmod [data-k=xclose]');
+  times(); const net = cloud(), a = await player(net, {set: {bots: ['', '', '', 'avg']}}), b = await player(net, {set: {bots: ['', 'avg', '', '']}, seed: {ct_r: {decks: 6}}});
+  await b.join('AAAAA'); assert.match(await b.p.textContent('#frbad'), /isn't a table code.*try again/); assert.equal(await b.p.inputValue('#frc'), 'AAAAA', 'the code is still there to put right');
+  await b.p.fill('#frc', 'ZZZZZ'); await b.p.tap('[data-k=frgo]'); await b.until(() => !$('xmod').hidden && $('frbad')?.textContent.includes('No table')); assert.equal(await b.p.inputValue('#frc'), 'ZZZZZ'); await b.p.tap('#xmod [data-k=xclose]');
+  await b.p.tap('[data-k=seatadd]'); await b.p.tap('[data-k=frjoin]'); assert.equal(await b.p.locator('#frbad').count(), 0, 'asked afresh, nothing is wrong yet'); await b.p.tap('#xmod [data-k=xclose]');
   assert.equal(await b.ev(() => ls('ct_fr')), 0);
   await a.host(); await b.join('k7pqm'); await b.until(() => window.Friends.on);
   // leaving puts your own table, rules and players back, and the host keeps theirs
@@ -229,7 +225,7 @@ test('wrong codes, a full table and leaving', async () => {
 });
 
 test('everyone sees the host’s table, and keeps their own chips', async () => {
-  times(); const net = cloud(), a = await phone(net), b = await phone(net);
+  times(); const net = cloud(), a = await player(net), b = await player(net);
   await a.ev(() => { SHOP.eq.felt = 'navy'; SHOP.eq.cb = 'wrap'; shopApply(); }); await b.ev(() => { SHOP.eq.chips = 'noir'; shopApply(); });
   const own = await b.ev(() => ({...document.body.dataset}));
   await a.host(); await b.join(); await b.until(() => window.Friends.on);
@@ -239,7 +235,7 @@ test('everyone sees the host’s table, and keeps their own chips', async () => 
 });
 
 test('the coach still checks your move, and running out of time stands', async () => {
-  times({turn: 1500}); const net = cloud(), a = await phone(net, {set: {level: 'coach'}}), b = await phone(net); await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
+  times({turn: 1500}); const net = cloud(), a = await player(net, {set: {level: 'coach'}}), b = await player(net); await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
   for (let i = 0; i < 8; i++) {
     await a.phase('bet'); await b.phase('bet'); await a.spot(); await a.ev(() => { document.querySelector('#ctl [data-k=deal]').click(); }); await b.deal();
     await a.until(() => ['act', 'done'].includes(G.phase)); if (await a.ev(() => G.phase === 'done')) continue;
@@ -259,7 +255,7 @@ async function toWheel(host, ...L) {
 const chip = (x, k) => x.ev(k => { placeR(k); }, k);
 
 test('the host asks to change game: yes moves everyone, no and Cancel move nobody', async () => {
-  times({calm: 300}); const net = cloud(), a = await phone(net), b = await phone(net), c = await phone(net); await a.host(); await b.join(); await c.join(); await a.until(() => G.seats.length === 3);
+  times({calm: 300}); const net = cloud(), a = await player(net), b = await player(net), c = await player(net); await a.host(); await b.join(); await c.join(); await a.until(() => G.seats.length === 3);
   await b.spot(); await a.p.tap('#g_rl'); for (const x of [a, b, c]) { await x.until(() => !$('xmod').hidden); }
   assert.match(await a.p.textContent('#xmod'), /Asking your friends.*1 of 3 said yes.*Cancel/s); assert.match(await b.p.textContent('#xmod'), /Change to roulette\?.*No, stay.*Yes, change/s);
   assert.equal(await a.ev(() => NAV.g), 'bj', 'nothing moves before the answer');
@@ -273,7 +269,7 @@ test('the host asks to change game: yes moves everyone, no and Cancel move nobod
 });
 
 test('a guest who wants the other game is asked to leave, and Practice stays free', async () => {
-  times(); const net = cloud(), a = await phone(net), b = await phone(net); await a.host(); await b.join(); await b.until(() => window.Friends.on);
+  times(); const net = cloud(), a = await player(net), b = await player(net); await a.host(); await b.join(); await b.until(() => window.Friends.on);
   await b.p.tap('#g_rl'); assert.match(await b.p.textContent('#xmod'), /Leave your table\?/); await b.p.tap('#xmod [data-k=xclose]'); assert.equal(await b.ev(() => NAV.g), 'bj');
   await b.ev(() => { NAV.v = 'prac'; show(); }); await b.p.tap('#g_rl'); assert.deepEqual(await b.ev(() => [NAV.g, $('xmod').hidden]), ['rl', true]);
   await b.ev(() => { NAV.v = 'play'; show(); }); assert.equal(await b.ev(() => NAV.g), 'bj', 'back at the table');
@@ -283,7 +279,7 @@ test('a guest who wants the other game is asked to leave, and Practice stays fre
 });
 
 test('one wheel for everyone: the same number, chips in their own colours, and both pots right', async () => {
-  times({look: 2500}); const net = cloud(), a = await phone(net, {seed: {ct_c2: '#1f9aa0'}, set: {bots: ['', 'pro', '', ''], partage: false}}), b = await phone(net, {seed: {ct_c2: '#1f9aa0', ct_w: 500}, set: {partage: false, xdrop: 'on'}});
+  times({look: 2500}); const net = cloud(), a = await player(net, {seed: {ct_c2: '#1f9aa0'}, set: {bots: ['', 'pro', '', ''], partage: false}}), b = await player(net, {seed: {ct_c2: '#1f9aa0', ct_w: 500}, set: {partage: false, xdrop: 'on'}});
   await a.host(); await b.join(); await a.until(() => G.seats.length === 3); await toWheel(a, b);
   await chip(a, 'n17'); await chip(a, 'n17'); await b.ev(() => { window.RCHIP = 10; }); await chip(b, 'red'); await chip(b, 'm1-2');
   await a.until(() => document.querySelector('#lay [data-v=red] .rbd')); await b.until(() => document.querySelector('#lay [data-v=n17] .rbd'));
@@ -301,7 +297,7 @@ test('one wheel for everyone: the same number, chips in their own colours, and b
 });
 
 test('the wheel spins by itself: forty spins, sitting out or in, and the pots always match', async () => {
-  times({bet: 260, spin: 60, look: 120}); const net = cloud(), a = await phone(net, {seed: {ct_w: 5000}, set: {ride: 'auto'}}), b = await phone(net, {seed: {ct_w: 5000}});
+  times({bet: 260, spin: 60, look: 120}); const net = cloud(), a = await player(net, {seed: {ct_w: 5000}, set: {ride: 'auto'}}), b = await player(net, {seed: {ct_w: 5000}});
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2); times({bet: 9000, spin: 60, look: 120}); await a.phase('bet'); await toWheel(a, b); times({bet: 260, spin: 60, look: 120});
   await chip(a, 'n5'); await b.ev(() => { let k = 0; setInterval(() => { if (!rTotal() && ++k % 3) { window.RCHIP = 10; placeR('red'); placeR('n0'); } }, 90); });
   const room = net.tables.get('K7PQM').t.room; for (let i = 0; i < 400 && room.round < 40; i++) { await new Promise(r => { setTimeout(r, 100); }); }
@@ -311,7 +307,7 @@ test('the wheel spins by itself: forty spins, sitting out or in, and the pots al
 });
 
 test('chips left down play again, unless you have walked away', async () => {
-  times({bet: 1200, spin: 60, look: 150, pay: 150}); const net = cloud(), a = await phone(net, {set: {ride: 'auto', bots: ['pro', '', '', '']}}), room = () => net.tables.get('K7PQM').t.room, mine = () => room().people()[0].bets; await a.host();
+  times({bet: 1200, spin: 60, look: 150, pay: 150}); const net = cloud(), a = await player(net, {set: {ride: 'auto', bots: ['pro', '', '', '']}}), room = () => net.tables.get('K7PQM').t.room, mine = () => room().people()[0].bets; await a.host();
   const next = async () => { const n = room().round; for (let i = 0; i < 200 && (room().round === n || room().phase !== 'bet'); i++) { if (room().phase === 'act' && room().turn.n > 0) { await a.ev(() => { document.querySelector('#ctl [data-v=S]')?.click(); }); } await new Promise(r => { setTimeout(r, 20); }); } await a.p.waitForTimeout(500); };
   await a.phase('bet'); await a.spot(); await next(); assert.deepEqual(mine(), {main: 10}); await a.ev(() => { Friends.away = -1; }); await next(); assert.deepEqual([mine(), await a.ev(() => G.bet)], [{}, 0]);
   await a.ev(() => { Friends.away = 1e6; }); await a.p.tap('#g_rl'); await a.until(() => NAV.g === 'rl'); await chip(a, 'n5'); await next(); assert.deepEqual(mine(), {n5: 2});
@@ -319,7 +315,7 @@ test('chips left down play again, unless you have walked away', async () => {
 });
 
 test('closing the app in the middle of a spin: it is paid once, and the seat is kept', async () => {
-  times({spin: 1500, look: 1500}); const net = cloud(), a = await phone(net), b = await phone(net); await a.host(); await b.join(); await a.until(() => G.seats.length === 2); await toWheel(a, b);
+  times({spin: 1500, look: 1500}); const net = cloud(), a = await player(net), b = await player(net); await a.host(); await b.join(); await a.until(() => G.seats.length === 2); await toWheel(a, b);
   for (const k of ['red', 'n1', 'n2']) { await b.ev(() => { window.RCHIP = 10; }); await chip(b, k); } await a.p.tap('#rspin'); await b.ev(() => { $('rspin').click(); }); await b.until(() => ls('ct_fr').p > ls('ct_fr').b || RS.spins);
   await b.p.goto(page + 'none'); await a.until(() => RS.spins === 1 || RHIST.length === 1); await b.open(); await b.until(() => window.Friends?.on && !$('s_rp').hidden);
   await b.until(() => !$('rspin').disabled); const p = net.tables.get('K7PQM').t.room.players.find(x => x.n === 2); assert.equal(await b.ev(() => WALLET), p.pot); assert.equal(await b.ev(() => ls('ct_fr').n), 2);
@@ -329,7 +325,7 @@ test('closing the app in the middle of a spin: it is paid once, and the seat is 
 
 for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], [1280, 800]]) {
   test(`fits ${size.join('x')}: five at the table, the code and the sheets`, async () => {
-    times(); const net = cloud(), a = await phone(net, {size, set: {bots: ['pro', 'avg', '', 'bad']}}), b = await phone(net, {seed: {ct_bdg: ['Sharp', 'Natural', 'Storm 40'], ct_pin: ['bSharp', 'bNatural', 'bStorm 40'], ct_shop: {own: {'frame.diamond': 1, 'title.whale': 1}, eq: {frame: 'diamond', title: 'whale', fm: 'h'}}}});
+    times(); const net = cloud(), a = await player(net, {size, set: {bots: ['pro', 'avg', '', 'bad']}}), b = await player(net, {seed: {ct_bdg: ['Sharp', 'Natural', 'Storm 40'], ct_pin: ['bSharp', 'bNatural', 'bStorm 40'], ct_shop: {own: {'frame.diamond': 1, 'title.whale': 1}, eq: {frame: 'diamond', title: 'whale', fm: 'h'}}}});
     await a.host(); await b.join(); await a.until(() => G.seats.length === 5); await a.spot();
     const shot = async n => { if (process.env.SHOTS) { await a.p.screenshot({path: `${process.env.SHOTS}/${size[0]}-${n}.png`}); } };
     const fit = sel => a.ev(sel => [...document.querySelectorAll(sel)].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1); }).map(e => e.outerHTML.slice(0, 80)), sel);
@@ -337,7 +333,7 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     assert.deepEqual(await fit('#ctl button,#frbar,#seats>*,#mine'), []); assert.deepEqual(await clear(), []);
     assert.equal(await a.ev(() => document.documentElement.scrollHeight <= innerHeight + 1), true);
     await shot('bet');
-    await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .spc *'), []); await shot('sheet'); await a.p.tap('[data-k=spclose]');
+    await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .sh *'), []); await shot('sheet'); await a.p.tap('[data-k=spclose]');
     const pal = `[data-k=seatv][data-v="${await a.ev(() => G.seats.find(s => !s.p.bot && !s.you).name)}"]`, whole = () => a.ev(() => { const e = document.querySelector('#seatpop .sh'); return e.scrollHeight <= e.clientHeight + 1; });
     await a.p.tap(`#seats ${pal}`); assert.deepEqual(await fit('#seatpop .sh,#seatpop button'), []); assert.equal(await whole(), true); await shot('friend'); await a.p.tap('[data-k=bhdone]');
     await a.deal(); await b.deal(); await a.until(() => G.dealer.length); await a.p.waitForTimeout(400); assert.deepEqual(await clear(), []);
@@ -353,7 +349,7 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
 }
 
 test('sharing the code: the share sheet, the clipboard, or just the code', async () => {
-  times(); const net = cloud(), a = await phone(net); await a.host();
+  times(); const net = cloud(), a = await player(net); await a.host();
   const share = async f => { await a.ev(f); await a.ev(() => { document.querySelectorAll('.dtoast').forEach(t => t.remove()); }); await a.p.tap('#frbar'); await a.p.tap('[data-k=frshare]'); await a.p.waitForTimeout(100); await a.p.tap('[data-k=spclose]'); return a.ev(() => [window.shared, document.querySelector('.dtoast')?.innerText ?? '']); };
   assert.match((await share(() => { navigator.share = async x => { window.shared = x.text; throw new Error('closed'); }; }))[0], /K7PQM$/);
   assert.match((await share(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.shared = t; }}}); }))[1], /Code copied/);
@@ -364,23 +360,23 @@ test('sharing the code: the share sheet, the clipboard, or just the code', async
 test('when a table cannot be opened, it says why', async () => {
   times(); const net = cloud();
   for (const [answer, says] of [[{status: 429, body: ''}, /That is a lot of tables/], [{status: 500, body: ''}, /Couldn't open a table/], [null, /Couldn't open a table/]]) {
-    const a = await phone(net); await a.p.route('**/t/new', r => answer ? r.fulfill({...answer, headers: {'Access-Control-Allow-Origin': '*'}}) : r.abort());
+    const a = await player(net); await a.p.route('**/t/new', r => answer ? r.fulfill({...answer, headers: {'Access-Control-Allow-Origin': '*'}}) : r.abort());
     await a.p.tap('[data-k=seatadd]'); await a.p.tap('[data-k=frhost]'); await a.p.locator('.dtoast', {hasText: says}).waitFor();
     assert.equal(await a.ev(() => window.Friends.on), false); a.errs.length = 0; await a.done();
   }
-  const a = await phone(net); await a.p.route('**/t/new', async r => { await new Promise(ok => { setTimeout(ok, 1000); }); await r.fallback(); });
+  const a = await player(net); await a.p.route('**/t/new', async r => { await new Promise(ok => { setTimeout(ok, 1000); }); await r.fallback(); });
   await a.p.tap('[data-k=seatadd]'); await a.p.tap('[data-k=frhost]'); await a.p.locator('.dtoast', {hasText: 'Opening a table'}).waitFor(); await a.until(() => window.Friends.on); await a.done();
 });
 
 test('the host adds a bot from the roulette sheet, and a big bet still asks first', async () => {
-  times(); const net = cloud(), a = await phone(net, {seed: {ct_w: 200}, set: {level: 'coach'}}); await a.host(); await toWheel(a);
+  times(); const net = cloud(), a = await player(net, {seed: {ct_w: 200}, set: {level: 'coach'}}); await a.host(); await toWheel(a);
   await a.p.tap('#frbar'); await a.p.tap('#seatpop [data-k=seatadd]'); await a.p.tap('[data-k=frbot][data-v$="|pro"]'); await a.until(() => G.seats.length === 2);
   await a.p.tap('#frbar'); await a.p.tap('#seatpop button[data-k=seatadd]'); await a.p.locator('#seatpop .srw', {hasText: 'Remove'}).waitFor(); await a.p.tap('[data-k=spclose]');
   await a.ev(() => { rmsgHide(); window.RCHIP = 100; placeR('red'); }); await a.p.tap('#rspin'); await a.p.locator('[data-k=rbigok]').tap(); await a.until(() => RS.spins === 1); await a.done();
 });
 
 test('a bet the table refuses comes off again', async () => {
-  times(); const net = cloud(), a = await phone(net); await a.host();
+  times(); const net = cloud(), a = await player(net); await a.host();
   const say = why => a.ev(why => { document.querySelectorAll('.dtoast').forEach(t => t.remove()); window.LINE.dispatchEvent(new MessageEvent('message', {data: JSON.stringify({no: why})})); return [...document.querySelectorAll('.dtoast')].map(t => t.innerText).join(); }, why);
   await a.ev(() => { const send = WebSocket.prototype.send; WebSocket.prototype.send = function (x) { window.LINE = this; return send.call(this, x); }; });
   await a.spot(); await a.until(() => window.LINE);
@@ -392,7 +388,7 @@ test('a bet the table refuses comes off again', async () => {
 });
 
 test('a call bet at a shared wheel is paid as one, asking to change game waits for the spin, and a dropped line shows on the button', async () => {
-  times({spin: 2500, look: 1500}); const net = cloud(), a = await phone(net); await a.host(); await toWheel(a);
+  times({spin: 2500, look: 1500}); const net = cloud(), a = await player(net); await a.host(); await toWheel(a);
   await a.ev(() => { placeGroup([['n26', 5], ['m0-3', 5]], 'Zero', 'zero'); }); assert.equal(await a.ev(() => rTotal()), 10);
   await a.p.tap('#rspin'); await a.until(() => $('rspin').textContent.includes('Spinning'));
   assert.equal(await a.ev(() => window.Friends.game('bj')), true);
@@ -405,7 +401,7 @@ test('a call bet at a shared wheel is paid as one, asking to change game waits f
 });
 
 test('asking for things in the middle of a hand: they wait until it is over', async () => {
-  times({pay: 1500}); const net = cloud(), a = await phone(net), b = await phone(net);
+  times({pay: 1500}); const net = cloud(), a = await player(net), b = await player(net);
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
   await a.spot(1); await b.spot(1); await a.deal(); await b.deal();
   await a.until(() => ['act', 'busy'].includes(G.phase) && G.dealer.length);
@@ -422,7 +418,7 @@ test('asking for things in the middle of a hand: they wait until it is over', as
 });
 
 test('a hand of your own is finished before you sit down, and chips put down are there after a restart', async () => {
-  times(); const net = cloud(), a = await phone(net), b = await phone(net, {set: {anim: 'fast'}});
+  times(); const net = cloud(), a = await player(net), b = await player(net, {set: {anim: 'fast'}});
   await a.host(); await a.spot(2); await a.until(() => ls('ct_fr').b >= 0); await a.p.waitForTimeout(300);
   await a.open(); await a.until(() => window.Friends.on);
   await a.until(() => G.bet === 20);
@@ -440,7 +436,7 @@ test('the table says no, or goes: every reason is said, and an unfinished bet co
   times(); const said = (x, t) => x.until(t => [...document.querySelectorAll('.dtoast,#xmod')].some(e => !e.hidden && e.textContent.includes(t)), t);
   const sock = net => net.tables.get('K7PQM').socks.findLast(s => !s.shut);
   for (const [code, why, says] of [[4000, '', 'open on another screen'], [4001, 'table full', 'That table is full'], [4001, 'join', "Couldn't join that table"], [4002, '', 'open it again to update'], [4004, '', 'Your table has closed']]) {
-    const net = cloud(), a = await phone(net); await a.host();
+    const net = cloud(), a = await player(net); await a.host();
     if (code === 4004) { await a.spot(2); await a.deal(); await a.until(() => WALLET < 200 && ls('ct_fr').p > ls('ct_fr').b); }
     sock(net).ws.close({code, reason: why});
     await said(a, says); await a.until(() => !window.Friends.on);
@@ -450,7 +446,7 @@ test('the table says no, or goes: every reason is said, and an unfinished bet co
 });
 
 test('the table keeps its own rules and half back; a move it missed is asked for again', async () => {
-  times({turn: 60000}); const net = cloud(), a = await phone(net); await a.host();
+  times({turn: 60000}); const net = cloud(), a = await player(net); await a.host();
   const said = t => a.until(t => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes(t)), t);
   await a.ev(() => { $('r_dk').value = 2; $('r_dk').onchange(); }); await said('A shared table has its own rules');
   assert.equal(await a.ev(() => $('r_dk').value), '8');

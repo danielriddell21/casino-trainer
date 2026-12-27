@@ -3,8 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "exports": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./basics.css": "./basics.css"
+  },
   "dependencies": {
+    "@casino/rules": "*",
     "@casino/state": "*",
     "svelte": "*"
   }

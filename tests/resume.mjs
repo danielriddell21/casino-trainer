@@ -3,22 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
-import {offSeason} from './season.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
 async function open(set = {}, more = {}) {
-  const ctx = await browser.newContext({viewport: {width: 393, height: 737}, hasTouch: true, isMobile: true, reducedMotion: 'reduce'}), p = await ctx.newPage(), errs = [];
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(([set, more]) => {
-    if (localStorage.getItem('ct_seeded')) { localStorage.setItem('ct_noask', '1'); return; }
-    Object.entries({ct_seeded: 1, ct_noask: 1, ct_v2: 1, ct_w: 200, ct_nav: {g: 'bj', v: 'play'}, ct_set: {anim: 'off', level: 'score', explain: 'off', ...set}, ...more}).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
-  }, [set, more]);
-  await p.goto(page);
-  return {ctx, p, errs};
+  return phone(browser, {
+    context: {reducedMotion: set.anim === 'on' ? 'no-preference' : 'reduce'}, timeout: 30000, every: {ct_noask: 1},
+    store: {ct_v2: 1, ct_w: 200, ct_nav: {g: 'bj', v: 'play'}, ct_set: {anim: 'off', level: 'score', explain: 'off', ...set}, ...more},
+  });
 }
 const again = async p => { await p.reload(); await p.waitForFunction(() => typeof G === 'object' && document.readyState === 'complete'); };
 const state = p => p.evaluate(() => ({w: WALLET, phase: G.phase, stake: ls('ct_stake'), hands: GS.hands, net: GS.net, hist: HS.length, dealer: hCards(G.dealer), you: G.seats.length ? you().hands.map(h => [hCards(h.cards), h.bet, h.res || '']) : []}));

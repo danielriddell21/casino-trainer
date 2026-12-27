@@ -1,10 +1,10 @@
 /* Career mode: a secret story played on its own page. The app loads this only for players who have unlocked it.
    Map shapes: Natural Earth (public domain). Letter font: Pinyon Script (SIL Open Font License). */
-import { app, haptic, parts, sfx } from '@casino/state';
+import { app, haptic, motionOff, parts, sfx } from '@casino/state';
 import { flight, invite, map } from './map.ts';
 import { KEEP, kp } from './art.ts';
 import { ST, cur, extras, nextM, save, starsN, unlock, waits, won, won8 } from './progress.ts';
-import { inPage, act, later, leave, play, pop, popShut, scene, sheet, sheetShut, still } from './stage.ts';
+import { act, inPage, later, leave, play, pop, popShut, scene, sheet, sheetShut } from './stage.ts';
 import { best, hisBet, opening, pay } from './table.ts';
 import { SH } from './shift.ts';
 import { inYourProfile } from './Popups.svelte';
@@ -15,7 +15,7 @@ import Shifts from './Shifts.svelte';
 import Venue from './Venue.svelte';
 
 /* ---- the letters ---- */
-act.seal=()=>{const q=inPage('#invite');if(q.classList.contains('o1'))return;q.classList.add('o1');sfx('deal');later(()=>q.classList.add('o2'),still()?0:1500);later(()=>haptic('good'),still()?0:1600)};
+act.seal=()=>{const q=inPage('#invite');if(q.classList.contains('o1'))return;q.classList.add('o1');sfx('deal');later(()=>q.classList.add('o2'),motionOff()?0:1500);later(()=>haptic('good'),motionOff()?0:1600)};
 act.notnow=()=>{unlock();pop(inYourProfile)};
 act.closepop=popShut;
 act.accept=()=>{unlock();const c=cur();ST.let=c;save();if(c>3)return flight(c);play.map='uk';map()};

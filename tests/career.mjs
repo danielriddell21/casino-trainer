@@ -2,25 +2,20 @@
 // Run: node --test tests/career.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {chunk, page} from './serve.mjs';
+import {chunk} from './serve.mjs';
+import {phone, touches} from './app.mjs';
 
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
 
 const READY = {hands: 210, net: 10500, dec: 300, ok: 285, cost: 5};
 async function open(browser, {size = [393, 737], store = {}, motion = 'reduce'} = {}) {
-  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: motion});
-  const p = await ctx.newPage(), errs = [], asked = [];
-  p.on('pageerror', e => errs.push(e.message));
-  p.on('request', r => { if (r.url().includes(chunk('career'))) asked.push(r.url()); });
-  await p.clock.install({time: new Date('2026-06-10T12:00:00')});
-  await p.addInitScript(s => {
-    if (localStorage.getItem('ct_set')) return;
-    const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', '']}, ...s};
-    for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
-  }, store);
-  await p.goto(page);
+  const asked = [];
+  const {ctx, p, errs} = await phone(browser, {
+    size, context: {isMobile: false, reducedMotion: motion}, timeout: 30000, store: {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', '']}, ...store},
+    season: p => p.clock.install({time: new Date('2026-06-10T12:00:00')}),
+    ready: p => p.on('request', r => { if (r.url().includes(chunk('career'))) asked.push(r.url()); }),
+  });
   if (store.ct_career) await p.waitForFunction(() => window.Career);
   await p.clock.runFor(1000);
   return {ctx, p, errs, asked};
@@ -38,7 +33,7 @@ const hand = async p => { // one real hand on the normal table, always standing
 // plays whatever career screen is up, the way a perfect player would, by reading the cards on screen
 const BOT = () => {
   const $ = s => document.getElementById('career').shadowRoot.querySelector(s), all = (e, s) => [...e.querySelectorAll(s)];
-  const read = e => all(e, '.card').map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+  const read = e => all(e, '.card').map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
   const num = e => +e.textContent.replace(/[^\d]/g, '');
   const total = h => { let t = 0, a = 0; for (const c of h) { t += c.r === 'A' ? 11 : 'TJQK'.includes(c.r) ? 10 : +c.r; a += c.r === 'A'; } while (t > 21 && a) { t -= 10; a--; } return t; };
   if ($('#pop')) return 'pop';
@@ -280,20 +275,14 @@ test('Hit, Stand, Double and Split sit as on the main table', {timeout: 60000}, 
 
 test('the map swipes between UK and International, and a sheet swipes away', {timeout: 90000}, () => withBrowser(async b => {
   const start = async (c, size, set = {}) => {
-    const ctx = await b.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, isMobile: true});
-    const p = await ctx.newPage(), errs = [];
-    p.on('pageerror', e => errs.push(e.message));
-    await offSeason(p);
-    await p.addInitScript(([c, set]) => {
-      const P = Array.from({length: 7}, (_, i) => i < c ? [3, 2, 3, 3] : [0, 0, 0, 0]);
-      const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ct_swmig: 1, ct_set: {explain: 'off', nbots: 0, ...set}, ct_career: {on: true, P, let: c, seen: c, job: false, sh: [0, 0, 0, 0], got: []}};
-      for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
-    }, [c, set]);
-    await p.goto(page);
+    const P = Array.from({length: 7}, (_, i) => i < c ? [3, 2, 3, 3] : [0, 0, 0, 0]);
+    const {p, done} = await phone(b, {
+      size, timeout: 30000, every: {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ct_swmig: 1, ct_set: {explain: 'off', nbots: 0, ...set}, ct_career: {on: true, P, let: c, seen: c, job: false, sh: [0, 0, 0, 0], got: []}},
+    });
     await p.waitForFunction(() => window.Career);
     await profile(p, '.cgc');
     await p.waitForTimeout(500);
-    const cdp = await ctx.newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+    const touch = await touches(p);
     const drag = async (x, y, x2, y2, held) => {
       await touch('touchStart', x, y);
       for (let i = 1; i <= 10; i++) { await touch('touchMove', x + (x2 - x) * i / 10, y + (y2 - y) * i / 10); await p.waitForTimeout(16); }
@@ -306,7 +295,6 @@ test('the map swipes between UK and International, and a sheet swipes away', {ti
       return [on?.textContent, r.querySelectorAll('.mv').length, !!r.querySelector('#mv [data-v="0"]'), !!r.querySelector('#sheet')].join(' ');
     });
     const mid = async sel => p.evaluate(s => { const q = document.getElementById('career').shadowRoot.querySelector(s).getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
-    const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
     return {p, drag, at, mid, done};
   };
   const UK = 'UK 1 true false', INTL = 'International 1 false false';
@@ -540,7 +528,7 @@ test('the dealer shift: every mistake is explained, and too many end it', {timeo
   for (let i = 0; i < 60 && !await has(p, '#pop h2'); i++) {
     const step = await p.evaluate(() => {
       const r = document.getElementById('career').shadowRoot, b = [...r.querySelectorAll('[data-a=call]')];
-      const read = e => [...e.querySelectorAll('.card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const read = e => [...e.querySelectorAll('.card')].map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
       const seat = r.querySelector('.cust .on'), me = read(r.querySelector('.felt > .zone'));
       const right = seat ? {[-100]: 'take', 0: 'push', 100: 'pay', 150: 'bj'}[Career.pay(read(seat), me, 100)] : null;
       if (right) { b.find(x => x.dataset.v !== right).click(); return 'wrong ' + right; }
@@ -605,7 +593,7 @@ test('the dealer shift: drawing wrong and blaming honest players is explained, a
   const notes = [];
   for (let i = 0; i < 12 && !await has(p, '#pop h2'); i++) {
     const text = await p.evaluate(i => {
-      const r = document.getElementById('career').shadowRoot, me = [...r.querySelectorAll('.felt > .zone .card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const r = document.getElementById('career').shadowRoot, me = [...r.querySelectorAll('.felt > .zone .card')].map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
       const drawing = !r.querySelector('.cust .on');
       if (i && drawing) r.querySelector(`[data-a=call][data-v=${Rules.info(me).t < 17 ? 's' : 'h'}]`).click();
       else r.querySelector('[data-a=accuse]').click();

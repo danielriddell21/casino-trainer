@@ -21,7 +21,7 @@ const out = path.join(root, test ? 'dist-test' : 'dist'), kept = path.join(root,
 interface Unit { dir: string; files: string[]; entries: Record<string, string>; styles: Record<string, string>; asks: string[] }
 
 const inside = (folder: string) => fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name)).sort();
-const same = ['package-lock.json', 'svelte.config.js', 'tools/build.ts', 'tools/for-tests.ts'].map(f => path.join(root, f));
+const same = ['package-lock.json', 'svelte.config.js', 'tools/build.ts', 'tools/for-tests.ts', 'packages/ui/basics.css'].map(f => path.join(root, f));
 function fingerprint(files: string[], more = '') {
   const hash = crypto.createHash('sha256').update(more);
   for (const f of [...files, ...same]) hash.update(path.relative(root, f)).update('\0').update(fs.readFileSync(f)).update('\0');

@@ -1,5 +1,6 @@
 <!-- The scene that is open, and the sheet and the popup over it -->
 <script lang="ts">
+  import { Sheet } from '@casino/ui';
   import { stage, stageNow } from './stage.ts';
   const on = $derived((stage.now, stageNow()));
 </script>
@@ -12,8 +13,8 @@
 {/if}
 {#if on.sheet}
   {#key on.sheet}
-    {const Sheet = $derived(on.sheet.what)}
-    <div id="sheet"><div role="dialog" aria-label={on.sheet.name}><i class="grab"></i><Sheet {...on.sheet.props} /></div></div>
+    {const Inside = $derived(on.sheet.what)}
+    <Sheet id="sheet" name={on.sheet.name}><Inside {...on.sheet.props} /></Sheet>
   {/key}
 {/if}
 {#if on.pop}

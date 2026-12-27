@@ -1,6 +1,6 @@
 /* The page career mode is played on: it covers the app and has styles of its own. One scene is open at a time, with a sheet and a popup over it */
 import { mount } from 'svelte';
-import { haptic, hapWatch, Screen, SET, tune as pageTune } from '@casino/state';
+import { haptic, hapWatch, isFast, motionOff, Screen, tune as pageTune } from '@casino/state';
 import { cur } from './progress.ts';
 import CSS from './career.css?inline';
 import Stage from './Stage.svelte';
@@ -9,7 +9,6 @@ export const host=document.createElement('div');host.id='career';host.hidden=tru
 const root=host.attachShadow({mode:'open'}),style=document.createElement('style');style.textContent=CSS;
 export const ph=document.createElement('main');ph.id='ph';root.append(style,ph);
 export const inPage=s=>root.querySelector(s);
-export const still=()=>SET.anim==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches,pace=t=>still()?0:SET.anim==='fast'?t/2:t;
 
 /* the open scene, which side of the map it is on, and the game or shift being played */
 export const play: {scene: string; map: string; table: any; shift: any}={scene:'',map:'uk',table:null,shift:null};
@@ -22,7 +21,7 @@ let timers=[];
 export const later=(f,t)=>timers.push(setTimeout(f,t));
 export const every=(f,t)=>timers.push(setInterval(f,t));
 export function quiet(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[]}
-export function scene(id,what,props={}){host.hidden=false;host.classList.toggle('noanim',still());host.classList.toggle('fast',SET.anim==='fast');host.classList.toggle('inv',id==='invite'&&!cur());quiet();play.table=play.shift=null;play.scene=id;put({scene:{id,what,props},sheet:null,pop:null});if(id!=='table')tune(tuneOf(id))}
+export function scene(id,what,props={}){host.hidden=false;host.classList.toggle('noanim',motionOff());host.classList.toggle('fast',isFast());host.classList.toggle('inv',id==='invite'&&!cur());quiet();play.table=play.shift=null;play.scene=id;put({scene:{id,what,props},sheet:null,pop:null});if(id!=='table')tune(tuneOf(id))}
 export function sheet(name,what,props={}){put({sheet:{name,what,props}})}
 export function sheetShut(){put({sheet:null})}
 export function pop(what,props={}){put({pop:{what,props}})}

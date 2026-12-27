@@ -1,18 +1,13 @@
 // The pot in the header goes up as each flying chip or coin lands, and ends on the exact pot.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 test('the pot counter follows the chips and coins', async () => {
   const browser = await pw.chromium.launch();
   try {
-    const p = await browser.newPage({viewport: {width: 393, height: 737}}), errs = [];
-    p.on('pageerror', e => errs.push(e.message));
-    await offSeason(p);
-    await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_v2', '1'); localStorage.setItem('ct_intro', '1'); });
-    await p.goto(page);
+    const {p, errs} = await phone(browser, {context: {hasTouch: false, isMobile: false}, every: {ct_noask: 1, ct_v2: 1, ct_intro: 1}});
     await p.waitForTimeout(1000);
     // every painted change of the counter, with how many pieces were still flying
     await p.evaluate(() => {

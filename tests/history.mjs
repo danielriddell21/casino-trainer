@@ -2,25 +2,17 @@
 // and the screen fits. Run: node --test tests/history.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {now, offSeason} from './season.mjs';
+import {now} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const SHOTS = process.env.SHOTS;
 
-async function open(browser, [w, h], hist) {
-  const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true, deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'});
-  const p = await ctx.newPage(), errs = [];
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(hist => {
-    localStorage.setItem('ct_noask', '1'); // the app clears it, so every load needs it, or the invitation covers the page
-    if (localStorage.getItem('ct_set')) return;
-    localStorage.setItem('ct_w', '5000');
-    localStorage.setItem('ct_set', JSON.stringify({anim: 'off', level: 'score', explain: 'off'}));
-    if (hist) localStorage.setItem('ct_hist', JSON.stringify(hist));
-  }, hist);
-  await p.goto(page);
+async function open(browser, size, hist) {
+  const {ctx, p, errs} = await phone(browser, {
+    size, context: {isMobile: false, deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'}, timeout: 30000, every: {ct_noask: 1}, // the app clears it, or the invitation covers the page
+    store: {ct_w: 5000, ct_set: {anim: 'off', level: 'score', explain: 'off'}, ct_hist: hist ?? null},
+  });
   await p.waitForTimeout(400);
   return {ctx, p, errs};
 }

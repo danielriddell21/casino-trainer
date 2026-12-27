@@ -1,5 +1,5 @@
 /* Random events, the daily wheel, celebrations and casino tricks. */
-import { $, app, fire, fmEq, fmFace, gbp, haptic, ls, parts, popMood, popTitle, popup, renderCoins, reward, rnd, saveSet, saveW, SET, sfx, toast, xauto, xclose, xmod, xq } from '@casino/state';
+import { $, app, fire, fmEq, fmFace, gbp, haptic, ls, motionOff, pace, parts, popMood, popTitle, popup, renderCoins, reward, rnd, saveSet, saveW, SET, sfx, toast, xauto, xclose, xmod, xq } from '@casino/state';
 import { DAY, PSUB, WARM, dayUI, saveDay } from './daily.ts';
 import { NAV } from './nav.ts';
 import { coachOff, dailySpin, envelope, goldChip, prizeWheel, roughRun, scratch, slot, streakLost as streakGone } from './Popups.svelte';
@@ -55,7 +55,7 @@ function msShow(t,amt,head,s?){haptic('big');celebrate();
 export function scratchOpen(){var c=$('scc');c.style.transition='opacity .4s';c.style.opacity='0';if(bonus.step!=='done'){turn('done');haptic('win')}}
 /* the first tap turns the chip or opens the envelope; a moment later it can be collected, unless another popup has taken its place */
 function later(ms){var n=popup.now;setTimeout(function(){if(popup.now===n){turn('done')}},ms)}
-export function chipFlip(){if(bonus.step!=='ready'){return}turn('busy');haptic('tap');sfx('chip');later(wspd(250))}
+export function chipFlip(){if(bonus.step!=='ready'){return}turn('busy');haptic('tap');sfx('chip');later(pace(250))}
 export function envOpen(){if(bonus.step!=='ready'){return}turn('busy');haptic('good');sfx('deal');later(700)}
 function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);
   var g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#bfc5cc');g.addColorStop(.5,'#eef1f4');g.addColorStop(1,'#9aa2ab');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
@@ -92,14 +92,13 @@ function wheelTicks(wheel: HTMLElement) {
 }
 /* right after a skip the result buttons ignore taps, so a second tap can't collect or pay by accident */
 export function fxHold(){return Date.now()-app.FXT<400}
-export function wheelSpin(){var seg=MWS,k=MWK,sv=$('mwsv');turn('busy');var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
+export function wheelSpin(){var seg=MWS,k=MWK,sv=$('mwsv');turn('busy');var rot=360*5+(360-k*45),dur=pace(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
   fxRun([sv],dur*1000+100,function(){haptic('big');turn('done',{won:seg[k]})});if(dur){wheelTicks(sv)}}
-export function wspd(s){if(SET.anim==='off'){return 0}return SET.anim==='fast'?s/2:s}
 /* ---------- celebrations ---------- */
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
   else if(t==='snow'){var z=Math.random(),w=6+z*16;sp.left=(Math.random()*104-2)+'vw';sp.top='-5vh';sp.width=sp.height=w+'px';sp.setProperty('--dx',((Math.random()-.5)*150)+'px');sp.setProperty('--dy',(innerHeight*(.55+z*.55))+'px');sp.setProperty('--r',((Math.random()-.5)*420)+'deg');sp.animationDuration=(3.1-z*1.1)+'s';sp.animationDelay=(Math.random()*.25)+'s';if(z<.45){p.classList.add('dot')}}
   else if(t==='goldrain'){sp.left=(Math.random()*100)+'vw';sp.top='-2vh';sp.setProperty('--dx',((Math.random()-.5)*30)+'px');sp.setProperty('--dy',(320+Math.random()*380)+'px');sp.background=['#ffd76a','#e0bf63','#fff1b8'][i%3]}}
-export function celebrate(force?){var t=parts.shop.SHOP.eq.cel;if(t==='none'||SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){return}var n=t==='fireworks'?3:1,host=document.body;sfx(t==='flames'||t==='goldrain'||t==='snow'?'sparks':t);fire('celebrated',t);
+export function celebrate(force?){var t=parts.shop.SHOP.eq.cel;if(t==='none'||motionOff()){return}var n=t==='fireworks'?3:1,host=document.body;sfx(t==='flames'||t==='goldrain'||t==='snow'?'sparks':t);fire('celebrated',t);
   for(var b=0;b<n;b++)(function(b){setTimeout(function(){var cx=t==='fireworks'?(20+Math.random()*60):50,cy=t==='fireworks'?(20+Math.random()*30):35;
     for(var i=0;i<(t==='confetti'?40:t==='snow'?54:28);i++){var p=document.createElement('i');p.className='cfx '+t;var a=Math.random()*Math.PI*2,d=80+Math.random()*140;p.style.left=cx+'vw';p.style.top=cy+'vh';
       p.style.setProperty('--dx',(Math.cos(a)*d)+'px');p.style.setProperty('--dy',(Math.sin(a)*d+(t==='confetti'?160:40))+'px');p.style.setProperty('--r',(Math.random()*720)+'deg');
@@ -108,12 +107,11 @@ export function celebrate(force?){var t=parts.shop.SHOP.eq.cel;if(t==='none'||SE
       host.appendChild(p);setTimeout(function(q){return function(){q.remove()}}(p),t==='snow'?3400:1500)}},b*350)})(b)}
 /* ---------- daily wheel ---------- */
 var DWP=[[.25,30],[50,.5],[.5,20],[10,5],[1,18],[25,1.5],[2,15],[5,10]];
-export function dwLbl(v){return v<1?Math.round(v*100)+'p':'£'+v}
 export function dailyWheel(){if(app.DWQ||DAY.dw===parts.practice.today()){return}app.DWQ=true;var seg=DWP.map(function(x){return x[0]});
   xq(function(){turn('ready');xmod(dailySpin,{prizes:seg,fill:dwFill})})}
 var DWROT=0;export function dwSpin(){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');turn('busy');
   var off=0;if(v<5&&Math.random()<.4){var nb=[(k+1)%8,(k+7)%8],big=nb.filter(function(j){return DWP[j][0]>=10})[0];if(big!==undefined)off=(big===(k+1)%8?-1:1)*19}
-  var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=wspd(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
+  var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=pace(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
   fxRun([sv],dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}turn('done',{won:v,near:!!off})});if(dur){wheelTicks(sv)}}
 /* ---------- random events ---------- */
 export var GOLD=false;
@@ -141,7 +139,7 @@ function slStrip(fin,n,near){var B=slBase(),c=[];for(var i=0;i<n;i++){c.push(B[r
 function slotShow(v,top,re){xq(function(){SLM={v:v,top:top,re:re};MSLAB='Slot';var B=slBase();turn('ready',{mood:'happy',title:'One on the house',text:'Fancy a free pull?',lit:[],reels:[0,1,2].map(function(i){return[B[1+i],B[(i+5)%7],B[2+i]]})});xmod(slot,{again:re})})}
 export function slPull(){if(!SLM||SLM.on)return;SLM.on=1;var o=slOut(SLM.v),lv=document.querySelector('#xmod .slv');SLM.o=o;turn('busy');var run;if(lv){lv.classList.add('dn');setTimeout(function(){lv.classList.remove('dn')},300)}haptic('tap');sfx('chip');
   var reels=document.querySelectorAll('#slw .slr'),last=0,h=reels[0].firstChild.firstChild.offsetHeight||46;var len=function(i){return 18+i*6+(o.near&&i===2?8:0)};turn('busy',{reels:o.line.map(function(k,i){return slStrip(k,len(i),o.near&&i===2)})});
-  reels.forEach(function(r,i){var slow=o.near&&i===2,n=len(i),st=r.firstChild,d=wspd(slow?3.6:1.1+i*.45);
+  reels.forEach(function(r,i){var slow=o.near&&i===2,n=len(i),st=r.firstChild,d=pace(slow?3.6:1.1+i*.45);
     st.style.transition='none';st.style.transform='translateY('+(-(n-3)*h)+'px)';st.getBoundingClientRect();
     st.style.transition=d?'transform '+d+'s '+(slow?'cubic-bezier(.1,.6,.05,1)':'cubic-bezier(.2,.75,.25,1.02)'):'none';st.style.transform='translateY(0)';last=Math.max(last,d);setTimeout(function(){if(!run.go){haptic('tick');sfx('tap')}},d*1000)});
   run=fxRun([].map.call(reels,function(r){return r.firstChild}),last*1000+150,slDone)}
@@ -149,7 +147,7 @@ function slDone(){var o=SLM.o,big=o.t==='777'||o.t==='three';if(!$('slw'))return
   var hd=o.near?['wink','So close…','Two sevens. The third one just rolled by.']:o.t==='777'?['wow','Jackpot!','Three sevens. Don\'t get used to it.']:o.t==='three'?['wow','Three of a kind!','Not bad at all.']:o.t==='pair'?['happy','A pair','Small win.']:['wink','No line','Have a little something anyway.'];
   turn('done',{won:o.v,mood:hd[0],title:hd[1],text:hd[2],lit:o.t==='mix'?[]:o.line.map(function(k,i){return o.t!=='pair'||o.line.indexOf(k)!==i||o.line.lastIndexOf(k)!==i})});
   haptic(big?'big':'good');if(big){celebrate(true)}}
-function coinRain(cv,n){var all=n*cv;if(SET.anim==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){reward(all,'Coin rain');evToast('Coin rain! '+gbp(all)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
+function coinRain(cv,n){var all=n*cv;if(motionOff()){reward(all,'Coin rain');evToast('Coin rain! '+gbp(all)+' to your pot');return}var L=document.createElement('div');L.className='rainl';document.body.appendChild(L);var got=0;sfx('rain');
   evToast('Coin rain! Tap or swipe the coins');var fl=L.getBoundingClientRect().height+4;for(var i=0;i<n;i++){var c=document.createElement('button');c.className='rcoin';c.dataset.k='rain';c.style.left=(5+Math.random()*85)+'%';L.appendChild(c);rainGone(c,c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:'translateY('+Math.round(fl-Math.random()*40)+'px) rotate(360deg)'}],{duration:1600+Math.random()*800,delay:Math.random()*2200,easing:'cubic-bezier(.45,0,.9,.6)',fill:'both'}))}
   RAIN={add:function(el){if(!el.isConnected)return;got++;el.remove();app.WALLET+=cv;saveW();haptic('coin');rainLeft(L)}};rainSweep(L);L.end=function(){L.end=function(){};L.classList.add('out');setTimeout(function(){L.remove();RAIN=null;if(got){evToast('🪙 You grabbed '+gbp(got*cv))}},400)};setTimeout(function(){L.end()},5200)}
 /* a landed coin can be grabbed for half a second, then it's gone */

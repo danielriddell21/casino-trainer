@@ -1,19 +1,12 @@
 <!-- The wheel that comes up when you spin. wheelGo() in roulette.ts turns it and runs the ball, frame by frame, on #wheel, #ball, #rhub and #wskip -->
 <script lang="ts">
   import { parts } from '@casino/state';
-  import { ORD, rBg, wheel } from './roulette.ts';
+  import { Pockets } from '@casino/ui';
+  import { wheel } from './roulette.ts';
   const [rim, band, cone, metal] = $derived((wheel.now, parts.shop.WHL[parts.shop.SHOP.eq.wheel] || parts.shop.WHL.wood));
   const deco = $derived((wheel.now, parts.shop.whDeco(parts.shop.SHOP.eq.wheel))), ball = $derived((wheel.now, parts.shop.SHOP.eq.ball));
-  const at = (deg: number, r: number, places = 2) => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r].map(n => n.toFixed(places));
-  const STEP = 360 / 37;
-  const POCKETS = ORD.map((n, i) => {
-    const from = (i - 0.5) * STEP - 90, to = (i + 0.5) * STEP - 90, mid = i * STEP - 90;
-    return {
-      n, mid, text: at(mid, 118, 1), fill: n === 0 ? '#1f8a4c' : rBg(n) === '#b3262c' ? '#c3262e' : '#161616',
-      d: `M${at(from, 94).join(' ')} L${at(from, 134).join(' ')} A134 134 0 0 1 ${at(to, 134).join(' ')} L${at(to, 94).join(' ')} A94 94 0 0 0 ${at(from, 94).join(' ')}Z`,
-    };
-  });
-  const SPOKES = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [...at(k * 45, 46, 1), ...at(k * 45, 86, 1)]);
+  const at = (deg: number, r: number) => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r].map(n => n.toFixed(1));
+  const SPOKES = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [...at(k * 45, 46), ...at(k * 45, 86)]);
 </script>
 
 <div class="wov" id="wov" hidden>
@@ -22,10 +15,7 @@
     <div class="wclip">
       <svg id="wheel" viewBox="-150 -150 300 300">
         <circle r="149" fill={rim} /><circle r="140" fill={band} />
-        {#each POCKETS as p}
-          <path d={p.d} fill={p.fill} stroke={metal} stroke-width=".7" />
-          <text x={p.text[0]} y={p.text[1]} fill="#fff" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate({p.mid + 90} {p.text[0]} {p.text[1]})">{p.n}</text>
-        {/each}
+        <Pockets inner={94} outer={134} line={metal} width={0.7} text={{ at: 118, size: 11 }} />
         <circle r="93" fill={cone} stroke={metal} stroke-width="2" />
         {@html deco}
         {#each SPOKES as [x1, y1, x2, y2]}<line {x1} {y1} {x2} {y2} stroke={metal} stroke-width="3" stroke-linecap="round" />{/each}

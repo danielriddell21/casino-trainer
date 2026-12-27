@@ -2,30 +2,17 @@
 // Run: node --test tests/gestures.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
+import {now} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
 // one finger on a phone; `store` is what localStorage holds before the first load
-async function phone(store = {}, [width, height] = [393, 737]) {
-  const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
-  const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(5000);
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(store => {
-    localStorage.setItem('ct_noask', '1'); // the app clears it, so every load needs it
-    if (localStorage.getItem('seeded')) return;
-    localStorage.setItem('seeded', '1');
-    const h = [], n = Math.floor(Date.now() / 1000);
-    for (let i = 0; i < 40; i++) h.push(['b', n - i * 4000, i % 2 ? 10 : -10, [['T♣5♦', 10, 'Win', 0]], '7♥T♠', [], '', 0]);
-    localStorage.setItem('ct_hist', JSON.stringify(h));
-    for (const [k, v] of Object.entries(store)) localStorage.setItem(k, JSON.stringify(v));
-  }, store);
-  await p.goto(page);
+async function finger(store = {}, size = undefined) {
+  const noon = Math.floor(now() / 1000), hist = Array.from({length: 40}, (_, i) => ['b', noon - i * 4000, i % 2 ? 10 : -10, [['T♣5♦', 10, 'Win', 0]], '7♥T♠', [], '', 0]);
+  const {p, ctx, ev, done} = await phone(browser, {size, timeout: 5000, store: {ct_hist: hist, ...store}, every: {ct_noask: 1}}); // the app clears ct_noask, so every load needs it
   await p.waitForTimeout(1200);
   const cdp = await ctx.newCDPSession(p);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
@@ -40,8 +27,7 @@ async function phone(store = {}, [width, height] = [393, 737]) {
   const tap = async (sel, wait = 550) => { await p.locator(sel).first().tap(); await p.waitForTimeout(wait); };
   const at = () => p.evaluate(() => NAV.g + ' ' + NAV.v);
   const go = async (g, v) => { await p.evaluate(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(700); };
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
-  return {p, touch, touch2, drag, mid, tap, at, go, done, ev: (f, a) => p.evaluate(f, a)};
+  return {p, touch, touch2, drag, mid, tap, at, go, done, ev};
 }
 // deals until it is the player's turn
 async function deal({p, ev}) {
@@ -58,7 +44,7 @@ const STATS = [300, 85, 100, 85], BACK = [100, 85, 300, 85]; // a swipe on the s
 
 test.describe('gestures', {concurrency: 4}, () => {
 test('the player card turns over sideways, and right goes back to its front', async () => {
-  const {drag, tap, ev, at, p, done} = await phone();
+  const {drag, tap, ev, at, p, done} = await finger();
   const is = () => ev(() => [PSC.y, PBACK, PCS, $('psheet').style.rotate].join()), turn = async (...a) => { await drag(...a); await p.waitForTimeout(600); };
   await tap('#wal');
   for (const [a, b] of [[300, 120], [100, 280]]) {
@@ -79,7 +65,7 @@ test('the player card turns over sideways, and right goes back to its front', as
 });
 
 test('the two cards pull down, scroll inside and go back up', async () => {
-  const {drag, tap, mid, ev, at, p, done} = await phone();
+  const {drag, tap, mid, ev, at, p, done} = await finger();
   const open = () => ev(() => ['CSC', 'PSC'].filter(k => window[k].y === 0).join());
   await tap('#wal'); assert.equal(await open(), 'PSC');
   await drag(200, 600, 200, 350); assert.equal(await open(), '', 'the front has nothing to scroll: a swipe up puts it back'); await tap('#wal');
@@ -110,7 +96,7 @@ test('the two cards pull down, scroll inside and go back up', async () => {
 });
 
 test('the card switches slide without changing its tab', async () => {
-  const {touch, drag, tap, mid, ev, p, done} = await phone();
+  const {touch, drag, tap, mid, ev, p, done} = await finger();
   await tap('#scard', 700);
   const was = await ev(() => CHSEC), pill = n => ev(n => +document.querySelectorAll('#csmode .cs')[n].style.getPropertyValue('--sp'), n);
   let [x, y] = await mid('#csmode [data-v=coach]');
@@ -132,7 +118,7 @@ test('the card switches slide without changing its tab', async () => {
 });
 
 test('Rounds and Over time slide, the rest of History changes page', async () => {
-  const {touch, drag, tap, mid, at, ev, p, go, done} = await phone();
+  const {touch, drag, tap, mid, at, ev, p, go, done} = await finger();
   await go('bj', 'hist');
   const [x, y] = await mid('#hsec [data-v=rounds]');
   await touch('touchStart', x, y); for (let i = 1; i <= 8; i++) await touch('touchMove', x + i * 10, y);
@@ -147,7 +133,7 @@ test('Rounds and Over time slide, the rest of History changes page', async () =>
 });
 
 test('the week bar in Rounds turns by itself', async () => {
-  const {drag, mid, at, ev, p, go, done} = await phone();
+  const {drag, mid, at, ev, p, go, done} = await finger();
   await go('bj', 'hist');
   const y = (await mid('#hwks'))[1];
   for (let w = -1; w >= -4; w--) { await drag(100, y, 310, y); await p.waitForTimeout(700); assert.equal(await ev(() => HW), Math.max(-3, w)); assert.equal(await at(), 'bj hist'); }
@@ -163,7 +149,7 @@ test('the week bar in Rounds turns by itself', async () => {
 });
 
 test('the game switch slides on every page', async () => {
-  const {touch, drag, tap, at, ev, p, done} = await phone();
+  const {touch, drag, tap, at, ev, p, done} = await finger();
   await touch('touchStart', 50, 30); for (let x = 60; x <= 110; x += 10) await touch('touchMove', x, 30);
   const half = await ev(() => +document.querySelector('.seg').style.getPropertyValue('--gp'));
   assert.ok(half > 0.2 && half < 1, 'the gold half follows the finger: ' + half);
@@ -176,7 +162,7 @@ test('the game switch slides on every page', async () => {
 });
 
 test('pages swipe, and a hand in play is safe', async () => {
-  const {drag, tap, mid, at, ev, p, go, done} = await phone();
+  const {drag, tap, mid, at, ev, p, go, done} = await finger();
   const colour = () => ev(() => $('cchip').style.backgroundColor), seen = new Set([await colour()]);
   await tap('#v_prac', 900); seen.add(await colour()); await tap('#v_hist', 900); seen.add(await colour());
   assert.equal(seen.size, 3, 'a chip colour for each page');
@@ -196,7 +182,7 @@ test('pages swipe, and a hand in play is safe', async () => {
 });
 
 test('the card opens on your hand, whoever is acting', async () => {
-  const {tap, ev, p, go, done} = await phone();
+  const {tap, ev, p, go, done} = await finger();
   await go('bj', 'play');
   for (const phase of ['act', 'pause', 'confirm', 'busy']) for (const [cards, sec, row, title] of [['T3', 'H', '13', 'Your 13 vs 6Stand'], ['A6', 'S', 'A,6', 'Your soft 17 vs 6Double'], ['88', 'P', '8,8', 'Your pair of 8s vs 6Split'], ['247', 'H', '13', 'Your 13 vs 6Stand']]) {
     await ev(([phase, cards]) => {
@@ -216,7 +202,7 @@ test('the card opens on your hand, whoever is acting', async () => {
 
 test('every explanation fits its space', async () => {
   for (const size of [[375, 667], [393, 737], [430, 932], [852, 393]]) {
-    const {ev, done} = await phone({ct_set: {anim: 'off'}}, size);
+    const {ev, done} = await finger({ct_set: {anim: 'off'}}, size);
     assert.deepEqual(await ev(() => {
       const bad = [], fits = v => { CSEL = v; csRender(false); const b = $('csbody'); if (b.lastChild.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 1) bad.push(SET.detail + ' ' + v); };
       for (const d of ['short', 'why', 'maths']) {
@@ -232,7 +218,7 @@ test('every explanation fits its space', async () => {
 });
 
 test('the roulette board takes taps and holds, and a swipe on it changes page without betting', async () => {
-  const {touch, drag, tap, mid, at, ev, p, go, done} = await phone();
+  const {touch, drag, tap, mid, at, ev, p, go, done} = await finger();
   await go('rl', 'play'); const [x, y] = await mid('#lay [data-v=n17]');
   await drag(x + 60, y, x - 140, y); assert.ok(await ev(() => !rTotal())); assert.equal(await at(), 'rl prac');
   await go('rl', 'play'); await drag(x, y, x - 40, y, {steps: 20, wait: 500}); assert.ok(await ev(() => !rTotal()), 'a short slide does not bet');
@@ -249,7 +235,7 @@ test('the roulette board takes taps and holds, and a swipe on it changes page wi
 });
 
 test('practice: the table swipes, the answers do not, the answer card goes on', async () => {
-  const {drag, tap, mid, at, ev, go, done} = await phone();
+  const {drag, tap, mid, at, ev, go, done} = await finger();
   await go('bj', 'prac'); await tap('#s_bd [data-k=prgo][data-v=smart]');
   const [ax, ay] = await mid('#s_bd .acts');
   await drag(ax + 80, ay, ax - 100, ay); assert.equal(await at(), 'bj prac'); assert.equal(await ev(() => DS.n), 0);
@@ -266,7 +252,7 @@ test('practice: the table swipes, the answers do not, the answer card goes on', 
 });
 
 test('no text can be highlighted, except where you type or copy', async () => {
-  const {ev, done} = await phone();
+  const {ev, done} = await finger();
   const bad = await ev(() => {
     const host = document.body.appendChild(document.createElement('div')); // career mode lives in a shadow root like this
     host.attachShadow({mode: 'open'}).innerHTML = '<main><p>Story</p></main>';
@@ -280,7 +266,7 @@ test('no text can be highlighted, except where you type or copy', async () => {
 });
 
 test('nothing makes the page wider than the screen', async () => {
-  const {touch, tap, go, p, ev, done} = await phone();
+  const {touch, go, p, ev, done} = await finger();
   const wide = () => ev(() => document.documentElement.scrollWidth - document.documentElement.clientWidth + Math.abs(scrollX) + Math.abs(visualViewport.pageLeft));
   assert.equal(await wide(), 0);
   for (const [g, v] of [['bj', 'play'], ['bj', 'prac'], ['bj', 'hist'], ['rl', 'play'], ['rl', 'prac']]) {
@@ -297,7 +283,7 @@ test('nothing makes the page wider than the screen', async () => {
 });
 
 test('a tap that slides a little still counts', async () => {
-  const {drag, tap, mid, at, ev, done} = await phone();
+  const {drag, tap, mid, at, ev, done} = await finger();
   await tap('#mine .spot.mn', 300); const [x, y] = await mid('#ctl [data-k=deal]');
   await drag(x, y, x + 13, y + 2, {steps: 3, wait: 900});
   assert.notEqual(await ev(() => G.phase), 'bet'); assert.equal(await at(), 'bj play');
@@ -305,7 +291,7 @@ test('a tap that slides a little still counts', async () => {
 });
 
 test('the tap that opens the player card never presses something on it', async () => {
-  const {p, tap, ev, done} = await phone();
+  const {p, tap, ev, done} = await finger();
   // a slow phone sends the click late, when the card is already under the finger
   await ev(() => addEventListener('pointerup', () => { document.querySelector('#pfront [data-k=pcs]').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1})); $('cdim').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, detail: 1})); }, {once: true}));
   await tap('#wal', 700); assert.deepEqual(await ev(() => [PSC.y, PCS]), [0, ''], 'the front of the card, open');
@@ -314,10 +300,10 @@ test('the tap that opens the player card never presses something on it', async (
 });
 
 test('swiping is switched on once, and can be turned off', async () => {
-  const old = await phone({ct_set: {swipe: 'off'}});
+  const old = await finger({ct_set: {swipe: 'off'}});
   assert.equal(await old.ev(() => SET.swipe), 'on', 'players who had it off get it once');
   await old.done();
-  const {drag, tap, at, ev, done} = await phone({ct_set: {swipe: 'off'}, ct_swmig: 1});
+  const {drag, tap, at, ev, done} = await finger({ct_set: {swipe: 'off'}, ct_swmig: 1});
   assert.equal(await ev(() => SET.swipe), 'off', 'after that their own choice stays');
   await drag(...STATS); assert.equal(await at(), 'bj play');
   await drag(50, 30, 150, 30); assert.equal(await at(), 'bj play');
@@ -332,7 +318,7 @@ test('swiping is switched on once, and can be turned off', async () => {
 
 // The phone can take a touch away part way (a call, a notification, its own gesture), or never say it ended.
 test('a drag that is cut short, flicked or lost never leaves a slider stuck', async () => {
-  const {touch, mid, ev, p, go, done} = await phone();
+  const {touch, mid, ev, p, go, done} = await finger();
   await go('bj', 'hist');
   const [x, y] = await mid('#hsec [data-v=rounds]');
   const slide = async (steps, end) => { await touch('touchStart', x, y); for (const d of steps) await touch('touchMove', x + d, y); if (end) await touch(end); await p.waitForTimeout(400); };
@@ -356,7 +342,7 @@ const bare = () => { const h = $('hold').getBoundingClientRect(), z = h.width / 
 
 test('in the Home Screen app the two cards sit under the status bar at their usual size', async () => {
   for (const [w, h, top] of [[393, 852, 59], [375, 667, 20]]) {
-    const {p, ev, tap, drag, done} = await phone({ct_v2: 1}, [w, h]);
+    const {p, ev, tap, drag, done} = await finger({ct_v2: 1}, [w, h]);
     const box = () => ev(() => [['wal', 'walt'], ['scard', 'scard .mini']].map(([i, q]) => { const r = $(i).getBoundingClientRect(); return [document.querySelector('#' + q).getBoundingClientRect().top, r.bottom, r.height]; }));
     const plain = await box(), cdp = await p.context().newCDPSession(p);
     await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: {top, topMax: top, bottom: 34, bottomMax: 34, left: 0, leftMax: 0, right: 0, rightMax: 0}});
@@ -382,7 +368,7 @@ test('in the Home Screen app the two cards sit under the status bar at their usu
 // v2.0.2 faded the small card out before the big one was on screen, so a pull moved nothing you could see
 test('a pulled card stays under the finger all the way down and back', async () => {
   for (const [size, dist] of [[[393, 852], 320], [[375, 667], 320], [[852, 393], 190], [[1920, 1080], 320]]) {
-    const {touch, drag, mid, ev, p, done} = await phone({ct_v2: 1}, size);
+    const {touch, mid, ev, p, done} = await finger({ct_v2: 1}, size);
     for (const [card, sheet] of [['#wal', 'psheet'], ['#scard', 'csheet']]) {
       const [x, y0] = await mid(card), y = y0 + 14, at = () => ev(s => { const r = $(s).getBoundingClientRect(); return {b: r.bottom, r: r.right, l: r.left, w: r.width, seen: getComputedStyle($(s)).visibility === 'visible'}; }, sheet);
       const gap = await ev(q => document.querySelector(q).getBoundingClientRect().bottom, card) - y;
@@ -406,7 +392,7 @@ test('a pulled card stays under the finger all the way down and back', async () 
 
 // iPhone slides the whole page, top bar and all, unless every drag that scrolls nothing is stopped
 test('a long message wraps on a small phone, and stacked ones never overlap', async () => {
-  const {p, ev, done} = await phone({ct_v2: 1});
+  const {p, ev, done} = await finger({ct_v2: 1});
   for (const width of [320, 393]) {
     await p.setViewportSize({width, height: 737});
     const b = await ev(() => {
@@ -420,7 +406,7 @@ test('a long message wraps on a small phone, and stacked ones never overlap', as
   await done();
 });
 test('two fingers never zoom, and no text box is small enough for iPhone to zoom in on', async () => {
-  const {p, touch2, tap, ev, go, done} = await phone({ct_v2: 1});
+  const {p, touch2, tap, ev, go, done} = await finger({ct_v2: 1});
   const pinch = async where => {
     await touch2('touchStart', 20);
     for (let d = 30; d <= 130; d += 10) { await touch2('touchMove', d); await p.waitForTimeout(16); }
@@ -451,7 +437,7 @@ test('two fingers never zoom, and no text box is small enough for iPhone to zoom
   await done();
 });
 test('a drag never slides the page, and a swipe down closes a sheet after scrolling it to the top', async () => {
-  const {p, touch, drag, tap, ev, go, done} = await phone({ct_v2: 1});
+  const {p, touch, drag, tap, ev, go, done} = await finger({ct_v2: 1});
   await ev(() => addEventListener('touchmove', e => { window.held = e.defaultPrevented; }));
   const held = async (x, y, dx, dy) => { await ev(() => { window.held = null; }); await touch('touchStart', x, y); await touch('touchMove', x + dx, y + dy); await p.waitForTimeout(40); const h = await ev(() => window.held); await touch('touchMove', x, y); await touch('touchEnd'); await p.waitForTimeout(350); return h; };
   for (const [g, v] of [['bj', 'play'], ['rl', 'play'], ['bj', 'prac'], ['bj', 'hist']]) { await go(g, v); assert.equal(await held(100, 80, 0, 30), true, `${g} ${v}: the page can slide`); }
@@ -473,7 +459,7 @@ test('a drag never slides the page, and a swipe down closes a sheet after scroll
 });
 
 test('landscape: History has a side menu that slides up and down, beside content of a comfortable width', async () => {
-  const {touch, drag, tap, mid, at, ev, p, go, done} = await phone({ct_v2: 1}, [852, 393]);
+  const {touch, drag, tap, mid, at, ev, p, go, done} = await finger({ct_v2: 1}, [852, 393]);
   await go('bj', 'hist');
   const box = s => ev(q => { const r = document.querySelector(q).getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width}; }, s);
   const menu = await box('#hsec'), body = await box('#histbody');
@@ -494,7 +480,7 @@ test('landscape: History has a side menu that slides up and down, beside content
 
 test('landscape: the two cards hang low from the chip and open with a pull down, a pull left or a tap', async () => {
   for (const size of [[852, 393], [667, 375], [568, 320]]) {
-    const {drag, tap, mid, ev, p, done} = await phone({ct_v2: 1}, size);
+    const {drag, tap, mid, ev, p, done} = await finger({ct_v2: 1}, size);
     const b = await ev(() => ['wal', 'scard'].map(i => $(i).getBoundingClientRect().top).concat(document.querySelector('.stats:not([hidden]) b, .stat b')?.getBoundingClientRect().top || 99, $('scard').getBoundingClientRect().bottom, $('wal').getBoundingClientRect().left - document.querySelector('.nav').getBoundingClientRect().right));
     assert.deepEqual(await ev(bare), [], size + ': a card\'s top shows'); assert.ok(b[3] > 55, 'low enough to pull clear of the edge: ' + b); assert.ok(b[4] > 0, size + ': the player card is clear of the tabs: ' + b);
     for (const [card, sheet] of [['#scard', 'csheet'], ['#wal', 'psheet']]) {

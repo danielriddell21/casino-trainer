@@ -1,7 +1,8 @@
 /* What every part is built on: what the app keeps and saves, money, sounds, swipes, popups and the floor managers. Anything not listed here is private to this package */
+export { chipThatFits, NO_MONEY, sideBetsClear } from './bets.ts';
 export { faces } from './cards.ts';
 export { chipCls } from './chips.ts';
-export { $, addCoin, applyAnim, APPV, BUILD, c2Look, c2Put, C2S, chipFly, coins, coinsNow, dealSnd, fbOn, fetched, fire, gbp, give, hapSync, haptic, hapWatch, hook, houseEdge, HSW, init as initCore, input, ls, mk, NAME, pcls, pieces, PIECES, plbl, popMood, popTitle, pTxt, rankOf, renderCoins, reward, rnd, saveSet, saveW, SET, setSel, sgn, spd, takeCoin, tipMood, upName, VERB, wait, WAITR, walFmt, winSnd, xauto, xclose, xmod, xq, XQ } from './core.ts';
+export { $, addCoin, applyAnim, APPV, BUILD, c2Look, c2Put, C2S, chipFly, coins, coinsNow, dealSnd, fbOn, fetched, fire, gbp, give, hapSync, haptic, hapWatch, hook, houseEdge, HSW, init as initCore, input, isFast, ls, mk, motionOff, NAME, pace, pcls, PIECES, pieces, popMood, popTitle, pTxt, rankOf, renderCoins, reward, rnd, saveSet, saveW, SET, setSel, sgn, spd, takeCoin, tipMood, upName, VERB, wait, WAITR, walFmt, winSnd, xauto, xclose, xmod, xq, XQ } from './core.ts';
 export { fm, fmBosses, fmCheck, FMD, fmEq, fmFace, FMHAT, fmOpen, fmSide, init as initFloorManagers } from './floor-managers.ts';
 export { join, parts } from './parts.ts';
 export { popup, popupNow } from './popup.svelte.ts';
@@ -9,7 +10,7 @@ export { Screen } from './screen.svelte.ts';
 export { init as initSeasons, prizeCount, prizeRule, prizeWon, seasonApply, seasonNow, seasonOf, seasonSave, seasonSaved, shakeAsks, shakeOn } from './seasons.ts';
 export { ac, init as initSound, rollStart, rollStop, sfx } from './sound.ts';
 export { app } from './state.svelte.ts';
-export { addSwipe, curPanel, follow, noA, RBETS, snapBack, swapAnim } from './swipes.ts';
+export { addSwipe, curPanel, follow, RBETS, snapBack, swapAnim } from './swipes.ts';
 export { csAt, csDraw, csSlide } from './switch.ts';
 export { riskToast, toast, toasts } from './toasts.svelte.ts';
 export { tune } from './tune.ts';

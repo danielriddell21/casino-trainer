@@ -4,31 +4,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shift} from './season.mjs';
 import pw from './pw.mjs';
-import {chunk, page} from './serve.mjs';
+import {chunk} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
 const PAST = {ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_pnask: 1, ct_set: {explain: 'off'}};
-async function open(date, store = {}, [width, height] = [393, 737]) {
-  const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
-  const p = await ctx.newPage(), errs = [], asked = [];
-  p.setDefaultTimeout(6000);
-  p.on('pageerror', e => errs.push(e.message)); p.on('request', q => asked.push(new URL(q.url()).pathname));
-  await shift(p, Date.now() - new Date(date + 'T12:00:00').getTime());
-  await p.addInitScript(s => {
-    if (localStorage.getItem('seeded')) return;
-    localStorage.setItem('seeded', '1');
-    for (const [k, v] of Object.entries(s)) if (v !== null) localStorage.setItem(k, JSON.stringify(v));
-  }, {...PAST, ...store});
-  await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; }); // no permission to ask for, unless a test puts it back
-  await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
-  await p.goto(page);
+async function open(date, store = {}, size = undefined) {
+  const asked = [];
+  const {p, ev, done} = await phone(browser, {
+    size, timeout: 6000, store: {...PAST, ...store}, season: p => shift(p, Date.now() - new Date(date + 'T12:00:00').getTime()),
+    ready: async p => {
+      p.on('request', q => asked.push(new URL(q.url()).pathname));
+      await p.addInitScript(() => { delete DeviceMotionEvent.requestPermission; }); // no permission to ask for, unless a test puts it back
+      await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
+    },
+  });
   await p.waitForTimeout(600);
-  const ev = (f, a) => p.evaluate(f, a);
   const title = async t => { await p.waitForFunction(t => !$('xmod').hidden && $('xmod').querySelector('.xh')?.textContent.includes(t), t); };
   const tapx = x => p.click(`#xmod [data-x=${x}]`);
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
   return {p, ev, title, tapx, asked, done};
 }
 const GOT = {ct_xday: 2026};

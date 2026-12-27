@@ -1,9 +1,9 @@
 <!-- What a beaten boss hands over: a trophy, themselves as a floor manager, and pieces for the shop -->
 <script lang="ts">
-  import { parts } from '@casino/state';
+  import { gbp, parts } from '@casino/state';
   import { Manager } from '@casino/ui';
   import { CB, CHP, FDB, KEEP, kp, spk } from './art.ts';
-  import { BADGE, GIVE, TYP, gbp, mgr, mgrN } from './progress.ts';
+  import { BADGE, GIVE, mgr, mgrN, TYP } from './progress.ts';
   let { i, n }: { i: number; n: number } = $props();
   const face = id => parts.shop.SHOPI.cf.it.find(x => x[0] === id);
 </script>

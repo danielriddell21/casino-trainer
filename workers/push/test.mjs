@@ -55,23 +55,30 @@ async function decrypt(body, ua, auth) {
   return new TextDecoder().decode(plain.slice(0, -1));
 }
 
+const raw = async key => b64u(new Uint8Array(await subtle.exportKey('raw', key)));
+// the keys a phone gives when it signs up, and the server's own
+const phoneKeys = () => subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+async function serverKeys() {
+  const k = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  return { publicKey: k.publicKey, env: { VAPID_PUBLIC: await raw(k.publicKey), VAPID_PRIVATE: (await subtle.exportKey('jwk', k.privateKey)).d } };
+}
+
 test('random round trip decrypts independently', async () => {
-  const ua = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const ua = await phoneKeys();
   const auth = crypto.getRandomValues(new Uint8Array(16));
-  const sub = { keys: { p256dh: b64u(new Uint8Array(await subtle.exportKey('raw', ua.publicKey))), auth: b64u(auth) } };
+  const sub = { keys: { p256dh: await raw(ua.publicKey), auth: b64u(auth) } };
   const text = JSON.stringify({ title: 'Daily warm-up', body: 'Keep your 🔥 4-day streak going.', n: 'warmup' });
   const body = await W.encryptPayload(sub, text);
   assert.equal(await decrypt(body, ua, auth), text);
 });
 
 test('VAPID JWT verifies and has the push service as audience', async () => {
-  const k = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-  const env = { VAPID_PUBLIC: b64u(new Uint8Array(await subtle.exportKey('raw', k.publicKey))), VAPID_PRIVATE: (await subtle.exportKey('jwk', k.privateKey)).d };
+  const { publicKey, env } = await serverKeys();
   const auth = await W.vapidAuth('https://web.push.apple.com/QWxhZGRpbg/abc', env);
   const m = /^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/.exec(auth);
   assert.ok(m);
   assert.equal(m[4], env.VAPID_PUBLIC);
-  const ok = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k.publicKey, unb64u(m[3]), enc.encode(m[1] + '.' + m[2]));
+  const ok = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publicKey, unb64u(m[3]), enc.encode(m[1] + '.' + m[2]));
   assert.ok(ok, 'signature');
   const claims = JSON.parse(new TextDecoder().decode(unb64u(m[2])));
   assert.equal(claims.aud, 'https://web.push.apple.com');
@@ -364,10 +371,8 @@ test('unsubscribe deletes the record', async () => {
 });
 
 test('cron sends, saves what was sent, and drops gone subscriptions', async () => {
-  const k = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-  const ua = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
-  const env = { SUBS: new KV(), VAPID_PUBLIC: b64u(new Uint8Array(await subtle.exportKey('raw', k.publicKey))), VAPID_PRIVATE: (await subtle.exportKey('jwk', k.privateKey)).d };
-  const r = rec({ sub: { endpoint: 'https://web.push.apple.com/a', keys: { p256dh: b64u(new Uint8Array(await subtle.exportKey('raw', ua.publicKey))), auth: key16 } } });
+  const ua = await phoneKeys(), env = { SUBS: new KV(), ...(await serverKeys()).env };
+  const r = rec({ sub: { endpoint: 'https://web.push.apple.com/a', keys: { p256dh: await raw(ua.publicKey), auth: key16 } } });
   const gone = rec({ sub: { endpoint: 'https://web.push.apple.com/b', keys: r.sub.keys } });
   env.SUBS.m.set('s:a', JSON.stringify(r));
   env.SUBS.m.set('s:b', JSON.stringify(gone));
@@ -382,10 +387,8 @@ test('cron sends, saves what was sent, and drops gone subscriptions', async () =
 });
 
 test('cron drops records that keep failing or stopped syncing', async () => {
-  const k = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
-  const ua = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
-  const env = { SUBS: new KV(), VAPID_PUBLIC: b64u(new Uint8Array(await subtle.exportKey('raw', k.publicKey))), VAPID_PRIVATE: (await subtle.exportKey('jwk', k.privateKey)).d };
-  const keys = { p256dh: b64u(new Uint8Array(await subtle.exportKey('raw', ua.publicKey))), auth: key16 };
+  const ua = await phoneKeys(), env = { SUBS: new KV(), ...(await serverKeys()).env };
+  const keys = { p256dh: await raw(ua.publicKey), auth: key16 };
   env.SUBS.m.set('s:dead', JSON.stringify(rec({ sub: { endpoint: 'https://fcm.googleapis.com/dead', keys } })));
   env.SUBS.m.set('s:old', JSON.stringify(rec({ sub: { endpoint: 'https://fcm.googleapis.com/old', keys }, seen: DAY0 - 61 })));
   env.SUBS.m.set('s:junk', JSON.stringify(rec({ sub: { endpoint: 'https://junk.googleapis.com/x', keys } })));

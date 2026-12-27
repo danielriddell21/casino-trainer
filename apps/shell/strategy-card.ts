@@ -1,5 +1,5 @@
 /* The card that hangs from the ? in the header: the blackjack chart with your weak spots, or the roulette payouts and the bet plan. */
-import { bestAct, Engine, info, isPair, rv } from '@casino/rules';
+import { bestAct, Engine, info, isPair, rv, UPS } from '@casino/rules';
 import { $, app, csAt, csDraw, gbp, NAME, parts, RBETS, Screen, SET, upName } from '@casino/state';
 import { NAV } from './nav.ts';
 
@@ -40,7 +40,6 @@ export function drawChart(){
   R.forEach(function(q,r){q.cells.forEach(function(d,c){if(weak(r,c)){d.look+=' gm'+(weak(r-1,c)?'':' et')+(weak(r+1,c)?'':' eb')+(weak(r,c-1)?'':' el')+(weak(r,c+1)?'':' er')}})});
   CHART=R;card.redraw();
 }
-export const UPS=[2,3,4,5,6,7,8,9,10,1];
 export function csRender(open?){
   var bj=NAV.g==='bj',tell: any=null,me='';
   if(open){app.CSEL=null}

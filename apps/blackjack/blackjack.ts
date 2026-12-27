@@ -1,7 +1,10 @@
 /* The blackjack table: shoe, seats, bets, the hand, the coach and the strategy card. */
-import { bestAct, BOTN, botPlay, dealerDist, dealerStops, Engine, info, isPair, legalMoves, natural, outcome, ppResult, probs, RK, rv, SEATS, shoeOf, sideRes, SU, t3Result } from '@casino/rules';
-import { $, app, chipFly, faces, fire, FMD, gbp, haptic, input, ls, NAME, parts, pieces, rnd, saveSet, saveW, Screen, SET, sfx, sgn, spd, tipMood, upName, VERB, wait, winSnd } from '@casino/state';
+import { bestAct, BOTN, botPlay, dealerDist, dealerStops, Engine, HOUSE_RULES, info, isPair, legalMoves, natural, outcome, ppResult, probs, rv, SEATS, shoeOf, SIDE_NAMES, sideRes } from '@casino/rules';
+import { $, app, chipFly, chipThatFits, faces, fire, FMD, gbp, haptic, input, ls, motionOff, NAME, parts, pieces, pTxt, rnd, saveSet, saveW, Screen, SET, sfx, sgn, sideBetsClear, spd, tipMood, upName, VERB, wait, winSnd } from '@casino/state';
 import { free, player } from './Sheets.svelte';
+
+/* the side bets in the order they lie on the felt, with the short names there */
+const SIDE_SPOTS = [['pp', 'Pairs'], ['top', SIDE_NAMES.top], ['t3', SIDE_NAMES.t3]];
 
 // ---------- hand helpers
 export function tl(cards){
@@ -83,9 +86,9 @@ export function stkBack(t){if(!t||!(t.a>0)){return''}
   if(t.g==='rl'&&Number.isInteger(t.n)&&t.b){app.RB=t.b;var net=parts.roulette.rlBook(t.n);app.RB={};setTimeout(function(){parts.shell.evToast('◎ Your last spin landed on '+t.n+': '+(net?sgn(net):'break even'))},1500);return''}
   if(t.r&&(t.at==='deal'||t.at==='play')){try{bjUnpack(t);setTimeout(function(){parts.shell.evToast('♠ Your blackjack hand is still on the table')},1500);return t.at}catch{/* not a hand we can read: give the stake back */bjClear()}}
   app.WALLET+=t.a;saveW();ls('ct_stake',0);setTimeout(function(){parts.shell.evToast('↩️ '+gbp(t.a)+' back: the last '+(t.g==='rl'?'spin':'hand')+' never finished')},1500);return''}
-function bjClear(){app.SIDE={pp:0,top:0,t3:0};app.BEHIND={};app.BEHSIDE={};SHOE=[];G.log=[];G.hole=null;G.dealer=[]}
+function bjClear(){sideBetsClear();SHOE=[];G.log=[];G.hole=null;G.dealer=[]}
 export function extras(){var t=app.SIDE.pp+app.SIDE.top+app.SIDE.t3+bsT();for(var k in app.BEHIND)t+=app.BEHIND[k];return t}
-var SEC={};function sideDeck(){var cs=[];RK.forEach(function(rr){SU.forEach(function(su){cs.push({r:rr,s:su})})});return cs}
+var SEC={};function sideDeck(){return shoeOf(1,function(){return 0})}
 function ppEdge(D,cs){var ev=0,tot=0;for(var i=0;i<52;i++){for(var j=0;j<52;j++){var w=D*(D-(i===j?1:0)),x=ppResult(cs[i],cs[j]);ev+=w*(x?x[1]:-1);tot+=w}}return{e:-ev/tot,w:0}}
 function triRow(k,D,cs,i,j,A){var w2=D*(D-(i===j?1:0));for(var l=0;l<52;l++){var w=w2*(D-(l===i?1:0)-(l===j?1:0));if(w<=0){continue}var x=sideRes(k,cs[i],cs[j],cs[l]);A.ev+=w*(x?x[1]:-1);A.win+=x?w:0;A.tot+=w}}
 function triEdge(k,D,cs){var A={ev:0,win:0,tot:0};for(var i=0;i<52;i++){for(var j=0;j<52;j++){triRow(k,D,cs,i,j,A)}}return{e:-A.ev/A.tot,w:A.win/A.tot}}
@@ -129,7 +132,7 @@ function seatNow(at,left){
 function youNow(){
   var y=you(),n=y.hands.length,bet=G.phase==='bet',mt=y.hands.reduce(function(a,h){return a+h.bet},0),
     r: any={label:'You'+(!bet&&!y.sit&&mt?' · £'+mt:'')+(n>1?' · '+n+' hands':''),active:!!(G.active&&G.active.seat===y),width:n>3?30:n>2?36:n>1?46:58,done:G.phase==='done',swept:G.phase==='done'&&!G.bet};
-  if(bet){r.spots=[['pp','Pairs',app.SIDE.pp],['top','Top 3',app.SIDE.top],['t3','21+3',app.SIDE.t3],['main','Bet',G.bet]].map(function(s){return{k:s[0],t:s[1],look:s[0]==='main'?'mn':'sm',list:chipsOf('spot',s[0],s[2])}})}
+  if(bet){r.spots=[...SIDE_SPOTS,['main','Bet']].map(function(s){return{k:s[0],t:s[1],look:s[0]==='main'?'mn':'sm',list:chipsOf('spot',s[0],s[0]==='main'?G.bet:app.SIDE[s[0]])}})}
   else if(y.sit){r.sits=G.out?'Sitting this one out':'Sitting out · playing behind'}
   else{var put=(G.stk||[]).filter(function(u){return u[0]==='spot'&&u[1]==='main'}).map(function(u){return u[2]});
     r.hands=y.hands.map(function(h,i){return{active:r.active&&G.active.hi===i,cards:faces(h.cards),total:tl(h.cards),chips:fitChips(put,h.bet),res:h.res,look:netCls(h.net),won:h.net?sgn(h.net):''}})}
@@ -161,7 +164,7 @@ function fitTxt(el){if(!el){return;}el.style.fontSize='';el.style.letterSpacing=
 export function fitBars(){fitTxt(document.querySelector('#s_bp .bchips .note'));fitTxt(document.querySelector('#s_rp .rbar .t'))}
 export function fitMine(){var m=$('mine');if(!m){return;}var hs=Array.prototype.slice.call(m.children),g=10*(hs.length-1),f=1;hs.forEach(function(e){e.style.zoom=''});var mr=m.getBoundingClientRect(),sc=m.offsetWidth?mr.width/m.offsetWidth:1,cw=m.clientWidth*sc;g*=sc;for(var n=0;n<3;n++){var w=0;hs.forEach(function(e){w+=e.getBoundingClientRect().width});if(w+g<=cw+1){break;}f=Math.max(.45,f*(cw-g)/w);hs.forEach(function(e){e.style.zoom=f})}}
 export function tipAsk(net,host){if(net>0){tipPan(host)}}
-export function tipPan(host){var f=tipAmt();if(f<=0){return}var a=f<1?Math.round(f*100)+'p':gbp(f);
+export function tipPan(host){var f=tipAmt();if(f<=0){return}var a=pTxt(f);
   panShow(host,'Dealer','Tip the dealer '+a+'?',[{k:'tipno',t:'Keep it'},{k:'tip',t:'Tip '+a,pri:true}])}
 
 export function rPlan(){return gbp(Math.max(2,Math.round(app.WALLET*.05)))}
@@ -175,7 +178,7 @@ function bjSweep(){var m=SET.ride||'ride',k=G.wk||{m:0};if(m==='auto'){return}va
   Object.keys(app.BEHIND).forEach(function(n){if(all||!k['b:'+n]){delete app.BEHIND[n]}});
   Object.keys(app.BEHSIDE).forEach(function(n){Object.keys(app.BEHSIDE[n]).forEach(function(kd){if(all||!k['s:'+n+':'+kd]){delete app.BEHSIDE[n][kd]}});if(!Object.keys(app.BEHSIDE[n]).length){delete app.BEHSIDE[n]}})}
 function bresTxt(bw,ba){if(bw>0){return'<b class="g">+£'+(ba*bw)+'</b>'}return bw<0?'<b class="b">-£'+ba+'</b>':'push'}
-export function bjKeep(){bhPrune();G.bet=Math.min(G.bet,Math.floor(app.WALLET/5)*5);if(G.bet<10){G.bet=0;}if(G.bet+extras()>app.WALLET){app.SIDE={pp:0,top:0,t3:0};app.BEHIND={};app.BEHSIDE={}}app.BSTK=[];G.phase='bet';previewSeats();G.coach=null}
+export function bjKeep(){bhPrune();G.bet=Math.min(G.bet,Math.floor(app.WALLET/5)*5);if(G.bet<10){G.bet=0;}if(G.bet+extras()>app.WALLET){sideBetsClear()}app.BSTK=[];G.phase='bet';previewSeats();G.coach=null}
 export function bjBig(){if(SET.level!=='coach'||!canDeal()){return false;}var tot=G.bet+extras();if(tot<=Math.max(app.WALLET*.1,10)){return false;}var adv=Math.max(10,Math.round(app.WALLET*.05/5)*5);
   G.coach={hd:'Coach',html:gbp(tot)+' is over 10% of your pot on one hand. About 5% a hand ('+gbp(adv)+' here) keeps you in the game longer.',btns:[{k:'bbigok',t:'Keep bet'},{k:'blow',t:'Lower it',pri:true}]};render();return true}
 export function bjDeal(){G.stk=app.BSTK.slice();app.BSTK=[];var tbr=$('tbl').getBoundingClientRect();G.sp={};['pp','top','t3'].forEach(function(kk){var se=document.querySelector('#mine [data-v="'+kk+'"] .stk');if(se&&app.SIDE[kk]){var rr=se.getBoundingClientRect();G.sp[kk]=[rr.left+rr.width/2-tbr.left,rr.top+rr.height/2-tbr.top]}});void round()}
@@ -197,7 +200,7 @@ function renderCtl(){
   if(bet||p==='done'||p==='broke')app.CM='bet';else if(p!=='busy')app.CM='act';
   CTL={stats:[{v:GS.hands,t:'hands'},{v:pmSign(GS.net)+stm(GS.net),t:'net',look:netCls(GS.net)},{v:SET.level==='clean'||gp===null?'-':gp+'%',t:'right moves',look:rmCls(gp)}],
     moves:app.CM==='act'?['H','S','D','P'].map(function(a){return{k:a,t:NAME[a],best:glow&&a===G.best,off:!act||o[a]===undefined}}):null,
-    total:gbp(tbT()),chips:[2,5,10,25,100].map(function(v){return{v:v,on:app.CHIPB===v,off:!open||v===2}}),undo:bet&&app.BSTK.length,clear:open&&tbT()>0,go:bjMain(p,bet)};
+    total:gbp(tbT()),chips:[2,5,10,25,100].map(function(v){return{v:v,on:app.CHIPB===v,off:!open||v===2,title:v===2?'Not used at this table (£10 minimum)':undefined}}),undo:bet&&app.BSTK.length,clear:open&&tbT()>0,go:bjMain(p,bet)};
   controls.redraw();tipCoins();fitBars();
 }
 /* the table is cleared the way a dealer does it, on copies above the page, so the next hand or spin never waits. A season can follow the same path ('swept').
@@ -210,7 +213,7 @@ function offWho(e){var s=e.closest('[data-k=seatv]');return s?s.dataset.v:e.clos
 /* a chip on the racetrack is a circle and its label in the drawing: copy both into a small drawing of their own */
 function offCopy(e){if(e.nodeName!=='circle'){var c=e.cloneNode(true);c.classList.remove('in','flip');c.style.setProperty('--cw',getComputedStyle(e).getPropertyValue('--cw'));return c}
   var s=document.createElementNS('http://www.w3.org/2000/svg','svg'),b=e.getBBox(),w=b.width+2;s.setAttribute('viewBox',(b.x-1)+' '+(b.y-1)+' '+w+' '+w);s.style.width=s.style.height=offBox(e)[2]-offBox(e)[0]+'px';s.append(e.cloneNode(),e.nextSibling.cloneNode(true));return s}
-export function offTake(root,sel){if(SET.anim==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){return null}
+export function offTake(root,sel){if(motionOff()){return null}
   return[].filter.call(root.querySelectorAll(sel),function(e){return e.getBoundingClientRect().width&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})}).map(function(e){var b=offBox(e);return{k:offKey(e),who:offWho(e),hand:e.parentNode,x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,w:b[2]-b[0],c:offCopy(e),z:e.offsetWidth?(b[2]-b[0])/e.offsetWidth:1}})}
 function offIn(t,a,b){var u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}
 /* a hand's way through [time, x, y] points: one smooth curve, a little slower at each */
@@ -246,13 +249,14 @@ var SIDES: any={hand:0,boxes:[]};
 export function sidesNow(){return SIDES}
 function sidesSay(L){SIDES={hand:SIDES.hand,boxes:SIDES.boxes.map(function(b){return Object.assign({},b,L.find(function(x){return x.k===b.k}))})};sides.redraw()}
 function showSideBoxes(){
-  var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return app.SIDE[k]});
-  if(!ks.length||SET.anim==='off'){sel.hidden=true;return}
-  sel.className='sanim';SIDES={hand:SIDES.hand+1,boxes:ks.map(function(k){return{k:k,t:{pp:'Pairs',top:'Top 3',t3:'21+3'}[k],list:chipsOf('spot',k,app.SIDE[k]),look:'',says:'…'}})};sides.redraw();
+  var sel=$('sanim'),ks=SIDE_SPOTS.filter(function(s){return app.SIDE[s[0]]}),els;
+  if(!ks.length||motionOff()){sel.hidden=true;return}
+  sel.className='sanim';SIDES={hand:SIDES.hand+1,boxes:ks.map(function(s){return{k:s[0],t:s[1],list:chipsOf('spot',s[0],app.SIDE[s[0]]),look:'',says:'…'}})};sides.redraw();
+  els=ks.map(function(s){return sel.querySelector('[data-sk="'+s[0]+'"]')});
   sel.hidden=false;var tb=$('tbl').getBoundingClientRect(),bc=document.querySelector('#mine .spot.pl');
-  if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop,els=ks.map(function(k){return sel.querySelector('[data-sk="'+k+'"]')});
+  if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop;
     els.forEach(function(e,i){e.style.left=(cx+(i-(els.length-1)/2)*46-e.offsetWidth/2)+'px';e.style.top=(cy-e.offsetHeight/2)+'px'})}
-  ks.forEach(function(k){var bx=sel.querySelector('[data-sk="'+k+'"]'),st=bx.querySelector('.stk'),p=G.sp&&G.sp[k];if(!p||!st)return;var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
+  ks.forEach(function(s,i){var bx=els[i],st=bx.querySelector('.stk'),p=G.sp?.[s[0]];if(!p||!st){return}var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
     bx.style.animation='none';bx.style.transition='none';bx.style.transform='translate('+dx+'px,'+dy+'px)';bx.style.opacity='.0';bx.getBoundingClientRect();
     bx.style.transition='transform calc(.55s*var(--spd)) cubic-bezier(.3,.7,.3,1),opacity calc(.3s*var(--spd))';bx.style.transform='none';bx.style.opacity='1'});
 }
@@ -272,6 +276,23 @@ async function round(){
   return bjFrom('deal');
 }
 export async function bjFrom(at){if(at==='deal'){await bjDealOut()}return bjPlayOut()}
+/* what the coach says about a side bet once the cards are out. won: its name and what £1 wins, or null. behind: whose bet it was, if not yours */
+export function sideText(kind: string, amount: number, won: [string, number?] | null, behind: string) {
+  const bet = sideName(kind, behind), prize = won?.[1] ? ` +£${amount * won[1]}` : '';
+  const result = won ? `<b class="g">${won[0]}${prize}</b>` : `<span class="b">lost £${amount}</span>`;
+  return `${bet}: ${result}`;
+}
+export function sideName(kind: string, behind: string) {
+  return SIDE_NAMES[kind] + (behind ? ` behind ${behind}` : '');
+}
+/* pays or takes one side bet, and writes it down for History */
+function sideSettle(kind: string, amount: number, cards, behind: string) {
+  const won = sideRes(kind, cards[0], cards[1], G.dealer[0]);
+  if (won) app.WALLET += amount * (won[1] + 1);
+  G.sideNet += won ? amount * won[1] : -amount;
+  G.log.push({ side: sideName(kind, behind), amt: amount, edge: sideEdge(kind).e });
+  return { won, text: sideText(kind, amount, won, behind) };
+}
 async function bjDealOut(){
   for(var r=0;r<2;r++){
     for(var i=0;i<G.seats.length;i++){if(G.seats[i].sit)continue;G.seats[i].hands[0].cards.push(draw());render();await wait(320)}
@@ -280,20 +301,14 @@ async function bjDealOut(){
   if(app.RULES.peek){G.hole=draw();G.hole.back=true;render();await wait(320)}
   G.coach=null;
   var yc=you().hands[0].cards,sm=[],w0=app.WALLET;
-  if(app.SIDE.pp){var pr=ppResult(yc[0],yc[1]);if(pr){G.wk.pp=1;app.WALLET+=app.SIDE.pp*(pr[1]+1);G.sideNet+=app.SIDE.pp*pr[1];sm.push('Perfect Pairs: <b class="g">'+pr[0]+' +£'+app.SIDE.pp*pr[1]+'</b>')}else{G.sideNet-=app.SIDE.pp;sm.push('Perfect Pairs: <span class="b">lost £'+app.SIDE.pp+'</span>')}G.log.push({side:'Perfect Pairs',amt:app.SIDE.pp,edge:sideEdge('pp').e})}
-  if(app.SIDE.t3){var tr=t3Result(yc[0],yc[1],G.dealer[0]);if(tr){G.wk.t3=1;app.WALLET+=app.SIDE.t3*(tr[1]+1);G.sideNet+=app.SIDE.t3*tr[1];sm.push('21+3: <b class="g">'+tr[0]+' +£'+app.SIDE.t3*tr[1]+'</b>')}else{G.sideNet-=app.SIDE.t3;sm.push('21+3: <span class="b">lost £'+app.SIDE.t3+'</span>')}G.log.push({side:'21+3',amt:app.SIDE.t3,edge:sideEdge('t3').e})}
-  if(app.SIDE.top){var tp=t3Result(yc[0],yc[1],G.dealer[0]),tpay={'Suited trips':270,'Straight flush':180,'Three of a kind':90};if(tp&&tpay[tp[0]]){G.wk.top=1;app.WALLET+=app.SIDE.top*(tpay[tp[0]]+1);G.sideNet+=app.SIDE.top*tpay[tp[0]];sm.push('Top 3: <b class="g">'+tp[0]+' +£'+app.SIDE.top*tpay[tp[0]]+'</b>')}else{G.sideNet-=app.SIDE.top;sm.push('Top 3: <span class="b">lost £'+app.SIDE.top+'</span>')}G.log.push({side:'Top 3',amt:app.SIDE.top,edge:sideEdge('top').e})}
-  var SN={pp:['Perfect Pairs',sideEdge('pp').e],t3:['21+3',sideEdge('t3').e],top:['Top 3',sideEdge('top').e]};
+  var own=['pp','t3','top'].filter(function(k){return app.SIDE[k]}).map(function(k){var s=sideSettle(k,app.SIDE[k],yc,'');if(s.won){G.wk[k]=1}sm.push(s.text);return{k:k,am:app.SIDE[k],res:s.won}});
   for(var bsn in app.BEHSIDE){var bsx=G.seats.filter(function(s){return s.name===bsn})[0];if(!bsx)continue;var bcs=bsx.hands[0].cards;
-    ['pp','t3','top'].forEach(function(kd){var am=app.BEHSIDE[bsn][kd];if(!am)return;var rs=sideRes(kd,bcs[0],bcs[1],G.dealer[0]);
-      G.bsRes[bsn]=G.bsRes[bsn]||{};G.bsRes[bsn][kd]=rs?{c:'w',t:'+£'+am*rs[1]}:{c:'l',t:'✕'};
-      if(rs){G.wk['s:'+bsn+':'+kd]=1;app.WALLET+=am*(rs[1]+1);G.sideNet+=am*rs[1];sm.push(SN[kd][0]+' behind '+bsn+': <b class="g">'+rs[0]+' +£'+am*rs[1]+'</b>')}else{G.sideNet-=am;sm.push(SN[kd][0]+' behind '+bsn+': <span class="b">lost £'+am+'</span>')}
-      G.log.push({side:SN[kd][0]+' behind '+bsn,amt:am,edge:SN[kd][1]})})}
+    ['pp','t3','top'].forEach(function(kd){var am=app.BEHSIDE[bsn][kd];if(!am){return}var s=sideSettle(kd,am,bcs,bsn);
+      G.bsRes[bsn]=G.bsRes[bsn]||{};G.bsRes[bsn][kd]=s.won?{c:'w',t:'+£'+am*s.won[1]}:{c:'l',t:'✕'};if(s.won){G.wk['s:'+bsn+':'+kd]=1}sm.push(s.text)})}
   for(var bn in app.BEHIND){var bs=G.seats.filter(function(s){return s.name===bn})[0];if(bs)G.log.push({behind:bn,type:bs.type,amt:app.BEHIND[bn]})}
-  var sa=[];['pp','top','t3'].forEach(function(k){if(!app.SIDE[k])return;var res=k==='pp'?ppResult(yc[0],yc[1]):k==='t3'?t3Result(yc[0],yc[1],G.dealer[0]):(function(){var t=t3Result(yc[0],yc[1],G.dealer[0]),tp={'Suited trips':270,'Straight flush':180,'Three of a kind':90};return t&&tp[t[0]]?[t[0],tp[t[0]]]:null})();sa.push({k:k,lab:{pp:'Pairs',top:'Top 3',t3:'21+3'}[k],am:app.SIDE[k],res:res,chips:chipsOf('spot',k,app.SIDE[k])})});
   /* from here the side bets are paid, so the pot and the hand are saved together. The pot shows it once the chips land */
   var bhx=0;for(var bk in app.BEHIND){bhx+=app.BEHIND[bk];}G.sideMsg=sm.join(' · ');ls('ct_w',app.WALLET);bjStk(G.bet+bhx,'play');
-  if(sa.length&&SET.anim!=='off'){var sel=$('sanim'),over=sel.classList.contains('bes');sidesSay(sa.map(function(x){var won=x.res&&x.am*x.res[1];return{k:x.k,look:x.res?'w':'l',says:over?(x.res?'+£'+won:'-£'+x.am):x.res?x.res[0]+' +£'+won:'Lost £'+x.am}}));
+  if(own.length&&!motionOff()){var sel=$('sanim'),over=sel.classList.contains('bes');sidesSay(own.map(function(x){var won=x.res&&x.am*x.res[1],says=over?'-£'+x.am:'Lost £'+x.am;if(x.res){says=(over?'':x.res[0]+' ')+'+£'+won}return{k:x.k,look:x.res?'w':'l',says:says}}));
     sel.hidden=false;await wait(900);sel.classList.add('go');await wait(1000);sel.hidden=true;sel.className='sanim'}else $('sanim').hidden=true;
   if(Object.keys(G.bsRes).length&&SET.anim!=='off'){render();await wait(1500)}G.bsDone=true;render();
   if(sm.length){saveW();chipFly($('mine'),app.WALLET-w0,app.WALLET-w0);G.coach={hd:'Result',html:G.sideMsg};render();await wait(1300)}
@@ -426,13 +441,13 @@ export function showFree(at){app.SPN='';sheetShow(free,{at:at,bots:Object.keys(B
 var SPP=-1;
 var SPE='';
 var BHC={pro:.0232,avg:.1016,bad:.1482};
-var BHK=[['pp','Pairs'],['top','Top 3'],['t3','21+3'],['main','Behind']];
+var BHK=[...SIDE_SPOTS,['main','Behind']];
 
 function bhOf(n,k){return(k==='main'?app.BEHIND[n]:(app.BEHSIDE[n]||{})[k])||0}
 function bhSum(n){return BHK.reduce(function(t,k){return t+bhOf(n,k[0])},0)}
 function bhAdd(n,k,a){var v=bhOf(n,k)+a;if(k==='main'){if(v>0){app.BEHIND[n]=v}else{delete app.BEHIND[n]}return}var b=app.BEHSIDE[n]=app.BEHSIDE[n]||{};if(v>0){b[k]=v}else{delete b[k]}if(!Object.keys(b).length){delete app.BEHSIDE[n]}}
 function bhMine(u){return(u[0]==='behind'||u[0]==='bside')&&u[1]===app.SPN}
-function bhCost(t){var d=app.RULES.decks===8&&!app.RULES.peek&&!app.RULES.h17&&app.RULES.dbl==='any'&&app.RULES.das;return'about '+(BHC[t]<.1?Math.round(BHC[t]*1000)+'p':'£'+(BHC[t]*10).toFixed(2))+(d?'':' at the default rules')}
+function bhCost(t){var d=Object.keys(HOUSE_RULES).every(function(k){return app.RULES[k]===HOUSE_RULES[k]});return'about '+(BHC[t]<.1?Math.round(BHC[t]*1000)+'p':'£'+(BHC[t]*10).toFixed(2))+(d?'':' at the default rules')}
 /* what the bots wear: the same card as anyone, put together to show their experience. art and fm go by seat, as names do. The Shop's own items and badges only */
 var BOTW={pro:{look:{frame:'platinum',title:'prof'},art:['deco','royal','skyline','banknote'],pins:['bChart master','bSharp','bHigh mileage']},avg:{look:{frame:'silver',title:'shark'},art:['suits','plain','plain','suits'],fm:['c','d','h','f'],pins:['bRegular','bChart 25%']},bad:{look:{frame:'none',title:'rookie'},art:['plain','wheel','plain','wheel'],fm:['j','i','e','b'],pins:['bBullseye']}};
 function botP(s){var w=BOTW[s.type];return{look:Object.assign({art:w.art[s.at],fm:w.fm&&w.fm[s.at]},w.look),pins:w.pins}}
@@ -461,7 +476,7 @@ export function bhTap(k,v){SPE='';
   else if(k==='bhnew'){if(G.phase==='done'){bjKeep();render()}}
   else if(k==='bhdone'){if(bhOf(app.SPN,'main')>0&&bhOf(app.SPN,'main')<10){SPE='Behind needs at least £10.'}else{$('seatpop').hidden=true;return}}
   else if(G.phase==='bet'){
-    if(k==='bhspot'){var room=app.WALLET-G.bet-extras(),c=[100,25,10,5].find(function(x){return x<=Math.max(5,app.CHIPB)&&x<=room});if(c){app.CHIPB=c;bhAdd(app.SPN,v,c);app.BSTK.push([v==='main'?'behind':'bside',app.SPN,c,v]);sfx('chip')}else{SPE='Not enough in the pot for that.'}}
+    if(k==='bhspot'){var room=app.WALLET-G.bet-extras(),c=chipThatFits([5,10,25,100],Math.min(room,Math.max(5,app.CHIPB)));if(c){app.CHIPB=c;bhAdd(app.SPN,v,c);app.BSTK.push([v==='main'?'behind':'bside',app.SPN,c,v]);sfx('chip')}else{SPE='Not enough in the pot for that.'}}
     if(k==='bhundo'){var i=app.BSTK.findLastIndex(bhMine);if(i>=0){bhOff(app.BSTK.splice(i,1)[0])}}
     if(k==='bhclr'){delete app.BEHIND[app.SPN];delete app.BEHSIDE[app.SPN];app.BSTK=app.BSTK.filter(function(u){return!bhMine(u)})}
     G.coach=null;render()}

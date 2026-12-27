@@ -2,29 +2,23 @@
 // Run: node --test tests/practice.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {now, offSeason} from './season.mjs';
+import {now} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {day, phone} from './app.mjs';
 
 // Opens the app with today's warm-up and wheel done, so nothing pops up over Practice.
 async function app(fn, seed = {}) {
   const browser = await pw.chromium.launch();
   try {
-    const ctx = await browser.newContext({viewport: {width: 393, height: 737}, hasTouch: true, isMobile: true});
-    const p = await ctx.newPage(), errs = [];
-    p.on('pageerror', e => errs.push(e.message));
-    await offSeason(p);
-    await p.addInitScript(seed => {
-      localStorage.setItem('ct_noask', '1');
-      if (localStorage.getItem('ct_set')) return;
-      const d = new Date(), t = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), S = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-      S('ct_intro', 1); S('ct_srmig', 1); S('ct_set', {anim: 'off'}); S('ct_nav', {g: 'bj', v: 'prac'});
-      S('ct_day', {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]});
-      for (const k in seed) S(k, seed[k]);
-    }, seed);
+    const t = day();
+    const {p, ev, errs} = await phone(browser, {
+      timeout: 30000, load: false, every: {ct_noask: 1},
+      store: {ct_intro: 1, ct_srmig: 1, ct_set: {anim: 'off'}, ct_nav: {g: 'bj', v: 'prac'}, ct_day: {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]}, ...seed},
+    });
     const load = async () => { await p.waitForTimeout(300); await p.goto(page); await p.evaluate(() => { fmCheck = shCheck = nudge = evCheck = () => {}; }); await p.waitForTimeout(900); await p.evaluate(() => { $('xmod').hidden = true; XQ = []; }); };
     await load();
-    const ev = (f, a) => p.evaluate(f, a), tap = s => p.locator(s + ':visible').first().click({timeout: 3000});
+    const tap = s => p.locator(s + ':visible').first().click({timeout: 3000});
     const onHub = () => ev(() => $(NAV.g === 'bj' ? 's_bd' : 's_rq').classList.contains('ishub'));
     const game = g => ev(g => { NAV.g = g; NAV.v = 'prac'; show(); }, g);
     const answer = ok => ev(ok => {

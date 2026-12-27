@@ -9,7 +9,7 @@ The app is a shell and six parts, each built on its own and joined on the page.
 | `apps/career` | Fetched only once the player has earned it. |
 | `packages/rules` | `rules.js`: what every hand and bet pays. Plain JavaScript, as the table server reads it too. |
 | `packages/state` | What the app keeps and saves, money, sounds, swipes and popups. |
-| `packages/ui` | The pieces every part draws with. |
+| `packages/ui` | The pieces every part draws with, listed below. |
 
 - **A part imports only from the packages,** as `@casino/state`, `@casino/ui` or `@casino/rules`, never from another part. A package knows only the ones before it: rules, state, ui.
 - **What a part lets others use is its contract** (`contract.ts` in its folder). They reach it through `parts` in `packages/state/parts.ts`: `parts.shop.shOpen()`. Keep contracts short: `tests/conventions.mjs` fails on a line nobody uses.
@@ -18,4 +18,6 @@ The app is a shell and six parts, each built on its own and joined on the page.
 - **A change builds only its own part.** What was built is kept in `.parts/` under a fingerprint of the folder. The other parts keep their files, so phones fetch only the one that changed.
 - **Versions always match.** The page names the exact file of every part, and the service worker keeps a new page only once all of them have arrived. An old part never meets a new one.
 - **Styles** belong to their part's folder, but the page still shares them. Their order is `STYLES` in `apps/shell/page.ts`: the later one wins.
+- **Shared pieces first.** `packages/ui` has `Buttons` (the foot of a popup or sheet), `Pills` (a few choices), `Popup`, `Says` (the floor manager and his bubble), `Sheet`, `Stats`, `ChipPicker` and `TableButtons` (the same in both games), `Pockets` (a roulette wheel) and `Cards`. Use one, or give it a prop, before writing the markup again.
+- **Career mode's page sees none of the app's styles.** The look of cards and buttons that both draw is in `packages/ui/basics.css`, which each of them loads. The colours have names in `apps/shell/styles/base.css` and reach career mode too.
 - **A new part:** a folder with `index.ts`, `contract.ts` and `package.json`, its name in `apps/shell/page.ts` and `packages/state/parts.ts`, an import in `apps/shell/main.ts`, and `npm install`.

@@ -1,6 +1,6 @@
 /* The roulette table: board, wheel, called bets and the bet plan. */
-import { botSpin, EVEN, isRed, retFor } from '@casino/rules';
-import { $, app, c2Look, chipCls, fire, gbp, haptic, ls, parts, rnd, rollStart, rollStop, saveW, Screen, SET, sfx, sgn, spd, winSnd } from '@casino/state';
+import { botSpin, EVEN, isRed, leastBet, meanRet, retFor, WHEEL } from '@casino/rules';
+import { $, app, c2Look, chipCls, chipThatFits, fire, gbp, haptic, isFast, ls, NO_MONEY, pace, parts, rnd, rollStart, rollStop, saveW, Screen, SET, sfx, sgn, spd, winSnd } from '@casino/state';
 
 export var RBT='n';
 export var SPL=null;
@@ -40,7 +40,7 @@ export var PLN={b:60,s:10,st:'red',sp:6};
 var STY={red:['Steady','£S on red',function(S){return{red:S}}],doz:['Balanced','£S on a dozen',function(S){return{d1:S}}],num:['Long shot','5 single numbers',function(S){var a=Math.max(2,Math.round(S/5)),o={};[7,17,23,29,32].forEach(function(n){o['n'+n]=a});return o}],voi:['Voisins','Voisins at £C a chip',function(S){var a=Math.max(2,Math.round(S/9)),o={};CALLS.voisins[1].forEach(function(x){o[x[0]]=x[1]*a});return o}]};
 function simPlan(){var B=STY[PLN.st][2](PLN.s),tot=rTotal(B),N=3000,res=[],up=0,broke=0;
   for(var i=0;i<N;i++){var bank=PLN.b,j;for(j=0;j<PLN.sp;j++){if(bank<tot){broke++;break}var n=rnd(37);bank+=retFor(B,n,SET.partage)-tot}res.push(bank-PLN.b);if(bank>PLN.b)up++}
-  res.sort(function(a,b){return a-b});var er=0;for(var q=0;q<=36;q++)er+=retFor(B,q,SET.partage);var mean=-(tot-er/37)*PLN.sp;return{tot:tot,mean:mean,p10:res[Math.floor(N*.1)],p90:res[Math.floor(N*.9)],up:up/N,broke:broke/N}}
+  res.sort(function(a,b){return a-b});var mean=-(tot-meanRet(B,SET.partage))*PLN.sp;return{tot:tot,mean:mean,p10:res[Math.floor(N*.1)],p90:res[Math.floor(N*.9)],up:up/N,broke:broke/N}}
 function mLoss(win,n,bet){if(win){return bet}return n===0&&SET.partage?-bet/2:-bet}
 function martSim(){var runs=[],lost=0;for(var r=0;r<12;r++){var bank=200,bet=10,pts=[bank];for(var s=0;s<40;s++){if(bet>bank){break}var n=rnd(37),win=n>0&&isRed(n);bank+=mLoss(win,n,bet);bet=win?10:bet*2;pts.push(bank)}if(bank<200){lost++;}runs.push(pts)}return{runs:runs,lost:lost}}
 export const plan=new Screen();
@@ -54,8 +54,6 @@ export function renderPlan(){var r=simPlan(),m=martSim(),round=function(v){retur
     lost:m.lost,nights:m.runs.map(function(p){return{lost:p[p.length-1]<200,points:p.map(function(v,j){return(j/40*300).toFixed(1)+','+(90-Math.max(0,Math.min(400,v))/400*90).toFixed(1)}).join(' ')}})};
   plan.redraw()}
 // ---------- roulette play
-export var ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-
 var BNAME={red:'Red',black:'Black',odd:'Odd',even:'Even',low:'1-18',high:'19-36',d1:'1st 12',d2:'2nd 12',d3:'3rd 12',c1:'Column 1',c2:'Column 2',c3:'Column 3'};
 /* the other players' roulette bets: seat -> {t: kind, b: {bet: stake}}. They never touch your bets, pot or stats. A Pro takes one even-money bet, the cheapest on the table; Casual a dozen and a few numbers; the Hunch player chases the last number and scatters the rest */
 
@@ -126,8 +124,8 @@ export function rCoach(pre?){
   var tot=rTotal(),h=pre?'<div>'+pre+'</div>':'',w=[];
   if(!tot){if(!pre){$('rmsg').hidden=true;return}}
   else{
-    var win=0,lose=0,best=0,mean=0;
-    for(var n=0;n<=36;n++){var r=retFor(app.RB,n,SET.partage);mean+=r/37;if(r>tot)win++;if(r===0)lose++;if(r>best)best=r}
+    var win=0,lose=0,best=0,mean=meanRet(app.RB,SET.partage);
+    for(var n=0;n<=36;n++){var r=retFor(app.RB,n,SET.partage);if(r>tot){win++}if(r===0){lose++}if(r>best){best=r}}
     if(SET.level!=='coach'){if(!pre){$('rmsg').hidden=true;return}parts.blackjack.rShow(h,pre);return}
     var dt=SET.detail||'why',rc=tot-mean,cost=Math.round(rc*100)/100;
     h+=dt==='short'?'Win chance <b>'+winPct(win)+'</b>':'Win chance <b>'+winPct(win)+'</b> · best <b class="g">'+sgn(best-tot).replace('.00','')+'</b> · avg cost <b>'+gbp(cost)+'</b>';
@@ -143,17 +141,28 @@ var LANDED=null;
 export function stkKeep(stk){var out=[],keep=app.RCALL;stk.forEach(function(e){var g=e.g||[e],on=g.filter(function(x){return app.RB[x[0]]!==undefined});if(!on.length){return;}if(e.g&&on.length===g.length&&(!e.cb||keep[e.cb])){out.push({g:e.g.slice(),cb:e.cb,tot:e.tot})}else{on.forEach(function(x){out.push(x.slice())})}});
   var used={};out.forEach(function(e){(e.g||[e]).forEach(function(x){used[x[0]]=(used[x[0]]||0)+x[1]})});Object.keys(app.RB).forEach(function(k){if((used[k]||0)<app.RB[k])out.push([k,app.RB[k]-(used[k]||0)])});
   app.RCALL={};out.forEach(function(e){if(e.cb)app.RCALL[e.cb]=(app.RCALL[e.cb]||0)+e.tot});return out}
+/* takes the last chips put down off the layout again. False when there were none */
+export function rTakeBack() {
+  const last = app.RSTK.pop();
+  if (!last) return false;
+  for (const [bet, amount] of last.g || [last]) {
+    app.RB[bet] -= amount;
+    if (app.RB[bet] <= 0) delete app.RB[bet];
+  }
+  app.RSTK = stkKeep(app.RSTK);
+  return true;
+}
 function rChips(k){var l=[];app.RSTK.forEach(function(e){(e.g||[e]).forEach(function(x){if(x[0]===k)l.push(x[1])})});return parts.blackjack.fitChips(l,app.RB[k])}
 /* renderR() works out the whole table, measuring where it has to, then draws it at once */
 export const table=new Screen();
 var TABLE: any={bets:{},others:{},between:[],covered:[],track:[],past:[],stats:[],go:{t:'Spin',k:'rspin',pri:true},total:'£0'};
 export function tableNow(){return TABLE}
 export function renderR(){
-  var B=Object.keys(app.RB),none=!rTotal(),low=B.some(function(k){return k[0]!=='n'&&k[0]!=='m'&&app.RB[k]<10}),broke=!app.RSPIN&&none&&app.WALLET<2,value=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,
+  var B=Object.keys(app.RB),none=!rTotal(),low=B.some(function(k){return app.RB[k]<leastBet(k)}),broke=!app.RSPIN&&none&&app.WALLET<2,value=RS.exst?Math.round((RS.sm||0)/RS.exst*100):null,
     go=broke?{t:'Practice',k:'earn',pri:true}:{t:none?'Sit out':'Spin',k:'rspin',pri:!none,off:app.RSPIN||low||rTotal()>app.WALLET};
   if(parts.shell.frOn()){go=app.Friends.board(broke)||go}
   TABLE={bets:Object.fromEntries(B.filter(function(k){return k[0]!=='m'}).map(function(k){return[k,rChips(k)]})),others:rbLooks(),between:$('lay').hidden?[]:B.filter(function(k){return k[0]==='m'}).map(between).filter(Boolean),
-    covered:ORD.filter(function(n){return B.some(function(k){return covers1(k,n)})}),track:trackChips(),
+    covered:WHEEL.filter(function(n){return B.some(function(k){return covers1(k,n)})}),track:trackChips(),
     total:gbp(rTotal()),any:!none,chip:app.RCHIP,shut:rlShut(),broke:broke,go:go,past:app.RHIST.slice(),last:LANDED===null?null:{n:LANDED,back:rBg(LANDED)},
     stats:[{v:RS.spins,t:'spins'},{v:parts.blackjack.pmSign(RS.net)+parts.blackjack.stm(RS.net),t:'net',look:parts.blackjack.netCls(RS.net)},{v:value===null?'-':value+'%',t:'value bets',look:parts.blackjack.vbCls(value)}]};
   table.redraw();parts.blackjack.fitBars();fire('drawn');
@@ -181,13 +190,13 @@ var TSEC={};
 
 function placeGroup(list,label,cb?){
   if(rlShut()){return}var tot=0;list.forEach(function(x){tot+=x[1]});
-  if(rTotal()+tot>app.WALLET){rCoach('<span class="b">Not enough in the pot for that.</span>');return}
-  list.forEach(function(x){app.RB[x[0]]=(app.RB[x[0]]||0)+x[1]});if(cb)app.RCALL[cb]=(app.RCALL[cb]||0)+tot;app.RSTK.push({g:list,cb:cb,tot:tot});sfx('chip');renderR();
+  if(rTotal()+tot>app.WALLET){rCoach(NO_MONEY);return}
+  list.forEach(function(x){app.RB[x[0]]=(app.RB[x[0]]||0)+x[1]});if(cb){app.RCALL[cb]=(app.RCALL[cb]||0)+tot}app.RSTK.push({g:list,cb:cb,tot:tot});sfx('chip');renderR();
   rCoach('<b>'+label+'</b>: '+list.length+' bets, £'+tot+' total.');
 }
 export function rtTap(v){
   var p=v.split(':');
-  if(p[0]==='nb'){var i=ORD.indexOf(+p[1]),l: [string, number][]=[];for(var d=-2;d<=2;d++)l.push(['n'+ORD[(i+d+37)%37],app.RCHIP]);placeGroup(l,p[1]+' and neighbours ('+l.map(function(x){return x[0].slice(1)}).join(', ')+')')}
+  if(p[0]==='nb'){var i=WHEEL.indexOf(+p[1]),l: [string, number][]=[];for(var d=-2;d<=2;d++){l.push(['n'+WHEEL[(i+d+37)%37],app.RCHIP])}placeGroup(l,p[1]+' and neighbours ('+l.map(function(x){return x[0].slice(1)}).join(', ')+')')}
   else{var c=CALLS[p[1]];placeGroup(c[1].map(function(x){return[x[0],x[1]*app.RCHIP]}),c[0],p[1])}
 }
 /* the racetrack's shape: each number's place round it, and the four called bets in the middle */
@@ -195,27 +204,27 @@ export const track=(function(){
   var W=360,H=176,m=13,R=H/2-m,cx1=m+R,cx2=W-m-R,cy=H/2,L=cx2-cx1,P=2*L+2*Math.PI*R,off=-L/2-P/74,w=(L+64)/4;
   function pos(s){s=((s%P)+P)%P;if(s<L)return[cx1+s,cy-R];s-=L;if(s<Math.PI*R){var a=-Math.PI/2+s/R;return[cx2+R*Math.cos(a),cy+R*Math.sin(a)]}s-=Math.PI*R;if(s<L)return[cx2-s,cy+R];s-=L;var b=Math.PI/2+s/R;return[cx1+R*Math.cos(b),cy+R*Math.sin(b)]}
   return{w:W,h:H,r:R,
-    numbers:ORD.map(function(n,i){var q=TPOS[n]=pos(off+(i+.5)*P/37);return{n:n,x:q[0],y:q[1],fill:n===0?'#1f8a4c':isRed(n)?'#b3262c':'#1b1b1b'}}),
+    numbers:WHEEL.map(function(n,i){var q=TPOS[n]=pos(off+(i+.5)*P/37),dark=isRed(n)?'#b3262c':'#1b1b1b';return{n:n,x:q[0],y:q[1],fill:n===0?'#1f8a4c':dark}}),
     sections:[['zero','Zéro',4],['voisins','Voisins',9],['orph','Orphelins',5],['tiers','Tiers',6]].map(function(s: any,i){var x=cx1-32+i*w;TSEC[s[0]]=[x+w/2,cy+24];return{k:s[0],name:s[1],chips:s[2],x:x,w:w}})}})();
 var LAYH=0;
 export function viewNow(){return{show:RVIEW,height:LAYH?LAYH+'px':''}}
 export function setRView(v){if($('lay').offsetHeight)LAYH=$('lay').offsetHeight;RVIEW=v;layout.redraw();renderR()}
 export function placeR(k){
   if(rlShut()){return}document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
-  var rroom=app.WALLET-rTotal();if(app.RCHIP>rroom){var rf=[100,25,10,5,2].find(function(c){return c<=rroom});if(rf){app.RCHIP=rf}}
-  var amt=app.RCHIP,note='';if(k[0]!=='n'&&k[0]!=='m'&&(app.RB[k]||0)+amt<10)note='Outside bets are £10 minimum. Add another £'+(10-(app.RB[k]||0)-amt)+' before you spin.';
-  if(rTotal()+amt>app.WALLET){rCoach('<span class="b">Not enough in the pot for that.</span>');return}
+  var rroom=app.WALLET-rTotal();if(app.RCHIP>rroom){var rf=chipThatFits([2,5,10,25,100],rroom);if(rf){app.RCHIP=rf}}
+  var amt=app.RCHIP,note='';if((app.RB[k]||0)+amt<leastBet(k))note='Outside bets are £10 minimum. Add another £'+(10-(app.RB[k]||0)-amt)+' before you spin.';
+  if(rTotal()+amt>app.WALLET){rCoach(NO_MONEY);return}
   app.RB[k]=(app.RB[k]||0)+amt;app.RSTK.push([k,amt]);sfx('chip');renderR();rCoach(note);
 }
 function rNet(net){return net?'<b class="'+parts.blackjack.netCls(net)+'">'+sgn(net)+'</b>':'Break even'}
 /* pays the bets on the layout for number n and writes the spin down. Also used on opening, for a spin the app was closed on */
 export function rlBook(n){
-  var tot=rTotal(),ret=retFor(app.RB,n,SET.partage),net=ret-tot,m=0;for(var q=0;q<=36;q++){m+=retFor(app.RB,q,SET.partage)}var ex=tot-m/37;
+  var tot=rTotal(),ret=retFor(app.RB,n,SET.partage),net=ret-tot,ex=tot-meanRet(app.RB,SET.partage);
   app.WALLET+=ret;saveW();ls('ct_stake',0);RS.spins++;RS.net+=net;RS.st=(RS.st||0)+tot;RS.exst=(RS.exst||0)+tot;RS.sm=(RS.sm||0)+(SET.partage?Object.keys(EVEN).reduce(function(a,k){return a+(app.RB[k]||0)},0):0);RS.ex=(RS.ex||0)+ex;if(app.RB['n'+n]){RS.bull=(RS.bull||0)+1}
   var d=parts.shell.dh();d.sp++;d.sx+=ex;parts.shell.dhSave();RSS++;ls('ct_rs',RS);parts.history.histRl(n,net,ex);app.RHIST=[n].concat(app.RHIST).slice(0,20);ls('ct_rh',app.RHIST);return net}
 /* may these chips be played? Says why not, and asks about a big bet */
 export function rOk(){var tot=rTotal();
-  var under=Object.keys(app.RB).filter(function(k){return k[0]!=='n'&&k[0]!=='m'&&app.RB[k]<10});
+  var under=Object.keys(app.RB).filter(function(k){return app.RB[k]<leastBet(k)});
   if(under.length){rCoach('<span class="b">Outside bets (red/black, odd/even, high/low, dozens, columns) are £10 minimum each. Top up '+under.map(bName).join(', ')+'.</span>');return false}
   if(tot>app.WALLET){rCoach('<span class="b">Not enough in the pot.</span>');return false}
   if(SET.level==='coach'&&tot>app.WALLET*.1&&!app.RBOK){parts.blackjack.panShow(document.querySelector('#s_rp .laywrap'),'Coach',gbp(tot)+' is over 10% of your pot on one spin. The plan is about '+parts.blackjack.rPlan()+'.',[{k:'rbigok',t:'Keep bet'},{k:'rlow',t:'Lower it',pri:true}]);return false}
@@ -235,14 +244,14 @@ export function rBg(n){if(n===0){return'#1f8a4c'}return isRed(n)?'#b3262c':'#161
 export async function wheelGo(n,xd,still?){
   document.querySelectorAll('#lay .hit').forEach(function(e){e.classList.remove('hit')});
   $('rhub').textContent='';$('rhub').style.background='';
-  var k=ORD.indexOf(n),st=360/37,jit=(Math.random()-.5)*st*.6;
-  WANG=WANG-((WANG%360)+360)%360+360*(SET.anim==='fast'?4:7)+((360-k*st)%360)+jit;
-  var w=$('wheel'),dur=SET.anim==='fast'?2.2:4.6;if(still||SET.anim==='off'){dur=0}
-  if(dur){var W0=WANG-360*(SET.anim==='fast'?4:7)-((360-k*st)%360)-jit;$('wov').hidden=false;w.style.transition='none';w.style.transform='rotate('+W0+'deg)';w.getBoundingClientRect();
+  var k=WHEEL.indexOf(n),st=360/37,jit=(Math.random()-.5)*st*.6;
+  WANG=WANG-((WANG%360)+360)%360+360*(isFast()?4:7)+((360-k*st)%360)+jit;
+  var w=$('wheel'),dur=still?0:pace(4.6);
+  if(dur){var W0=WANG-360*(isFast()?4:7)-((360-k*st)%360)-jit;$('wov').hidden=false;w.style.transition='none';w.style.transform='rotate('+W0+'deg)';w.getBoundingClientRect();
     w.style.transition='transform '+dur+'s cubic-bezier(.12,.6,.08,1)';w.style.transform='rotate('+WANG+'deg)';var bp=ballAnim(dur,k,st,W0,WANG,xd);fire('wheelTurns');
     if(xd){await new Promise(function(r){RSP=r;void bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');app.DROPGO=null;app.DROPARM=false;
     $('rhub').textContent=n;$('rhub').style.background=rBg(n);
-    await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
+    await new Promise(function(r){RSP=r;setTimeout(r,1000*spd())});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
 }
 /* the ball is on n: pay the bets, say what happened and clear the board. At a shared table without the extras between spins */
@@ -261,7 +270,7 @@ export function rlLand(n,tot,ws,stk0){
     else if(net>=50)pre+='<div class="note">Nice win. Wins don\'t make the next spin any luckier, so don\'t raise your stake.</div>';
     if(n===0&&!SET.partage&&Object.keys(app.RB).some(function(b){return EVEN[b]}))pre+='<div class="note">Zero is how the house wins. Some tables give half back on even-money bets. Ask.</div>';
   }
-  var lw=document.querySelector('#s_rp .laywrap'),of=parts.blackjack.offTake(lw,'.stk,.rbd,#tchips circle'),bots=rbSettle(n);rSweep(n);if(bots){pre+='<div class="note">'+bots+'</div>'}setTimeout(function(){if(app.RBNEW&&!app.RSPIN){rbSync(true);renderR()}},SET.anim==='off'?0:2200*spd());if(rTotal(app.RB)>app.WALLET){app.RB={};app.RCALL={}}app.RSTK=stkKeep(stk0);app.RSPIN=false;RSPT=Date.now();renderR();parts.blackjack.offSweep(of,lw,'.stk,.rbd,#tchips circle');rCoach(pre);if(!fr){parts.blackjack.tipAsk(net,document.querySelector('#s_rp .laywrap'))}
+  var lw=document.querySelector('#s_rp .laywrap'),of=parts.blackjack.offTake(lw,'.stk,.rbd,#tchips circle'),bots=rbSettle(n);rSweep(n);if(bots){pre+='<div class="note">'+bots+'</div>'}setTimeout(function(){if(app.RBNEW&&!app.RSPIN){rbSync(true);renderR()}},pace(2200));if(rTotal(app.RB)>app.WALLET){app.RB={};app.RCALL={}}app.RSTK=stkKeep(stk0);app.RSPIN=false;RSPT=Date.now();renderR();parts.blackjack.offSweep(of,lw,'.stk,.rbd,#tchips circle');rCoach(pre);if(!fr){parts.blackjack.tipAsk(net,document.querySelector('#s_rp .laywrap'))}
 }
 var BALLEND=false;
 function cbz(x1,y1,x2,y2){function c(a1,a2,t){return 3*a1*t*(1-t)*(1-t)+3*a2*t*t*(1-t)+t*t*t}return function(x){if(x<=0)return 0;if(x>=1)return 1;var lo=0,hi=1,t=x;for(var i=0;i<30;i++){t=(lo+hi)/2;if(c(x1,x2,t)<x)lo=t;else hi=t}return c(y1,y2,t)}}
@@ -270,7 +279,7 @@ var WEASE=cbz(.12,.6,.08,1);
 function ballAnim(dur,k,st,W0,W1,xd){
   var res: any,pr=new Promise(function(r){res=r});
   var b=$('ball');if(!b){res();return pr}
-  var hb=-1,hp=null,ht=0,hl=false,t0=performance.now(),spins=SET.anim==='fast'?3:5,pd=null,held=null,drop=null,a0=0,dT=0,pk0=0,autoT=null;BALLEND=false;
+  var hb=-1,hp=null,ht=0,hl=false,t0=performance.now(),spins=isFast()?3:5,pd=null,held=null,drop=null,a0=0,dT=0,pk0=0,autoT=null;BALLEND=false;
   function rot(t){return W0+(W1-W0)*WEASE(t)}
   function E(t){return 1-Math.pow(1-t,2.2)}
   function pocket(t){return k*st-90+rot(t)}

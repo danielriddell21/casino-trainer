@@ -2,4 +2,5 @@
 export { default as ItemPicture } from './ItemPicture.svelte';
 export { newFace } from './Popups.svelte';
 export { default as Shop } from './Shop.svelte';
+export { default as Unlocked } from './Unlocked.svelte';
 export { BLS, blStop, init, owned, shAll, shBuy, shCheck, shIt, SHOP, shopApply, shOpen, SHOPI, SHOPU, shPick, shRules, shSeed, shShut, shUndo, shUse, uOpen, whDeco, WHL } from './shop.ts';

@@ -2,9 +2,9 @@
 // Run: node --test tests/music.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {chunk, page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
 test.after(() => browser.close());
@@ -95,20 +95,12 @@ test('a tune starts on its first piece, then its loop follows on time, and going
 });
 
 async function career(store = {}) {
-  const ctx = await browser.newContext({viewport: {width: 393, height: 737}, hasTouch: true, reducedMotion: 'reduce'});
-  const p = await ctx.newPage();
-  p.setDefaultTimeout(10000);
-  p.errs = [];
-  p.asked = [];
-  p.on('pageerror', e => p.errs.push(e.message));
-  p.on('request', r => { if (['music', 'tunes', 'background'].some(f => r.url().includes(chunk(f)))) p.asked.push(r.url()); });
-  await offSeason(p);
-  await p.addInitScript(s => {
-    const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ...s, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', ''], ...s.ct_set}};
-    for (const [k, v] of Object.entries(all)) localStorage.setItem(k, JSON.stringify(v));
-  }, store);
-  await p.goto(page);
-  return p;
+  const asked = [];
+  const {p, errs} = await phone(browser, {
+    context: {isMobile: false, reducedMotion: 'reduce'}, timeout: 10000, ready: p => p.on('request', r => { if (['music', 'tunes', 'background'].some(f => r.url().includes(chunk(f)))) asked.push(r.url()); }),
+    every: {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ...store, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', ''], ...store.ct_set}},
+  });
+  return Object.assign(p, {errs, asked});
 }
 const enter = async p => {
   await p.waitForFunction(() => window.Career);

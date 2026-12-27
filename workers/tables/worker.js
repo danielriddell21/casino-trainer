@@ -1,9 +1,8 @@
 // The table server: one Durable Object for each table, asleep between messages. The rules of the game are in room.js.
 import { Room } from './room.js';
 
-import { PROTO } from '../../packages/rules/rules.js';
+import { CODE_LETTERS, isCode, PROTO } from '../../packages/rules/rules.js';
 const ORIGIN = 'https://danielriddell21.github.io';
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789', CODE = /^[BCDFGHJ-NP-TV-XZ2-9]{5}$/; // no vowels, Y, 0 or 1: no words and no mix-ups
 const PHONES = 12; // connections to one table, counting those that have not joined yet
 // why the server hung up
 const BYE = { elsewhere: 4000, refused: 4001, update: 4002, gone: 4004 };
@@ -27,12 +26,12 @@ export default {
       const { success } = await env.MAKES.limit({ key: req.headers.get('CF-Connecting-IP') || '' });
       if (!success) { return no(429, { 'Access-Control-Allow-Origin': origin }); }
       for (let i = 0; i < 5; i++) {
-        const c = Array.from({ length: 5 }, () => LETTERS[rnd(LETTERS.length)]).join('');
+        const c = Array.from({ length: 5 }, () => CODE_LETTERS[rnd(CODE_LETTERS.length)]).join('');
         if ((await table(c).fetch(new Request('https://table/make'))).ok) { return Response.json({ code: c, proto: PROTO }, { headers: { 'Access-Control-Allow-Origin': origin } }); }
       }
       return no(503);
     }
-    if (!CODE.test(code) || req.headers.get('Upgrade') !== 'websocket') { return no(400); }
+    if (!isCode(code) || req.headers.get('Upgrade') !== 'websocket') { return no(400); }
     return table(code).fetch(req);
   },
 };

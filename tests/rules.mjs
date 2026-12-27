@@ -49,3 +49,12 @@ test('a shoe holds every card, and the rules know nothing of the screen', () => 
   const s = R.shoeOf(6, n => n - 1); assert.equal(s.length, 312); assert.equal(s.filter(c => c.r === 'A' && c.s === '♠').length, 6);
   assert.doesNotMatch(fs.readFileSync(new URL('../packages/rules/rules.js', import.meta.url), 'utf8').replace(/\/\/.*/g, ''), /document|window|localStorage|Math\.random|WALLET/);
 });
+test("a table's code: 5 letters or numbers that can't be mixed up", () => {
+  for (const code of ['K7PQM', 'BCD23']) assert.ok(R.isCode(code), code);
+  for (const code of ['', 'K7PQ', 'K7PQMM', 'k7pqm', 'K7PQA', 'K7PQY', 'K7PQ0', 'K7PQ1', 'K7 QM']) assert.ok(!R.isCode(code), code);
+  assert.equal(R.CODE_LETTERS.length, 28);
+});
+test('the smallest bet: £2 on numbers, £10 outside', () => {
+  for (const k of ['n0', 'n36', 'm1-2']) assert.equal(R.leastBet(k), 2, k);
+  for (const k of ['red', 'd1', 'low']) assert.equal(R.leastBet(k), 10, k);
+});
