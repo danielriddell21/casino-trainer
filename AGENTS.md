@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone that teaches the real odds and shows how casinos play on people. Svelte 5 and TypeScript, built by Vite into one static page. GitHub builds it and puts it on GitHub Pages: a push to `trunk` is live for every player.
+A blackjack and roulette trainer for iPhone that teaches the real odds and shows how casinos play on people. Svelte 5 and TypeScript: a shell and six parts, each built on its own by Vite and joined on one static page. GitHub builds it and puts it on GitHub Pages: a push to `trunk` is live for every player.
 
 ## Ground rules
 
@@ -10,7 +10,7 @@ A blackjack and roulette trainer for iPhone that teaches the real odds and shows
 - The VAPID private key and every other secret live only in Cloudflare and GitHub.
 - Make small, exact changes. Reformatting old code hides the real change.
 - `npm ci` once, then `npm run dev` to work on it. The browser tests run on `npm run build:test`, so build again after every change.
-- A release gets a semver tag and a GitHub release with short bullet notes: minor for anything a player can see or choose, patch for fixes and polish. It bumps `APPV` in `src/shared/core.ts`; `BUILD` beside it goes up with every push that changes the app, and back to 1 for a new version.
+- A release gets a semver tag and a GitHub release with short bullet notes: minor for anything a player can see or choose, patch for fixes and polish. It bumps `APPV` in `packages/state/core.ts`; `BUILD` beside it goes up with every push that changes the app, and back to 1 for a new version.
 
 ## What must stay true
 
@@ -27,6 +27,7 @@ A blackjack and roulette trainer for iPhone that teaches the real odds and shows
 | Changing | Read |
 |---|---|
 | Any code | [code.md](docs/conventions/code.md) |
+| What one part uses of another, or the build | [parts.md](docs/conventions/parts.md) |
 | A page or feature | its row in [app-areas.md](docs/conventions/app-areas.md), and its page in `docs/implemented/` |
 | What is on screen, or where | [layout.md](docs/conventions/layout.md) |
 | A swipe, drag, hold or shake | [gestures.md](docs/conventions/gestures.md) |
@@ -35,7 +36,7 @@ A blackjack and roulette trainer for iPhone that teaches the real odds and shows
 | A setting, or anything a setting affects | [settings.md](docs/conventions/settings.md) |
 | Hints, bets advice, bonuses, prizes or nudges | [coaching-and-tricks.md](docs/conventions/coaching-and-tricks.md) |
 | Anything saved | [saving.md](docs/conventions/saving.md) |
-| `rules.js`, `src/friends/friends.ts` or `workers/tables` | [shared-code.md](docs/conventions/shared-code.md) |
+| `packages/rules/rules.js`, `apps/shell/friends/friends.ts` or `workers/tables` | [shared-code.md](docs/conventions/shared-code.md) |
 | A test, or getting ready to push | [testing.md](docs/conventions/testing.md) |
 
 For a new feature, first check `docs/ideas/` and `docs/declined/`: it may have been planned or turned down. The reasons behind the rules are in `docs/decisions/`.

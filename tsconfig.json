@@ -14,5 +14,6 @@
     "skipLibCheck": true,
     "strict": false
   },
-  "include": ["src", "rules.js"]
+  "include": ["apps", "packages"],
+  "exclude": ["apps/shell/public"]
 }

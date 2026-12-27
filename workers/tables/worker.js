@@ -1,7 +1,7 @@
 // The table server: one Durable Object for each table, asleep between messages. The rules of the game are in room.js.
 import { Room } from './room.js';
 
-import { PROTO } from '../../rules.js';
+import { PROTO } from '../../packages/rules/rules.js';
 const ORIGIN = 'https://danielriddell21.github.io';
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789', CODE = /^[BCDFGHJ-NP-TV-XZ2-9]{5}$/; // no vowels, Y, 0 or 1: no words and no mix-ups
 const PHONES = 12; // connections to one table, counting those that have not joined yet

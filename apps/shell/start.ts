@@ -1,0 +1,77 @@
+/* Opens the app: brings back what was saved, draws the first page and starts the clocks. Loads last. */
+import { initSwipes } from './swipes.ts';
+import { DAY, NH, dayUI, pushGo, pushSync, pushWarm, riskBanner, warmAsk } from './daily.ts';
+import { $, addCoin, app, applyAnim, c2Put, C2S, fetched, ls, parts, PIECES, renderCoins, saveSet, seasonApply, SET, walFmt, xq } from '@casino/state';
+import { NAV, PSC, show } from './nav.ts';
+import { introShow, pnAsk, welShow } from './welcome.ts';
+import { EVP, coinExpire, milestone, streakLost } from './events.ts';
+import { c2Mine, frLoad, rulesChanged, syncUI } from './settings.ts';
+/* career mode: its file loads only once the player has earned the invitation */
+function careerLoad(cb?){if(app.Career){if(cb)cb();return}fetched('career',()=>import('@casino/career')).then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
+function careerOk(){return parts.blackjack.GS.hands>=200&&parts.blackjack.GS.dec>0&&parts.blackjack.GS.ok/parts.blackjack.GS.dec>=.9&&parts.blackjack.GS.net>=10000}
+export function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||PSC.y<1||!['bet','done'].includes(parts.blackjack.G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}app.Career.ask()},1900)})}
+// ---------- start
+function bootPops(){if(ls('ct_noask')){ls('ct_noask',null);return}if(!ls('ct_v2')){welShow();return}if(pnAsk()){introShow('solo');return}bootRest()}
+export function msPending(){var s=DAY.streak,mk=[3,7,14,30].includes(s)||(s>30&&s%30===0);if(mk&&DAY.last>=parts.practice.today()-1&&!DAY.ms[s]&&app.MSS!==s){xq(function(){milestone(s)})}}
+export function bootRest(){if(DAY.wu>=parts.practice.today()){msPending()}streakLost();warmAsk(pushWarm(NH));if(NH!=='streak'){xq(function(){setTimeout(riskBanner,600)})}if(NH&&!pushWarm(NH)){xq(function(){pushGo(NH)})}}
+
+let BDAY=parts.practice.today(); // the day the app was opened, or came back to
+
+/* everything the app does as it opens, in order */
+export function start() {
+setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2000)dayUI()},1000);
+setInterval(parts.practice.ptBar,250);
+setInterval(parts.blackjack.tipCoins,400);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||parts.practice.today()===BDAY){return}BDAY=parts.practice.today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
+if(!ls('ct_srmig')){Object.keys(parts.practice.WK).forEach(function(k){var w=parts.practice.WK[k];if(!parts.practice.SR[k])parts.practice.SR[k]=w[1]>0&&w[2]<3?{b:0,d:parts.practice.today(),n:w[0],m:w[1]}:{b:1,d:parts.practice.today()+1,n:w[0],m:w[1]}});ls('ct_sr',parts.practice.SR);ls('ct_srmig',1)}
+if(!ls('ct_swmig')){SET.swipe='on';saveSet();ls('ct_swmig',1)}
+/* sounds became on by default. 'fallback' was the old default, saved with any other setting, so it moves once; Off stays off */
+if(!ls('ct_sndmig')){if(SET.snd==='fallback'){SET.snd='on';saveSet()}ls('ct_sndmig',1)}
+if(SET.friends){delete SET.friends;saveSet()}
+if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}
+Object.assign(DAY,ls('ct_day')||{});
+Object.assign(EVP,ls('ct_ev')||{});
+Object.assign(parts.practice.PATH,ls('ct_path')||{});
+Object.assign(parts.practice.RPATH,ls('ct_rpath')||{});
+Object.assign(parts.shop.SHOP,ls('ct_shop')||{});
+setTimeout(function(){pushSync(true)},2500);
+parts.shop.SHOP.eq={felt:'green',cb:'red',chips:'classic',wheel:'wood',ball:'ivory',cel:'none',frame:'none',title:'rookie',cf:'classic',fd:'plain',coin:'gold',ce:'dashed',art:'plain',look:'classic',fm:'a',...parts.shop.SHOP.eq};
+parts.shop.shopApply();
+if(ls('ct_career')){careerLoad()}
+app.PB=ls('ct_pb')||{};
+applyAnim();
+initSwipes();
+dayUI();
+setTimeout(function(){bootPops();setTimeout(coinExpire,4000)},700);
+$('walv').textContent=walFmt(app.WALLET);
+app.PCOINS=ls('ct_coins')||[];
+var HELD=parts.blackjack.stkBack(ls('ct_stake'));
+var op=Number(ls('ct_pend')||0);
+var odd=app.PCOINS.filter(function(c){return!PIECES.includes(c.a)});
+if(odd.length){app.PCOINS=app.PCOINS.filter(function(c){return !odd.includes(c)})}
+app.PCOINS.forEach(function(c){c.ts=c.ts||Date.now()});
+ls('ct_coins',app.PCOINS);
+if(op>0){ls('ct_pend',0)}
+odd.forEach(function(c){if(c.a>0)addCoin(c.a)});
+if(op>0){addCoin(op)}
+renderCoins();
+syncUI();
+if(!HELD){parts.blackjack.G.bet=0;parts.blackjack.previewSeats();if(app.WALLET<10){parts.blackjack.G.phase='broke'}}
+rulesChanged();
+parts.roulette.buildWheel();
+parts.roulette.buildLay();
+parts.roulette.setRView('grid');
+parts.roulette.rCoach();
+parts.shop.shSeed();
+parts.practice.newDrill();
+parts.practice.drShow();
+parts.practice.drUpd();
+parts.practice.qUpd();
+parts.blackjack.render();
+show();
+if(HELD){void parts.blackjack.bjFrom(HELD)}
+(function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}c2Put(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);c2Put(c2Mine());parts.roulette.renderR()}}})();
+frLoad();
+seasonApply();
+document.addEventListener('visibilitychange',function(){if(!document.hidden){seasonApply()}});
+}

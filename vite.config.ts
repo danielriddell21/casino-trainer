@@ -1,16 +1,17 @@
+import path from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
-import { forTests } from './tools/for-tests.ts';
-import { offline } from './tools/offline.ts';
+import { STYLES } from './apps/shell/page.ts';
 
-// npm run build makes dist/, which is what goes live. npm run build:test makes dist-test/, the same app with its insides open to the tests
-export default defineConfig(({ mode }) => ({
-  base: './', // the site lives in a folder of danielriddell21.github.io
-  plugins: [svelte(), offline(), mode === 'test' && forTests()],
-  build: {
-    target: 'safari16.4',
-    outDir: mode === 'test' ? 'dist-test' : 'dist',
-    minify: mode !== 'test',
-    sourcemap: mode === 'test',
-  },
-}));
+// Only for npm run dev, which serves every part from its source. What goes live is put together by tools/build.ts
+export default defineConfig({
+  root: 'apps/shell',
+  plugins: [svelte({ configFile: path.resolve('svelte.config.js') }), {
+    name: 'page',
+    transformIndexHtml: () => [
+      ...STYLES.map(s => ({ tag: 'link', attrs: { rel: 'stylesheet', href: '/@fs' + path.resolve('apps', s) } })),
+      { tag: 'script', attrs: { type: 'module', src: '/main.ts' } },
+    ],
+  }],
+  server: { fs: { allow: [path.resolve('.')] } },
+});

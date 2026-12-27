@@ -12,10 +12,11 @@
 4. **Seasons** plug in through hooks. `christmas.js` used to replace 10 of the app's functions, such as `render` and `show`.
 5. **Types** are checked in GitHub's tests.
 6. **Svelte:** every screen is a component, career mode included. GitHub builds the app before it goes live.
+7. **Parts:** a shell and six parts, each built on its own ([parts.md](../conventions/parts.md)).
 
 ## Still to do
 
-- Styles are still shared by the whole page (`src/styles`). A component's own `<style>` takes them over as each is worked on.
+- Styles are still shared by the whole page (`apps/shell/styles`). A component's own `<style>` takes them over as each is worked on.
 - Names in one place for colours, text sizes, corners and layers: there are about 520 colours and 40 text sizes.
 - The dense older code gets one statement a line and whole names, an area at a time, when that area is worked on.
 

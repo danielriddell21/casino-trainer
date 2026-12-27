@@ -53,7 +53,7 @@ test('a file the phone has is not fetched again', async () => {
 });
 
 test('a new version is used at once, and kept only when all of it has arrived', async () => {
-  const page = await text(''), main = page.match(/assets\/index-[\w-]+\.css/)[0], next = main.replace('index-', 'index-New'), was = await files(), career = chunk('career');
+  const page = await text(''), main = page.match(/assets\/base-style-[\w-]+\.css/)[0], next = main.replace('style-', 'style-New'), was = await files(), career = chunk('career');
   const index = page.replaceAll(main, next).replaceAll(career, 'assets/career-missing.js');
   other = {'/': index, ['/' + next]: await text(main) + ':root{--newer:1}', '/assets/career-missing.js': null};
   await p.reload();

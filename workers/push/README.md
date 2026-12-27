@@ -21,7 +21,7 @@ It stores one record per phone: the push address, timezone, streak, last day pra
    - `VAPID_PUBLIC`, type Text, the public key
    - `VAPID_PRIVATE`, type Secret, the private key
 6. In **Settings → Trigger Events → Cron Triggers**, add `*/15 * * * *`.
-7. Copy the Worker's address from its overview page (it ends in `.workers.dev`). Put it and the public key in `PUSHCFG` at the top of the reminders block in `src/shell/daily.ts`.
+7. Copy the Worker's address from its overview page (it ends in `.workers.dev`). Put it and the public key in `PUSHCFG` at the top of the reminders block in `apps/shell/daily.ts`.
 
 ## Notes
 
