@@ -2,7 +2,7 @@
 // It counts code, not lines, because one line here can hold a whole screen. Every gap goes in the file it names at the end.
 // It fails if a function never runs, an area is under 95%, or the code that handles money and saves is under 100%. What may be missed is in left-out.mjs.
 // Add --areas to see each part of a file.
-// To read what is already in a folder (tests run with COVER=folder and NODE_V8_COVERAGE=folder/node): node tests/coverage.mjs --read folder
+// To read what is already in a folder (tests run with COVER=folder and NODE_V8_COVERAGE=folder/node): COVER=folder node tests/coverage.mjs --read
 // Drawings and other data count as run once their file loads, so the number of functions never run matters as much as the percentage.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.m
 // Not measured: the helpers, and the two that only look at the layout, which counting makes several times slower
 const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'portrait', 'landscape'];
 const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
-const read = process.argv[2] === '--read' && path.resolve(process.argv[3]);
+const read = process.argv[2] === '--read' && path.resolve(process.env.COVER);
 const asked = read ? [] : process.argv.slice(2).filter(s => s !== '--areas');
 const queue = read ? [] : asked.length ? asked.map(s => s.includes('/') ? s : `tests/${s}.mjs`) : [...pages.map(s => `tests/${s}.mjs`), ...NODE];
 const dir = read || fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-')), node = path.join(dir, 'node');

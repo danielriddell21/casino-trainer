@@ -711,7 +711,7 @@ function play(name, ctx) {
   sound = ctx;
   if (now?.name === name || document.hidden) return;
   hush(0.8);
-  start(ctx);
+  void start(ctx);
 }
 
 function stop() {
@@ -722,7 +722,7 @@ function stop() {
 /* an app on iPhone keeps sounding after you leave it unless it is told not to */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hush(0.1);
-  else if (wanted && !now) start(sound);
+  else if (wanted && !now) void start(sound);
 });
 
 window.Music = {TUNES, draw, lineup, melodyOf, play, stop, playing: () => now?.name || ''};

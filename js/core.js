@@ -63,7 +63,7 @@ function renderCoins(){document.querySelectorAll('#s_bd .dtbl,#s_rq .dtbl').forE
 function takeCoin(id,el){var i=-1;PCOINS.forEach(function(c,j){if(c.id===id)i=j});if(i<0)return;var c=PCOINS.splice(i,1)[0];ls('ct_coins',PCOINS);
   var r=el.getBoundingClientRect(),g=document.createElement('div');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';document.body.appendChild(g);
   renderCoins();reward(c.a,'',g);setTimeout(function(){g.remove()},100)}
-var APPV='2.2.1',BUILD=4;
+var APPV='2.2.1',BUILD=5;
 /* the £2 chip as the equipped set draws it */
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 function c2Look(v){var e=document.createElement('span');c2Put(v);e.className='chip c2';e.style.cssText='position:absolute;left:-99px';document.body.appendChild(e);var c=getComputedStyle(e),b='background:'+c.backgroundColor+' '+c.backgroundImage+';border-color:'+c.borderTopColor;e.remove();c2Put(c2Mine());return b}

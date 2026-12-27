@@ -101,7 +101,7 @@ test.describe('reminders', {concurrency: 2}, () => {
       const t = Date.now() + 36e5, tries = [null, {c: 'x'}, {c: 'felt', id: 'blue', pct: 90, until: t}, {c: 'felt', id: 'blue', pct: 40, until: 1}, {c: 'felt', id: 'nope', pct: 40, until: t}, {c: 'felt', id: 'green', pct: 40, until: t}, {c: 'felt', id: 'gold', pct: 40, until: t}];
       return tries.map(s => { localStorage.removeItem('ct_sale'); saleSet(s); return saleGet(); });
     });
-    assert.deepEqual(bad, Array(7).fill(null));
+    assert.deepEqual(bad, new Array(7).fill(null));
     await a.ev(() => document.dispatchEvent(new Event('visibilitychange')));
     await a.p.waitForTimeout(200);
     assert.ok(await n() > was + 2, 'coming back to the app sends again');

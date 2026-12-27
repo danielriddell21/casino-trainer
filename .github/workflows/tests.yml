@@ -94,4 +94,4 @@ jobs:
         with:
           path: ${{ runner.temp }}/cover
           merge-multiple: true
-      - run: node tests/coverage.mjs --read "$RUNNER_TEMP/cover"
+      - run: COVER="$RUNNER_TEMP/cover" node tests/coverage.mjs --read
