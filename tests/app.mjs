@@ -27,7 +27,7 @@ export async function start() {
     }, {...STORE, ...store});
     if (before) await p.addInitScript(before, arg);
     await p.goto(page + query);
-    if (!unlocks) await p.evaluate(() => { fmCheck = shCheck = () => {}; $('xmod').hidden = !WEL; });
+    if (!unlocks) await p.evaluate(() => { fmCheck = shCheck = () => {}; if (FMPOP) $('xmod').hidden = true; });
     await p.waitForTimeout(wait);
     const tap = k => p.locator(`[data-k="${k}"]:visible`).first().click();
     return {
