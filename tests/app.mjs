@@ -16,6 +16,7 @@ export async function phone(browser, {size = [393, 737], context = {}, timeout =
   const p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(timeout);
   p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (/content security policy/i.test(m.text())) errs.push(m.text()); });
   await season(p);
   await p.addInitScript(([store, every]) => {
     const save = all => { for (const [k, v] of Object.entries(all)) if (v !== null) localStorage.setItem(k, JSON.stringify(v)); };

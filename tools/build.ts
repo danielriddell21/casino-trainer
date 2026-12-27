@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build, type Rolldown } from 'vite';
-import { FIRST, LATER, STYLES } from '../apps/shell/page.ts';
+import { FIRST, LATER, SERVERS, STYLES } from '../apps/shell/page.ts';
 import { forTests } from './for-tests.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,14 +84,30 @@ const { shell, svelte: runtime, ...others } = units;
 const imports = { ...Object.fromEntries(asks.map(a => [a, './' + runtime.entries[a.replaceAll('/', '-')]])), ...Object.fromEntries(Object.entries(others).map(([n, u]) => ['@casino/' + n, './' + u.entries[n]])) };
 const first = [...Object.values(runtime.entries), ...['rules', 'state', 'ui', ...FIRST].map(n => units[n].entries[n])];
 const styles = STYLES.map(s => units[s.split('/')[0]].styles[s]);
+const importMap = JSON.stringify({ imports });
+/* What the browser may run and reach. Only the app's own files run: a script that gets into the page some other way, such as in a pasted code, does not.
+   The import map is the one script written in the page, so it is let in by its fingerprint. Styles can be inline, as the parts set sizes and colours that way */
+const policy = [
+  "default-src 'none'",
+  `script-src 'self' 'sha256-${crypto.createHash('sha256').update(importMap).digest('base64')}'`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src data:",
+  `connect-src 'self' ${SERVERS.join(' ')}`,
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
 const page = [
-  `<script type="importmap">${JSON.stringify({ imports })}</script>`,
+  `<meta http-equiv="Content-Security-Policy" content="${policy}">`,
+  `<script type="importmap">${importMap}</script>`,
   ...first.map(f => `<link rel="modulepreload" href="./${f}">`),
   ...styles.map(f => `<link rel="stylesheet" href="./${f}">`),
   `<script type="module" src="./${shell.entries.shell}"></script>`,
 ];
 /* what is only loaded later, for the service worker (sw.js) to keep the whole app on the phone, in versions that match */
 const all = Object.values(units).flatMap(u => u.files).filter(f => /\.(js|css)$/.test(f) && !page.some(l => l.includes(f)));
-page.unshift(`<meta name="later" content="${all.join(' ')}">`);
+page.push(`<meta name="later" content="${all.join(' ')}">`);
 const html = fs.readFileSync(path.join(root, 'apps/shell/index.html'), 'utf8');
 fs.writeFileSync(path.join(out, 'index.html'), html.replace(/<!-- the build puts .*?-->/, () => page.join('\n')));

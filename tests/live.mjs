@@ -16,6 +16,7 @@ async function open(browser, date, store = {}) {
   const p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(8000);
   p.on('pageerror', e => errs.push(e.stack));
+  p.on('console', m => { if (/content security policy/i.test(m.text())) errs.push(m.text()); });
   await p.clock.install({time: date});
   await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ...store});
   await p.goto(live);

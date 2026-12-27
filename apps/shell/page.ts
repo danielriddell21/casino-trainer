@@ -29,3 +29,11 @@ export const STYLES = [
   'shell/styles/text-size.css',
   'shell/styles/mouse.css',
 ];
+
+/* The servers the app talks to: the browser lets the page reach no other (the content policy that tools/build.ts puts in the page).
+   A table with friends is made over https and played over wss */
+export const SERVERS = [
+  'https://casino-trainer-push.cloudflare-vu79m.workers.dev',
+  'https://casino-trainer-tables.cloudflare-vu79m.workers.dev',
+  'wss://casino-trainer-tables.cloudflare-vu79m.workers.dev',
+];
