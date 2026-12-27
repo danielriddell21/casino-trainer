@@ -1,33 +1,19 @@
-// The rules a computer can check: no two functions share a name, notes point at real files, and new files are not forgotten.
+// The rules a computer can check: every file says what it holds, notes point at real files, and new files are not forgotten.
 // Run: node --test tests/conventions.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {stamped} from '../tools/stamp.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const list = d => fs.readdirSync(path.join(root, d)).map(f => `${d}/${f}`);
+const src = fs.readdirSync(path.join(root, 'src'), {recursive: true}).map(f => 'src/' + f);
 const byName = (a, b) => a.localeCompare(b);
-const page = read('index.html');
-// loaded only when they are needed
-const LATER = page.match(/<meta name="later" content="([^"]+)"/)[1].split(' ').map(a => a.split('?')[0]);
 
-test('no two functions in the app share a name', () => {
-  // career.js, friends.js and music.js keep their names to themselves
-  const shared = list('js').filter(f => !['js/career.js', 'js/friends.js', 'js/music.js'].includes(f));
-  const names = shared.flatMap(f => [...read(f).matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]));
-  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
-});
-
-test('index.html is only the page: every style and script is a file of its own, says what it holds, and is loaded', () => {
-  assert.doesNotMatch(page, /<style|<script>/);
-  const loaded = [...page.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map(m => m[1]);
-  assert.deepEqual([...list('css'), ...list('js')].filter(f => !LATER.includes(f)).sort(byName), [...loaded].sort(byName));
-  assert.equal(loaded.at(-1), 'js/start.js', 'it opens the app, so it comes last');
-  assert.deepEqual([...list('css'), ...list('js')].filter(f => !read(f).startsWith('/* ')), []);
+test('every file says what it holds', () => {
+  assert.deepEqual(src.filter(f => /\.(ts|css)$/.test(f) && !read(f).startsWith('/* ')), []);
+  assert.deepEqual(src.filter(f => f.endsWith('.svelte') && !read(f).startsWith('<!-- ')), []);
 });
 
 test('every link in the notes leads to a file', () => {
@@ -41,21 +27,25 @@ test('AGENTS.md points to every page of conventions', () => {
   assert.deepEqual(fs.readdirSync(path.join(root, 'docs/conventions')).filter(f => !agents.includes(`docs/conventions/${f}`)), []);
 });
 
+test('no two files share a name at the top, or the tests would reach the wrong one', () => {
+  const holders = {};
+  for (const f of src.filter(f => /\.ts$/.test(f) && !/(?:\/career\/)|(?:friends\.ts$)/.test(f))) { // career and friends keep theirs to themselves: tools/for-tests.ts
+    for (const m of read(f).matchAll(/^(?:export )?(?:(?:async )?function\*?|class|var|let|const) (\w+)/gm)) (holders[m[1]] ??= []).push(f);
+  }
+  assert.deepEqual(Object.entries(holders).filter(([n, l]) => l.length > 1 && n !== 'init'), []);
+});
+
 test('GitHub runs every test file', () => {
   const runs = read('.github/workflows/tests.yml');
-  const not = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'portrait'];
+  const not = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'portrait'];
   const files = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
   assert.deepEqual(files.filter(f => !not.includes(f) && !new RegExp(`\\b${f}\\b`).test(runs)), []);
 });
 
-test('every address carries the fingerprint of its file, or phones would keep the old one', () => {
-  assert.equal(page, stamped(page), 'run: node tools/stamp.mjs');
-});
-
-test('every moment a file joins in with is one the app announces, and is described in core.js', () => {
-  const code = list('js').map(read).join('\n');
+test('every moment a file joins in with is one the app announces, and is described in core.ts', () => {
+  const code = src.filter(f => /\.(ts|svelte)$/.test(f)).map(read).join('\n');
   const names = re => [...new Set([...code.matchAll(re)].map(m => m[1]))].sort(byName);
-  const fired = names(/\bfire\('(\w+)'/g), notes = read('js/core.js').split('const HOOKS')[0].split("hook('drawn'").at(-1);
+  const fired = names(/\bfire\('(\w+)'/g), notes = read('src/shared/core.ts').split('const HOOKS')[0].split("hook('drawn'").at(-1);
   assert.deepEqual(names(/\bhook\('(\w+)'/g), fired);
   assert.deepEqual(fired.filter(n => !new RegExp(`\\b${n}\\b`).test(notes)), []);
 });

@@ -88,6 +88,8 @@ test('the two cards pull down, scroll inside and go back up', async () => {
   await tap('[data-k=setrow][data-v=bots]', 200); const [nx, ny] = await mid('[data-v="s_nb|2"]'); await drag(nx, ny, nx + 90, ny); assert.equal(await ev(() => botN()), 4, 'the player count slides'); assert.ok(await ev(() => PBACK), 'and never turns the card');
   await tap('[data-k=setback]', 700); assert.ok(await ev(() => !PBACK)); assert.equal(await open(), 'PSC', 'Settings turns back to the player card');
   await tap('#psshop'); assert.ok(await ev(() => !$('shop').hidden));
+  const [bx, by] = await mid('#shtab'); assert.ok(await ev(() => $('shtab').scrollWidth > $('shtab').clientWidth + 1), 'the shop has more tabs than fit');
+  await drag(bx + 90, by, bx - 90, by); assert.ok(await ev(() => $('shtab').scrollLeft > 50), 'the tabs scroll sideways');
   await p.keyboard.press('Escape'); assert.ok(await ev(() => $('shop').hidden)); assert.equal(await open(), '', 'the shop is a page: Escape goes back to the table');
   await tap('#wal');
   await drag(200, 130, 200, 20); assert.equal(await open(), '');

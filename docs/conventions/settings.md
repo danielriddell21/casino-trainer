@@ -15,7 +15,7 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Animations (`anim`) | On, Fast, Off | Fast: shorter spins and deals. Off: no animation or celebration; results show at once. |
 | Haptics (`hap`) | On, Off | Off: no vibration anywhere. |
 | Sounds (`snd`) | On, If no haptics, Off | Game sounds only: cards dealt, ball spin and landing, chips for a win in Play, coins in Practice. If no haptics: they play only when the phone can't vibrate or haptics are off. It was the default before v2.0.0; `ct_sndmig` moved it to On once. |
-| Career music (`mus`) | On, Off | Off: career mode plays no music, and `js/music.js` isn't loaded. The row shows only once career mode is open and while Sounds is not Off, which silences the music too. |
+| Career music (`mus`) | On, Off | Off: career mode plays no music, and `src/career/music.ts` isn't loaded. The row shows only once career mode is open and while Sounds is not Off, which silences the music too. |
 | Swipe gestures (`swipe`) | On, Off | On: swipe between pages, tabs and games. Off: the chip bar still drags and the cards still pull. `ct_swmig` switched it on once for everyone (v2.0.0). |
 | Drop the ball (`xdrop`) | Off, On | On: the ball circles until you tap the wheel. |
 | Dealer's last card (`xrev`) | Off, On | On: you tap to turn the dealer's last card. |

@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
 
 const READY = {hands: 210, net: 10500, dec: 300, ok: 285, cost: 5};
-async function open(browser, {size = [393, 737], store = {}} = {}) {
-  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
+async function open(browser, {size = [393, 737], store = {}, motion = 'reduce'} = {}) {
+  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: motion});
   const p = await ctx.newPage(), errs = [], asked = [];
   p.on('pageerror', e => errs.push(e.message));
-  p.on('request', r => { if (r.url().includes('/career.js')) asked.push(r.url()); });
+  p.on('request', r => { if (r.url().includes(chunk('career'))) asked.push(r.url()); });
   await p.clock.install({time: new Date('2026-06-10T12:00:00')});
   await p.addInitScript(s => {
     if (localStorage.getItem('ct_set')) return;
@@ -459,8 +459,8 @@ const upTo = (n, more = {}) => ({ct_w: 1000, ct_career: {on: true, P: Array.from
 
 test('letters from abroad fly there: the boarding pass, the flight and the casino', {timeout: 60000}, () => withBrowser(async b => {
   await Promise.all([[4, 'Monte Carlo'], [5, 'Dallas'], [6, 'Las Vegas']].map(async ([n, city]) => {
-    const {ctx, p, errs} = await open(b, {store: upTo(n, {let: n - 1})});
-    await p.evaluate(n => { SET.anim = n === 5 ? 'on' : 'off'; }, n);
+    const {ctx, p, errs} = await open(b, {store: upTo(n, {let: n - 1}), motion: n < 6 ? 'no-preference' : 'reduce'}); // two flights are flown, one lands at once
+    await p.evaluate(n => { SET.anim = n < 6 ? 'on' : 'off'; }, n);
     await profile(p, '.cgc');
     assert.equal(await view(p), 'invite', city);
     await tap(p, '.env'); await p.clock.runFor(2500);
@@ -512,7 +512,7 @@ test('trophies have their own side of the card, and a beaten boss talks at the t
   assert.match(await tell(0), /Won from .* in /);
   assert.match(await tell(7), /Handed over by The Legend/);
   assert.match(await tell(8), /Clear a casino without/);
-  const says = await p.evaluate(() => { SHOP.eq.fm = 'kit'; return [fmTip('Result', '<b class="g">Won £10</b>'), fmTip('Result', '<b class="b">Lost £10</b>'), fmTip('Coach', 'Hit')].map(t => /class="bsay"/.test(t)); });
+  const says = await p.evaluate(() => { SHOP.eq.fm = 'kit'; return [tipOf('Result', '<b class="g">Won £10</b>'), tipOf('Result', '<b class="b">Lost £10</b>'), tipOf('Coach', 'Hit')].map(t => !!t.also); });
   assert.deepEqual(says, [true, true, false]);
   assert.ok(await p.evaluate(() => ['kit', 'sonny', 'munro', 'ashby', 'comte', 'ruby', 'b', 'l'].every(k => fm('happy', 60, k).includes('<path'))));
   assert.deepEqual(errs, []);
@@ -566,5 +566,51 @@ test('out of chips ends the mission, and it can be started again', {timeout: 900
   await tap(p, '#pop [data-a=play]');
   assert.equal(await has(p, '#pop'), false);
   assert.equal((await saved(p, 'ct_career')).P[0][0], 3, 'the stars stay');
+  assert.deepEqual(errs, []);
+}));
+
+test('the first letter opens once, and saying yes shows the map of the UK', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(1, {let: 0}), motion: 'no-preference'});
+  await p.evaluate(() => { SET.anim = 'on'; });
+  await profile(p, '.cgc');
+  assert.equal(await view(p), 'invite');
+  await tap(p, '.env'); await tap(p, '.env'); await p.clock.runFor(2500);
+  assert.ok(await has(p, '#invite.o2'), 'the letter is out');
+  await tap(p, '[data-a=accept]'); await p.clock.runFor(1500);
+  assert.equal(await view(p), 'map');
+  assert.equal((await saved(p, 'ct_career')).let, 1);
+  assert.deepEqual(errs, []);
+}));
+
+test('without a connection the invitation waits, and the table plays on', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs, asked} = await open(b, {store: {ct_gs: READY}});
+  await p.route('**/*' + chunk('career') + '*', r => r.abort());
+  await hand(p); await p.waitForTimeout(500); await p.clock.runFor(3000);
+  assert.ok(asked.length > 0, 'it was asked for');
+  assert.equal(await view(p), null);
+  assert.equal(await p.evaluate(() => localStorage.getItem('ct_career')), null);
+  assert.deepEqual(errs, []);
+}));
+
+test('the dealer shift: drawing wrong and blaming honest players is explained, and costs the job too', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(7, {let: 6, job: true, sh: [1, 0, 0, 0]})});
+  await p.evaluate(() => { Math.random = () => .99; });
+  await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="6"]'); await tap(p, '#sheet [data-a=shift][data-v="1"]'); await tap(p, '[data-a=clock]');
+  const notes = [];
+  for (let i = 0; i < 12 && !await has(p, '#pop h2'); i++) {
+    const text = await p.evaluate(i => {
+      const r = document.getElementById('career').shadowRoot, me = [...r.querySelectorAll('.felt > .zone .card')].map(c => ({r: c.querySelector('b').textContent.replace('10', 'T'), s: c.querySelector('i').textContent}));
+      const drawing = !r.querySelector('.cust .on');
+      if (i && drawing) r.querySelector(`[data-a=call][data-v=${Rules.info(me).t < 17 ? 's' : 'h'}]`).click();
+      else r.querySelector('[data-a=accuse]').click();
+      return r.querySelector('#career, .sc').textContent;
+    }, i);
+    await p.clock.runFor(700);
+    notes.push(text, await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('.sc').textContent));
+  }
+  assert.match(notes.join(), /did nothing wrong/);
+  assert.match(notes.join(), /you must (draw|stand)/);
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#pop h2').textContent), 'Sent home early');
   assert.deepEqual(errs, []);
 }));

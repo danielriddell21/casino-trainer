@@ -58,10 +58,10 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('Escape closes what is on top, one thing at a time', async () => {
     const a = await app.open(), key = k => a.p.keyboard.press(k);
-    await a.ev(() => xmod('<div class="xh">Hello</div><button class="btn pri" data-k="xclose">Nice</button>'));
+    await a.ev(() => unitCard('bj', 0));
     await key('Enter');
-    assert.equal(await a.ev(() => $('xmod').hidden), true, 'Enter presses the main button');
-    await a.ev(() => xmod('<div class="xh">Hello</div><button class="btn" data-k="xclose">Nice</button>'));
+    assert.equal(await a.ev(() => $('xmod').hidden && !!UNIT), true, 'Enter presses the main button');
+    await a.ev(() => { runClear(); NAV.v = 'play'; show(); lockPick(); });
     await key('Escape');
     assert.equal(await a.ev(() => $('xmod').hidden), true);
     await a.ev(() => shOpen());
@@ -128,12 +128,13 @@ test.describe('player', {concurrency: 2}, () => {
   test('every sound plays, and none when they are off', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
     const names = await a.ev(() => {
-      const names = [...String(sfx).matchAll(/case\s*'(\w+)'/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
+      const names = [...String(sfx).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
       window.notes = 0;
       AudioContext.prototype.createGain = function () { notes++; return plain.call(this); };
-      return names.filter(n => { const was = notes; sfx(n); return notes === was; });
+      return {all: names.length, silent: names.filter(n => { const was = notes; sfx(n); return notes === was; })};
     });
-    assert.deepEqual(names, [], 'these made no sound');
+    assert.ok(names.all > 10, 'the sounds were found');
+    assert.deepEqual(names.silent, [], 'these made no sound');
     assert.equal(await a.ev(() => { SET.snd = 'off'; const was = notes; sfx('win'); return notes - was; }), 0);
     await a.done();
   });
@@ -285,8 +286,8 @@ test.describe('player', {concurrency: 2}, () => {
     const a = await app.open();
     await page(a, 'rl', 'play');
     for (const [half, says] of [[true, /you get £5 back/], [false, /Zero loses it/]]) {
-      assert.match(await a.ev(half => { SET.partage = half; return csBet(RBETS.find(x => x[3] === 1)); }, half), half ? says : /Zero loses it|£10 wins/);
-      assert.match(await a.ev(() => { const d = SET.detail; delete SET.detail; const t = csBet(RBETS.find(x => x[3] === 1)) + qZero(0); csModes(); SET.detail = d; return t; }), half ? /half back/ : /every outside bet loses/);
+      assert.match(await a.ev(half => { SET.partage = half; return csBet(RBETS.find(x => x[3] === 1)).html; }, half), half ? says : /Zero loses it|£10 wins/);
+      assert.match(await a.ev(() => { const d = SET.detail; delete SET.detail; const t = csBet(RBETS.find(x => x[3] === 1)).html + qZero(0); csModes(); SET.detail = d; return t; }), half ? /half back/ : /every outside bet loses/);
     }
     await a.done();
   });

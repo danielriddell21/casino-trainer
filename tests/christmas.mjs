@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shift} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
@@ -44,7 +44,7 @@ test.describe('christmas', {concurrency: 3}, () => {
 test('it runs from 1 December to 5 January, and outside it nothing is loaded', async () => {
   for (const [d, on] of [['2026-11-30', false], ['2026-12-01', true], ['2027-01-05', true], ['2027-01-06', false]]) {
     const {p, ev, title, asked, done} = await open(d);
-    assert.equal(asked.includes('/js/christmas.js'), on, d);
+    assert.equal(asked.includes('/' + chunk('christmas')), on, d);
     assert.equal(await p.locator('.xsnow').count() > 0, on, d);
     assert.equal(await ev(() => fmHat(FMD.a, true) !== FMHAT[FMD.a[5]](FMD.a[6])), on, 'the hat, ' + d);
     if (on) { await title('Merry Christmas'); } else { await p.waitForTimeout(1600); assert.equal(await ev(() => $('xmod').hidden), true, d); assert.equal(await ev(() => ls('ct_xday')), null); }
@@ -127,8 +127,9 @@ test('snow covers every page but never a word, a number or an icon', async () =>
   for (const size of [[375, 667], [393, 737], [852, 393]]) {
     const {p, ev, done} = await open('2026-12-10', GOT, size);
     for (const [g, v] of [['bj', 'play'], ['bj', 'prac'], ['bj', 'hist'], ['rl', 'play'], ['rl', 'prac']]) {
-      await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]); await p.waitForTimeout(450); await ev(fill);
-      const c = await ev(cover);
+      await ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g, v]);
+      // the words still move while a page settles, longer on a slow computer. The snow follows them, so it has to be right once they stand still
+      let c; for (let i = 0; i < 6; i++) { await p.waitForTimeout(450); await ev(fill); c = await ev(cover); if (c.on < 25) { break; } }
       assert.ok(c.share > 0.15 && c.share < 0.8, `${size} ${g} ${v}: ${c.share}`); assert.ok(c.on < 25, `${size} ${g} ${v}: ${c.on} squares on words`);
     }
     await done();
@@ -184,6 +185,29 @@ test('shaking the phone clears the snow on every page and wins Avalanche; a nudg
   await ev(() => PSC.xs.grow(3)); assert.ok(await onCard() > 0.05); await ev(shakes, 6); assert.ok(await gone(onCard), 'an open card is cleared too');
   await ev(() => PSC.to(1)); await p.waitForTimeout(700);
   await ev(() => { XHOLD = 0; }); await ev(fill); await ev(() => setSel('s_xshk', 'off')); await ev(shakes, 6); await p.waitForTimeout(300); assert.ok(await ev(deep) > 0.1, 'the setting turns it off');
+  await done();
+});
+
+test('a finger that clears the table makes a snow angel, a tab and a dragged tab wipe their own snow, and a prize waits for the hand', async () => {
+  const {p, ev, title, done} = await open('2026-12-25', {...GOT, ct_bdg: ['Merry Christmas']});
+  await p.waitForTimeout(700); await ev(fill);
+  const over = q => ev(q => { const S = xPage(), b = S.box(document.querySelector(q).getBoundingClientRect()); let n = 0; for (let y = Math.max(0, Math.ceil(b[1])); y < b[3]; y++) for (let x = Math.ceil(b[0]); x < b[2]; x++) n += S.d[y * S.W + x]; return n; }, q);
+  // a tap on a tab, then a finger along it
+  await ev(() => { const S = xPage(); S.cap.fill(1); S.d.fill(1); S.zones = () => {}; }); const deep = await over('.seg');
+  await p.click('#g_bj'); await p.waitForTimeout(200); const tapped = await over('.seg'); assert.ok(tapped < deep, `tapped: ${tapped} of ${deep}`);
+  const r = await p.locator('.seg').first().boundingBox();
+  await p.mouse.move(r.x + 12, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width / 3, r.y + r.height / 2, {steps: 4}); const slid = await over('.seg'); await p.mouse.move(r.x + 12, r.y + r.height / 2, {steps: 4}); await p.mouse.up();
+  assert.ok(slid < tapped, `slid: ${slid} of ${tapped}`);
+  // nearly all the snow is gone, and one more stroke clears it
+  await ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); xPage().d.fill(0); xPage().at0 = 0; });
+  assert.ok(!await ev(() => ls('ct_bdg').includes('Snow angel')));
+  const t = await p.locator('#tbl').boundingBox();
+  await p.mouse.move(t.x + 60, t.y + 40); await p.mouse.down(); await p.mouse.move(t.x + 160, t.y + 60, {steps: 5}); await p.mouse.up();
+  await p.waitForFunction(() => ls('ct_bdg').includes('Snow angel'));
+  await p.waitForTimeout(300); await ev(() => { XQ = []; $('xmod').hidden = true; });
+  // a prize won in the middle of a hand is given after it
+  await ev(() => { G.phase = 'act'; xWin('felt.ginger', 'Play 5 days at Christmas'); }); await p.waitForTimeout(400); assert.equal(await ev(() => $('xmod').hidden), true);
+  await ev(() => { G.phase = 'bet'; }); await title('');
   await done();
 });
 
@@ -290,23 +314,23 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
 
 test('without a connection the season stays away, and is tried again later', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
-  await p.route('**/christmas.js*', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
+  const ran = []; p.on('request', r => { if (r.resourceType() === 'script' && r.url().includes('/christmas-')) ran.push(r.url()); });
+  await p.route('**/christmas-*.js', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
   assert.deepEqual(await ev(() => [typeof xApply === 'function', !!document.getElementById('season-christmas')]), [false, false]);
-  await p.unroute('**/christmas.js*'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
+  assert.deepEqual(ran, [], 'not imported yet: an iPhone would never ask again');
+  await p.unroute('**/christmas-*.js'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
   await done();
 });
 });
 
 test('another season only needs its line in the list and its file', async () => {
   const {p, ev, asked, done} = await open('2026-07-20', GOT);
-  await p.route('**/js/summer.js*', r => r.fulfill({contentType: 'text/javascript', body: "window.HEARD = []; hook('season', () => HEARD.push(!!seasonNow())); hook('dealing', () => HEARD.push('dealing')); fire('season');"}));
   await ev(() => {
-    document.querySelector('meta[name=later]').content += ' js/summer.js?v=1';
-    SEASONS.push({id: 'summer', file: 'js/summer.js', on: d => d.getMonth() === 6, year: d => d.getFullYear(), save: 'ct_summer', prizes: {swim: ['Swim twice', 2, 'felt.green']}, hat: () => '<g id="straw"/>', worn: ''});
+    SEASONS.push({id: 'summer', load: async () => { await 0; window.HEARD = []; hook('season', () => HEARD.push(!!seasonNow())); hook('dealing', () => HEARD.push('dealing')); fire('season'); }, on: d => d.getMonth() === 6, year: d => d.getFullYear(), save: 'ct_summer', prizes: {swim: ['Swim twice', 2, 'felt.green']}, hat: () => '<g id="straw"/>', worn: ''});
     seasonApply();
   });
   await p.waitForFunction(() => window.HEARD);
-  assert.ok(!asked.includes('/js/christmas.js'));
+  assert.ok(!asked.includes('/' + chunk('christmas')));
   assert.equal(await ev(() => fmHat(FMD.a, true)), '<g id="straw"/>');
   await ev(() => { round(); });
   assert.deepEqual(await ev(() => HEARD), [true, 'dealing']);

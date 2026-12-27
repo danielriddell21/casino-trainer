@@ -50,6 +50,28 @@ test.describe('blackjack', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('side bets can come off again, the chart opens on one column, and a tap puts messages and sheets away', async () => {
+    const a = await table({}, {ct_w: 500});
+    const shut = i => a.ev(i => $(i).hidden, i);
+    await a.bet(50, 'main', 'pp', 't3');
+    await a.ev(() => { BSTK = [['spot', 'main', 50], ['spot', 'pp', 50], ['spot', 't3', 50]]; });
+    await a.tap('deal'); await a.p.locator('[data-k=blow]:visible').click();
+    assert.match(await a.coach(), /Side bets and bets behind keep it over 10%/);
+    await a.ev(() => $('bdrop').click()); assert.equal(await a.ev(() => G.coach), null, 'a tap on what the coach said puts it away');
+    const before = await a.ev(() => { BSTK = [['spot', 'pp', 50], ['spot', 't3', 50]]; return SIDE.t3; });
+    await a.p.locator('[data-k=bundo]:visible').click(); assert.deepEqual([before, await a.ev(() => [SIDE.pp, SIDE.t3])], [50, [50, 0]], 'Undo takes the last side bet back');
+    await a.tap('seatadd'); assert.equal(await shut('seatpop'), false);
+    await a.p.mouse.click(5, 5); assert.equal(await shut('seatpop'), true, 'a tap beside the sheet closes it');
+    await a.p.locator('#scard').click(); await a.p.waitForTimeout(700);
+    const col = a.p.locator('#chart th[data-k=chcol][data-v="6"]');
+    await col.click(); assert.equal(await a.ev(() => CHCOL), 6); await col.click(); assert.equal(await a.ev(() => CHCOL), 0);
+    await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(400);
+    await a.ev(() => { NAV.g = 'rl'; show(); rCoach('A note'); }); assert.equal(await shut('rmsg'), false);
+    await a.p.locator('#rmsg').click(); assert.equal(await shut('rmsg'), true);
+    await a.ev(() => { RSPIN = true; NAV.g = 'bj'; NAV.v = 'prac'; show(); }); assert.deepEqual(await a.ev(() => [NAV.g, NAV.v]), ['rl', 'play'], 'the wheel stays on screen until it stops');
+    await a.done();
+  });
+
   test('a wrong move asks first, and says what it costs', async () => {
     const a = await table({detail: 'maths'});
     await a.stack('T♠7♥6♣4♣T♦');

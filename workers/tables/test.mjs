@@ -2,9 +2,10 @@
 // Run: node --test workers/tables/test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as R from '../../rules.js';
 import { Room, TIME, GUESTS } from './room.js';
 
-const R = globalThis.Rules, POT = 1e6, rnd = n => Math.floor(Math.random() * n), NONE = ['', '', '', ''];
+const POT = 1e6, rnd = n => Math.floor(Math.random() * n), NONE = ['', '', '', ''];
 const ask = (r, id, m, now = 0) => r.ask(id, m, now);
 const table = (n, { game = 'bj', bots = NONE, pot = POT } = {}) => {
   const r = new Room(rnd);

@@ -1,6 +1,6 @@
 // Plays a hand on a running table server with two players, moves the table to roulette by a vote and plays a spin, then leaves. Run: node workers/tables/check.mjs https://…
-import '../../rules.js';
-const R = globalThis.Rules, headers = { Origin: 'https://danielriddell21.github.io' };
+import * as R from '../../rules.js';
+const headers = { Origin: 'https://danielriddell21.github.io' };
 const fail = why => { console.error('Failed: ' + String(why).replace(/[\r\n]+/g, ' ')); process.exit(1); };
 // only our own server, or one on this computer
 const base = /^(https:\/\/casino-trainer-tables\.[a-z0-9-]+\.workers\.dev|http:\/\/(127\.0\.0\.1|localhost):\d+)$/.exec(process.argv[2])?.[1];

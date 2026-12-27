@@ -180,6 +180,12 @@ test('a dropped or silent line is dialled again by itself', async () => {
   times(); const net = cloud(), a = await phone(net); await a.host();
   await net.drop('K7PQM', 0); await a.until(() => document.querySelector('#ctl').textContent.includes('Reconnecting'));
   await a.until(() => !document.querySelector('#ctl').textContent.includes('Reconnecting'));
+  await a.ev(() => { const real = window.WebSocket; window.WebSocket = class extends EventTarget { close() { /* never opens */ } }; setTimeout(() => { window.WebSocket = real; }, 600); });
+  await net.drop('K7PQM', 0); await a.ev(() => window.Friends.game('rl'));
+  await a.until(() => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes('Reconnecting')));
+  await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online')); });
+  await a.p.waitForTimeout(700); await a.ev(() => { window.dispatchEvent(new Event('online')); });
+  await a.until(() => !document.querySelector('#ctl').textContent.includes('Reconnecting'));
   const x = net.tables.get('K7PQM'), n = x.socks.length; x.deaf = true;
   await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); }); await a.p.waitForTimeout(300); x.deaf = false;
   await a.p.waitForTimeout(2600); assert.equal(x.socks.length, n + 1, 'no answer: a new line');
@@ -193,6 +199,12 @@ test('a table that has gone gives an unfinished bet back, once', async () => {
   net.tables.clear(); await a.open(); await a.until(() => !ls('ct_fr'));
   assert.equal(await a.ev(() => WALLET), w + stake); assert.equal(await a.ev(() => window.Friends.on), false);
   await a.open(); await a.p.waitForTimeout(300); assert.equal(await a.ev(() => WALLET), w + stake); await a.done();
+});
+
+test('a saved code that no table could have gives the unfinished bet back, and calls nobody', async () => {
+  times(); const net = cloud(), a = await phone(net, {seed: {ct_w: 300, ct_fr: {c: '../new?x=1', n: 1, b: 300, p: 340, f: 0}}});
+  await a.until(() => !ls('ct_fr')); assert.equal(await a.ev(() => WALLET), 340); assert.equal(await a.ev(() => window.Friends.on), false); assert.equal(net.tables.size, 0);
+  await a.done();
 });
 
 test('wrong codes, a full table and leaving', async () => {
@@ -372,6 +384,21 @@ test('a bet the table refuses comes off again', async () => {
   await a.spot(); await a.until(() => window.LINE);
   assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => G.phase), 'bet');
   assert.match(await say('they just said no'), /They just said no/);
+  await toWheel(a); await chip(a, 'n5'); await a.ev(() => { RB = {...RB, n7: 5}; });
+  assert.match(await say('not enough chips'), /only knows the £/); assert.equal(await a.ev(() => 'n7' in RB), false, 'back to what the table has');
+  await a.done();
+});
+
+test('a call bet at a shared wheel is paid as one, asking to change game waits for the spin, and a dropped line shows on the button', async () => {
+  times({spin: 2500, look: 1500}); const net = cloud(), a = await phone(net); await a.host(); await toWheel(a);
+  await a.ev(() => { placeGroup([['n26', 5], ['m0-3', 5]], 'Zero', 'zero'); }); assert.equal(await a.ev(() => rTotal()), 10);
+  await a.p.tap('#rspin'); await a.until(() => $('rspin').textContent.includes('Spinning'));
+  assert.equal(await a.ev(() => window.Friends.game('bj')), true);
+  await a.until(() => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes('You change game after this spin')));
+  await a.until(() => RS.spins === 1); await a.until(() => NAV.g === 'bj' && window.Friends.at !== 'rl');
+  const pot = net.tables.get('K7PQM').t.room.people()[0].pot; assert.equal(await a.ev(() => WALLET), pot); assert.equal(await a.ev(() => 200 + RS.net), pot);
+  await toWheel(a); await net.drop('K7PQM', 0); await a.until(() => { renderR(); return $('rspin').textContent.includes('Reconnecting'); });
+  await a.until(() => !$('rspin').textContent.includes('Reconnecting'));
   await a.done();
 });
 
