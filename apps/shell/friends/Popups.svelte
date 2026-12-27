@@ -5,11 +5,10 @@
   export { join, leaveTable, vote };
 </script>
 
-{#snippet join({ name, bad })}
-  <Popup title="Join a table">
-    {#snippet say()}<p>Type the 5-letter code from your friend. You join as {name}.</p>{/snippet}
-    <input id="frc" class="frc" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Table code" />
-    <p class="note b frbad" hidden={!bad}>{bad}</p>
+{#snippet join({ name, bad, code })}
+  <Popup id={bad ? 'frbad' : undefined} title={bad || 'Join a table'} mood={bad ? 'sad' : 'happy'}>
+    {#snippet say()}<p>{bad ? 'Check with your friend, then try again.' : `Type the 5-letter code from your friend. You join as ${name}.`}</p>{/snippet}
+    <input id="frc" class="frc" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Table code" aria-invalid={!!bad} value={code} />
     <div class="row2"><button class="btn" data-k="xclose">Cancel</button><button class="btn pri" data-k="frgo">Join</button></div>
   </Popup>
 {/snippet}

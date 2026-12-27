@@ -8,5 +8,6 @@ export { default as Label } from './Label.svelte';
 export { default as Manager } from './Manager.svelte';
 export { default as Popup } from './Popup.svelte';
 export { default as PracticeCoin } from './PracticeCoin.svelte';
+export { default as Sheet } from './Sheet.svelte';
 export { default as Stack } from './Stack.svelte';
 export { default as Toasts } from './Toasts.svelte';

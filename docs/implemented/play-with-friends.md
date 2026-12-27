@@ -5,6 +5,7 @@ Shipped: blackjack in v2.1.7, as an experiment behind a switch. Roulette, the vo
 It is Play mode with friends in the seats bots fill, and nothing more.
 
 - At blackjack, a + seat also offers Host a table (you get a 5-letter code to share) and Join with a code. The code and the clock sit in the corner of the felt, or beside the last number at roulette; tapping them opens the table's sheet: share, leave and, at roulette, who is here and which colour is theirs.
+- A code that doesn't work brings the question back with the reason as its title, in red, and the code still there to put right (v2.4.1).
 - The host sits first, then the seats from left to right. Everyone sees the host's card backs, table colour and pattern. The host adds and removes the bots.
 - It is the normal Play table: the coach, the mistake check, stats and History all count. Off at a shared table, so nobody is kept waiting: pauses to explain bots, tipping, random events and the "Rough run" popup.
 - The table uses the default rules, whatever your own are. Yours come back when you leave.

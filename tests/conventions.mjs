@@ -33,6 +33,10 @@ test('a part never imports from another part, only from the shared packages', ()
   assert.deepEqual(code.filter(f => f.startsWith('packages/') && asks(f).some(a => order.indexOf(a) >= order.indexOf('@casino/' + f.split('/')[1]))), [], 'rules, then state, then ui: a package knows only the ones before it');
 });
 
+test('every sheet is the shared one, so all of them have the pill', () => {
+  assert.deepEqual(code.filter(f => /class="(?:sheet|sgrab)"/.test(read(f))), ['packages/ui/Sheet.svelte']);
+});
+
 test('a contract holds only what someone uses', () => {
   const unused = ['shell', 'blackjack', 'roulette', 'practice', 'history', 'shop'].flatMap(p => {
     const names = [...read(`apps/${p}/contract.ts`).matchAll(/^export (?:\{ (.*) \}|const (\w+))/gm)].flatMap(m => (m[1] ?? m[2]).split(', ').map(n => n.split(' as ').at(-1)));

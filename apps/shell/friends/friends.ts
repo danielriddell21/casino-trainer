@@ -86,19 +86,20 @@ function host(){
   const slow=setTimeout(()=>{toast('Opening a table…')},700);$('seatpop').hidden=true;
   fetch(SRV.replace(/^ws/,'http')+'new',{method:'POST'}).then(r=>{clearTimeout(slow);if(r.status===429){throw new Error('That is a lot of tables. Try again in a minute')}if(!r.ok){throw new Error('')}return r.json()},()=>{throw new Error('')}).then(r=>{join(r.code);say='host'}).catch(e=>{clearTimeout(slow);toast(e.message||"Couldn't open a table. Check your connection and try again")});
 }
-function askCode(bad?){
+// after a code that didn't work, bad is why, and the code is still there to put right
+function askCode(bad='',code=''){
   const n=me().name;$('seatpop').hidden=true;
-  xmod(joinPop,{name:n||'Player',bad:bad||''});
-  $('frc').focus();
+  xmod(joinPop,{name:n||'Player',bad:bad,code:code});
+  $('frc').focus();$('frc').select();
 }
-function go(){const c=$('frc').value.toUpperCase().trim();if(!CODE.test(c)){const b=document.querySelector('.frbad');b.textContent="That code doesn't look right.";b.hidden=false;return}xclose();join(c)}
+function go(){const c=$('frc').value.toUpperCase().trim();if(!CODE.test(c)){askCode("That isn't a table code",c);return}xclose();join(c)}
 // nothing of yours is on the table between hands, so you can only leave then
 function inHand(){return on&&(V.phase==='act'&&sum(mine(V).bets)>0||V.phase==='spin'&&sum(mine(V).bets)>0&&S.f!==V.round)}
 const round=()=>wheel()?'spin':'hand';
 function leave(){$('seatpop').hidden=true;if(!S){return}if(inHand()){bye=true;toast('You leave after this '+round());return}if(up){ws.send('{"k":"leave"}')}gone('You left the table')}
 // the seat is gone, so a hand left unfinished can't be paid: its bet comes back
 function refund(){if(S&&S.p>S.b){const back=S.p-S.b;app.WALLET+=back;saveW();toast(gbp(back)+' from your unfinished bet came back')}}
-function gone(why){if(!on&&S&&!S.n&&why.includes('table')&&!why.startsWith('You')){S=null;ls('ct_fr',0);stop('');askCode(why+'.');return}refund();S=null;ls('ct_fr',0);stop(why)}
+function gone(why){if(!on&&S&&!S.n&&why.includes('table')&&!why.startsWith('You')){const code=S.c;S=null;ls('ct_fr',0);stop('');askCode(why,code);return}refund();S=null;ls('ct_fr',0);stop(why)}
 function stop(why){
   const was=on;hang();S=null;on=false;V=null;Q=[];asked='';bye=false;cards={};app.PEND=null;ballot();
   if(was){SET.partage=zero;c2Put(c2Mine());app.RSPIN=false;parts.roulette.rbSync(true);parts.roulette.renderR();app.RULES=Object.assign({},TABLE,ls('ct_r')||{});parts.blackjack.G.out=false;parts.blackjack.bjKeep();rulesChanged();syncUI();parts.shop.shopApply();parts.blackjack.render()}

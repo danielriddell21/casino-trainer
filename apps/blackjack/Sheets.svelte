@@ -72,7 +72,6 @@
 
 {#snippet player({ who, bet, hand })}
   <div class={bet || hand ? 'pcs' : 'pcs one'}>
-    <div class="sgrab"></div>
     {@render card(who)}
     <div class="pcb">
       {#if bet}{@render betting(bet)}{:else if hand}{@render playing(hand)}{:else}<button class="btn" data-k="spclose" style="width:100%">Close</button>{/if}
