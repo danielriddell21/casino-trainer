@@ -1,0 +1,11 @@
+/* Only for a mouse: buttons light up under it, and the ones with a key show it (the keys are in nav.ts). A key sits on top of its button, so nothing moves */
+@media (hover:hover) and (pointer:fine){
+:is(button,[role=button]):not(:disabled):hover{filter:brightness(1.14)}.btn:not(.pri,:disabled):hover{background-color:rgba(255,255,255,.17)}
+:is(#s_bp [data-k=in]:is([data-v=H],[data-v=S],[data-v=D],[data-v=P]),#s_bd [data-k=dr],#qopts>[data-k=qa],[data-k=deal],[data-k=rspin],#drnx,#qnx){position:relative}
+:is(#s_bp [data-k=in]:is([data-v=H],[data-v=S],[data-v=D],[data-v=P]),#s_bd [data-k=dr],#qopts>[data-k=qa],[data-k=deal],[data-k=rspin],#drnx,#qnx):not(:disabled)::before{
+--key:attr(data-v);content:var(--key);content:var(--key)/'';position:absolute;left:7px;top:50%;transform:translateY(-50%);box-sizing:border-box;min-width:20px;height:20px;padding:0 4px;
+border:1px solid;border-radius:5px;font:700 12px/18px system-ui,sans-serif;text-align:center;opacity:.6}
+#s_bp [data-k=deal]::before,[data-k=rspin]::before,#drnx::before,#qnx::before{--key:'↵'!important}
+#qopts>[data-k=qa]:nth-child(1)::before{--key:'1'!important}#qopts>[data-k=qa]:nth-child(2)::before{--key:'2'!important}
+#qopts>[data-k=qa]:nth-child(3)::before{--key:'3'!important}#qopts>[data-k=qa]:nth-child(4)::before{--key:'4'!important}
+}

@@ -54,6 +54,22 @@ test('a shop shelf moves with the arrows at its ends', async () => {
   await done();
 });
 
+test('buttons show their keys, the keys press them, and a phone shows none', async () => {
+  const keys = ev => ev(() => [...document.querySelectorAll('.btn')].filter(e => e.offsetParent && !e.disabled)
+    .map(e => getComputedStyle(e, '::before').content.match(/"(.)"/)?.[1] || '').join(''));
+  const {p, ev, done} = await desk({ct_nav: {g: 'bj', v: 'play'}});
+  assert.equal(await keys(ev), '↵');
+  const plain = await ev(() => getComputedStyle(document.querySelector('#s_bp [data-k=deal]')).backgroundColor);
+  await p.hover('#s_bp [data-k=deal]'); assert.notEqual(await ev(() => getComputedStyle(document.querySelector('#s_bp [data-k=deal]')).backgroundColor), plain, 'lights up');
+  await p.click('#g_rl'); await p.waitForTimeout(300); assert.equal(await keys(ev), '↵');
+  await p.click('#v_prac'); await p.click('#s_rq .phero'); await p.waitForTimeout(400);
+  const shown = await keys(ev); assert.ok(shown === '' || '1234'.startsWith(shown), shown);
+  await p.click('#g_bj'); await p.click('#s_bd .phero'); await p.waitForTimeout(400); assert.match(await keys(ev), /^HSD?P?$/);
+  await p.keyboard.press('s'); await p.waitForTimeout(300); assert.match(await keys(ev), /^↵/, 'answered, and Next shows Enter');
+  await done();
+  const phone = await open({ct_set: {anim: 'off', snd: 'off'}}); assert.equal(await keys(phone.ev), ''); await phone.done();
+});
+
 for (const [who, size, seen] of [['new player', [1440, 900], {ct_intro: null}], ['returning player, narrow window', [800, 900], {}]]) test(`${who}: every step of the tour says click, and a click does it`, {timeout: 60000}, async () => {
   const {p, ev, done} = await open({ct_v2: null, ct_noask: null, ct_set: {anim: 'fast', snd: 'off'}, ...seen}, {size, context: {hasTouch: false, isMobile: false}});
   const said = [], pill = () => ev(() => $('wback').hidden ? '' : $('wback').textContent), step = async h => {
