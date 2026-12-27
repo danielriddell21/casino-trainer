@@ -77,7 +77,7 @@ export function pushOff(){var s=null;return pushState().then(function(sub){s=sub
   .then(function(){return s?s.unsubscribe():null}).catch(function(){return null}).then(function(){PSUB=false;PLAST=null})}
 export function pushRow(){if(!pushShow()){return''}
   if(!pushOK()){return setLine('Reminders','Open the Home Screen app to turn these on','')}
-  if(PSUB===null){pushState().then(function(s){PSUB=!!s;renderSet()})}
+  if(PSUB===null){void pushState().then(function(s){PSUB=!!s;renderSet()})}
   return setSw(!!PSUB,'Reminders','',PSUB?'pkoff':'pkon','')}
 /* notification taps open ./?n=<type> */
 function pushHint(){var n=null;try{var u=new URL(location.href);n=u.searchParams.get('n');if(n!==null){u.searchParams.delete('n');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){n=null;console.warn('Notification link ignored',e)}return PUSHN.has(n)?n:null}

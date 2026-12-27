@@ -49,7 +49,7 @@ function dial(){
     pong=0;if(e.data==='pong'){return}
     const m=JSON.parse(e.data);if(m.no){refused(m.no);return}
     if(!up){up=true;tries=0;clearTimeout(retry)}
-    m.at=performance.now();due=m.at+m.left;Q.push(m);run()};
+    m.at=performance.now();due=m.at+m.left;Q.push(m);void run()};
   w.onclose=e=>{closed(e.code,e.reason)};
 }
 function lost(){
@@ -70,7 +70,7 @@ function refused(why){
   if(why==='not enough chips'){toast('The table only knows the '+gbp(S.b)+' you sat down with. Leave and join again to bring more');if(on&&wheel()){chips(mine(V).bets);renderR()}else if(on){G.phase='bet';render()}}
   else if(why==='they just said no'){toast('They just said no. Give it a moment')}
   // a move the table didn't take: ask for it again
-  else if(V&&V.phase==='act'&&asked){asked='';Q.push(V);run()}
+  else if(V&&V.phase==='act'&&asked){asked='';Q.push(V);void run()}
   else if(why==='not at this table'||why==='join first'){dial()}
 }
 // asks if the line is still there. No answer in 2.5 seconds: dial again
@@ -283,7 +283,7 @@ const key=v=>{if(!v.turn){return''}const H=v.players.find(p=>p.n===v.turn.n).han
 function turn(v){
   const t=v.turn,h=you().hands[t.h],u=rv(G.dealer[0].r),o=legal(h.cards,u,{dbl:v.can.includes('D'),split:v.can.includes('P')}),k=key(v);
   asked=k;haptic('good');if(NAV.g!=='bj'||NAV.v!=='play'){toast('Your turn at the table')}
-  userDecide(h,o,bestAct(o),u).then(a=>{if(asked===k&&!send({k:'act',v:a,r:v.round,h:t.h,c:h.cards.length})){asked=''}});
+  void userDecide(h,o,bestAct(o),u).then(a=>{if(asked===k&&!send({k:'act',v:a,r:v.round,h:t.h,c:h.cards.length})){asked=''}});
 }
 
 // ---------- the table on screen

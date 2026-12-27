@@ -18,7 +18,7 @@ export const chunk = name => 'assets/' + fs.readdirSync(path.join(built, 'assets
 const TYPES = {'.html': 'text/html;charset=utf-8', '.css': 'text/css;charset=utf-8', '.js': 'text/javascript;charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
 
 const server = http.createServer((q, r) => {
-  const f = path.join(built, path.normalize(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+  const f = path.join(built, path.normalize(new URL(q.url, 'https://x').pathname).replace(/\/$/, '/index.html'));
   if (!f.startsWith(built + path.sep) || !fs.existsSync(f)) { r.writeHead(404).end(); return; }
   r.writeHead(200, {'content-type': TYPES[path.extname(f)] ?? 'text/plain'}).end(fs.readFileSync(f));
 });

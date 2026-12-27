@@ -65,10 +65,10 @@ function browser(b) {
 }
 
 export function watch(pw, dir) {
-  const suite = path.basename(process.argv[1], '.mjs'), launch = pw.chromium.launch.bind(pw.chromium);
+  const launch = pw.chromium.launch.bind(pw.chromium);
   process.on('exit', () => {
     const out = [...scripts.values()].map(s => ({...s, ran: Buffer.from(s.ran).toString('base64')}));
-    fs.writeFileSync(path.join(dir, suite + '.json'), JSON.stringify({lost, scripts: out}));
+    fs.writeFileSync(path.join(dir, crypto.randomUUID() + '.json'), JSON.stringify({lost, scripts: out}));
   });
   return {...pw, devices: pw.devices, chromium: {launch: async (...a) => browser(await launch(...a))}};
 }

@@ -115,6 +115,19 @@ test('the invitation comes only when it is earned', {timeout: 60000}, () => with
   }));
 }));
 
+test('the invitation waits while the table is busy', {timeout: 60000}, () => withBrowser(async b => {
+  const {ctx, p, errs} = await open(b, {store: {ct_gs: READY}});
+  await p.evaluate(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); G.phase = 'busy'; careerAsk(); });
+  await p.waitForFunction(() => window.Career);
+  await p.clock.runFor(3500);
+  assert.equal(await view(p), null, 'it waits');
+  await p.evaluate(() => { G.phase = 'bet'; });
+  await p.clock.runFor(1000);
+  assert.equal(await view(p), 'invite');
+  assert.deepEqual(errs, []);
+  await ctx.close();
+}));
+
 test('moves match the coach and payouts follow the rules', {timeout: 60000}, () => withBrowser(async b => {
   const {p} = await open(b, {store: {ct_career: {on: true}}});
   const r = await p.evaluate(() => {

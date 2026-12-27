@@ -76,7 +76,7 @@ drUpd();
 qUpd();
 render();
 show();
-if(HELD){bjFrom(HELD)}
+if(HELD){void bjFrom(HELD)}
 (function(){var c=ls('ct_c2');if(c==='#6b6b6b'){c='#8a8f98';ls('ct_c2',c)}if(!C2S.some(function(x){return x[0]===c})){c='#7b4bb3'}c2Put(c);var el=$('s_c2');if(el){el.value=c;el.onchange=function(){ls('ct_c2',el.value);c2Put(c2Mine());renderR()}}})();
 frLoad();
 seasonApply();

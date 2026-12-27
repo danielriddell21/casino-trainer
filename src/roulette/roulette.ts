@@ -244,7 +244,7 @@ export async function wheelGo(n,xd,still?){
   var w=$('wheel'),dur=SET.anim==='fast'?2.2:4.6;if(still||SET.anim==='off'){dur=0}
   if(dur){var W0=WANG-360*(SET.anim==='fast'?4:7)-((360-k*st)%360)-jit;$('wov').hidden=false;w.style.transition='none';w.style.transform='rotate('+W0+'deg)';w.getBoundingClientRect();
     w.style.transition='transform '+dur+'s cubic-bezier(.12,.6,.08,1)';w.style.transform='rotate('+WANG+'deg)';var bp=ballAnim(dur,k,st,W0,WANG,xd);fire('wheelTurns');
-    if(xd){await new Promise(function(r){RSP=r;bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');app.DROPGO=null;app.DROPARM=false;
+    if(xd){await new Promise(function(r){RSP=r;void bp.then(r)})}else{await new Promise(function(r){RSP=r;setTimeout(r,dur*1000+60)})}RSP=null;BALLEND=true;rollStop();$('wskip').textContent='Tap to skip';$('wskip').classList.remove('drop');app.DROPGO=null;app.DROPARM=false;
     $('rhub').textContent=n;$('rhub').style.background=rBg(n);
     await new Promise(function(r){RSP=r;setTimeout(r,SET.anim==='fast'?500:1000)});RSP=null;$('wov').hidden=true}
   else{w.style.transition='none';w.style.transform='rotate('+WANG+'deg)'}
@@ -257,7 +257,7 @@ export function rlLand(n,tot,ws,stk0){
   $('rres').textContent=n;$('rres').style.background=rBg(n);
   var cell=document.querySelector('#lay [data-v="n'+n+'"]');if(cell)cell.classList.add('hit');
   var lost=0,nl=0,lines=Object.keys(app.RB).map(function(b){var r=retFor({[b]:app.RB[b]},n,SET.partage),d=r-app.RB[b];if(r===0){lost+=app.RB[b];nl++;return null}return bName(b)+' £'+app.RB[b]+': '+(d>0?'<span class="g">+£'+d+'</span>':'half back')}).filter(Boolean);
-  if(nl)lines.push('<span class="b">'+(nl===1&&!lines.length?bName(Object.keys(app.RB)[0])+' ':nl+' losing bet'+(nl>1?'s':'')+' ')+'-£'+lost+'</span>');var said=lines.join(' · ');
+  if(nl)lines.push('<span class="b">'+(nl===1&&!lines.length?bName(Object.keys(app.RB)[0])+' ':nl+' losing bet'+(nl>1?'s':'')+' ')+'-£'+lost+'</span>');
   var pre='<b>'+n+' '+colName(n)+'.</b> '+(out?'You sat this one out.':rNet(net)+' this spin.')+'<div class="note" style="color:var(--ink)">'+lines+'</div>';
   if(SET.level==='score'&&!out)pre+=ws.length?'<div style="margin-top:4px"><b class="b">Your bet: '+ws.length+' issue'+(ws.length>1?'s':'')+'</b></div>'+ws.map(function(x){return'<div class="note" style="color:var(--red)">✗ '+x+'</div>'}).join(''):'<div style="margin-top:4px"><b class="g">Your bet: sensible ✓</b></div>';
   if(SET.level==='coach'&&!out){
@@ -271,8 +271,8 @@ export function showSideBoxes(){
   var sel=$('sanim'),ks=['pp','top','t3'].filter(function(k){return app.SIDE[k]});
   if(!ks.length||SET.anim==='off'){sel.hidden=true;return}
   sel.className='sanim';sel.innerHTML=ks.map(function(k){return'<div class="sa" data-sk="'+k+'"><div class="sl2">'+{pp:'Pairs',top:'Top 3',t3:'21+3'}[k]+'</div>'+stackHTML(chipsOf('spot',k,app.SIDE[k]),26)+'<div class="rs">…</div></div>'}).join('');
-  sel.hidden=false;var tb=$('tbl').getBoundingClientRect(),mr=$('mine').getBoundingClientRect(),bc=document.querySelector('#mine .spot.pl');
-  if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cr=(document.querySelector('#mine .srow.pc .cards')||bc).getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop,els=ks.map(function(k){return sel.querySelector('[data-sk="'+k+'"]')});
+  sel.hidden=false;var tb=$('tbl').getBoundingClientRect(),bc=document.querySelector('#mine .spot.pl');
+  if(bc){sel.classList.add('bes');var br=bc.getBoundingClientRect(),cx=br.left+br.width/2-tb.left-$('tbl').clientLeft,cy=br.top+4-tb.top-$('tbl').clientTop,els=ks.map(function(k){return sel.querySelector('[data-sk="'+k+'"]')});
     els.forEach(function(e,i){e.style.left=(cx+(i-(els.length-1)/2)*46-e.offsetWidth/2)+'px';e.style.top=(cy-e.offsetHeight/2)+'px'})}
   ks.forEach(function(k){var bx=sel.querySelector('[data-sk="'+k+'"]'),st=bx.querySelector('.stk'),p=G.sp&&G.sp[k];if(!p||!st)return;var r=st.getBoundingClientRect(),dx=p[0]-(r.left+r.width/2-tb.left),dy=p[1]-(r.top+r.height/2-tb.top);
     bx.style.animation='none';bx.style.transition='none';bx.style.transform='translate('+dx+'px,'+dy+'px)';bx.style.opacity='.0';bx.getBoundingClientRect();

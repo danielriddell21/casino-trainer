@@ -15,7 +15,7 @@ import { DAY, WARM, creditDay, dayUI, pushOff, pushOn, saveDay, warmAsk, warmDon
 import { pcDraw, pinGet, pinSet } from './player-card.ts';
 import { bootRest } from './start.ts';
 
-export function dh(){if(!app.DH)app.DH=ls('ct_dh')||{};var td=today(),e=app.DH[td]||(app.DH[td]={bn:0,bc:0,bx:0,qn:0,qc:0,sp:0,sx:0});var ks=Object.keys(app.DH).map(Number).sort();while(ks.length>30){delete app.DH[ks.shift()]}return e}
+export function dh(){if(!app.DH)app.DH=ls('ct_dh')||{};var td=today(),e=app.DH[td]||(app.DH[td]={bn:0,bc:0,bx:0,qn:0,qc:0,sp:0,sx:0});var ks=Object.keys(app.DH).map(Number).sort(function(a,b){return a-b});while(ks.length>30){delete app.DH[ks.shift()]}return e}
 export function dhSave(){ls('ct_dh',app.DH)}
 // ---------- navigation & clicks
 export var NAV=Object.assign({g:'bj',v:'play'},ls('ct_nav')||{});
@@ -259,14 +259,14 @@ document.addEventListener('click',function(e){
     case'chc':app.CSEL=v;break;
     case'mename':meName(v);renderSet();break;
     case'pxout':pxOut();break;case'pxload':pxLoad();break;
-    case'resets':var KEEP={ct_set:1,ct_c2:1,ct_r:1,ct_me:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k]&&!/mig$/.test(k))localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
+    case'resets':var KEEP={ct_set:1,ct_c2:1,ct_r:1,ct_me:1},g=DAY.goal;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('ct_')===0&&!KEEP[k]&&!/mig$/.test(k))localStorage.removeItem(k)})}catch(e){}ls('ct_day',{goal:g});ls('ct_noask',1);void Promise.race([pushOff(),new Promise(function(r){setTimeout(r,1500)})]).then(function(){location.reload()});break;
     case'coin':takeCoin(v,b);break;
     case'ptgo':ptGo();break;
     case'reveal':if(app.REVR){var rr=app.REVR;app.REVR=null;rr()}break;
     case'tip':tipDealer();break;
     case'tipno':tipClose();break;
 case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .laywrap'));break;
-    case'rbigok':app.RBOK=true;spinR();break;
+    case'rbigok':app.RBOK=true;void spinR();break;
     case'rlow':tipClose();while(app.RSTK.length>1&&rTotal()>app.WALLET*.1){var lw=app.RSTK.pop();(lw.g||[lw]).forEach(function(x){app.RB[x[0]]-=x[1];if(app.RB[x[0]]<=0)delete app.RB[x[0]]})}app.RSTK=stkKeep(app.RSTK);renderR();rCoach(rTotal()>app.WALLET*.1?'One chip is already over 10% of your pot. Pick a smaller chip.':'Lowered to '+gbp(rTotal())+'.');break;
     case'earn':NAV.v='prac';show();break;
     case'dr':drAnswer(v);break;
@@ -279,7 +279,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'rt':rtTap(v);break;
     case'rview':setRView(v);break;
     case'rclr':if(!rlShut()){app.RB={};app.RSTK=[];app.RCALL={};renderR();rCoach()}break;
-    case'rspin':spinR();break;
+    case'rspin':void spinR();break;
     case'rclose':$('rmsg').hidden=true;break;
     case'qa':qAnswer(v);break;
     case'det':SET.detail=v;saveSet();syncUI();break;
@@ -342,7 +342,7 @@ case'tipk':tipPan(b.dataset.v==='bj'?$('tbl'):document.querySelector('#s_rp .lay
     case'fxskip':if(FXSK)FXSK();break;
     case'scrgo':app.FXT=Date.now();scratchOpen();break;
     case'envopen':envOpen();break;
-    case'pkon':pushOn();break;case'pkoff':pushOff().then(renderSet);break;
+    case'pkon':pushOn();break;case'pkoff':void pushOff().then(renderSet);break;
     case'dgoal':DAY.goal=+v;saveDay();renderSet();dayUI();if(DAY.cd===today()&&DAY.cnt>=DAY.goal)creditDay('goal');break;
   }
 });

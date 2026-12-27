@@ -158,6 +158,25 @@ test('days before rounds were saved: old totals on the graphs, unknown net, no i
   } finally { await browser.close(); }
 });
 
+test('daily totals keep the newest 30 days', {timeout: 60000}, async () => {
+  const browser = await pw.chromium.launch();
+  try {
+    const {p, errs} = await open(browser, [393, 737]);
+    const [kept, want, saved] = await p.evaluate(() => {
+      // 40 days, and one so old that its number has fewer digits, which an alphabetical sort would keep
+      const old = {}, t = today(), row = {bn: 1, bc: 1, bx: 0, qn: 0, qc: 0, sp: 0, sx: 0};
+      for (let d = 40; d > 0; d--) old[t - d] = row;
+      old[9999] = row;
+      ls('ct_dh', old); DH = null;
+      dh(); dhSave();
+      return [Object.keys(DH).map(Number), Array.from({length: 30}, (_, i) => t - 29 + i), Object.keys(ls('ct_dh')).length];
+    });
+    assert.deepEqual(kept, want);
+    assert.equal(saved, 30);
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); }
+});
+
 test('the graphs line up, and History follows a header that grows after a cold start', {timeout: 60000}, async () => {
   const browser = await pw.chromium.launch();
   try {

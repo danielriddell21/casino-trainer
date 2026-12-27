@@ -40,7 +40,7 @@ test.describe('events', {concurrency: 2}, () => {
       EVP.last = 'rain'; for (let i = 0; i < 100; i++) if (evKind(['rain', 'chip']) === 'rain') bad.push('twice in a row');
       EVP.b = 0; evMiss(4); evMiss(5);
       NAV.g = 'rl'; const half = evEdge(); SET.partage = false; const all = evEdge(); NAV.g = 'bj';
-      return {bad, steps: [0, 1, 2, 3, 4, 5, 9].map(evStep), boost: EVP.b, half, all, bj: evEdge() === EDGE, heads: [0, 3].map(w => { EVP.w = w; return evHead(); }), seg: [evSeg(1, false), evSeg(50, true)]};
+      return {bad, steps: [0, 1, 2, 3, 4, 5, 9].map(n => evStep(n)), boost: EVP.b, half, all, bj: evEdge() === EDGE, heads: [0, 3].map(w => { EVP.w = w; return evHead(); }), seg: [evSeg(1, false), evSeg(50, true)]};
     });
     assert.deepEqual(r.bad, []);
     assert.deepEqual(r.steps, [.01, .01, .03, .06, .12, .24, .24]);
@@ -279,6 +279,9 @@ test.describe('events', {concurrency: 2}, () => {
     assert.match(await a.popup(), /down £35[\s\S]*No thanks/);
     await a.tap('wbgo');
     assert.deepEqual(await a.ev(() => [NAV.v, DAY.dbl > Date.now(), coinMult()]), ['prac', true, 2]);
+    // when the time is up, the page shows it without a tap
+    await a.ev(() => { window.drawn = 0; const was = dayUI; dayUI = () => { drawn++; was(); }; DAY.dbl = Date.now() + 500; });
+    await a.until(() => drawn > 0 && coinMult() === 1);
     await a.done();
   });
 
