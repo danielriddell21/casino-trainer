@@ -128,12 +128,13 @@ test.describe('player', {concurrency: 2}, () => {
   test('every sound plays, and none when they are off', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
     const names = await a.ev(() => {
-      const names = [...String(sfx).matchAll(/case\s*'(\w+)'/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
+      const names = [...String(sfx).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
       window.notes = 0;
       AudioContext.prototype.createGain = function () { notes++; return plain.call(this); };
-      return names.filter(n => { const was = notes; sfx(n); return notes === was; });
+      return {all: names.length, silent: names.filter(n => { const was = notes; sfx(n); return notes === was; })};
     });
-    assert.deepEqual(names, [], 'these made no sound');
+    assert.ok(names.all > 10, 'the sounds were found');
+    assert.deepEqual(names.silent, [], 'these made no sound');
     assert.equal(await a.ev(() => { SET.snd = 'off'; const was = notes; sfx('win'); return notes - was; }), 0);
     await a.done();
   });
