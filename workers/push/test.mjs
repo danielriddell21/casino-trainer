@@ -496,7 +496,7 @@ test('settings.json lists everything the Worker reads, with the key the app uses
   assert.deepEqual([...used].filter(n => !listed.includes(n)), [], 'the Worker reads something the file leaves out');
   assert.deepEqual(listed.filter(n => !used.has(n)), [], 'the file lists something the Worker never reads');
   const app = await readFile(new URL('../../apps/shell/daily.ts', import.meta.url), 'utf8');
-  assert.equal(S.want.bindings.find(b => b.name === 'VAPID_PUBLIC').text, /PUSHCFG=\{url:'[^']+',key:'([^']+)'/.exec(app)[1]);
+  assert.equal(S.want.bindings.find(b => b.name === 'VAPID_PUBLIC').text, /PUSHCFG = \{\s*url: '[^']+',\s*key: '([^']+)'/.exec(app)[1]);
   assert.deepEqual(Object.keys(S.want.bindings.find(b => b.name === 'VAPID_PRIVATE')), ['name', 'type']);
 });
 
