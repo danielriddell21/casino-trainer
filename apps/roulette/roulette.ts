@@ -465,14 +465,6 @@ const BNAME: Record<string, string> = {
 /* the other players' roulette bets: seat -> {t: kind, b: {bet: stake}}. They never touch your bets, pot or stats. A Pro takes one even-money bet, the cheapest
    on the table; Casual a dozen and a few numbers; the Hunch player chases the last number and scatters the rest */
 
-/* somebody else at the table: their seat, how they play and their player card */
-interface Other {
-  at: number;
-  type: string;
-  name: string;
-  c2: any;
-}
-
 function rbPick(t: string): Bets {
   return botSpin(t, app.RHIST[0], rnd);
 }
@@ -486,7 +478,7 @@ export function rbSync(all?: boolean) {
   }
   const was = app.RBB;
   app.RBB = {};
-  parts.blackjack.others().forEach((o: Other) => {
+  parts.blackjack.others().forEach(o => {
     const w = was[o.at];
     app.RBB[o.at] = w && w.t === o.type ? w : { t: o.type, b: rbPick(o.type) };
   });
@@ -497,8 +489,8 @@ function rbSettle(n: number) {
   app.RBNEW = true;
   return parts.blackjack
     .others()
-    .filter((o: Other) => app.RBB[o.at])
-    .map((o: Other) => {
+    .filter(o => app.RBB[o.at])
+    .map(o => {
       const b = app.RBB[o.at].b;
       const net = retFor(b, n, SET.partage) - rTotal(b);
       Object.keys(b).forEach(k => {
@@ -516,7 +508,7 @@ function rbLooks() {
   const out: Record<string, string[]> = {};
   const who: Record<string, string> = {};
   if (parts.shell.NAV.g === 'rl' && parts.shell.NAV.v === 'play') {
-    parts.blackjack.others().forEach((o: Other) => {
+    parts.blackjack.others().forEach(o => {
       who[o.at] = c2Look(o.c2);
     });
     Object.keys(app.RBB).forEach(at => {
@@ -1419,7 +1411,7 @@ export function rlLand(n: number, tot: number, ws: string[], stk0: Placed[]) {
       pre += '<div class="note">Zero is how the house wins. Some tables give half back on even-money bets. Ask.</div>';
     }
   }
-  const lw = document.querySelector('#s_rp .laywrap');
+  const lw = document.querySelector('#s_rp .laywrap') as HTMLElement;
   const of = parts.blackjack.offTake(lw, '.stk,.rbd,#tchips circle');
   const bots = rbSettle(n);
   rSweep(n);

@@ -1,15 +1,20 @@
 <!-- What the floor manager says over a table: a tip that drops from its top edge, and a panel with buttons at its foot. blackjack.ts places both -->
 <script lang="ts">
   import { Buttons, Manager, Says } from '@casino/ui';
-  import { panel, panelNow, tipNow, tipbox } from './blackjack.ts';
-  const bj = $derived((tipbox.now, tipNow('bj'))), rl = $derived((tipbox.now, tipNow('rl'))), ask = $derived((panel.now, panelNow()));
+  import { panel, panelNow, type Tip, tipNow, tipbox } from './blackjack.ts';
+  const bj = $derived((tipbox.now, tipNow('bj')));
+  const rl = $derived((tipbox.now, tipNow('rl')));
+  const ask = $derived((panel.now, panelNow()));
   /* the same words for a screen reader, which misses a box that appears with its text already in it */
-  const plain = t => (t ? `${t.who}. ${t.text.replace(/<[^>]*>/g, ' ')}` : '');
+  const plain = (t: { who: string; text: string } | null) => (t ? `${t.who}. ${t.text.replace(/<[^>]*>/g, ' ')}` : '');
 </script>
 
-{#snippet tip(t)}
+{#snippet tip(t: Tip | null)}
   {#if t}
-    <div class="fmtip"><Manager mood={t.mood} px={48} /><div><b class="thd">{t.who}</b>{@html t.text}{#if t.also}<div class="bsay">“{t.also}”</div>{/if}</div></div>
+    <div class="fmtip">
+      <Manager mood={t.mood} px={48} />
+      <div><b class="thd">{t.who}</b>{@html t.text}{#if t.also}<div class="bsay">“{t.also}”</div>{/if}</div>
+    </div>
   {/if}
 {/snippet}
 

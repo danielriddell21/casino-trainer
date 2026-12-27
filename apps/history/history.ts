@@ -155,14 +155,14 @@ export function hDeck(x: string) {
 /* a hand that has been paid out. y: your seat, or sit when you only bet behind */
 interface Paid {
   sit?: boolean | number;
-  hands: { cards: TableCard[]; bet: number; res: string; dbl?: boolean | number }[];
+  hands: { cards: TableCard[]; bet: number; res?: string; dbl?: boolean | number }[];
 }
 export function histBj(y: Paid, net: number) {
   hAdd([
     'b',
     Math.floor(Date.now() / 1000),
     net,
-    y.sit ? [] : y.hands.map((h): Played => [hCards(h.cards), h.bet, h.res, h.dbl ? 1 : 0]),
+    y.sit ? [] : y.hands.map((h): Played => [hCards(h.cards), h.bet, h.res || '', h.dbl ? 1 : 0]),
     hCards(parts.blackjack.G.dealer),
     (parts.blackjack.G.log as any[]).filter(d => d.a).map((d): Move => [d.a, d.cards, d.up, d.ok ? 0 : d.bst, Math.round(d.loss * 100) / 100]),
     (parts.blackjack.G.sideMsg || '').replace(/<[^<>]*>/g, ''),

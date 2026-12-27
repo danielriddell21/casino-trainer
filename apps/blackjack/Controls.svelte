@@ -9,10 +9,14 @@
 
 <div class="ctl" id="ctl">
   {#if bar.moves}
-    <div class="acts2">{#each bar.moves as m}<button class={m.best ? 'btn best' : 'btn'} data-k="in" data-v={m.k} disabled={m.off}>{m.t}</button>{/each}</div>
+    <div class="acts2">
+      {#each bar.moves as m}<button class={m.best ? 'btn best' : 'btn'} data-k="in" data-v={m.k} disabled={m.off}>{m.t}</button>{/each}
+    </div>
   {:else}
     <div class="bchips" style="margin-top:0">
-      <span class="note" style="margin:0">On table <b style="color:var(--ink);font-size:14px">{bar.total}</b><br /><span style="white-space:nowrap">£10 a hand · £5 side bets</span></span>
+      <span class="note" style="margin:0">
+        On table <b style="color:var(--ink);font-size:14px">{bar.total}</b><br /><span style="white-space:nowrap">£10 a hand · £5 side bets</span>
+      </span>
       <div class="chips">
         <ChipPicker of={bar.chips} k="bchip" />
         {#if tip}<TipCoins g="bj" {tip} />{/if}

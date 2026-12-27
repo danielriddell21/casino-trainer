@@ -2,14 +2,19 @@
 <script module lang="ts">
   import { Buttons, Cards, ChipPicker, Colour, Label, Manager, Stack } from '@casino/ui';
 
+  import type { SeatBet, SeatCard, SeatHand } from './blackjack.ts';
+
+  interface Free { at: number; bots: { k: string; name: string; about: string }[]; friends: boolean }
+  interface Player { who: SeatCard; bet: SeatBet | null; hand: SeatHand | null }
+
   export { free, player };
 </script>
 
-{#snippet add(k, v, name, about)}
+{#snippet add(k: string, v: string | undefined, name: string, about: string)}
   <button class="srw" data-k={k} data-v={v}><Label {name} {about} /><span class="val">+</span></button>
 {/snippet}
 
-{#snippet free({ at, bots, friends })}
+{#snippet free({ at, bots, friends }: Free)}
   <div class="hd">Who sits here?</div>
   <div class="grp seatwho">{#each bots as b}{@render add('seatset', `${at}|${b.k}`, b.name, b.about)}{/each}</div>
   {#if friends}
@@ -23,7 +28,7 @@
   <Buttons of={[{ t: 'Cancel', k: 'spclose' }]} top={10} />
 {/snippet}
 
-{#snippet card(c)}
+{#snippet card(c: SeatCard)}
   <div class="pv pcv{c.frame === 'none' ? ' dk' : ''}{c.art === 'plain' ? '' : ' artd'}" data-sframe={c.frame} data-sart={c.art}>
     {#if c.art === 'plain'}<Manager px={190} who={c.manager} />{/if}
     <div class="pvt">
@@ -31,26 +36,38 @@
       {#if c.remove}<button data-k="seatset" data-v={c.remove}>Remove</button>{/if}
     </div>
     {#if c.pins.length}
-      <div class="pnr">{#each c.pins as p, i}<button class="pin got{p[3]}" data-k="spin" data-v={i} aria-label={p[1]} aria-pressed={i === c.open}>{@html p[0]}</button>{/each}</div>
+      <div class="pnr">
+        {#each c.pins as p, i}
+          <button class="pin got{p[3]}" data-k="spin" data-v={i} aria-label={p[1]} aria-pressed={i === c.open}>{@html p[0]}</button>
+        {/each}
+      </div>
     {/if}
     <b class="pvn">{c.name}</b>
     <div class="pvs">{c.line}{#if c.about}<i>{c.about}</i>{/if}</div>
   </div>
 {/snippet}
 
-{#snippet betting(b)}
+{#snippet betting(b: SeatBet)}
   <div class="bhf">
-    {#each b.spots as s}<button class="spot {s.main ? 'mn' : 'sm'}" data-k="bhspot" data-v={s.k} aria-label="{s.t}, £{s.a}"><span class="sl">{s.t}</span><Stack list={s.list} size={s.main ? 38 : 30} /></button>{/each}
+    {#each b.spots as s}
+      <button class="spot {s.main ? 'mn' : 'sm'}" data-k="bhspot" data-v={s.k} aria-label="{s.t}, £{s.a}">
+        <span class="sl">{s.t}</span><Stack list={s.list} size={s.main ? 38 : 30} />
+      </button>
+    {/each}
   </div>
   <p class={b.wrong ? 'bhn b' : 'bhn'}>{#if b.wrong}{b.wrong}{:else}<b>{b.name} plays, you win or lose with them.</b>{' '}{b.about}{/if}</p>
   <div class="bhr">
     <span>Behind {b.name}<b>£{b.total}</b></span>
     <div class="chips"><ChipPicker of={b.chips} k="bhchip" pressed /></div>
   </div>
-  <div class="bhb"><button class="btn" data-k="bhundo" disabled={!b.undo}>Undo</button><button class="btn" data-k="bhclr" disabled={!b.total}>Clear</button><button class="btn pri" data-k="bhdone">Done</button></div>
+  <div class="bhb">
+    <button class="btn" data-k="bhundo" disabled={!b.undo}>Undo</button>
+    <button class="btn" data-k="bhclr" disabled={!b.total}>Clear</button>
+    <button class="btn pri" data-k="bhdone">Done</button>
+  </div>
 {/snippet}
 
-{#snippet playing(h)}
+{#snippet playing(h: SeatHand)}
   <div class="bhf">
     {#each h.hands as x}
       <div>
@@ -65,7 +82,7 @@
   <Buttons of={h.again ? [{ t: 'Close', k: 'spclose' }, { t: 'Bet behind', k: 'bhnew', pri: true }] : [{ t: 'Close', k: 'spclose' }]} top={8} />
 {/snippet}
 
-{#snippet player({ who, bet, hand })}
+{#snippet player({ who, bet, hand }: Player)}
   <div class={bet || hand ? 'pcs' : 'pcs one'}>
     {@render card(who)}
     <div class="pcb">
