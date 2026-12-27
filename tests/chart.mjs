@@ -2,9 +2,9 @@
 // Run: node --test tests/chart.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const LOOKS = ['classic', 'clear', 'vintage', 'midnight', 'blueprint', 'neon'];
 const SHOTS = process.env.SHOTS; // a folder to save a picture of each look in
@@ -13,12 +13,7 @@ test('mastered and weak squares stand out in every look', {timeout: 120000}, asy
   const browser = await pw.chromium.launch(), bad = [];
   try {
     for (const [w, h] of [[393, 737], [667, 375]]) {
-      const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true, isMobile: true, deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'});
-      const p = await ctx.newPage();
-      p.on('pageerror', e => bad.push('page error ' + e.message));
-      await offSeason(p);
-      await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
-      await p.goto(page);
+      const {p, ctx, errs} = await phone(browser, {size: [w, h], context: {deviceScaleFactor: SHOTS ? 2 : 1, reducedMotion: 'reduce'}, every: {ct_noask: 1, ct_set: {anim: 'off'}}});
       await p.waitForTimeout(900);
       await p.evaluate(() => {
         // the left half of each chart mastered, two squares missed
@@ -61,6 +56,7 @@ test('mastered and weak squares stand out in every look', {timeout: 120000}, asy
           if (SHOTS) await p.locator('#csheet').screenshot({path: `${SHOTS}/${w}-${look}-${sec}.png`});
         }
       }
+      bad.push(...errs.map(e => 'page error ' + e));
       await ctx.close();
     }
   } finally { await browser.close(); }

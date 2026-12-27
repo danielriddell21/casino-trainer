@@ -1,20 +1,18 @@
 // The table is cleared like a dealer does it: old hands into one stack, lost bets to the tray, losing roulette chips into a pile. node --test tests/sweep.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { offSeason } from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 test('old cards, lost bets and losing chips are gathered up, once, without holding up play', async t => {
   const b = await pw.chromium.launch();
   t.after(() => b.close());
-  const errs = [];
+  const phones = [];
   async function open(set) {
-    const c = await b.newContext({ viewport: { width: 393, height: 737 }, hasTouch: true, isMobile: true }), p = await c.newPage();
-    p.on('pageerror', e => errs.push(e.message));
-    await offSeason(p);
-    await p.addInitScript(s => { for (const [k, v] of Object.entries({ ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_w: 640, ct_set: s })) localStorage.setItem(k, JSON.stringify(v)) }, { level: 'clean', explain: 'off', ...set });
-    await p.goto(page); await p.waitForTimeout(500);
+    const one = await phone(b, {timeout: 30000, every: {ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_w: 640, ct_set: {level: 'clean', explain: 'off', ...set}}}), p = one.p;
+    phones.push(one);
+    await p.waitForTimeout(500);
     return p;
   }
   // a finished hand on the table, a lost bet, then the first draw of the next one
@@ -60,5 +58,5 @@ test('old cards, lost bets and losing chips are gathered up, once, without holdi
   const fast = await open({ anim: 'fast' });
   assert.equal((await hand(fast)).copies, 8); await fast.waitForTimeout(700);
   assert.equal(await fast.locator('.offl').count(), 0, 'Fast halves it');
-  assert.deepEqual(errs, []);
+  for (const one of phones) assert.deepEqual(one.errs, []);
 });

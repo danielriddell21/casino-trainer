@@ -2,28 +2,20 @@
 // Run: node --test tests/welcome.mjs   (SHOTS=dir saves a picture of every step)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {now, offSeason} from './season.mjs';
+import {now} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {phone, touches} from './app.mjs';
 
 const SHOTS = process.env.SHOTS;
 
 async function app(size, seed, fn) {
   const browser = await pw.chromium.launch();
   try {
-    const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, isMobile: true});
-    const p = await ctx.newPage(), errs = [], cdp = await ctx.newCDPSession(p);
-    p.on('pageerror', e => errs.push(e.message));
-    await offSeason(p);
-    await p.addInitScript(seed => {
-      if (localStorage.getItem('seeded')) return;
-      localStorage.setItem('seeded', '1');
-      for (const k in seed) localStorage.setItem(k, JSON.stringify(seed[k]));
-    }, seed);
+    const {p, ev, errs} = await phone(browser, {size, timeout: 30000, load: false, store: seed}), touch = await touches(p);
     const load = async () => { await p.goto(page); await p.waitForTimeout(1900); };
     await load();
-    const ev = (f, a) => p.evaluate(f, a), tap = s => p.locator(s + ':visible').first().tap({timeout: 3000});
-    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+    const tap = s => p.locator(s + ':visible').first().tap({timeout: 3000});
     const drag = async (sel, dx, dy) => {
       const b = await p.locator(sel).first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height - 14;
       await touch('touchStart', x, y);

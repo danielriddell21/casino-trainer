@@ -1,18 +1,14 @@
 // Every chip value takes the equipped set and edge, career sets included, and a picked £2 colour beats them all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {chunk, page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 test('chip sets, edges and the £2 colour', async () => {
   const browser = await pw.chromium.launch();
   try {
-    const p = await browser.newPage({viewport: {width: 393, height: 737}}), errs = [];
-    p.on('pageerror', e => errs.push(e.message));
-    await offSeason(p);
-    await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', '{"anim":"off"}'); });
-    await p.goto(page);
+    const {p, errs} = await phone(browser, {context: {hasTouch: false, isMobile: false}, every: {ct_noask: 1, ct_set: {anim: 'off'}}});
     await p.addScriptTag({url: page + chunk('career'), type: 'module'});
     await p.waitForTimeout(300);
     const bad = await p.evaluate(() => {

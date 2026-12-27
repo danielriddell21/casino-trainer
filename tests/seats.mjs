@@ -2,30 +2,18 @@
 // Run: node --test tests/seats.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
-async function table(set = {}, [width, height] = [393, 737]) {
-  const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
-  const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(5000);
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(set => {
-    if (localStorage.getItem('seeded')) return;
-    for (const [k, v] of Object.entries({seeded: 1, ct_noask: 1, ct_v2: 1, ct_set: {anim: 'off', explain: 'off', level: 'clean', ...set}})) localStorage.setItem(k, JSON.stringify(v));
-  }, set);
-  await p.goto(page);
+async function table(set = {}, size = undefined) {
+  const {p, ev, done} = await phone(browser, {size, timeout: 5000, store: {ct_noask: 1, ct_v2: 1, ct_set: {anim: 'off', explain: 'off', level: 'clean', ...set}}});
   await p.waitForTimeout(500);
-  const ev = (f, a) => p.evaluate(f, a);
   await ev(() => { $('xmod').hidden = true; NAV.g = 'bj'; NAV.v = 'play'; show(); });
   const add = async (at, t) => { await p.tap(`[data-k=seatadd][data-v="${at}"]`); await p.tap(`[data-k=seatset][data-v="${at}|${t}"]`); };
   const names = () => ev(() => [...document.querySelectorAll('#seats > *')].map(e => e.dataset.k === 'seatv' ? e.dataset.v : e.textContent));
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
   return {p, ev, add, names, done};
 }
 

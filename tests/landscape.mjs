@@ -2,9 +2,9 @@
 // the tabs sit in the header, controls stay on screen and clear of the stats, and nothing throws. Run: node --test tests/landscape.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 // iPhone SE, 15 and Pro Max sideways, iPad, laptops, 1080p
 const SIZES = [[667, 375], [852, 393], [932, 430], [1180, 820], [1280, 800], [1440, 900], [1920, 1080]];
@@ -23,12 +23,7 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
   const bad = [];
   try {
     for (const [w, h] of SIZES) {
-      const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true});
-      const p = await ctx.newPage();
-      p.on('pageerror', e => bad.push(`${w}x${h}: page error ${e.message}`));
-      await offSeason(p);
-      await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
-      await p.goto(page);
+      const {p, ctx, errs} = await phone(browser, {size: [w, h], context: {isMobile: false}, timeout: 30000, every: {ct_noask: 1, ct_set: {anim: 'off'}}});
       await p.waitForTimeout(400);
       for (const [name, [g, v, sels, pairs, drill]] of Object.entries(PAGES)) {
         await p.evaluate(([g, v, drill]) => { NAV.g = g; NAV.v = v; show(); if (drill) begin(g, drill); }, [g, v, drill]);
@@ -51,6 +46,7 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
         }
         for (const o of r.overlaps) bad.push(`${at}: ${o}`);
       }
+      bad.push(...errs.map(e => `${w}x${h}: page error ${e}`));
       await ctx.close();
     }
   } finally { await browser.close(); }
@@ -64,12 +60,7 @@ test('cards and popups stay narrow in landscape', {timeout: 120000}, async () =>
   const bad = [];
   try {
     for (const [w, h] of [[568, 320], [667, 375], [852, 393], [932, 430], [1180, 820]]) {
-      const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: true});
-      const p = await ctx.newPage();
-      p.on('pageerror', e => bad.push(`${w}x${h}: page error ${e.message}`));
-      await offSeason(p);
-      await p.addInitScript(() => { for (const k of ['ct_noask', 'ct_v2', 'ct_pnask']) localStorage.setItem(k, '1'); localStorage.setItem('ct_set', JSON.stringify({anim: 'off'})); });
-      await p.goto(page); await p.waitForTimeout(400);
+      const {p, ctx, errs} = await phone(browser, {size: [w, h], context: {isMobile: false}, timeout: 30000, every: {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_set: {anim: 'off'}}}); await p.waitForTimeout(400);
       const at = m => bad.push(`${w}x${h}: ${m}`);
       const side = async id => {
         const r = await p.evaluate(id => { const b = document.getElementById(id).getBoundingClientRect(), z = b.width / document.getElementById(id).offsetWidth; return {w: b.width / z, left: b.left, right: b.right, bottom: b.bottom}; }, id);
@@ -96,6 +87,7 @@ test('cards and popups stay narrow in landscape', {timeout: 120000}, async () =>
       await p.evaluate(() => { cardsShut(); }); await p.waitForTimeout(500);
       const m = await p.evaluate(() => { const e = $('hround'); e.hidden = false; const b = e.querySelector('.sh').getBoundingClientRect(); return {l: b.left, r: innerWidth - b.right, t: b.top, b: innerHeight - b.bottom, w: b.width}; });
       if (m.w > 580 || Math.abs(m.l - m.r) > 2 || Math.abs(m.t - m.b) > 2 || m.b < 5) at(`round box is not centred ${JSON.stringify(m)}`);
+      bad.push(...errs.map(e => `${w}x${h}: page error ${e}`));
       await ctx.close();
     }
   } finally { await browser.close(); }

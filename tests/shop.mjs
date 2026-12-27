@@ -1,33 +1,23 @@
 // The shop: buying, undo, trying on, unlock rules, career mode staying secret, and every size fitting. Run: node --test tests/shop.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {now, offSeason} from './season.mjs';
+import {now} from './season.mjs';
 import pw from './pw.mjs';
 import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
 // First steps badge: Ocean blue (£60) can be bought; Royal purple is still locked
 const STORE = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 500, ct_bdg: ['First steps'], ct_set: {anim: 'off'}};
-async function open(store = {}, size = [393, 737]) {
-  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
-  const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(5000);
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(s => {
-    if (localStorage.getItem('seeded')) { localStorage.setItem('ct_noask', '1'); return; }
-    localStorage.setItem('seeded', '1');
-    for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v));
-  }, {...STORE, ...store});
-  await p.goto(page);
+async function open(store = {}, size = undefined) {
+  const {p, done} = await phone(browser, {size, context: {isMobile: false, reducedMotion: 'reduce'}, timeout: 5000, every: {ct_noask: 1}, store: {...STORE, ...store}});
   if (store.ct_career) await p.waitForFunction(() => window.Career);
   await p.waitForTimeout(900);
   const go = k => p.evaluate(k => shOpen(k), k);
   const pick = k => p.locator(`#shbody [data-v="${k}"]`).first().click();
   const btn = () => p.locator('#shinf button').innerText();
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
   return {p, go, pick, btn, done};
 }
 const state = p => p.evaluate(() => ({pot: WALLET, on: SHOP.eq.felt, own: !!SHOP.own['felt.blue'], saved: JSON.parse(localStorage.getItem('ct_shop'))}));

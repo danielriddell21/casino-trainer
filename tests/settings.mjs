@@ -2,34 +2,20 @@
 // Run: node --test tests/settings.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
 
 // opens Settings on a phone; `store` is what localStorage holds before the first load
-async function settings(store = {}, [width, height] = [393, 737]) {
-  const ctx = await browser.newContext({viewport: {width, height}, hasTouch: true, isMobile: true});
-  const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(5000);
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(store => {
-    localStorage.setItem('ct_noask', '1');
-    if (localStorage.getItem('seeded')) return;
-    localStorage.setItem('seeded', '1');
-    for (const [k, v] of Object.entries({ct_set: {anim: 'off'}, ...store})) localStorage.setItem(k, JSON.stringify(v));
-  }, store);
-  await p.goto(page);
+async function settings(store = {}, size = undefined) {
+  const {p, ev, done} = await phone(browser, {size, timeout: 5000, every: {ct_noask: 1}, store: {ct_set: {anim: 'off'}, ...store}});
   await p.waitForTimeout(500);
   const open = async () => { await p.click('#wal'); await p.waitForTimeout(100); await p.click('#psheet [data-k=open]'); await p.waitForTimeout(100); };
   await open();
-  const ev = (f, a) => p.evaluate(f, a);
   const row = k => p.click(`#profbody [data-k=setrow][data-v="${k}"]`);
   const pick = (k, v) => p.click(`#profbody [data-v="${k}|${v}"]`);
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
   return {p, ev, row, pick, open, done};
 }
 

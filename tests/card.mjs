@@ -1,9 +1,10 @@
 // The front of the player card: streak stamps, badges, trophies, career mode staying secret, and every size fitting. Run: node --test tests/card.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {now, offSeason} from './season.mjs';
+import {now} from './season.mjs';
 import pw from './pw.mjs';
 import {chunk, page} from './serve.mjs';
+import {phone} from './app.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
@@ -15,20 +16,13 @@ const CAREER = ['Pier pressure', 'Encore', 'Second opinion', 'Old money', 'Coup 
 const STORE = {ct_noask: 1, ct_v2: 1, ct_pnask: 1, ct_shmig: 1, ct_w: 1245, ct_day: streak(5), ct_bdg: ['First steps', 'Bankroll', 'Week streak'], ct_set: {anim: 'off'}, ct_shop: {own: {'frame.diamond': 1}, eq: {frame: 'diamond'}}};
 const CAREER_ON = {on: true, P: Array.from({length: 7}, () => [0, 0, 0, 0]), let: 0, seen: 0, job: false, sh: [0, 0, 0, 0], got: []};
 async function open(store = {}, size = [393, 737]) {
-  const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
-  const p = await ctx.newPage(), errs = [];
-  p.setDefaultTimeout(9000);
-  p.on('pageerror', e => errs.push(e.message));
-  await offSeason(p);
-  await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ...store});
-  await p.goto(page);
+  const {p, done} = await phone(browser, {size, context: {isMobile: false, reducedMotion: 'reduce'}, timeout: 9000, every: {...STORE, ...store}});
   if (store.ct_career) await p.waitForFunction(() => window.Career);
   await p.waitForTimeout(500);
   await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; document.querySelectorAll('.dtoast').forEach(x => x.remove()); });
   const wal = async () => { await p.click('#wal'); await p.waitForTimeout(100); };
   await wal();
   const text = q => p.locator('#pfront ' + q).innerText();
-  const done = async () => { assert.deepEqual(errs, []); await ctx.close(); };
   return {p, wal, text, done};
 }
 
@@ -92,9 +86,7 @@ test.describe('player card', {concurrency: 4}, () => {
 
   test('career mode that arrives late shows up on the open card, and in the open shop', async () => {
     for (const where of ['card', 'shop']) {
-      const ctx = await browser.newContext({viewport: {width: 393, height: 737}, reducedMotion: 'reduce'}), p = await ctx.newPage(), errs = [];
-      p.on('pageerror', e => errs.push(e.message)); await offSeason(p);
-      await p.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, {...STORE, ct_career: CAREER_ON});
+      const {p, done} = await phone(browser, {context: {isMobile: false, reducedMotion: 'reduce'}, every: {...STORE, ct_career: CAREER_ON}, load: false});
       let go; const wait = new Promise(r => { go = r; });
       await p.route('**/*' + chunk('career') + '*', async r => { await wait; await r.continue(); });
       await p.goto(page); await p.waitForTimeout(500); await p.evaluate(() => { XQ.length = 0; $('xmod').hidden = true; });
@@ -102,7 +94,7 @@ test.describe('player card', {concurrency: 4}, () => {
       assert.equal(await p.evaluate(() => !!window.Career), false);
       go(); await p.waitForFunction(() => window.Career);
       if (where === 'card') await p.locator('#pfront .cgc').waitFor(); else assert.equal(await p.evaluate(() => $('shop').hidden), false);
-      assert.deepEqual(errs, []); await ctx.close();
+      await done();
     }
   });
 
