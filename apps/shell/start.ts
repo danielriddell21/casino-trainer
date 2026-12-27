@@ -17,6 +17,23 @@ export function bootRest(){if(DAY.wu>=parts.practice.today()){msPending()}streak
 
 let BDAY=parts.practice.today(); // the day the app was opened, or came back to
 
+/* saved choices for Sounds that are no longer offered */
+function soundMoves() {
+  /* sounds became on by default. 'fallback' was the old default, saved with any other setting, so it moves once; Off stays off */
+  if (!ls('ct_sndmig')) {
+    if (SET.snd === 'fallback') {
+      SET.snd = 'on';
+      saveSet();
+    }
+    ls('ct_sndmig', 1);
+  }
+  /* 'If no haptics' could be picked until v2.4.1. It becomes what that player was hearing: nothing on a phone that vibrates, sounds on one that can't */
+  if (SET.snd === 'fallback') {
+    SET.snd = typeof navigator.vibrate === 'function' && SET.hap !== 'off' ? 'off' : 'on';
+    saveSet();
+  }
+}
+
 /* everything the app does as it opens, in order */
 export function start() {
 setInterval(function(){if(DAY.dbl&&Date.now()>DAY.dbl-1000&&Date.now()<DAY.dbl+2000)dayUI()},1000);
@@ -25,8 +42,7 @@ setInterval(parts.blackjack.tipCoins,400);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||parts.practice.today()===BDAY){return}BDAY=parts.practice.today();dayUI();streakLost();warmAsk();xq(function(){setTimeout(riskBanner,600)})});
 if(!ls('ct_srmig')){Object.keys(parts.practice.WK).forEach(function(k){var w=parts.practice.WK[k];if(!parts.practice.SR[k])parts.practice.SR[k]=w[1]>0&&w[2]<3?{b:0,d:parts.practice.today(),n:w[0],m:w[1]}:{b:1,d:parts.practice.today()+1,n:w[0],m:w[1]}});ls('ct_sr',parts.practice.SR);ls('ct_srmig',1)}
 if(!ls('ct_swmig')){SET.swipe='on';saveSet();ls('ct_swmig',1)}
-/* sounds became on by default. 'fallback' was the old default, saved with any other setting, so it moves once; Off stays off */
-if(!ls('ct_sndmig')){if(SET.snd==='fallback'){SET.snd='on';saveSet()}ls('ct_sndmig',1)}
+soundMoves();
 if(SET.friends){delete SET.friends;saveSet()}
 if(!ls('ct_pmig')){SET.partage=true;saveSet();ls('ct_pmig',1)}
 Object.assign(DAY,ls('ct_day')||{});

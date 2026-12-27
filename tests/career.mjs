@@ -239,9 +239,14 @@ test('the whole story plays through and pays once', {timeout: 240000}, () => wit
 test('replaying a beaten boss does not pay again', {timeout: 90000}, () => withBrowser(async b => {
   const {p} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[1, 1, 1, 1], ...new Array(6).fill([0, 0, 0, 0])], let: 1, seen: 1, job: false, sh: [0, 0, 0, 0], got: [0]}}});
   await profile(p, '.cgc');
+  await p.evaluate(() => { window.heard = []; const real = sfx; window.sfx = k => { heard.push(k); real(k); }; });
   await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '[data-a=play][data-v="0,3"]');
+  // a finger on a button lands on its iPhone switch, and still counts once
+  assert.equal(await p.evaluate(() => { const r = document.getElementById('career').shadowRoot; return [...r.querySelectorAll('[data-a]')].filter(b => b.querySelectorAll(':scope > .hpl').length !== 1 || getComputedStyle(b).position === 'static').length; }), 0);
+  assert.equal(await p.evaluate(() => { heard.length = 0; document.getElementById('career').shadowRoot.querySelector('.chips button:not(:disabled) .hpl').click(); return heard.filter(k => k === 'chip').length; }), 1);
   for (let n = 0; n < 60 && !/beaten/.test(await play(p)); n++) await tap(p, '#pop [data-a=play]');
   assert.equal(await p.evaluate(() => WALLET), 1000);
+  assert.ok(await p.evaluate(() => heard.includes('big')), 'a win has a fanfare');
 }));
 
 test('Hit, Stand, Double and Split sit as on the main table', {timeout: 60000}, () => withBrowser(async b => {

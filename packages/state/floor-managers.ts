@@ -3,6 +3,7 @@ import { parts } from './parts.ts';
 import { seasonHat } from './seasons.ts';
 import { app } from './state.svelte.ts';
 import { $, haptic, ls, xmod } from './core.ts';
+import { sfx } from './sound.ts';
 
 /* ---------- floor managers: ten faces, nine moods, drawn as inline SVG ---------- */
 export var FMSK='#F8DCC8';
@@ -76,7 +77,7 @@ export function fmEq(){var e=parts.shop.SHOP.eq.fm||'a';return fmOpen(e)?e:'a'}
 export function fmOpen(id){var d=FMD[id];if(!d||!d[2]){return true}if(d[2]==='push'){return parts.shell.PSUB===true}if(d[2]==='unit'){return parts.practice.PATH.done.includes(d[3])}if(d[2]==='streak'){return(parts.shell.DAY.best||0)>=d[3]}if(!app.BGOT){app.BGOT=ls('ct_bdg')||[]}return app.BGOT.includes(d[3])}
 
 export function fmCheck(){if(app.FMPOP||parts.shell.WEL||parts.shell.DAY.wu!==parts.practice.today()||parts.shell.WARM||parts.practice.UNIT||parts.practice.PLACE||!$('xmod').hidden){return}var seen=ls('ct_fmu')||[],id=Object.keys(FMD).find(function(k){return k!=='a'&&fmOpen(k)&&!seen.includes(k)});if(!id){parts.shop.shCheck();return}
-  seen.push(id);ls('ct_fmu',seen);app.FMPOP=true;var d=FMD[id];haptic('win');
+  seen.push(id);ls('ct_fmu',seen);app.FMPOP=true;var d=FMD[id];haptic('win');sfx('win');
   xmod(parts.shop.newFace,{id:id,name:d[0],says:d[15]})}
 
 /* what this area listens for, once the page is there */

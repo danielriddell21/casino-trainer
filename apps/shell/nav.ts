@@ -1,5 +1,5 @@
 /* The header, the bottom bar, swiping between pages, the pull-down cards, and what every button does. */
-import { $, addSwipe, app, csSlide, curPanel, fbOn, fire, follow, gbp, give, haptic, HSW, ls, noA, parts, reward, saveSet, saveW, Screen, SET, setSel, snapBack, swapAnim, takeCoin, WAITR, xclose } from '@casino/state';
+import { $, addSwipe, app, csSlide, curPanel, fbOn, fire, follow, gbp, give, haptic, HSW, ls, noA, parts, reward, saveSet, saveW, Screen, SET, setSel, sfx, snapBack, swapAnim, takeCoin, WAITR, xclose } from '@casino/state';
 import { PBACK, SFLIP, frOn, meName, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
 import { WEL, welAid, welEnd, welStep } from './welcome.ts';
 import { FXSK, chipFlip, envOpen, MSLAB, RAIN, SLM, dwSpin, evPrac, evTab, evToast, fxHold, lvlSet, noMoney, scratchOpen, slPull, streakRepair, wheelSpin } from './events.ts';
@@ -44,13 +44,21 @@ function histTab(on){if(!on){$('hist').hidden=true;return}parts.history.histOpen
 function histFit(){var h=$('hist'),z=+getComputedStyle(h).zoom||1,n=document.querySelector('.nav').getBoundingClientRect();
   h.style.top=(document.querySelector('.top').getBoundingClientRect().bottom)/z+'px';h.style.bottom=(parts.roulette.LZ.matches?0:innerHeight-n.top)/z+'px';parts.history.hTurn()}
 export function gameGo(g){parts.shop.shShut();if(!(frOn()&&app.Friends.game(g))){NAV.g=g}show()}
-/* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it */
-export function segDraw(p,drag?){var s=document.querySelector('.seg');s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5)}
+/* what a tap on a button feels like, and a switch or the bar ticks as it does under a finger */
+function tapKind(button: HTMLElement) {
+  const { k, v } = button.dataset;
+  if (k === 'game' && v !== NAV.g) return 'tick';
+  if (k === 'view' && v !== NAV.v) return 'tick';
+  if (button.closest('.cs,#hsec') && !button.classList.contains('on')) return 'tick';
+  return /^(spot|behind|bchip|rb|rch)$/.test(k) ? 'chip' : 'tap';
+}
+/* the gold half of the game switch: 0 blackjack, 1 roulette, fractions while a finger drags it. Says if it has reached the other game */
+export function segDraw(p,drag?){var s=document.querySelector('.seg'),was=$('g_rl').getAttribute('aria-pressed')==='true';s.style.setProperty('--gp',p);s.classList.toggle('drag',!!drag);$('g_bj').setAttribute('aria-pressed',p<=.5);$('g_rl').setAttribute('aria-pressed',p>.5);return was!==p>.5}
 /* swipe the page: the page follows the finger and the chip rolls with it */
 export function pageSwipe(el){var t0=0;addSwipe(el,{axis:'x',slop:22,ok:function(e){t0=e.timeStamp;return pgFree(e)&&e.clientX>22&&e.clientX<innerWidth-22},
   move:function(d){var i=pgIdx(),j=i+(d<0?1:-1),can=j>=0&&j<3;follow(pgEl(),d,can);cancelAnimationFrame(CRAF);chipDraw(i-Math.max(-1,Math.min(1,d/Math.min(innerWidth,600)))*(can?1:.12))},
   end:function(d,e){var i=pgIdx(),j=i+(d<0?1:-1),fast=Math.abs(d)>28&&Math.abs(d)/Math.max(1,e.timeStamp-t0)>.45;
-    if((Math.abs(d)<70&&!fast)||j<0||j>2){snapBack(pgEl());chipTo(i);return}haptic('tap');pgGo(j)}})}
+    if((Math.abs(d)<70&&!fast)||j<0||j>2){snapBack(pgEl());chipTo(i);return}haptic('tick');pgGo(j)}})}
 /* ---- the two cards: tap one, or pull it down; swipe up, tap outside or Escape puts it back ---- */
 function hangCard(btn,sheet,fill,grab){var c: any={y:1,raf:0,at:0},m=null;
   /* in landscape it hangs at the side as well, so pulling it to the left opens it too */
@@ -129,7 +137,7 @@ document.addEventListener('keydown',function(e){var t=e.target;if(t&&((t.tagName
   addEventListener('pointermove',function(e){if(on===null||e.pointerId!==on){return}var dx=e.clientX-sx;if(!mv){if(Math.abs(dx)<7){return}mv=true;cancelAnimationFrame(CRAF);p0=CP;sx=e.clientX;dx=0;try{n.setPointerCapture(e.pointerId)}catch(x){}}
     var p=p0+dx/u(),o=Math.round(CP);if(p<0){p*=.2}if(p>2){p=2+(p-2)*.2}if(e.timeStamp>lt){v=.6*v+.4*(e.clientX-lx)/u()/((e.timeStamp-lt)/1000)}lx=e.clientX;lt=e.timeStamp;chipDraw(p);if(Math.round(p)!==o){haptic('tick')}});
   function up(e){if(on===null||e.pointerId!==on){return}on=null;if(!mv){return}app.SWIPED=Date.now();if(e.timeStamp-lt>80){v=0}var i=pgIdx(),j=Math.max(0,Math.min(2,Math.round(CP)));if(j===i&&Math.abs(v)>1.2){j=Math.max(0,Math.min(2,i+(v>0?1:-1)))}/* a flick counts, but never skips a page */
-    pgGo(j,v)}
+    if(j!==Math.round(CP)){haptic('tick')}pgGo(j,v)}
   addEventListener('pointerup',up);addEventListener('pointercancel',up)})();
 addEventListener('resize',function(){CW=0;setTimeout(function(){CW=0;chipDraw(pgIdx());if(NAV.v==='hist'){histFit()}if(!$('shop').hidden){parts.shop.shAll()}},60)});
 /* iPhone reports its safe areas a moment after a cold start, with no resize event: the header grows, so History has to move down with it */
@@ -154,7 +162,7 @@ PSC=hangCard($('wal'),$('psheet'),function(){app.PCS='';app.PCP=null;app.BCT=0;p
 document.addEventListener('click',function(e){
   if(HSW&&HSW.contains(e.target)){return}
   if(e.target.classList&&e.target.classList.contains('hpi'))return;
-  var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(/^(spot|behind|bchip|rb|rch)$/.test(b.dataset.k)?'chip':'tap');
+  var b=e.target.closest('[data-k]');if(b&&!b.disabled)haptic(tapKind(b));
   if(!b){
     if(e.target.closest('#coach')){if(parts.blackjack.G.phase==='pause')give('c');else if(parts.blackjack.G.coach&&!parts.blackjack.G.coach.btns){parts.blackjack.G.coach=null;parts.blackjack.renderCoach()}return}
     if(e.target.closest('#tnote,#bdrop')){if(parts.blackjack.G.coach&&!parts.blackjack.G.coach.btns){parts.blackjack.G.coach=null;parts.blackjack.renderCoach()}return}
@@ -188,7 +196,7 @@ document.addEventListener('click',function(e){
       var cur=v==='main'?parts.blackjack.G.bet:app.SIDE[v];
       var room=app.WALLET-parts.blackjack.G.bet-parts.blackjack.extras();if(app.CHIPB>room){var fc=[100,25,10,5].find(function(c){return c<=room});if(!fc){parts.blackjack.G.coach={hd:'Table',html:'<span class="b">Not enough in the pot for that.</span>'};parts.blackjack.render();break}app.CHIPB=fc}
       if(v==='main'){parts.blackjack.G.bet=cur+app.CHIPB;parts.blackjack.you().hands[0].bet=parts.blackjack.G.bet}else app.SIDE[v]=cur+app.CHIPB;
-      app.BSTK.push([k,v,app.CHIPB]);parts.blackjack.G.coach=null;
+      app.BSTK.push([k,v,app.CHIPB]);sfx('chip');parts.blackjack.G.coach=null;
       if(SET.level==='coach'&&!cur){
         if(v==='pp')parts.blackjack.G.coach={hd:'Coach',html:parts.practice.hdet('<b>Perfect Pairs</b> costs more than the main game.','It pays 6:1 mixed, 12:1 coloured, 25:1 perfect pair on your first two cards.','House edge about '+parts.blackjack.edgePct(parts.blackjack.sideEdge('pp').e)+' with '+app.RULES.decks+' decks (vs '+parts.blackjack.edgePct(app.EDGE)+' for the main game).')};
         else if(v==='top')parts.blackjack.G.coach={hd:'Coach',html:parts.practice.hdet('<b>Top 3</b> is the worst bet on the table.','It uses your 2 cards + the dealer\'s up card and only pays on three of a kind 90:1, straight flush 180:1, suited three of a kind 270:1.','Wins about 1 hand in '+Math.round(1/parts.blackjack.sideEdge('top').w)+'. House edge about '+parts.blackjack.edgePct(parts.blackjack.sideEdge('top').e)+' with '+app.RULES.decks+' decks.')};

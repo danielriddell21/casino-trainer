@@ -55,13 +55,13 @@ function msShow(t,amt,head,s?){haptic('big');celebrate();
 export function scratchOpen(){var c=$('scc');c.style.transition='opacity .4s';c.style.opacity='0';if(bonus.step!=='done'){turn('done');haptic('win')}}
 /* the first tap turns the chip or opens the envelope; a moment later it can be collected, unless another popup has taken its place */
 function later(ms){var n=popup.now;setTimeout(function(){if(popup.now===n){turn('done')}},ms)}
-export function chipFlip(){if(bonus.step!=='ready'){return}turn('busy');haptic('tap');later(wspd(250))}
-export function envOpen(){if(bonus.step!=='ready'){return}turn('busy');haptic('good');later(700)}
+export function chipFlip(){if(bonus.step!=='ready'){return}turn('busy');haptic('tap');sfx('chip');later(wspd(250))}
+export function envOpen(){if(bonus.step!=='ready'){return}turn('busy');haptic('good');sfx('deal');later(700)}
 function scratchInit(){var w=$('scr'),c=$('scc');if(!w||!c)return;var r=w.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);
   var g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#bfc5cc');g.addColorStop(.5,'#eef1f4');g.addColorStop(1,'#9aa2ab');x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
   x.fillStyle='rgba(0,0,0,.35)';x.font='700 13px system-ui';x.textAlign='center';for(var i=0;i<3;i++)x.fillText('SCRATCH',r.width*(i*2+1)/6,r.height/2+4);
   x.globalCompositeOperation='destination-out';x.fillStyle='#000';var down=false,last=0;
-  function at(e){var b=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-b.left,e.clientY-b.top,18,0,7);x.fill();var n=performance.now();if(n-last>60){last=n;haptic('tick');check()}}
+  function at(e){var b=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-b.left,e.clientY-b.top,18,0,7);x.fill();var n=performance.now();if(n-last>60){last=n;haptic('brush');check()}}
   function check(){var d=x.getImageData(0,0,c.width,c.height).data,cl=0,tot=0;for(var i=3;i<d.length;i+=64){tot++;if(d[i]<40)cl++}if(cl/tot>.55){scratchOpen()}}
   c.addEventListener('pointerdown',function(e){down=true;c.setPointerCapture(e.pointerId);at(e)});c.addEventListener('pointermove',function(e){if(down)at(e)});c.addEventListener('pointerup',function(){down=false;check()})}
 /* a spinning wheel or slot (els) that settles after ms, then done(). Tapping it or its button skips: it eases to its place in a quarter second. Taps in the first 400ms don't count, so a double tap on Spin can't skip */
@@ -72,10 +72,28 @@ function fxRun(els,ms,done){var run={go:false},t0=Date.now(),t=setTimeout(fin,ms
   FXSK=function(){if(run.go||Date.now()-t0<400){return}run.go=true;clearTimeout(t);app.FXT=Date.now()+270;
     els.forEach(function(el){var to=el.style.transform,at=getComputedStyle(el).transform;el.style.transition='none';el.style.transform=at;el.getBoundingClientRect();el.style.transition='transform .25s ease-out';el.style.transform=to});setTimeout(fin,270)};
   return run}
+/* a prize wheel ticks as each prize passes the pointer, so it slows down as the wheel does. The first turns pass too fast to hear them all */
+const TICKGAP = 70;
+function wheelTicks(wheel: HTMLElement) {
+  const run = FXSK;
+  let prize = 0;
+  let last = 0;
+  requestAnimationFrame(function look(time) {
+    if (FXSK !== run || !wheel.isConnected) return;
+    const turned = new DOMMatrix(getComputedStyle(wheel).transform);
+    const at = Math.round(Math.atan2(turned.b, turned.a) / (Math.PI / 4));
+    if (at !== prize && time - last > TICKGAP) {
+      haptic('tick');
+      last = time;
+      prize = at;
+    }
+    requestAnimationFrame(look);
+  });
+}
 /* right after a skip the result buttons ignore taps, so a second tap can't collect or pay by accident */
 export function fxHold(){return Date.now()-app.FXT<400}
 export function wheelSpin(){var seg=MWS,k=MWK,sv=$('mwsv');turn('busy');var rot=360*5+(360-k*45),dur=wspd(3.2);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+rot+'deg)';
-  fxRun([sv],dur*1000+100,function(){haptic('big');turn('done',{won:seg[k]})})}
+  fxRun([sv],dur*1000+100,function(){haptic('big');turn('done',{won:seg[k]})});if(dur){wheelTicks(sv)}}
 export function wspd(s){if(SET.anim==='off'){return 0}return SET.anim==='fast'?s/2:s}
 /* ---------- celebrations ---------- */
 function celXtra(t,p,i){var sp=p.style;if(t==='flames'){sp.left=(35+Math.random()*30)+'vw';sp.top='72vh';sp.setProperty('--dx',((Math.random()-.5)*70)+'px');sp.setProperty('--dy',(-140-Math.random()*220)+'px');sp.background=['#ff7a1a','#ffb02e','#ff3d2e','#ffd76a'][i%4];sp.color=sp.background}
@@ -96,7 +114,7 @@ export function dailyWheel(){if(app.DWQ||DAY.dw===parts.practice.today()){return
 var DWROT=0;export function dwSpin(){var r=Math.random()*100,acc=0,k=0;for(var i=0;i<DWP.length;i++){acc+=DWP[i][1];if(r<acc){k=i;break}}var v=DWP[k][0],sv=$('mwsv');turn('busy');
   var off=0;if(v<5&&Math.random()<.4){var nb=[(k+1)%8,(k+7)%8],big=nb.filter(function(j){return DWP[j][0]>=10})[0];if(big!==undefined)off=(big===(k+1)%8?-1:1)*19}
   var base=DWROT-DWROT%360+360*5+(360-k*45)%360;DWROT=base;var dur=wspd(3);sv.style.transition=dur?'transform '+dur+'s cubic-bezier(.15,.7,.1,1)':'none';sv.style.transform='rotate('+(base+off)+'deg)';
-  fxRun([sv],dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}turn('done',{won:v,near:!!off})})}
+  fxRun([sv],dur*1000+100,function(){haptic(v>=10?'big':'good');if(v>=10){celebrate(true);}turn('done',{won:v,near:!!off})});if(dur){wheelTicks(sv)}}
 /* ---------- random events ---------- */
 export var GOLD=false;
 export var HOT=0;

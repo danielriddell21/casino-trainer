@@ -1,6 +1,6 @@
 /* The blackjack table: shoe, seats, bets, the hand, the coach and the strategy card. */
 import { bestAct, BOTN, botPlay, dealerDist, dealerStops, Engine, info, isPair, legalMoves, natural, outcome, ppResult, probs, RK, rv, SEATS, shoeOf, sideRes, SU, t3Result } from '@casino/rules';
-import { $, app, chipFly, faces, fire, FMD, gbp, haptic, input, ls, NAME, parts, pieces, rnd, saveSet, saveW, Screen, SET, sgn, spd, tipMood, upName, VERB, wait, winSnd } from '@casino/state';
+import { $, app, chipFly, faces, fire, FMD, gbp, haptic, input, ls, NAME, parts, pieces, rnd, saveSet, saveW, Screen, SET, sfx, sgn, spd, tipMood, upName, VERB, wait, winSnd } from '@casino/state';
 import { free, player } from './Sheets.svelte';
 
 // ---------- hand helpers
@@ -461,7 +461,7 @@ export function bhTap(k,v){SPE='';
   else if(k==='bhnew'){if(G.phase==='done'){bjKeep();render()}}
   else if(k==='bhdone'){if(bhOf(app.SPN,'main')>0&&bhOf(app.SPN,'main')<10){SPE='Behind needs at least £10.'}else{$('seatpop').hidden=true;return}}
   else if(G.phase==='bet'){
-    if(k==='bhspot'){var room=app.WALLET-G.bet-extras(),c=[100,25,10,5].find(function(x){return x<=Math.max(5,app.CHIPB)&&x<=room});if(c){app.CHIPB=c;bhAdd(app.SPN,v,c);app.BSTK.push([v==='main'?'behind':'bside',app.SPN,c,v])}else{SPE='Not enough in the pot for that.'}}
+    if(k==='bhspot'){var room=app.WALLET-G.bet-extras(),c=[100,25,10,5].find(function(x){return x<=Math.max(5,app.CHIPB)&&x<=room});if(c){app.CHIPB=c;bhAdd(app.SPN,v,c);app.BSTK.push([v==='main'?'behind':'bside',app.SPN,c,v]);sfx('chip')}else{SPE='Not enough in the pot for that.'}}
     if(k==='bhundo'){var i=app.BSTK.findLastIndex(bhMine);if(i>=0){bhOff(app.BSTK.splice(i,1)[0])}}
     if(k==='bhclr'){delete app.BEHIND[app.SPN];delete app.BEHSIDE[app.SPN];app.BSTK=app.BSTK.filter(function(u){return!bhMine(u)})}
     G.coach=null;render()}

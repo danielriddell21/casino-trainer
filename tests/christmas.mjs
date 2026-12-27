@@ -155,7 +155,9 @@ test('a finger, a swipe and a pulled card move the snow; Undo only touches its o
   await p.click('#mine .spot.mn'); await p.waitForTimeout(500); await ev(fill); let a = await sum();
   await ev(() => document.querySelector('[data-k=bundo]').click()); await p.waitForTimeout(150); let b = await sum();
   assert.ok(b > a * 0.95, `undo: ${a} to ${b}`);
+  await ev(() => { window.heard = []; window.felt = []; const sound = sfx, buzz = haptic; window.sfx = k => { heard.push(k); sound(k); }; window.haptic = k => { felt.push(k); buzz(k); }; });
   await ev(fill); a = await sum(); await drag(120, 250, 0, 160); b = await sum(); assert.ok(b < a, 'a finger leaves a trail');
+  assert.deepEqual(await ev(() => [heard, felt.includes('brush')]), [[], true], 'clearing snow is felt, never heard');
   await ev(fill); a = await sum(); await pull(); await p.waitForFunction(() => PSC.y < 0.01); // the card is open
   b = await sum(); assert.ok(b < a * 0.7, 'the card pushed it away');
   await ev(() => PSC.to(1)); await p.waitForTimeout(900); assert.ok(!await ev(() => (xPage().rg || []).length), 'no ridge is left behind');
@@ -215,7 +217,7 @@ test('iPhone is asked for motion only from the popup or the switch, never when t
   const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
   for (const [say, tap, on, asks] of [['granted', 'shkyes', true, 1], ['denied', 'shkyes', false, 1], ['granted', 'shkno', false, 0]]) {
     const {p, ev, title, tapx, done} = await open('2026-12-10', GOT); await p.addInitScript(ios, say); await p.reload();
-    await title('Snowed in?'); assert.equal(await ev(() => shakeOn()), false); await tapx(tap); await p.waitForTimeout(200);
+    await title('Snowed in?'); assert.equal(await ev(() => shakeOn()), false); assert.equal(await p.locator('#xmod [data-x] > .hpl').count(), 2, 'both buttons can buzz'); await tapx(tap); await p.waitForTimeout(200);
     assert.deepEqual(await ev(() => [shakeOn(), ASKS]), [on, asks], say + ' ' + tap);
     await p.reload(); await p.waitForTimeout(2700); assert.equal(await ev(() => $('xmod').hidden), true, 'the popup comes once');
     await p.click('#mine .spot.mn'); await p.click('#mine .spot.mn');

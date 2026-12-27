@@ -10,5 +10,5 @@ export function csSlide(c){var gone=new AbortController(),m=null,n=c.children.le
     m.p=Math.max(-.04,Math.min(n+.04,m.a+dx/((m.v?c.offsetHeight:c.offsetWidth)/(n+1))));csDraw(c,m.p,true);if(Math.round(m.p)!==o){haptic('tick')}},{capture:true,signal:gone.signal});
   /* letting go anywhere counts, and so does the phone taking the touch away: it settles where the finger got to */
   function up(e){if(!m||e.pointerId!==m.id){return}var q=m,ok=e.type==='pointerup';m=null;var dx=(ok?e.clientX:q.lx)-q.x,dy=(ok?e.clientY:q.ly)-q.y,x=dx;if(q.v){dx=dy;dy=x}if(!q.mv&&(Math.abs(dx)<=(q.v?18:30)||Math.abs(dy)>Math.abs(dx))){return}var j=Math.max(0,Math.min(n,Math.round(q.p)));if(j===q.a&&Math.abs(dx)>(q.v?18:30)){j=Math.max(0,Math.min(n,j+(dx>0?1:-1)))}/* a short swipe moves one */
-    csDraw(c,j);if(j!==q.a){app.SWIPED=0;c.children[j].click()}app.SWIPED=Date.now()}
+    if(j!==Math.round(q.p)){haptic('tick')}csDraw(c,j);if(j!==q.a){app.SWIPED=0;c.children[j].click()}app.SWIPED=Date.now()}
   addEventListener('pointerup',up,{capture:true,signal:gone.signal});addEventListener('pointercancel',up,{capture:true,signal:gone.signal});return function(){gone.abort()}}

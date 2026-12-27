@@ -74,7 +74,7 @@ The full run starts with a win at the first Blackpool table. Going broke at any 
 
 ## Music
 
-A tune for each map, each casino's missions and each boss, 16 in all, in `apps/career/music.ts`. A boss plays in the style of their casino, only faster and tenser. Dealer shifts and the job offer use the Las Vegas one. They stop when you leave career mode or put the app away, and Career music in Settings turns them off.
+A tune for each map, each casino's missions and each boss, 16 in all, in `apps/career/tunes.ts` and played by `packages/state/music.ts`. A boss plays in the style of their casino, only faster and tenser. Dealer shifts and the job offer use the Las Vegas one. They stop when you leave career mode or put the app away, and Music in Settings turns them off, with the shop's (called Career music before v2.4.1).
 
 | Place | Missions | Boss |
 |---|---|---|

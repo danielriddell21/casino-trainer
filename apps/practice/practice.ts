@@ -1,6 +1,6 @@
 /* The Practice page: the hub, units, drills, quizzes, Storm and Sudden death. */
 import { bestAct, covers, Engine, EVEN, info, isPair, PAY, retFor, RK, rv } from '@casino/rules';
-import { $, addCoin, app, dealSnd, faces, fbOn, fmCheck, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, seasonSaved, SET, sgn, toast, upName, xauto, xclose, xmod } from '@casino/state';
+import { $, addCoin, app, dealSnd, faces, fbOn, fmCheck, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, seasonSaved, SET, sfx, sgn, toast, upName, xauto, xclose, xmod } from '@casino/state';
 import { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units } from './Popups.svelte';
 
 export var UNITS=[
@@ -160,7 +160,7 @@ export const BADGES: any[][]=[
 
 
 export function badgeCheck(){if(!app.BGOT)app.BGOT=ls('ct_bdg')||[];var now=Date.now();if(now-app.BCT<800)return;app.BCT=now;
-  BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!app.BGOT.includes(b[1])){app.BGOT.push(b[1]);ls('ct_bdg',app.BGOT);toast('Badge: '+b[0]+' '+b[1],{mood:'wow'});haptic('win')}});fmCheck()}
+  var won=false;BADGES.forEach(function(b){var got=false;try{got=b[3]()}catch(e){}if(got&&!app.BGOT.includes(b[1])){app.BGOT.push(b[1]);won=true;ls('ct_bdg',app.BGOT);toast('Badge: '+b[0]+' '+b[1],{mood:'wow'});haptic('win')}});if(won){sfx('win')}fmCheck()}
 /* croupier payout drill */
 export var QKEY='';
 
@@ -284,7 +284,7 @@ export function drAnswer(a){
   var em=parts.shell.evMult(),ramt=ptAmt(parts.shell.pr(DS.st%5===0?12:2)*em);if(ok){head+='<span class="rwd">+'+pTxt(ramt)+(parts.shell.coinMult()*em>1?' (×'+parts.shell.coinMult()*em+')':'')+'</span>'}SAID.look='fb '+(ok?'good':'bad');SAID.html=head+'<div class="note" style="color:var(--ink)">'+parts.blackjack.why(app.DR.p,up,app.DR.best)+'</div>'+parts.blackjack.evMaybe(o,app.DR.best,10,a);
   SAID.can=function(){return false};SAID.next='Next hand';app.DR.next=null;
   if(a==='H'&&app.DR.best==='H'&&!inG(UNIT)&&!inG(PLACE)&&!parts.shell.WARM){var np=app.DR.p.concat([parts.blackjack.draw()]),t=info(np);if(t.t<21){app.DR.next=np;SAID.next='Next card'}else{SAID.html+='<div class="note">Next card: '+np[np.length-1].r+' → '+(t.t>21?'bust':'21')+'.</div>'}}
-  drill.redraw();fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad')},30);unitAns(ok);plcAns(ok);parts.shell.warmStep(ok);if(ok)parts.shell.goalTick();
+  drill.redraw();fbOn('fbw',true);drUpd();setTimeout(function(){haptic(ok?(DS.st%5===0?'win':'good'):'bad');sfx(ok?'good':'bad')},30);unitAns(ok);plcAns(ok);parts.shell.warmStep(ok);if(ok)parts.shell.goalTick();
   if(stormAns(ok)){return}sudAns(ok);
   parts.shell.evUse(ok);var dwf=ok&&parts.shell.DAY.dw!==today()&&parts.shell.DAY.cd===today()&&parts.shell.DAY.cnt>=5&&!special();if(dwf){setTimeout(parts.shell.dailyWheel,1000)}else{parts.shell.evCheck(ok);parts.shell.nudge()}setTick(ok,ok?ramt:0);if(ok&&DS.st%5===0)parts.shell.celebrate();
   if(ok){var ra=[ramt,DS.st%5===0?'🔥 '+DS.st+' in a row':''];if(SET.xcol==='on')addCoin(ra[0]);else reward(ra[0],ra[1],$('fb'))}
@@ -338,7 +338,7 @@ export function hdet(a,b,c){var d=SET.detail||'why';return a+(d==='short'?'':' '
 export function qAnswer(v){
   if(Q.done||(inG(SUD)&&SUD.lives<=0)){return;}Q.done=true;var ok=v===Q.ans;RQ.n++;var tc=RQT[Q.cat]=RQT[Q.cat]||[0,0];tc[0]++;if(ok){tc[1]++;}var wk=RQW[Q.key]=RQW[Q.key]||[0,0,0];wk[0]++;if(ok)wk[2]++;else{wk[1]++;wk[2]=0}ls('ct_rqt',RQT);ls('ct_rqw',RQW);var dq=parts.shell.dh();dq.qn++;if(ok){dq.qc++;}parts.shell.dhSave();if(ok){RQ.c++;RQ.st++;RQ.bs=Math.max(RQ.bs,RQ.st)}else {RQ.st=0;}if(Q.cat==='pay'){RQ.pst=ok?(RQ.pst||0)+1:0;RQ.pbs=Math.max(RQ.pbs||0,RQ.pst)}
   QSAID.pick=v;QSAID.look='fb '+(ok?'good':'bad');QSAID.html=(ok?qOk():qBad())+qExp();quiz.redraw();
-  fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(qHap(ok))},30);unitAns(ok);parts.shell.warmStep(ok);if(ok){parts.shell.goalTick()}if(stormAns(ok)){return}sudAns(ok);var qam=ptAmt(parts.shell.pr(RQ.st%5===0?12:2)*parts.shell.evMult());parts.shell.evUse(ok);var dwq=ok&&parts.shell.DAY.dw!==today()&&parts.shell.DAY.cd===today()&&parts.shell.DAY.cnt>=5&&!special();if(dwq){setTimeout(parts.shell.dailyWheel,1000)}else{parts.shell.evCheck(ok);parts.shell.nudge()}setTick(ok,ok?qam:0);if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
+  fbOn('qfbw',true);qUpd();setTimeout(function(){haptic(qHap(ok));sfx(ok?'good':'bad')},30);unitAns(ok);parts.shell.warmStep(ok);if(ok){parts.shell.goalTick()}if(stormAns(ok)){return}sudAns(ok);var qam=ptAmt(parts.shell.pr(RQ.st%5===0?12:2)*parts.shell.evMult());parts.shell.evUse(ok);var dwq=ok&&parts.shell.DAY.dw!==today()&&parts.shell.DAY.cd===today()&&parts.shell.DAY.cnt>=5&&!special();if(dwq){setTimeout(parts.shell.dailyWheel,1000)}else{parts.shell.evCheck(ok);parts.shell.nudge()}setTick(ok,ok?qam:0);if(ok){var rq=[qam,RQ.st%5===0?'🔥 '+RQ.st+' in a row':''];if(SET.xcol==='on')addCoin(rq[0]);else reward(rq[0],rq[1],$('qfb'))}
 }
 
 /* what this area listens for, once the page is there */

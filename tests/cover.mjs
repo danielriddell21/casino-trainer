@@ -27,7 +27,7 @@ function add({url, source, functions}) {
 
 async function note(page) {
   try {
-    for (const e of await page.coverage.stopJSCoverage()) if (e.source && !e.url.includes('__')) add(e);
+    for (const e of await page.coverage.stopJSCoverage()) if (e.source && e.url.startsWith('http')) add(e); // the app's own files, not what a test runs in the page
   } catch { lost++; } // the page was already gone
 }
 const listen = async page => { open.add(page); await page.coverage.startJSCoverage({resetOnNavigation: false}); };
