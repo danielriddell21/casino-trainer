@@ -3,6 +3,10 @@ import { Room } from './room.js';
 
 import { CODE_LETTERS, isCode, PROTO } from '../../packages/rules/rules.js';
 const ORIGIN = 'https://danielriddell21.github.io';
+// what one player may send that can change the table over and over, so nobody uses up the free plan's daily writes: BURST at once, then one every EVERY milliseconds
+const BURST = 200, EVERY = 1000;
+// these can't be repeated for ever: a hand has only so many moves, and a player is ready or leaves once
+const ONCE = new Set(['act', 'ready', 'leave']);
 const PHONES = 12; // connections to one table, counting those that have not joined yet
 // why the server hung up
 const BYE = { elsewhere: 4000, refused: 4001, update: 4002, gone: 4004 };
@@ -39,6 +43,7 @@ export default {
 export class Table {
   constructor(state) {
     this.s = state;
+    this.sent = new Map(); // by player: when the messages counted so far are used up. It starts again if the table slept, which takes a quiet spell
     state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // answered without waking
     state.blockConcurrencyWhile(async () => { const r = await state.storage.get('room'); if (r) { this.room = new Room(rnd, r); } });
   }
@@ -61,10 +66,21 @@ export class Table {
     try { m = text.length < 2000 ? JSON.parse(text) : null; } catch { /* not a message */ }
     if (!this.room) { ws.close(BYE.gone, 'no such table'); return; }
     if (m?.k === 'join') { await this.join(ws, m); return; }
-    const id = this.who(ws), why = id ? this.room.ask(id, m, Date.now()) : 'join first';
+    const id = this.who(ws), now = Date.now(), before = id && JSON.stringify(this.room.save());
+    let why = id ? '' : 'join first';
+    if (id && !ONCE.has(m?.k) && this.fast(id, now)) { why = 'slow down'; }
+    why ||= this.room.ask(id, m, now);
     if (why) { ws.send(JSON.stringify({ no: why })); return; }
+    // nothing changed: only the one who asked hears back, and nothing is saved
+    if (JSON.stringify(this.room.save()) === before) { ws.send(JSON.stringify(this.room.view(id, now))); return; }
     await this.push();
     if (m.k === 'leave') { ws.close(1000, 'left'); }
+  }
+  fast(id, now) {
+    const until = Math.max(now, this.sent.get(id) || 0) + EVERY;
+    if (until - now > BURST * EVERY) { return true; }
+    this.sent.set(id, until);
+    return false;
   }
   async join(ws, m) {
     if (m.proto !== PROTO) { ws.close(BYE.update, 'update the app'); return; }
@@ -87,7 +103,7 @@ export class Table {
     const r = this.room, now = Date.now();
     if (!r) { return; }
     if (r.over() && now >= r.due) {
-      this.room = null; await this.s.storage.deleteAll();
+      this.room = null; this.sent.clear(); await this.s.storage.deleteAll();
       for (const w of this.s.getWebSockets()) { w.close(BYE.gone, 'the table has closed'); }
       return;
     }

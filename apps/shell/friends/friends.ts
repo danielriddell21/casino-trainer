@@ -71,9 +71,17 @@ function closed(code,why){
 function refused(why){
   if(why==='not enough chips'){toast('The table only knows the '+gbp(S.b)+' you sat down with. Leave and join again to bring more');if(on&&wheel()){chips(mine(V).bets);parts.roulette.renderR()}else if(on){parts.blackjack.G.phase='bet';parts.blackjack.render()}}
   else if(why==='they just said no'){toast('They just said no. Give it a moment')}
+  // too many taps in a row: the last ones are sent again in a moment
+  else if(why==='slow down'){setTimeout(again,1500)}
   // a move the table didn't take: ask for it again
   else if(V&&V.phase==='act'&&asked){asked='';Q.push(V);void run()}
   else if(why==='not at this table'||why==='join first'){dial()}
+}
+// your chips as they are now, for a table that missed some
+function again(){
+  if(!on||!up||V.phase!=='bet'||mine(V).ready){return}
+  if(wheel()){sent='';parts.roulette.renderR()}
+  else if(parts.blackjack.G.phase==='bet'){send({k:'bet',b:myBets()})}
 }
 // asks if the line is still there. No answer in 2.5 seconds: dial again
 function check(){if(!S||document.hidden){return}if(!ws||ws.readyState!==1||!up){tries=0;dial();return}

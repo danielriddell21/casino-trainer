@@ -387,6 +387,18 @@ test('a bet the table refuses comes off again', async () => {
   await a.done();
 });
 
+test('tapping faster than the table allows: it catches up with your chips by itself, at both games', async () => {
+  times({bet: 60000}); const net = cloud(), a = await player(net); await a.host();
+  const there = async b => { for (let i = 0; i < 60 && JSON.stringify(net.tables.get('K7PQM').t.room.players[0].bets) !== JSON.stringify(b); i++) { await a.p.waitForTimeout(100); } assert.deepEqual(net.tables.get('K7PQM').t.room.players[0].bets, b); };
+  await a.spot();
+  await a.ev(async () => { for (let i = 0; i < 105; i++) { for (const k of ['[data-k=spot][data-v=main]', '[data-k=bundo]']) { document.querySelector(k).click(); await new Promise(r => { setTimeout(r); }); } } document.querySelector('[data-k=spot][data-v=main]').click(); });
+  await there({main: 20}); assert.equal(await a.ev(() => G.bet), 20);
+  await a.p.waitForTimeout(2500); await toWheel(a); // one more message each second
+  await a.ev(() => { for (let i = 0; i < 210; i++) { RB = {red: 10 + i % 2}; renderR(); } });
+  await there({red: 11}); assert.deepEqual(await a.ev(() => RB), {red: 11});
+  await a.done();
+});
+
 test('a call bet at a shared wheel is paid as one, asking to change game waits for the spin, and a dropped line shows on the button', async () => {
   times({spin: 2500, look: 1500}); const net = cloud(), a = await player(net); await a.host(); await toWheel(a);
   await a.ev(() => { placeGroup([['n26', 5], ['m0-3', 5]], 'Zero', 'zero'); }); assert.equal(await a.ev(() => rTotal()), 10);

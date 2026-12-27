@@ -40,5 +40,6 @@ Your Table name, a random ID, pot, bets, £2 colour, cosmetics and the badges an
 ## Limits
 
 - The table only knows the pot you sat down with. Leave and join again to bring more.
+- A player who taps more than 200 changes without a pause is slowed to one a second; the table catches up with their chips by itself (v2.4.3).
 - Only 5 can sit at a table: the host and 4 seats.
 - Tests play it against the real table server code (`tests/friends.mjs`); reconnecting still needs trying on a real iPhone.

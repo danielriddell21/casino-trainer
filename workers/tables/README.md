@@ -31,6 +31,8 @@ The server hangs up with 4000 (opened on another screen), 4001 (refused, with wh
 
 One address can open 5 tables a minute (`ratelimits` in `wrangler.jsonc`), then gets a 429. Cloudflare counts it in each of its locations, so it is a brake, not an exact count.
 
+One player can send 200 messages in a row, then one a second (`BURST` and `EVERY` in `worker.js`); more is refused with `slow down`, and the app sends the bets again a moment later. `act`, `ready` and `leave` always get through. A message that changes nothing is answered only to its sender, and not saved.
+
 ## Deploying
 
 Actions → Deploy tables → Run workflow, from `trunk` only. It puts the server at `casino-trainer-tables.<your subdomain>.workers.dev`, a Worker of its own beside the reminders one, then plays a round on it with two players (`check.mjs`). It uses the same two secrets as Deploy push.

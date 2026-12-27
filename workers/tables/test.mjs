@@ -198,6 +198,23 @@ test('a table wakes up where it was, and an empty one is wiped', async () => {
   await again.webSocketMessage(a, '{"k":"bet","b":{"main":10}}'); assert.equal(a.last.players[0].bets.main, 10);
   await again.webSocketMessage(a, '{"k":"leave"}'); again.room.due = 1; await again.alarm(); assert.equal(kv.size, 0);
 });
+test('a message that changes nothing is not saved or passed on, and nobody can flood a table', async () => {
+  const { t, state, join } = await server(); await t.fetch(new Request('https://table/make')); const a = await join(1), b = await join(2);
+  let saves = 0; const put = state.storage.put; state.storage.put = (...x) => { saves++; return put(...x); };
+  const say = (s, m) => t.webSocketMessage(s, JSON.stringify(m)), clock = Date.now; let now = clock(); Date.now = () => now;
+  try {
+    await say(a, { k: 'bet', b: { main: 10 } }); assert.equal(saves, 1);
+    const heard = b.got.length; await say(a, { k: 'bet', b: { main: 10 } });
+    assert.deepEqual([saves, b.got.length, a.last.players[0].bets.main], [1, heard, 10], 'only the one who asked hears back');
+    now += 200000;
+    for (let i = 0; i < 500; i++) { await say(a, { k: 'bet', b: { main: 10 + 5 * (i % 2) } }); }
+    assert.deepEqual([a.last.no, saves], ['slow down', 200]);
+    await say(b, { k: 'bet', b: { main: 20 } }); assert.equal(b.last.players.find(p => p.n === 2).bets.main, 20, 'one player never slows another');
+    const again = await join(1); await say(again, { k: 'bet', b: { main: 30 } }); assert.equal(again.last.no, 'slow down', 'connecting again does not help');
+    now += 1000; await say(again, { k: 'bet', b: { main: 30 } }); assert.equal(again.last.players[0].bets.main, 30, 'one more each second');
+    await say(again, { k: 'ready' }); assert.equal(again.last.players[0].ready, true, 'being ready always gets through');
+  } finally { Date.now = clock; }
+});
 test('only the app\'s own address gets in', async () => {
   const seen = [], keys = [], env = { MAKES: { limit: async ({ key }) => ({ success: keys.push(key) < 3 }) }, TABLES: { idFromName: c => c, get: c => ({ fetch: async q => { seen.push(c, new URL(q.url).pathname); return new Response(''); } }) } };
   const call = (p, o = {}, method = 'GET') => worker.fetch(new Request('https://t.example' + p, { method, headers: { Origin: 'https://danielriddell21.github.io', ...o } }), env);
