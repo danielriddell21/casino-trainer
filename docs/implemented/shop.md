@@ -20,6 +20,7 @@ Shipped: v0.6.0, new items in v0.7.0, new layout in v2.0.0.
 - Floor managers, player card designs and strategy card looks have windows of their own (`shStage`). A manager's shows a big portrait, their line (`FMD[id][15]`, so every manager needs one), and how they look after a win, after a loss and engraved on your card (left out while a card design is worn, as it replaces the engraving). Small windows show only the portrait and line; a locked manager is a silhouette who says "We haven't met yet."
 - Five tabs replace the 13 categories: Table, Cards, Chips, Wheel, You. For you comes first: ready to buy (cheapest first), nearly unlocked (with progress bars), won in career mode, yours.
 - It opens on the flash sale when there is one, otherwise on your table.
+- A shelf slides with a finger. With a mouse, an arrow shows at each end that has more past it (`Shelf.svelte`, v2.4.5).
 - Buying is one tap with no popup. Undo gives the money back until you pick something else or leave.
 - Tiles and the window use the app's own item styles: `shRules` makes every `body[data-s…]` rule also work on a `.pv` element. New items need no extra picture unless they are a wheel, ball or celebration (`WHL`, `BLS`, `SHC`).
 - Wheels (`WHL`) only change the rim, band, cone and metal: pockets and numbers are the same on all of them. Balls (`BLS`) have a ring so they show in any pocket and on any rim (`tests/shop.mjs` checks every pair).

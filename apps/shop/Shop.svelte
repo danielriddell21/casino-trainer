@@ -2,6 +2,7 @@
 <script lang="ts">
   import { app } from '@casino/state';
   import ItemPicture from './ItemPicture.svelte';
+  import Shelf from './Shelf.svelte';
   import ShopWindow from './ShopWindow.svelte';
   import { inWindow, picked, shelves, stock, tabs } from './shop.ts';
   const shown = $derived((stock.now, shelves())), win = $derived((picked.now, inWindow()));
@@ -32,18 +33,16 @@
   <div id="shbody">
     {#each shown || [] as shelf (app.SHF + shelf.name)}
       <h3>{shelf.name}</h3>
-      <div class="shf">
-        <div class="shst" data-n={shelf.name}>
-          {#each shelf.items as t (t.k)}
-            <button class="shi{win?.k === t.k ? ' on' : ''}{t.locked ? ' lk' : ''}" data-k="shpick" data-v={t.k}>
-              <span><ItemPicture c={t.c} id={t.id} />{#if t.mark}<u class={t.mark.look}>{t.mark.t}</u>{/if}</span>
-              <b>{t.name}</b>
-              <small>{#if t.was}<s>{t.was}</s>{/if}{t.t}</small>
-              {#if t.near}<i><i style="width:{t.near}%"></i></i>{/if}
-            </button>
-          {/each}
-        </div>
-      </div>
+      <Shelf name={shelf.name} count={shelf.items.length}>
+        {#each shelf.items as t (t.k)}
+          <button class="shi{win?.k === t.k ? ' on' : ''}{t.locked ? ' lk' : ''}" data-k="shpick" data-v={t.k}>
+            <span><ItemPicture c={t.c} id={t.id} />{#if t.mark}<u class={t.mark.look}>{t.mark.t}</u>{/if}</span>
+            <b>{t.name}</b>
+            <small>{#if t.was}<s>{t.was}</s>{/if}{t.t}</small>
+            {#if t.near}<i><i style="width:{t.near}%"></i></i>{/if}
+          </button>
+        {/each}
+      </Shelf>
     {/each}
   </div>
 </div>

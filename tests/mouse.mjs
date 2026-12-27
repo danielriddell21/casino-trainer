@@ -40,6 +40,20 @@ test('the player card turns over and back, let go outside it or not', async () =
   await done();
 });
 
+test('a shop shelf moves with the arrows at its ends', async () => {
+  const {p, ev, done} = await desk();
+  await ev(() => shOpen()); await p.waitForTimeout(400);
+  const far = await ev(() => { const s = [...document.querySelectorAll('.shst')].find(e => e.scrollWidth > e.clientWidth + 2); s.parentNode.id = 'far'; return s.scrollWidth - s.clientWidth; });
+  const arrows = () => ev(() => [...document.querySelectorAll('#far .shgo')].map(e => e.offsetParent !== null));
+  assert.deepEqual(await arrows(), [false, true]);
+  for (let i = 0; i < 9 && (await arrows())[1]; i++) { await p.click('#far .shgo.next'); await p.waitForTimeout(150); }
+  assert.ok(Math.abs(await ev(() => document.querySelector('#far .shst').scrollLeft) - far) <= 2, 'the last item is in view');
+  assert.deepEqual(await arrows(), [true, false]);
+  await p.click('#far .shgo:not(.next)'); await p.waitForTimeout(150);
+  assert.ok(await ev(() => document.querySelector('#far .shst').scrollLeft) < far, 'and back');
+  await done();
+});
+
 for (const [who, size, seen] of [['new player', [1440, 900], {ct_intro: null}], ['returning player, narrow window', [800, 900], {}]]) test(`${who}: every step of the tour says click, and a click does it`, {timeout: 60000}, async () => {
   const {p, ev, done} = await open({ct_v2: null, ct_noask: null, ct_set: {anim: 'fast', snd: 'off'}, ...seen}, {size, context: {hasTouch: false, isMobile: false}});
   const said = [], pill = () => ev(() => $('wback').hidden ? '' : $('wback').textContent), step = async h => {

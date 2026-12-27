@@ -265,8 +265,8 @@ export function takeCoin(id: string, el: Element) {
     g.remove();
   }, 100);
 }
-export const APPV = '2.4.4';
-export const BUILD = 10;
+export const APPV = '2.4.5';
+export const BUILD = 1;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
