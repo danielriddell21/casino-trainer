@@ -51,7 +51,7 @@ h1,h2,p{margin:0}
 #sheet{position:absolute;inset:0;z-index:10;background:#0009;display:flex;align-items:flex-end}
 #sheet>div{position:relative;touch-action:pan-y;width:100%;max-height:100%;overflow:auto;overscroll-behavior-y:contain;background:#0a2d1e;border-radius:24px 24px 0 0;border-top:1px solid var(--gold);animation:up .28s ease-out}
 @keyframes up{from{transform:translateY(60%)}}
-.grab{position:absolute;z-index:1;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#fffc;box-shadow:0 0 3px #0008}
+.sgrab{position:absolute;z-index:1;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#fffc;box-shadow:0 0 3px #0008}
 .art{display:block;width:100%;height:auto;border-radius:24px 24px 0 0}
 .sb{padding:12px 14px 14px;display:grid;gap:8px}
 .sb h2{font-size:22px;line-height:1.1}
@@ -151,7 +151,7 @@ h1,h2,p{margin:0}
 /* wide screens: table left, controls right, like the app's landscape */
 @media(orientation:landscape){
 #sheet{justify-content:flex-end;align-items:stretch;background:none}#sheet>div{width:min(430px,56%);border-radius:0;border-top:0;border-left:1px solid var(--gold);box-shadow:-20px 0 40px #0007;animation:side .3s ease-out}#sheet .art{border-radius:0}
-#sheet .grab{display:none}
+#sheet .sgrab{display:none}
 @keyframes side{from{transform:translateX(100%)}}
 .sb{padding:18px}
 #table,#shift{display:grid;padding:14px;gap:12px;grid-template-columns:minmax(0,1fr) clamp(240px,27vw,340px)}

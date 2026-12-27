@@ -209,8 +209,9 @@ test('a saved code that no table could have gives the unfinished bet back, and c
 
 test('wrong codes, a full table and leaving', async () => {
   times(); const net = cloud(), a = await phone(net, {set: {bots: ['', '', '', 'avg']}}), b = await phone(net, {set: {bots: ['', 'avg', '', '']}, seed: {ct_r: {decks: 6}}});
-  await b.join('AAAAA'); assert.equal(await b.p.isVisible('.frbad'), true); await b.p.tap('#xmod [data-k=xclose]');
-  await b.join('ZZZZZ'); await b.until(() => !$('xmod').hidden && document.querySelector('.frbad')?.textContent.includes('No table')); await b.p.tap('#xmod [data-k=xclose]');
+  await b.join('AAAAA'); assert.match(await b.p.textContent('#frbad'), /isn't a table code.*try again/); assert.equal(await b.p.inputValue('#frc'), 'AAAAA', 'the code is still there to put right');
+  await b.p.fill('#frc', 'ZZZZZ'); await b.p.tap('[data-k=frgo]'); await b.until(() => !$('xmod').hidden && $('frbad')?.textContent.includes('No table')); assert.equal(await b.p.inputValue('#frc'), 'ZZZZZ'); await b.p.tap('#xmod [data-k=xclose]');
+  await b.p.tap('[data-k=seatadd]'); await b.p.tap('[data-k=frjoin]'); assert.equal(await b.p.locator('#frbad').count(), 0, 'asked afresh, nothing is wrong yet'); await b.p.tap('#xmod [data-k=xclose]');
   assert.equal(await b.ev(() => ls('ct_fr')), 0);
   await a.host(); await b.join('k7pqm'); await b.until(() => window.Friends.on);
   // leaving puts your own table, rules and players back, and the host keeps theirs
@@ -335,7 +336,7 @@ for (const size of [[375, 667], [393, 737], [430, 932], [667, 375], [852, 393], 
     assert.deepEqual(await fit('#ctl button,#frbar,#seats>*,#mine'), []); assert.deepEqual(await clear(), []);
     assert.equal(await a.ev(() => document.documentElement.scrollHeight <= innerHeight + 1), true);
     await shot('bet');
-    await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .spc *'), []); await shot('sheet'); await a.p.tap('[data-k=spclose]');
+    await a.p.tap('#frbar'); assert.deepEqual(await fit('#seatpop .sh *'), []); await shot('sheet'); await a.p.tap('[data-k=spclose]');
     const pal = `[data-k=seatv][data-v="${await a.ev(() => G.seats.find(s => !s.p.bot && !s.you).name)}"]`, whole = () => a.ev(() => { const e = document.querySelector('#seatpop .sh'); return e.scrollHeight <= e.clientHeight + 1; });
     await a.p.tap(`#seats ${pal}`); assert.deepEqual(await fit('#seatpop .sh,#seatpop button'), []); assert.equal(await whole(), true); await shot('friend'); await a.p.tap('[data-k=bhdone]');
     await a.deal(); await b.deal(); await a.until(() => G.dealer.length); await a.p.waitForTimeout(400); assert.deepEqual(await clear(), []);
