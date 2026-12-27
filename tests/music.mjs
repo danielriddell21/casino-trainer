@@ -33,7 +33,7 @@ test('there is a tune for every map, casino and boss, and every bar adds up', as
     }
     return {names: Object.keys(Music.TUNES), wrong};
   });
-  assert.deepEqual(names.sort(), [...NAMES].sort());
+  assert.deepEqual(names.sort((x, y) => x.localeCompare(y)), [...NAMES].sort((x, y) => x.localeCompare(y)));
   assert.deepEqual(wrong, []);
   await p.close();
 });

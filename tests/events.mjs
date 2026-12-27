@@ -40,7 +40,7 @@ test.describe('events', {concurrency: 2}, () => {
       EVP.last = 'rain'; for (let i = 0; i < 100; i++) if (evKind(['rain', 'chip']) === 'rain') bad.push('twice in a row');
       EVP.b = 0; evMiss(4); evMiss(5);
       NAV.g = 'rl'; const half = evEdge(); SET.partage = false; const all = evEdge(); NAV.g = 'bj';
-      return {bad, steps: [0, 1, 2, 3, 4, 5, 9].map(evStep), boost: EVP.b, half, all, bj: evEdge() === EDGE, heads: [0, 3].map(w => { EVP.w = w; return evHead(); }), seg: [evSeg(1, false), evSeg(50, true)]};
+      return {bad, steps: [0, 1, 2, 3, 4, 5, 9].map(n => evStep(n)), boost: EVP.b, half, all, bj: evEdge() === EDGE, heads: [0, 3].map(w => { EVP.w = w; return evHead(); }), seg: [evSeg(1, false), evSeg(50, true)]};
     });
     assert.deepEqual(r.bad, []);
     assert.deepEqual(r.steps, [.01, .01, .03, .06, .12, .24, .24]);

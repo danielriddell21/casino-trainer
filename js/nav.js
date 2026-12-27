@@ -11,7 +11,7 @@ document.addEventListener('keydown',function(e){var t=e.target;if(t&&((t.tagName
     if(/^[1-4]$/.test(k)&&Q&&!Q.done){cl('#qopts [data-k=qa]:nth-child('+k+')');return}if(k==='Enter'||k===' '){cl('#qnx');return}}
 });
 var DH=null;
-function dh(){if(!DH)DH=ls('ct_dh')||{};var td=today(),e=DH[td]||(DH[td]={bn:0,bc:0,bx:0,qn:0,qc:0,sp:0,sx:0});var ks=Object.keys(DH).map(Number).sort();while(ks.length>30){delete DH[ks.shift()]}return e}
+function dh(){if(!DH)DH=ls('ct_dh')||{};var td=today(),e=DH[td]||(DH[td]={bn:0,bc:0,bx:0,qn:0,qc:0,sp:0,sx:0});var ks=Object.keys(DH).map(Number).sort(function(a,b){return a-b});while(ks.length>30){delete DH[ks.shift()]}return e}
 function dhSave(){ls('ct_dh',DH)}
 // ---------- navigation & clicks
 var NAV=Object.assign({g:'bj',v:'play'},ls('ct_nav')||{});

@@ -61,7 +61,7 @@ test.describe('roulette', {concurrency: 2}, () => {
       assert.deepEqual([Object.keys(await a.bets()).length, await a.ev(() => rTotal())], [n, tot], v);
       assert.match(await a.says(), new RegExp(`${n} bets, £${tot} total`));
     }
-    assert.deepEqual(Object.keys(await a.bets()).sort(), ['n0', 'n26', 'n3', 'n32', 'n15'].sort());
+    assert.deepEqual(new Set(Object.keys(await a.bets())), new Set(['n0', 'n26', 'n3', 'n32', 'n15']));
     await a.ev(() => document.querySelector('#s_rp [data-k=rundo]').click());
     assert.deepEqual(await a.bets(), {});
     await a.ev(() => { WALLET = 5; });

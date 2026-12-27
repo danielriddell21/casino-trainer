@@ -118,7 +118,7 @@ for (const file of FILES) {
   if (sum[2] < sum[3]) wrong.push(`${file}: ${sum[3] - sum[2]} functions never run`);
 }
 row('Everything', total);
-const list = path.join(dir, 'gaps.txt');
+const list = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gaps-')), 'gaps.txt');
 fs.writeFileSync(list, gaps.sort((a, b) => b[0] - a[0]).map(g => (g[0] === 1e6 ? '' : g[0] + ' characters | ') + g[1] + ' | ' + g[2]).join('\n'));
 if (lost) console.log(`${lost} pages closed before they could be read`);
 console.log('Gaps, biggest first:', list);
