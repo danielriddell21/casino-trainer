@@ -383,6 +383,19 @@ test('a bet the table refuses comes off again', async () => {
   await a.done();
 });
 
+test('a call bet at a shared wheel is paid as one, asking to change game waits for the spin, and a dropped line shows on the button', async () => {
+  times({spin: 2500, look: 1500}); const net = cloud(), a = await phone(net); await a.host(); await toWheel(a);
+  await a.ev(() => { placeGroup([['n26', 5], ['m0-3', 5]], 'Zero', 'zero'); }); assert.equal(await a.ev(() => rTotal()), 10);
+  await a.p.tap('#rspin'); await a.until(() => $('rspin').textContent.includes('Spinning'));
+  assert.equal(await a.ev(() => window.Friends.game('bj')), true);
+  await a.until(() => [...document.querySelectorAll('.dtoast')].some(e => e.textContent.includes('You change game after this spin')));
+  await a.until(() => RS.spins === 1); await a.until(() => NAV.g === 'bj' && window.Friends.at !== 'rl');
+  const pot = net.tables.get('K7PQM').t.room.people()[0].pot; assert.equal(await a.ev(() => WALLET), pot); assert.equal(await a.ev(() => 200 + RS.net), pot);
+  await toWheel(a); await net.drop('K7PQM', 0); await a.until(() => { renderR(); return $('rspin').textContent.includes('Reconnecting'); });
+  await a.until(() => !$('rspin').textContent.includes('Reconnecting'));
+  await a.done();
+});
+
 test('asking for things in the middle of a hand: they wait until it is over', async () => {
   times({pay: 1500}); const net = cloud(), a = await phone(net), b = await phone(net);
   await a.host(); await b.join(); await a.until(() => G.seats.length === 2);
