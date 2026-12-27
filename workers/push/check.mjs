@@ -8,15 +8,18 @@ import { fileURLToPath } from 'node:url';
 export const readConfig = () => JSON.parse(fs.readFileSync(new URL('wrangler.jsonc', import.meta.url), 'utf8').replace(/^\/\/.*$/gm, ''));
 
 /* what the live Worker has that the file doesn't, or has differently */
-export function lost(config, bindings, crons) {
+export function lost(config, live, crons) {
+  const logs = o => Boolean(o?.enabled || o?.logs?.enabled);
   const same = b => {
     if (b.type === 'kv_namespace') return config.kv_namespaces.some(k => k.binding === b.name);
     if (b.type === 'plain_text') return config.vars[b.name] === b.text;
     return b.type === 'secret_text'; // Wrangler never deletes a secret
   };
   return [
-    ...bindings.filter(b => !same(b)).map(b => `${b.name} (${b.type}) is not the same in wrangler.jsonc`),
+    ...live.bindings.filter(b => !same(b)).map(b => `${b.name} (${b.type}) is not the same in wrangler.jsonc`),
     ...crons.filter(c => !config.triggers.crons.includes(c)).map(c => `the timer ${c} is not in wrangler.jsonc`),
+    ...(logs(live.observability) && !logs(config.observability) ? ['the logs are on, but not in wrangler.jsonc'] : []),
+    ...(live.compatibility_date > config.compatibility_date ? [`the compatibility date is ${live.compatibility_date}, newer than in wrangler.jsonc`] : []),
   ];
 }
 
@@ -46,11 +49,10 @@ export async function ask(name, what) {
 
 async function main() {
   const config = readConfig(), key = process.env.VAPID_PRIVATE, live = await ask(config.name, 'settings'), wrong = [];
-  if (live) wrong.push(...lost(config, live.bindings, (await ask(config.name, 'schedules')).schedules.map(s => s.cron)));
+  if (live) wrong.push(...lost(config, live, (await ask(config.name, 'schedules')).schedules.map(s => s.cron)));
   const hasKey = live?.bindings.some(b => b.name === 'VAPID_PRIVATE' && b.type === 'secret_text');
   if (key && !await pair(config.vars.VAPID_PUBLIC, key)) wrong.push('the VAPID_PRIVATE secret in GitHub does not belong to VAPID_PUBLIC');
   if (!key && !hasKey) wrong.push('there is no private key: add it to GitHub as the secret VAPID_PRIVATE');
-  if (live?.observability?.enabled) console.log('::warning::Logs are on for the live Worker. This deploy turns them off: wrangler.jsonc does not ask for them.');
   const store = live?.bindings.find(b => b.name === 'SUBS')?.namespace_id || process.env.STORE;
   if (!store) wrong.push('there is no live Worker with a store of phones: run Set up Cloudflare first (workers/setup/README.md)');
   for (const w of wrong) console.log(`::error::${w}`);

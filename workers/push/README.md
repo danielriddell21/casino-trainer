@@ -21,4 +21,4 @@ The set-up is written down in [`wrangler.jsonc`](wrangler.jsonc): the timer, the
 
 ## Updating it later
 
-On GitHub, open Actions → Deploy push → Run workflow, from `trunk` only. It runs the Worker's tests, then deploys the Worker as `wrangler.jsonc` says, on the store of phones it already uses. If there is no Worker or no store, it stops: Set up Cloudflare makes them. Change settings in that file, not in Cloudflare: a deploy drops what the file doesn't have. Before it deploys, `check.mjs` compares the live Worker with the file and stops if a setting or a timer would be lost or changed.
+On GitHub, open Actions → Deploy push → Run workflow, from `trunk` only. It runs the Worker's tests, then deploys the Worker as `wrangler.jsonc` says, on the store of phones it already uses. If there is no Worker or no store, it stops: Set up Cloudflare makes them. Change settings in that file, not in Cloudflare: a deploy drops what the file doesn't have. Before it deploys, `check.mjs` compares the live Worker with the file and stops if a setting, a timer or the logs would be lost or changed.
