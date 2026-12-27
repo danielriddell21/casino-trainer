@@ -1,5 +1,5 @@
 /* The seasons of the year: when each one is on, its file, its hat and what can be won in it. Its file is fetched only while it is on, and joins the app through hook() in core.js. What is won is kept all year. */
-import { $, SET, fire, ls, saveSet } from './core.ts';
+import { $, SET, fetched, fire, ls, saveSet } from './core.ts';
 import { app } from './state.svelte.ts';
 
 const SANTAHAT = '<path d="M-28 -24 Q-25 -74 4 -76 Q34 -75 41 -40 Q31 -53 21 -50 Q27 -38 28 -24Z" fill="#cf2433"/><path d="M4 -76 Q34 -75 41 -40 Q31 -53 21 -50 Q17 -62 4 -76Z" fill="#a31825"/><path d="M-20 -34 Q-16 -60 -2 -67" stroke="#fff" stroke-opacity=".22" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fff"><circle cx="-29" cy="-20" r="7.5"/><circle cx="-18" cy="-23" r="8"/><circle cx="-6" cy="-25" r="8"/><circle cx="6" cy="-25" r="8"/><circle cx="18" cy="-23" r="8"/><circle cx="29" cy="-20" r="7.5"/><circle cx="41" cy="-36" r="8.5"/></g><path d="M-34 -16 Q0 -25 34 -16" stroke="#c9d6e6" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 -31 Q42 -27 47 -32" stroke="#c9d6e6" stroke-width="2" fill="none" stroke-linecap="round"/>';
@@ -12,7 +12,7 @@ const SANTAHAT = '<path d="M-28 -24 Q-25 -74 4 -76 Q34 -75 41 -40 Q31 -53 21 -50
    hat: drawn on the equipped floor manager, or '' to leave their own. worn: a drawing its file puts there instead for a while */
 const SEASONS = [{
   id: 'christmas',
-  load: () => import('../christmas/christmas.ts'),
+  load: () => fetched('christmas', () => import('../christmas/christmas.ts')),
   on: d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() < 6),
   year: d => d.getFullYear() - (d.getMonth() < 6 ? 1 : 0),
   save: 'ct_xrw',

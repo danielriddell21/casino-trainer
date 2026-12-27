@@ -122,6 +122,12 @@ export function houseEdge(R){
 /* global DWQ, MSS, PCOINS */ // declared in the first script block
 export var $=function(i){return document.getElementById(i)};
 
+/* a file that is only needed later, by its name. An iPhone never asks again for an import that failed, so the import waits until the file has arrived. The page's head names them all */
+export async function fetched<T>(name: string, load: () => Promise<T>) {
+  const files = new Set(document.head.innerHTML.match(new RegExp(`assets/${name}-[\\w-]+\\.(js|css)`, 'g')));
+  await Promise.all([...files].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); })));
+  return load();
+}
 export function ls(k,v?){try{if(v===undefined){var x=JSON.parse(localStorage.getItem(k));if(x!==null&&lsBad(k,x)){return null;}return x}localStorage.setItem(k,JSON.stringify(v))}catch{/* storage blocked or bad JSON: treat as unset */return null}}
 function lsBad(k,x){if(' ct_bdg ct_coins ct_fmu ct_hist ct_m ct_pin ct_rh ct_shu '.includes(' '+k+' ')){return!Array.isArray(x)}return' ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_me ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk '.includes(' '+k+' ')&&(typeof x!=='object'||Array.isArray(x))}
 export function rnd(n){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}

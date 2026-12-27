@@ -1,7 +1,7 @@
 /* Opens the app: brings back what was saved, draws the first page and starts the clocks. Loads last. */
 import { DAY, NH, dayUI, pushGo, pushSync, pushWarm, riskBanner, warmAsk } from './daily.ts';
 import { app } from '../shared/state.svelte.ts';
-import { $, C2S, PIECES, SET, addCoin, applyAnim, c2Put, ls, renderCoins, saveSet, walFmt, xq } from '../shared/core.ts';
+import { $, C2S, PIECES, SET, addCoin, applyAnim, c2Put, fetched, ls, renderCoins, saveSet, walFmt, xq } from '../shared/core.ts';
 import { G, GS, bjFrom, previewSeats, render, stkBack, tipCoins } from '../blackjack/blackjack.ts';
 import { NAV, PSC, show } from './nav.ts';
 import { PATH, RPATH, SR, WK, drShow, drUpd, newDrill, ptBar, qUpd, today } from '../practice/practice.ts';
@@ -13,7 +13,7 @@ import { c2Mine, frLoad, rulesChanged, syncUI } from './settings.ts';
 import { buildLay, buildWheel, rCoach, renderR, setRView } from '../roulette/roulette.ts';
 import { seasonApply } from '../shared/seasons.ts';
 /* career mode: its file loads only once the player has earned the invitation */
-function careerLoad(cb?){if(app.Career){if(cb)cb();return}import('../career/career.ts').then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
+function careerLoad(cb?){if(app.Career){if(cb)cb();return}fetched('career',()=>import('../career/career.ts')).then(function(){if(cb)cb()},function(){/* no connection: asked for again next time */})}
 function careerOk(){return GS.hands>=200&&GS.dec>0&&GS.ok/GS.dec>=.9&&GS.net>=10000}
 export function careerAsk(){var c=ls('ct_career');if((c&&c.on)||!careerOk()){return}careerLoad(function(){setTimeout(function w(){if(!$('xmod').hidden||PSC.y<1||!['bet','done'].includes(G.phase)||NAV.g!=='bj'||NAV.v!=='play'){setTimeout(w,600);return}app.Career.ask()},1900)})}
 // ---------- start

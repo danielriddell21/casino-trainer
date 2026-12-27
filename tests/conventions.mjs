@@ -27,6 +27,14 @@ test('AGENTS.md points to every page of conventions', () => {
   assert.deepEqual(fs.readdirSync(path.join(root, 'docs/conventions')).filter(f => !agents.includes(`docs/conventions/${f}`)), []);
 });
 
+test('no two files share a name at the top, or the tests would reach the wrong one', () => {
+  const holders = {};
+  for (const f of src.filter(f => /\.ts$/.test(f) && !/\/career\/|friends\.ts$/.test(f))) { // career and friends keep theirs to themselves: tools/for-tests.ts
+    for (const m of read(f).matchAll(/^(?:export )?(?:(?:async )?function\*?|class|var|let|const) (\w+)/gm)) (holders[m[1]] ??= []).push(f);
+  }
+  assert.deepEqual(Object.entries(holders).filter(([n, l]) => l.length > 1 && n !== 'init'), []);
+});
+
 test('GitHub runs every test file', () => {
   const runs = read('.github/workflows/tests.yml');
   const not = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'portrait'];
