@@ -4,7 +4,7 @@
 /** What the type check knows the values here as. A card in the app may carry more
     @typedef {{r: string, s?: string}} Card
     @typedef {{decks: number, peek: boolean, h17: boolean, dbl: string, das: boolean}} TableRules
-    @typedef {Record<string, number>} Moves the value of S, H, D and P
+    @typedef {Record<string, number> & {D?: number, P?: number}} Moves the value of S, H, D and P
     @typedef {[string, number] | null} SideWin its name and what £1 wins
     @typedef {Record<string, number>} Bets £ by bet */
 
