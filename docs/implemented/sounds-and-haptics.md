@@ -2,8 +2,24 @@
 
 Shipped: haptics v0.4.0, sounds reworked in v1.1.2 and v1.2.0.
 
-- Haptics on taps, wins and losses; on iPhone only taps can vibrate. Setting text: "Feel the fun" (v1.1.1).
-- Game sounds only: cards dealt, ball spin, bounce and land, chips for a win in Play, coins in Practice, and a tick as a switch reaches its other side: the game switch ticks for a tap too (v2.4.1). Pushing snow away is silent (v2.4.1). They play on silent where the phone allows (v1.1.2).
+- Haptics on taps, wins and losses. An iPhone buzzes only when a finger taps a button, always with the same single tick, so what else matters there needs a sound. Setting text: "Feel the fun" (v1.1.1).
+- That tick comes from a hidden iPhone switch in each button (`hapWatch` in `packages/state/core.ts`). Career mode and the Christmas popups have it too since v2.4.1.
+- The sounds, by what they are for. They play on silent where the phone allows (v1.1.2):
+
+| Sound | When |
+|---|---|
+| Card | Dealt or turned, and a bonus envelope opened |
+| Ball | Rolls, bounces, ticks past the last pockets and lands |
+| Chip click | A chip put down in either game (v2.4.1), a win reaching the pot, the gold chip turned over, the slot machine pulled |
+| Coin chime | Coins paid into the pot |
+| Tick | The game switch, the chip bar, page swipes and the sliding switches as they reach another side, by tap or drag (v2.4.1). Also the bet ring, the week bar, the reels, and a prize wheel as each prize passes the pointer |
+| Two notes | Right in Practice, or your turn at a shared table (v2.4.1) |
+| Low note | Wrong in Practice (v2.4.1) |
+| Three notes | A badge, a shop item or a floor manager won. One chime, however many come at once (v2.4.1) |
+| Fanfare | A career mission, boss or shift passed (v2.4.1) |
+
+- Silent on purpose: losing, a push, clearing snow, scratching a card, and every other button and message.
+- Nothing sounds before the first tap: a phone would hold it back and play it late.
 - Sounds are on by default (v2.0.0). Before, they played only when the phone couldn't vibrate. Off stays off; the old default moved to On once (`ct_sndmig`).
 - Coming back to the app brings the sound back (v2.4.1). iPhone can return it stopped while it says it runs, so `packages/state/sound.ts` watches its clock, stops and starts it, and makes a new one at the next tap if that fails. `soundNew` tells the music.
 - Career mode has its own music, with its own switch (see [career mode](career-mode.md)).

@@ -1,6 +1,6 @@
 /* The page career mode is played on: it covers the app and has styles of its own. One scene is open at a time, with a sheet and a popup over it */
 import { mount } from 'svelte';
-import { ac, app, fetched, haptic, hook, Screen, SET } from '@casino/state';
+import { ac, app, fetched, haptic, hapWatch, hook, Screen, SET } from '@casino/state';
 import { cur } from './progress.ts';
 import CSS from './career.css?inline';
 import Stage from './Stage.svelte';
@@ -31,7 +31,7 @@ export function leave(){quiet();play.table=play.shift=null;play.scene='';host.hi
 
 /* what each button does, by its data-a */
 export const act: any={};
-ph.addEventListener('click',e=>{const t=e.target as HTMLElement,b=t.closest<HTMLButtonElement>('[data-a]');if(b&&!b.disabled){haptic('tap');act[b.dataset.a]?.(b.dataset.v,b)}else if(t.id==='sheet')sheetShut()});
+ph.addEventListener('click',e=>{const t=e.target as HTMLElement,b=t.closest<HTMLButtonElement>('[data-a]');if(b&&!b.disabled){haptic(b.dataset.a==='mv'&&b.dataset.v!==play.map?'tick':'tap');act[b.dataset.a]?.(b.dataset.v,b)}else if(t.id==='sheet')sheetShut()});
 
 /* ---- music: music.ts has the tunes, this only says which one fits the screen ('' for none). The first invitation stays silent ---- */
 let tuneFor='';
@@ -47,3 +47,4 @@ hook('soundNew',()=>{if(app.Music)tunePlay()});
 function tuneOf(id){if(id==='shift'||id==='offer')return'venue6';return id==='invite'&&!cur()?'':play.map}
 
 mount(Stage,{target:ph});
+hapWatch(ph,'[data-a]');
