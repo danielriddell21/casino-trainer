@@ -1,0 +1,37 @@
+/* Opens the app. The areas start listening in this order: where two of them want the same tap, the first one here has it. */
+import './styles/base.css';
+import './styles/header.css';
+import './styles/coins.css';
+import './styles/blackjack.css';
+import './styles/strategy-card.css';
+import './styles/practice.css';
+import './styles/popups.css';
+import './styles/events.css';
+import './styles/history.css';
+import './styles/welcome.css';
+import './styles/shop.css';
+import './styles/looks.css';
+import './styles/roulette.css';
+import './styles/tables.css';
+import './styles/nav.css';
+import './styles/sheets.css';
+import './styles/player-card.css';
+import './styles/settings.css';
+import './styles/landscape.css';
+import { init as core } from './shared/core.ts';
+import { init as sound } from './shared/sound.ts';
+import { init as seasons } from './shared/seasons.ts';
+import { init as swipes } from './shared/swipes.ts';
+import { init as shop } from './shop/shop.ts';
+import { init as floorManagers } from './shared/floor-managers.ts';
+import { init as daily } from './shell/daily.ts';
+import { init as welcome } from './shell/welcome.ts';
+import { init as practice } from './practice/practice.ts';
+import { init as blackjack } from './blackjack/blackjack.ts';
+import { init as roulette } from './roulette/roulette.ts';
+import { init as settings } from './shell/settings.ts';
+import { init as nav } from './shell/nav.ts';
+import { start } from './shell/start.ts';
+
+[core, sound, seasons, swipes, shop, floorManagers, daily, welcome, practice, blackjack, roulette, settings, nav].forEach(init => init());
+start();

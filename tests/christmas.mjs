@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {shift} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 const browser = await pw.chromium.launch();
 test.after(() => browser.close());
@@ -44,7 +44,7 @@ test.describe('christmas', {concurrency: 3}, () => {
 test('it runs from 1 December to 5 January, and outside it nothing is loaded', async () => {
   for (const [d, on] of [['2026-11-30', false], ['2026-12-01', true], ['2027-01-05', true], ['2027-01-06', false]]) {
     const {p, ev, title, asked, done} = await open(d);
-    assert.equal(asked.includes('/js/christmas.js'), on, d);
+    assert.equal(asked.includes('/' + chunk('christmas')), on, d);
     assert.equal(await p.locator('.xsnow').count() > 0, on, d);
     assert.equal(await ev(() => fmHat(FMD.a, true) !== FMHAT[FMD.a[5]](FMD.a[6])), on, 'the hat, ' + d);
     if (on) { await title('Merry Christmas'); } else { await p.waitForTimeout(1600); assert.equal(await ev(() => $('xmod').hidden), true, d); assert.equal(await ev(() => ls('ct_xday')), null); }
@@ -290,23 +290,21 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
 
 test('without a connection the season stays away, and is tried again later', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
-  await p.route('**/christmas.js*', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
+  await p.route('**/christmas-*.js', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
   assert.deepEqual(await ev(() => [typeof xApply === 'function', !!document.getElementById('season-christmas')]), [false, false]);
-  await p.unroute('**/christmas.js*'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
+  await p.unroute('**/christmas-*.js'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');
   await done();
 });
 });
 
 test('another season only needs its line in the list and its file', async () => {
   const {p, ev, asked, done} = await open('2026-07-20', GOT);
-  await p.route('**/js/summer.js*', r => r.fulfill({contentType: 'text/javascript', body: "window.HEARD = []; hook('season', () => HEARD.push(!!seasonNow())); hook('dealing', () => HEARD.push('dealing')); fire('season');"}));
   await ev(() => {
-    document.querySelector('meta[name=later]').content += ' js/summer.js?v=1';
-    SEASONS.push({id: 'summer', file: 'js/summer.js', on: d => d.getMonth() === 6, year: d => d.getFullYear(), save: 'ct_summer', prizes: {swim: ['Swim twice', 2, 'felt.green']}, hat: () => '<g id="straw"/>', worn: ''});
+    SEASONS.push({id: 'summer', load: async () => { await 0; window.HEARD = []; hook('season', () => HEARD.push(!!seasonNow())); hook('dealing', () => HEARD.push('dealing')); fire('season'); }, on: d => d.getMonth() === 6, year: d => d.getFullYear(), save: 'ct_summer', prizes: {swim: ['Swim twice', 2, 'felt.green']}, hat: () => '<g id="straw"/>', worn: ''});
     seasonApply();
   });
   await p.waitForFunction(() => window.HEARD);
-  assert.ok(!asked.includes('/js/christmas.js'));
+  assert.ok(!asked.includes('/' + chunk('christmas')));
   assert.equal(await ev(() => fmHat(FMD.a, true)), '<g id="straw"/>');
   await ev(() => { round(); });
   assert.deepEqual(await ev(() => HEARD), [true, 'dealing']);

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
 
@@ -13,7 +13,7 @@ async function open(browser, {size = [393, 737], store = {}} = {}) {
   const ctx = await browser.newContext({viewport: {width: size[0], height: size[1]}, hasTouch: true, reducedMotion: 'reduce'});
   const p = await ctx.newPage(), errs = [], asked = [];
   p.on('pageerror', e => errs.push(e.message));
-  p.on('request', r => { if (r.url().includes('/career.js')) asked.push(r.url()); });
+  p.on('request', r => { if (r.url().includes(chunk('career'))) asked.push(r.url()); });
   await p.clock.install({time: new Date('2026-06-10T12:00:00')});
   await p.addInitScript(s => {
     if (localStorage.getItem('ct_set')) return;

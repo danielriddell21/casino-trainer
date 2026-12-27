@@ -2,8 +2,7 @@
 // No screen, no network and no clock of its own, so the same file runs in the Worker and in the tests.
 // The room decides everything. A phone only asks: join, leave, bots, game, vote, stay, bet, ready, act.
 // Each phone brings its own pot and stays in charge of it; the room only checks bets against it. Money is in pounds, as in the app.
-import '../../rules.js';
-const R = globalThis.Rules;
+import * as R from '../../rules.js';
 
 export const GUESTS = 4; // the seats beside the host
 // milliseconds. bet: the time to put chips down, at both games; then the cards or the wheel start by themselves. grace: how long the table waits for someone who has just dropped off, as a quick look at another app cuts the line. alone: with no friend at the table a turn has no hurry. vote: the time to answer when the host wants the other game. calm: how long before they can ask again after a no. late: what is left to bet once a vote has ended

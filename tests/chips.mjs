@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 test('chip sets, edges and the £2 colour', async () => {
   const browser = await pw.chromium.launch();
@@ -13,7 +13,7 @@ test('chip sets, edges and the £2 colour', async () => {
     await offSeason(p);
     await p.addInitScript(() => { localStorage.setItem('ct_noask', '1'); localStorage.setItem('ct_set', '{"anim":"off"}'); });
     await p.goto(page);
-    await p.addScriptTag({url: page + 'js/career.js'});
+    await p.addScriptTag({url: page + chunk('career'), type: 'module'});
     await p.waitForTimeout(300);
     const bad = await p.evaluate(() => {
       const out = [], vals = ['c2', 'c5', 'c10', 'c25', 'c100'], sets = [...SHOPI.chips.it.map(x => x[0]), 'sonny', 'ashby'];

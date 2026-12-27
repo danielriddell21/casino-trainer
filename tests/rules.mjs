@@ -3,9 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import '../rules.js';
+import * as R from '../rules.js';
 
-const R = globalThis.Rules, HOUSE = {decks: 8, peek: false, h17: false, dbl: 'any', das: true};
+const HOUSE = {decks: 8, peek: false, h17: false, dbl: 'any', das: true};
 const hand = s => s.split(' ').map(x => ({r: x.slice(0, -1), s: x.slice(-1)}));
 const move = (vals, up, rules = HOUSE) => R.bestAct(R.Engine(up, rules, rules.peek, vals).options(vals));
 

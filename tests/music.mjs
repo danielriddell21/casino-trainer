@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {offSeason} from './season.mjs';
 import pw from './pw.mjs';
-import {page} from './serve.mjs';
+import {chunk, page} from './serve.mjs';
 
 const browser = await pw.chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
 test.after(() => browser.close());
@@ -13,7 +13,8 @@ const NAMES = ['uk', 'intl', ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => ['venue' + i,
 
 async function alone() {
   const p = await browser.newPage();
-  await p.addScriptTag({url: page + 'js/music.js'});
+  await p.goto(page);
+  await p.evaluate(f => import(f), './' + chunk('music'));
   return p;
 }
 
@@ -97,7 +98,7 @@ async function career(store = {}) {
   p.errs = [];
   p.asked = [];
   p.on('pageerror', e => p.errs.push(e.message));
-  p.on('request', r => { if (r.url().includes('/music.js')) p.asked.push(r.url()); });
+  p.on('request', r => { if (r.url().includes(chunk('music'))) p.asked.push(r.url()); });
   await offSeason(p);
   await p.addInitScript(s => {
     const all = {ct_noask: 1, ct_intro: 1, ct_pnask: 1, ct_v2: 1, ...s, ct_set: {anim: 'off', explain: 'off', bots: ['', '', '', ''], ...s.ct_set}};
@@ -173,13 +174,12 @@ test('the switch turns it off, and shows only once career mode is open', {timeou
 
 test('without a connection the music and shared tables stay away, and the music is asked for again on the next screen', {timeout: 60000}, async () => {
   const p = await career({ct_career: {on: true, P: P(4), let: 4, seen: 4, got: [0, 1, 2, 3]}});
-  for (const f of ['music', 'friends']) await p.route(`**/js/${f}.js*`, r => r.abort());
+  for (const f of ['music', 'friends']) await p.route(`**/${f}-*.js`, r => r.abort());
   await p.reload();
-  await p.waitForFunction(() => !document.getElementById('frjs'));
   await enter(p);
-  await p.waitForFunction(() => !document.getElementById('musjs'));
+  await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [!!window.Music, frOn()]), [false, false]);
-  await p.unroute('**/js/music.js*');
+  await p.unroute('**/music-*.js');
   await tap(p, '[data-a=mv][data-v=uk]');
   await plays(p, 'uk');
   assert.deepEqual(p.errs, []);
