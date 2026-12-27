@@ -166,24 +166,50 @@ export function give(v){if(app.PEND){var r=app.PEND;app.PEND=null;r(v)}}
 
 /* what this area listens for, once the page is there */
 /* takes away or puts back the switches that make iPhone buzz */
-export let hapSync: () => void;
 /* gives every button under root an iPhone switch to tap, now and later. buttons: how to find them */
-export let hapWatch: (root: HTMLElement, buttons: string) => void;
+const watched: [HTMLElement, string][] = [];
+export function hapWatch(root: HTMLElement, buttons: string) {
+  watched.push([root, buttons]);
+  hapScan(root, buttons);
+  const seen = (change: MutationRecord) => {
+    const nodes = change.type === 'attributes' ? [change.target] : [...change.addedNodes];
+    nodes.forEach(node => { if (node instanceof HTMLElement) hapScan(node, buttons); });
+  };
+  new MutationObserver(changes => { changes.forEach(seen); }).observe(root, {childList: true, subtree: true, attributeFilter: ['data-k', 'data-x', 'data-a']});
+}
+function hapScan(root: HTMLElement, buttons: string) {
+  if (SET.hap === 'off') return;
+  if (root.matches(buttons)) hapAdd(root);
+  root.querySelectorAll(buttons).forEach(hapAdd);
+}
+function hapAdd(button) {
+  if (button.__hp || button instanceof SVGElement || ['SELECT', 'INPUT'].includes(button.tagName)) return;
+  button.__hp = 1;
+  if (getComputedStyle(button).position === 'static') button.style.position = 'relative';
+  const label = document.createElement('label');
+  label.className = 'hpl';
+  label.setAttribute('aria-hidden', 'true');
+  label.innerHTML = '<input class="hpi" type="checkbox" switch tabindex="-1">';
+  /* its own click follows the button's, and nobody else should hear the same tap twice */
+  label.firstElementChild.addEventListener('click', e => { e.stopPropagation(); });
+  button.appendChild(label);
+}
+function hapRemove(label) {
+  if (label.parentNode) label.parentNode.__hp = 0;
+  label.remove();
+}
+/* the Haptics setting changed */
+export function hapSync() {
+  if (SET.hap === 'off') {
+    watched.forEach(([root]) => { root.querySelectorAll('.hpl').forEach(hapRemove); });
+    return;
+  }
+  watched.forEach(([root, buttons]) => { hapScan(root, buttons); });
+  hapAdd($('wov'));
+}
 
 export function init() {
 (function(){var v=document.getElementById('walv');if(v&&window.MutationObserver){new MutationObserver(walFit).observe(v,{childList:true,characterData:true,subtree:true});walFit()}})();
-(function(){
-  function add(el){if(el.__hp||el instanceof SVGElement||el.tagName==='SELECT'||el.tagName==='INPUT')return;el.__hp=1;
-    if(getComputedStyle(el).position==='static')el.style.position='relative';
-    var l=document.createElement('label');l.className='hpl';l.setAttribute('aria-hidden','true');l.innerHTML='<input class="hpi" type="checkbox" switch tabindex="-1">';el.appendChild(l);
-    /* its own click follows the button's, and nobody else should hear the same tap twice */
-    l.firstElementChild.addEventListener('click',function(e){e.stopPropagation()})}
-  function off(){return SET.hap==='off'}
-  const watched: [HTMLElement, string][] = [];
-  function scan(root,buttons){if(off()){return;}if(root.matches(buttons)){add(root);}root.querySelectorAll(buttons).forEach(add)}
-  hapWatch=function(root,buttons){watched.push([root,buttons]);scan(root,buttons);
-    new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){scan(m.target,buttons);return}m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n,buttons)})})}).observe(root,{childList:true,subtree:true,attributeFilter:['data-k','data-x','data-a']})};
-  hapWatch(document.body,'[data-k],[data-x]');
-  hapSync=function(){if(off()){watched.forEach(function(w){w[0].querySelectorAll('.hpl').forEach(function(l: any){if(l.parentNode){l.parentNode.__hp=0;}l.remove()})});return}watched.forEach(function(w){scan(w[0],w[1])});add(document.getElementById('wov'))};hapSync();
-})();
+hapWatch(document.body,'[data-k],[data-x]');
+hapSync();
 }
