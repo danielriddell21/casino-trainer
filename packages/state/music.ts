@@ -688,7 +688,7 @@ async function beginFile(tune: PlayingFile) {
   let file = tuneFiles.get(tune.name);
   if (!file) {
     const from = performance.now();
-    const loop = await draw(tune.name, (part, at, seconds, soFar) => {
+    const loop = loops.get(tune.name) || await draw(tune.name, (part, at, seconds, soFar) => {
       const drawn = at + part.duration - TAIL;
       const left = (performance.now() - from) / 1000 * (seconds - drawn) / drawn;
       if (opened || drawn < left * SPARE) return;

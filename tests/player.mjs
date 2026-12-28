@@ -278,7 +278,7 @@ test.describe('player', {concurrency: 2}, () => {
   const count = a => a.ev(() => { window.renewed = 0; hook('soundNew', () => { window.renewed++; }); });
   const leaves = {
     'the phone says so': () => document.dispatchEvent(new Event('visibilitychange')),
-    'the page is shown again': () => window.dispatchEvent(new Event('pageshow')),
+    'the page is shown again': () => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})),
     'the phone never says so': () => { const now = Date.now; Date.now = () => now() + 60000; },
     'the page still says it is hidden': () => {
       Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
@@ -343,12 +343,13 @@ test.describe('player', {concurrency: 2}, () => {
       OscillatorNode.prototype.start = function (...when) { started.push(this.context); return start.apply(this, when); };
       soundBeeps.forEach(b => b.play());
     });
-    await a.until(() => started.filter(s => s === AC).length === 6 && started.filter(s => s !== AC && s.state === 'closed').length === 3);
+    await a.until(() => started.filter(s => s === AC).length === 6 && started.filter(s => s !== AC && s.state === 'closed').length === 4);
     await a.done();
   });
 
-  /* an iPhone, where sounds are files. Every play is noted: which player, what file, and the file's own bytes */
-  const iphone = (keys = {}) => app.open({ct_set: {level: 'score', snd: 'on'}, ...keys}, {before: () => {
+  /* an iPhone, where sounds are files once the app was left. Every play is noted: which player, what file, and the file's own bytes */
+  const iphone = async (keys = {}, left = true) => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'on'}, ...keys}, {before: () => {
     Object.defineProperty(navigator, 'standalone', {value: true});
     Object.defineProperty(navigator, 'maxTouchPoints', {value: 5});
     Object.defineProperty(navigator, 'audioSession', {value: {type: 'auto', state: 'active'}});
@@ -362,6 +363,41 @@ test.describe('player', {concurrency: 2}, () => {
       return window.refuse ? Promise.reject(Object.assign(new Error('no'), {name: refuse})) : play.call(this);
     };
   }});
+    if (left) await a.ev(() => document.dispatchEvent(new Event('visibilitychange')));
+    return a;
+  };
+
+  test('on an iPhone it is Web Audio, which starts sooner, until the app is left or interrupted, and files from then on', async () => {
+    for (const leave of [() => document.dispatchEvent(new Event('visibilitychange')), () => { Object.defineProperty(AC, 'state', {get: () => 'interrupted'}); AC.dispatchEvent(new Event('statechange')); }, () => setSel('s_snd', 'on')]) {
+      const a = await iphone({}, false);
+      await a.p.click('#g_rl');
+      await a.until(() => AC?.state === 'running');
+      assert.deepEqual(await a.ev(() => { sfx('chip'); window.old = AC; return [onFiles(), plays.length]; }), [false, 0]);
+      await a.ev(leave);
+      await a.p.click('#g_bj');
+      await a.until(() => plays.length > 0);
+      assert.deepEqual(await a.ev(() => [onFiles(), AC]), [true, null]);
+      await a.p.click('#g_rl');
+      assert.equal(await a.ev(() => AC), null, 'no way back');
+      await a.done();
+    }
+  });
+
+  test('anywhere, files take over when Web Audio does not run after a tap', async () => {
+    for (const broken of [() => Object.defineProperty(AudioContext.prototype, 'currentTime', {get: () => 1}), () => Object.defineProperty(BaseAudioContext.prototype, 'state', {get: () => 'suspended'})]) {
+      const a = await heard();
+      await a.p.click('#g_rl');
+      await a.until(() => AC?.currentTime > 1.2); // the look after that tap is done
+      assert.equal(await a.ev(() => onFiles()), false);
+      await a.ev(broken);
+      await a.p.click('#g_bj');
+      await a.until(() => onFiles());
+      await a.p.click('#g_rl');
+      await a.until(() => players.some(p => p.currentTime > 0));
+      assert.equal(await a.ev(() => AC), null);
+      await a.done();
+    }
+  });
 
   test('on an iPhone every sound is a file that can be heard, drawn once, and Web Audio is never used', async () => {
     const a = await iphone();

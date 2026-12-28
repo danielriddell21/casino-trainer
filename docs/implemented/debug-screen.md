@@ -10,7 +10,7 @@ A hidden screen that says what is going on in the app on one phone, for finding 
 - **Reminders:** whether they are allowed and signed up, and whether their server answers.
 - **Went wrong:** the last 10 errors with their times (`wentWrong` in `packages/state/log.ts`). One older than a day is no longer a problem.
 - **Updates:** what the service worker, the phone's own copy and the site each say is the newest, and what holds the update pill back.
-- **Sound:** how the sound is, and three buttons that each start one in another way (`soundBeeps` in `packages/state/sound.ts`): as the app does, the same a moment later without a tap, and with a new Web Audio.
+- **Sound:** how the sound is, and four buttons that each start one in another way (`soundBeeps` in `packages/state/sound.ts`): as the app does, the same a moment later without a tap, with a new Web Audio, and with Web Audio sent through a player. The last is there to find out if it is heard after the app was left: it would start sooner than a file. `Last one started in` is how long the phone took.
 - **Storage:** the room the app takes, whether the phone may clear the save, and whether it takes one at all.
 - **Speed:** how long the opening took, and how smoothly the page and the snow are drawn. Under 25 frames a second is a problem; Low Power Mode draws 30.
 - **Friends tables:** whether the table server answers. No table is opened.

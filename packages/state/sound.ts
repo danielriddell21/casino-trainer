@@ -3,7 +3,7 @@
 import { clipNames, clipOf, clipsReady, takeOf } from './card-clips.ts';
 import { SET, fire } from './core.ts';
 import { factYes, note, type Facts } from './log.ts';
-import { fileDraw, fileLoad, filePlay, filePlayNext, filesRefused, filesSay, fileStop, onFiles, playersMake, rollPlayer, tunePlayer } from './sound-files.ts';
+import { fileDraw, fileLoad, filePlay, filePlayNext, filesRefused, filesSay, filesTakeOver, fileStop, goesSilent, onFiles, playersMake, rollPlayer, tunePlayer } from './sound-files.ts';
 
 let AC: AudioContext | null = null;
 let PAPER: BaseAudioContext; // what a sound is being drawn on
@@ -37,7 +37,10 @@ export function ac() {
     playOnSilent();
     const fresh = new C();
     const name = `sound ${++soundCount}`;
-    fresh.addEventListener('statechange', () => note(`${name} ${fresh.state}`));
+    fresh.addEventListener('statechange', () => {
+      note(`${name} ${fresh.state}`);
+      if ((fresh.state as string) === 'interrupted') soundGone();
+    });
     note(`${name} made`);
     AC = fresh;
   }
@@ -222,7 +225,7 @@ export function sfx(kind: string, force?: boolean) {
   if (untouched() || (!force && !sndOn())) return;
   try {
     const take = takeOf(kind);
-    if (onFiles) {
+    if (onFiles()) {
       void sfxFile(take);
       return;
     }
@@ -270,7 +273,7 @@ async function rollFile(d: number) {
 export function rollStart(d: number) {
   if (!sndOn()) return;
   try {
-    if (onFiles) {
+    if (onFiles()) {
       void rollFile(d);
       return;
     }
@@ -293,14 +296,14 @@ export function rollStop() {
 }
 
 /* what the music plays on: Web Audio, or a player of its own */
-export const tuneOn = () => (onFiles ? tunePlayer() : ac());
+export const tuneOn = () => (onFiles() ? tunePlayer() : ac());
 
 /* iPhone takes the sound away when the app is left. What comes back may say it runs, even with its clock moving, and still play nothing, so it can't be
    checked. The first tap after coming back makes a new one instead, and so does switching Sounds on.
    iPhone doesn't always say the app was left either: a beat that stopped for a while tells too, and a touch means the app is on screen, whatever the page says */
 const BEAT = 1000;
 const MISSED = 3000;
-let soundLeft = onFiles; // the app was left since this sound was made
+let soundLeft = false; // the app was left since this sound was made
 let away = false;
 let beatAt = Date.now();
 
@@ -309,21 +312,35 @@ export const soundAway = () => away;
 function beat() {
   const now = Date.now();
   if (now - beatAt > MISSED) {
-    soundLeft = true;
+    soundGone();
     note(`no beat for ${Math.round((now - beatAt) / 1000)} s`);
   }
   beatAt = now;
 }
 
-function leftOrBack() {
+/* the files are drawn now, so they are ready at the first tap */
+function soundGone() {
   soundLeft = true;
+  if (goesSilent) filesTakeOver();
+  if (onFiles()) READY.forEach(sfxDrawn);
+}
+
+function leftOrBack() {
+  soundGone();
   away = document.hidden;
 }
+
+const soundClose = (old: AudioContext | null) => { old?.close().catch(() => { /* already gone */ }); };
 
 /* only from a tap: a phone lets no other new sound play. fire('soundNew'): whoever keeps something playing starts it again on the new one */
 export function soundRenew() {
   soundLeft = false;
-  if (onFiles) {
+  if (goesSilent) filesTakeOver();
+  const old = AC;
+  if (onFiles()) {
+    AC = null;
+    ROLL = null;
+    soundClose(old);
     playOnSilent();
     playersMake();
     note('players made');
@@ -331,18 +348,33 @@ export function soundRenew() {
     fire('soundNew');
     return;
   }
-  const old = AC;
   if (!old) return;
   note('sound renewed');
   AC = null;
   ROLL = null;
   ac();
   fire('soundNew');
-  old.close().catch(() => { /* already gone */ });
+  soundClose(old);
 }
 
-/* ---- for the check on the back of the player card: what the sound says about itself, and three ways to start one, to find which an iPhone still plays */
 const LOOK = 300;
+const RUNS_BY = 1000; // a busy phone may take a while to start it
+let looking = false;
+
+/* after a tap Web Audio should run and its clock move. If not, files take over at the next tap */
+async function soundLook() {
+  const audio = AC;
+  if (!audio || looking || onFiles() || !sndOn()) return;
+  looking = true;
+  const from = audio.currentTime;
+  await new Promise(done => { setTimeout(done, RUNS_BY); });
+  looking = false;
+  if (audio !== AC || document.hidden || !sndOn() || (audio.state === 'running' && audio.currentTime > from)) return;
+  filesTakeOver();
+  soundGone();
+}
+
+/* ---- for the check on the back of the player card: what the sound says about itself, and four ways to start one, to find which an iPhone still plays */
 
 export async function soundReport() {
   const session = navigator.audioSession;
@@ -353,7 +385,7 @@ export async function soundReport() {
     ['Page hidden', factYes(document.hidden)],
     ['Session', session ? `${session.type}, ${session.state}` : 'none'],
   ];
-  if (onFiles) return [...facts, ...filesSay()];
+  if (onFiles()) return [...facts, ...filesSay()];
   const audio = AC;
   if (!audio) return [...facts, ['Web Audio', 'no sound yet']] as Facts;
   const from = audio.currentTime;
@@ -363,7 +395,8 @@ export async function soundReport() {
 
 const BEEP_LATER = 1500;
 
-/* as the app does, the same without a tap of its own, and a new Web Audio */
+/* as the app does, the same without a tap of its own, a new Web Audio, and Web Audio sent through a player: if that is heard after the app was left, it could
+   replace the files, as it starts sooner */
 export const soundBeeps: { name: string; about: string; play: () => void }[] = [
   { name: 'A', about: 'As the app plays', play: () => sfx('win', true) },
   { name: 'B', about: 'A moment later', play: () => { setTimeout(sfx, BEEP_LATER, 'win', true); } },
@@ -377,27 +410,51 @@ export const soundBeeps: { name: string; about: string; play: () => void }[] = [
       setTimeout(() => { void audio.close(); }, BEEP_LATER);
     },
   },
+  {
+    name: 'D',
+    about: 'Streamed',
+    play: () => {
+      const audio = new AudioContext();
+      goOn(audio);
+      const out = audio.createMediaStreamDestination();
+      const beep = audio.createOscillator();
+      const loud = audio.createGain();
+      loud.gain.value = 0.2;
+      beep.connect(loud).connect(out);
+      beep.start();
+      const on = new Audio();
+      on.srcObject = out.stream;
+      filePlay(on, '');
+      setTimeout(() => {
+        on.srcObject = null;
+        void audio.close();
+      }, BEEP_LATER);
+    },
+  },
 ];
 
 /* what this area listens for, once the page is there */
 export function init() {
   void clipsReady();
   document.addEventListener('visibilitychange', leftOrBack);
-  window.addEventListener('pageshow', leftOrBack);
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) leftOrBack();
+  });
   setInterval(beat, BEAT);
   const session = navigator.audioSession;
   if (session) session.onstatechange = () => note(`session ${session.state}`);
   const tapped = () => {
     beat();
     if ((soundLeft || filesRefused()) && sndOn()) soundRenew();
+    void soundLook();
   };
   /* a finger's touch only counts as leave to play once it lifts, and for files only in these two */
-  for (const lifts of onFiles ? ['touchend', 'click'] : ['pointerup']) document.addEventListener(lifts, tapped, { capture: true });
+  for (const lifts of goesSilent ? ['touchend', 'click'] : ['pointerup']) document.addEventListener(lifts, tapped, { capture: true });
   document.addEventListener(
     'pointerdown',
     () => {
       away = false;
-      if (sndOn() && !onFiles) ac();
+      if (sndOn() && !onFiles()) ac();
     },
     { capture: true },
   );

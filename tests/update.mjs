@@ -195,8 +195,8 @@ test.describe('a new version', {concurrency: 2}, () => {
     for (const line of [/Newest, from the updater\s*status 404/, /Page kept on the phone\s*none/, /Page on the site\s*status 200/, /Update message\s*not noticed/]) assert.match(await a.text('.pmore'), line);
     await press(a, 'Sound');
     assert.equal(await a.p.locator('.pmore').count(), 1, 'one at a time');
-    for (const beep of ['A. As the app plays', 'B. A moment later', 'C. New Web Audio']) await a.p.getByText(beep, {exact: true}).click();
-    await a.until(() => ['A', 'B', 'C'].every(n => noted.some(l => l.endsWith('beep ' + n))));
+    for (const beep of ['A. As the app plays', 'B. A moment later', 'C. New Web Audio', 'D. Streamed']) await a.p.getByText(beep, {exact: true}).click();
+    await a.until(() => ['A', 'B', 'C', 'D'].every(n => noted.some(l => l.endsWith('beep ' + n))));
     await a.p.getByText('Check again', {exact: true}).click();
     await a.until(() => !probe.busy && /beep C/.test(probeText()));
     await press(a, 'Log');

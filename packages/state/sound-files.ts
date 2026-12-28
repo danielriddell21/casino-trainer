@@ -1,9 +1,20 @@
-/* Sounds as sound files, for iPhone and iPad. There, Web Audio can go silent after another app was open: it says it runs, its clock moves, and nothing is heard,
-   from new ones too, until the app is closed. Files still play, so there each sound is drawn once into a file on the phone, and played from that.
-   sound.ts decides which way a sound goes. Only Apple's browsers have `standalone`, and a Mac has no touch */
+/* Sounds as sound files: what every sound and tune falls back on when Web Audio fails. On iPhone and iPad it can go silent after another app was open: it says it runs,
+   its clock moves, and nothing is heard, from new ones too, until the app is closed. Files still play, so then each sound is drawn once into a file on the phone, and played from that.
+   A file starts a little later than Web Audio, so that always comes first. sound.ts sees when to fall back: there once the app was left, as nothing else tells,
+   and anywhere when Web Audio doesn't run after a tap. Only Apple's browsers have `standalone`, and a Mac has no touch */
 import { factYes, note, type Facts } from './log.ts';
 
-export const onFiles = navigator.standalone !== undefined && navigator.maxTouchPoints > 0;
+export const goesSilent = navigator.standalone !== undefined && navigator.maxTouchPoints > 0;
+let tookOver = false;
+
+export const onFiles = () => tookOver;
+
+/* from now on, until the app is closed */
+export function filesTakeOver() {
+  if (tookOver) return;
+  tookOver = true;
+  note('sounds are files from now on');
+}
 
 export const RATE = 44100;
 const PLAYERS = 20; // sounds at the same time
@@ -59,6 +70,7 @@ let players: HTMLAudioElement[] = []; // the one that played longest ago first
 let rolling: HTMLAudioElement | undefined; // the ball
 let tuning: TunePlayers | undefined; // the music
 let refused = false;
+let took = 0; // milliseconds the last one needed to start
 
 export const filesRefused = () => refused;
 export const tunePlayer = () => tuning;
@@ -88,8 +100,11 @@ export function playersMake() {
 }
 
 export function filePlay(on: HTMLAudioElement, file: string) {
-  if (on.src !== file) on.src = file;
-  on.play().catch((e: Error) => {
+  if (file && on.src !== file) on.src = file;
+  const asked = performance.now();
+  on.play().then(() => {
+    took = Math.round(performance.now() - asked);
+  }, (e: Error) => {
     if (e.name === 'AbortError') return; // stopped, or given another sound, before it began
     refused = true;
     note(`file refused: ${e.name}`);
@@ -121,5 +136,5 @@ export function fileStop(on: HTMLAudioElement | undefined) {
 }
 
 export function filesSay(): Facts {
-  return [['Players', `${players.length}, ${players.filter(p => !p.paused).length} playing`], ['Refused by the phone', factYes(refused)]];
+  return [['Players', `${players.length}, ${players.filter(p => !p.paused).length} playing`], ['Last one started in', `${took} ms`], ['Refused by the phone', factYes(refused)]];
 }
