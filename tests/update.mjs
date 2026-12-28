@@ -8,7 +8,7 @@ const app = await start();
 test.after(app.stop);
 
 /* what sw.js answers when every file of a newer version is on the phone */
-const newer = a => a.ev(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data: {files: [...updateFiles(), 'assets/index-new.js']}})));
+const newer = a => a.ev(() => updateHeard([...updateFiles(), 'assets/index-new.js']));
 const pill = a => a.p.locator('.upd').count();
 const dot = a => a.p.locator('#wal .updot').count();
 const chip = (a, text) => a.p.getByText(text, {exact: true}).locator('visible=true').first().click();
@@ -20,7 +20,7 @@ const SIZES = [[393, 737], [852, 393], [667, 375], [1280, 800], [820, 1180]];
 test.describe('a new version', {concurrency: 2}, () => {
   test('nothing shows for the version that is running, or for an answer that names no files', async () => {
     const a = await app.open(OFF);
-    await a.ev(() => { for (const data of [{files: [...updateFiles()]}, {files: null}, {n: 'shop'}]) navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data})); });
+    await a.ev(() => { for (const files of [[...updateFiles()], null, []]) updateHeard(files); });
     assert.deepEqual([await pill(a), await dot(a), await a.ev(() => update.ready)], [0, 0, false]);
     await a.done();
   });
@@ -128,26 +128,39 @@ test.describe('a new version', {concurrency: 2}, () => {
   });
 
   test('it asks soon after opening, again until it gets an answer, and then rests', async () => {
-    const a = await app.open(OFF, {before: () => { window.sent = 0; Object.defineProperty(navigator.serviceWorker, 'ready', {value: Promise.resolve({active: {postMessage: m => { if (m.newest) window.sent++; }}})}); }});
+    const a = await app.open(OFF, {before: () => {
+      window.sent = 0;
+      Object.defineProperty(navigator.serviceWorker, 'ready', {value: Promise.resolve()});
+      const real = window.fetch;
+      window.fetch = (url, how) => { if (url !== 'newest.json') return real(url, how); window.sent++; return window.answer ? Promise.resolve(Response.json(window.answer)) : Promise.reject(new Error('no connection')); };
+    }});
     await a.until(() => window.sent === 1);
     // how many times it asks, this long (seconds) after the last time it asked and was answered
-    const asks = (asked, answered, back) => a.ev(async ([asked, answered, back]) => {
+    const asks = (asked, answered, how) => a.ev(async ([asked, answered, how]) => {
       window.sent = 0;
       globalThis.updateAsked = Date.now() - asked * 1000;
       globalThis.updateAnswered = Date.now() - answered * 1000;
-      if (back) document.dispatchEvent(new Event('visibilitychange'));
+      if (how) document.dispatchEvent(new Event(how));
       else updateAsk(ASK_REST);
-      await Promise.resolve();
+      await new Promise(ok => { setTimeout(ok, 20); });
       return window.sent;
-    }, [asked, answered, back]);
+    }, [asked, answered, how]);
     assert.equal(await asks(5, 9999), 0, 'the answer may still come');
     assert.equal(await asks(30, 9999), 1, 'no answer: it asks again');
-    assert.equal(await asks(300, 299), 0, 'answered: it rests');
-    assert.equal(await asks(300, 299, true), 1, 'but not when the player comes back');
-    assert.equal(await asks(30, 29, true), 0, 'unless that was a moment ago');
-    assert.equal(await asks(700, 699), 1);
-    await a.ev(() => { globalThis.updateAnswered = 0; navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data: {files: [...updateFiles()]}})); });
-    assert.ok(await a.ev(() => updateAnswered > 0), 'the same version is an answer too');
+    assert.equal(await asks(100, 99), 0, 'answered: it rests');
+    for (const back of ['visibilitychange', 'pointerdown']) {
+      assert.equal(await asks(100, 99, back), 1, `but not when the player comes back: ${back}`);
+      assert.equal(await asks(30, 29, back), 0, 'unless that was a moment ago');
+    }
+    assert.equal(await asks(130, 129), 1);
+    await a.ev(() => { Object.defineProperty(document, 'hidden', {value: true}); });
+    assert.equal(await asks(130, 129), 1, 'a phone that still says the app is hidden');
+    await a.ev(() => { window.answer = {files: [...updateFiles()]}; });
+    await asks(130, 129);
+    assert.deepEqual(await a.ev(() => [Date.now() - updateAnswered < 5000, update.ready]), [true, false], 'the same version is an answer too');
+    await a.ev(() => { window.answer.files.push('assets/index-new.js'); });
+    await asks(130, 129);
+    assert.equal(await a.ev(() => update.ready), true);
     await a.done();
   });
 });

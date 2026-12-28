@@ -5,6 +5,7 @@
 const CACHE = 'casino-trainer';
 const EXTRAS = ['manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const HOME = new URL('./', location.href).href;
+const NEWEST = new URL('newest.json', HOME).href;
 const FILES = /assets\/[\w.-]+\.(?:js|css)/g;
 const built = href => new URL(href).pathname.includes('/assets/');
 
@@ -21,7 +22,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (e.request.mode === 'navigate') e.respondWith(openPage(e));
+  if (url.href === NEWEST) e.respondWith(newest().then(files => Response.json({ files })).catch(() => Response.error()));
+  else if (e.request.mode === 'navigate') e.respondWith(openPage(e));
   else if (built(url.href)) e.respondWith(file(url.href));
   else e.respondWith(fetch(e.request, { cache: 'no-cache' }).catch(() => caches.match(e.request)));
 });
@@ -59,16 +61,17 @@ async function wholePage() {
   return filesOf(await page.clone().text()).every(f => here.has(f)) ? page : undefined;
 }
 
-// An open app asks whether there is a newer version (update.svelte.ts). The answer comes once all of it is here, and names its files.
+// An app opened before v2.4.7 build 9 asks with a message
 self.addEventListener('message', e => {
-  if (e.origin === location.origin && e.data?.newest) e.waitUntil(newest(e.source).catch(() => {}));
+  if (e.origin === location.origin && e.data?.newest) e.waitUntil(newest().then(files => e.source.postMessage({ files })).catch(() => {}));
 });
 
-async function newest(app) {
+// An open app asks whether there is a newer version (update.svelte.ts). The answer comes once all of it is here, and names its files.
+async function newest() {
   const page = await freshPage();
   const html = await page.clone().text();
   await keepPage(page);
-  app.postMessage({ files: html.match(FILES) });
+  return html.match(FILES);
 }
 
 // The kept page is replaced only once every file it asks for is here, career mode and the season included. The files it no longer asks for go when a page

@@ -124,16 +124,19 @@ test('an open app hears of a new version once all of it is here, and keeps its o
   await p.reload();
   await until(async f => (await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), chunk('music'));
   const page = await text(''), old = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = old.replace('style-', 'style-Newer');
-  const ask = () => p.evaluate(() => { window.told = null; navigator.serviceWorker.addEventListener('message', e => { window.told = e.data.files; }, {once: true}); navigator.serviceWorker.controller.postMessage({newest: true}); });
+  // as the app asks, and as an app from before v2.4.7 build 9 does
+  const ask = () => p.evaluate(() => { globalThis.updateAsked = 0; globalThis.updateAnswered = 0; void updateAsk(0); });
+  const askOld = () => p.evaluate(() => { window.told = null; navigator.serviceWorker.addEventListener('message', e => { window.told = e.data.files; }, {once: true}); navigator.serviceWorker.controller.postMessage({newest: true}); });
   other = {'/': page.replaceAll(old, next), ['/' + next]: null};
   await ask();
+  await askOld();
   await p.waitForTimeout(500);
-  assert.equal(await p.evaluate(() => window.told), null, 'a file is missing, so it says nothing');
-  assert.equal(await p.evaluate(() => update.ready), false);
+  assert.deepEqual(await p.evaluate(() => [window.told, updateAnswered, update.ready]), [null, 0, false], 'a file is missing, so it says nothing');
   other['/' + next] = await text(old);
   await ask();
-  await p.waitForFunction(() => window.told);
-  assert.equal(await p.evaluate(() => update.ready), true);
+  await p.waitForFunction(() => update.ready);
+  await askOld();
+  await p.waitForFunction(f => window.told?.includes(f), next);
   const kept = await files();
   assert.ok(kept.includes('/' + next) && kept.includes('/' + old), 'both are here while the old version is open');
   await p.reload();

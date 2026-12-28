@@ -10,7 +10,7 @@ import { WEL } from './welcome.ts';
 const ASK_FIRST = 3000; // the page that opened is the one on the phone, so it asks soon after, once the opening is out of the way
 const ASK_LOOK = 30e3; // how often it looks whether it is time to ask
 const ASK_AGAIN = 20e3; // no answer by now: the connection was not back yet, or a file did not come, so it asks again
-const ASK_REST = 10 * 60e3; // after an answer it rests, while the app stays open
+const ASK_REST = 2 * 60e3; // after an answer it rests, while the app stays open
 const ASK_BACK = 60e3; // and less when the player comes back to the app
 
 export const update = $state({
@@ -24,12 +24,19 @@ let updateAnswered = 0;
 /* the names of this version's files. The page's head lists them all */
 const updateFiles = () => new Set(document.head.innerHTML.match(/assets\/[\w.-]+\.(?:js|css)/g));
 
-/* only an answer counts: a phone that has just woken up often has no connection for a moment */
-function updateAsk(rest: number) {
+/* only an answer counts: a phone that has just woken up often has no connection for a moment. document.hidden isn't asked, in case an iPhone leaves it at
+   true after another app: the timers of an app that is away stop by themselves */
+async function updateAsk(rest: number) {
   const now = Date.now();
-  if (update.ready || document.hidden || now - updateAsked < ASK_AGAIN || now - updateAnswered < rest) return;
+  if (update.ready || now - updateAsked < ASK_AGAIN || now - updateAnswered < rest) return;
   updateAsked = now;
-  navigator.serviceWorker?.ready.then(r => r.active?.postMessage({ newest: true }));
+  try {
+    await navigator.serviceWorker.ready;
+    const answer = await fetch('newest.json'); // sw.js makes it up. There is no such file
+    if (answer.ok) updateHeard((await answer.json()).files);
+  } catch {
+    /* no connection, or no sw.js: it asks again */
+  }
 }
 
 function updateHeard(files: unknown) {
@@ -100,8 +107,9 @@ export function updateNow() {
 }
 
 export function init() {
-  navigator.serviceWorker?.addEventListener('message', e => updateHeard(e.data?.files));
+  /* coming back: a touch says so too, in case the phone doesn't */
   document.addEventListener('visibilitychange', () => updateAsk(ASK_BACK));
+  document.addEventListener('pointerdown', () => updateAsk(ASK_BACK), { capture: true, passive: true });
   setTimeout(updateAsk, ASK_FIRST, ASK_BACK);
   setInterval(updateAsk, ASK_LOOK, ASK_REST);
   hook('dealing', () => {
