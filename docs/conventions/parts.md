@@ -1,5 +1,9 @@
 # Parts
 
+Designs: [how the app is built](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-split).
+
+![The shell joins the parts, and all of them use the same packages](../images/parts.webp)
+
 The app is a shell and six parts, each built on its own and joined on the page.
 
 | Folder | What it is |

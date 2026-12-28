@@ -2,6 +2,8 @@
 
 Shipped: v2.0.0.
 
+Designs: [guide button](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-guide), [guide card](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-guide2), [profile button and bar](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-bar), [club card and chip bar](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-chipbar), [card holders](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-holders), [later card holders](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-holders2), [pulling the cards](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-pull), [swipes](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-swipes).
+
 ![Which swipe works where](../images/swipe-map.webp)
 
 - The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and the small card grows into the big one. Swipe up, tap outside or press Escape to put it back.

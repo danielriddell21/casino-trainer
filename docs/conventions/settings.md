@@ -27,3 +27,5 @@ Defaults are in `DEF` and `RULES`; saved choices in `ct_set` and `ct_r`. Anythin
 | Daily goal | 20, 10, 40 correct answers | Sets what keeps the streak. |
 | Table name | None, or one of 12 names (`NAMES`) | What friends will see at a shared table. A fixed list, so nothing needs moderating. |
 | Notifications | Off, On (Home Screen app only) | On: the Worker sends reminders; see Push notifications. |
+
+![Where cards, lost bets and winnings go, and the Animations setting they all follow](../images/movement.webp)

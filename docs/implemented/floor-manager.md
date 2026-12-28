@@ -2,6 +2,8 @@
 
 Shipped: v0.7.0 as an emoji face; redrawn as eleven characters in v1.3.0. GitHub Pages only: the claude.ai copy keeps the original face.
 
+Designs: [floor managers](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-managers).
+
 - Twelve managers in `FMD`, drawn as inline SVG by `fm(mood, px, who)`. `who` defaults to the one equipped in the shop (`SHOP.eq.fm`, default `a`).
 - Nine moods for every manager: happy, sad, smug, wow, wink, doubt, wince, watch, proud. The last five are drawn but not placed anywhere yet.
 - The Pit boss (`a`) is the default and the app icon (his happy face on green felt).

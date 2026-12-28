@@ -1,5 +1,7 @@
 # Messages
 
+Designs: [messages](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-messages).
+
 Pick the lightest one that does the job.
 
 | Type | Looks like | Use for | Goes away |
@@ -12,6 +14,8 @@ Pick the lightest one that does the job.
 | Update pill | A toast that can be tapped (`UpdatePill.svelte`) | Only that a new version is ready, between hands on the Play page | On tap, or when a hand or spin is played; then a dot on the player card and the button under Settings stay |
 | Banner | Amber bar across the top, tappable (`riskBanner`) | Only the evening warning that a streak ends at midnight | On tap or after 7 seconds |
 | Push notification | The phone's own notification, title signed 🎩 | Reaching a player while the app is closed, when there is something for them to come back to: a streak at risk or just lost, a prize tomorrow, coins about to expire, a flash sale, the day's warm-up, a few days away, Christmas Day | When tapped, which opens the page it is about, or cleared |
+
+![Where each kind of message shows](../images/message-types.webp)
 
 - Popups queue (`xq`, `xauto`), one at a time, and wait for the tour and the day's warm-up.
 - When what a player typed is wrong, the same popup asks again: sad face, what went wrong as its title in red, and what they typed still there (`join` in `apps/shell/friends/Popups.svelte`).

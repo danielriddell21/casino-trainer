@@ -13,6 +13,8 @@ How the app talks to players. The rules for each kind of message are in [message
 
 ## Money words
 
+![What the pot, chips and coins look like, and the two ways the app says there is not enough](../images/money.webp)
+
 | Word | Means |
 |---|---|
 | Pot | All the money the player has |

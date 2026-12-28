@@ -1,5 +1,9 @@
 # What each part of the app does, and the rules to keep
 
+Designs: [the whole map](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-start).
+
+![How the pages, the two cards and what is on every screen fit together](../images/app-map.webp)
+
 The bottom bar has three pages: Play, Practice and History (`PGS`). Play and Practice are `<section>`s switched by `show()` from `NAV.g` (`bj` or `rl`) and `NAV.v`; History (`#hist`) serves both games. The help and the profile are two cards that hang from the top right (`hangCard`), tucked behind a casino chip in the corner (`#hold`). Pulled, the small card stays under the finger and grows into the big one while the chip lifts away (`c.draw`, `holdLift`).
 
 | Area | What it is | Rules to keep |

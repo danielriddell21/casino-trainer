@@ -2,6 +2,8 @@
 
 Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
+Designs: [landscape](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-landscape).
+
 ![Landscape layout of every page](../images/layout-landscape.webp)
 
 - Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The chip bar moves into the header.

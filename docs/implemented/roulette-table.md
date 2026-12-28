@@ -2,6 +2,10 @@
 
 Shipped: v0.1.0, refined through v1.5.1.
 
+Designs: [roulette bets](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-bets).
+
+![Every bet, where it goes and what it pays](../images/roulette-bets.webp)
+
 - European single zero, half back on zero for even-money bets by default.
 - The layout fills the page inside a felt border (v0.2.0).
 - Numbers are at least 24px tall on screens 737px tall and up. Shorter ones give the numbers all the felt there is: 19px at 667px, 16px at 568px, as the frame stays where blackjack has it (v2.4.5).

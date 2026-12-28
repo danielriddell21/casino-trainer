@@ -2,6 +2,8 @@
 
 Shipped: v2.2.0. Tests: `tests/seats.mjs`, `tests/friends-joining.mjs`.
 
+Designs: [player sheet](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-players).
+
 Tap a player at the table to see who they are and to bet behind them. It joined two things: friends had pinned badges nobody could see, and betting behind was a page of text with rows of +£5 buttons.
 
 - Their card on top. A friend's wears their own colour, design, floor manager and title, with their pinned badges: tap a pin to read what it was for. A bot's is the same card, put together from the Shop's items and badges to show its experience (`BOTW`): platinum, The Professor and three hard badges for a Pro; silver, Card Shark and two for a Casual; the black house card, Rookie and one lucky badge for a Hunch player. It says House player, how it plays, and has Remove between hands. Backstories and quotes for bots were tried and dropped, as players have none.

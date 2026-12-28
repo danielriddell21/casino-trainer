@@ -1,5 +1,9 @@
 # Layout
 
+Designs: [page layouts](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-layouts), [landscape](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-landscape).
+
+![Upright, sideways, both games alike, and the two pull-down cards](../images/pages.webp)
+
 - Pages are fixed size with no scrolling. Test at 393x737 (iPhone).
 - Portrait is locked: `tests/portrait.mjs` must pass with zero pixel changes. Rebaseline (`UPDATE=1`) only for a portrait change the user asked for.
 - Upright screens 700px wide or more (iPads, narrow windows) show the phone layout scaled up to fill (`apps/shell/styles/upright.css`).
@@ -8,3 +12,5 @@
 - Keep on-screen text short: one line where possible, and don't wrap a line that would fit.
 - The header holds the game switch, player card and strategy card. Settings is the back of the player card: ⚙ or a sideways swipe turns it over, Flip back, Escape or another swipe turns it back, and the card always opens on its front. Controls that belong in the header stay there, not on the tables.
 - The chip bar is drawn from one number, `CP` (0 Play, 1 Practice, 2 History): the chip rolls, changes colour (red, blue, green) and the gold bar slides with it.
+
+![Buttons and controls: the main one is gold and on the right, one that can't be used fades in place](../images/buttons.webp)

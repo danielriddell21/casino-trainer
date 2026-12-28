@@ -2,6 +2,8 @@
 
 ## Coaching
 
+![Move colours, the floor manager's faces and the three play modes](../images/coaching.webp)
+
 - Play modes: Coach shows hints and mistake checks, Score counts right moves silently, Clean shows nothing.
 - Hint detail (Short, Why, Maths) applies to both games. Short gives the answer, Why adds the reason, Maths adds the numbers.
 - Stake advice is about 5% of the pot a spin or hand; the coach warns above 10% and, in Coach mode, asks with the big-bet panel.

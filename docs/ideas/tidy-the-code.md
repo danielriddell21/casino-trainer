@@ -1,5 +1,7 @@
 # Tidy the code
 
+Designs: [how the app is built](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-split).
+
 `index.html` was 515 KB, with about 700 functions that could all see each other. It is now plain files by area, with what turned up fixed and what nothing used dropped. Then it moved to Svelte 5 and TypeScript, one screen at a time, each compared with the old one.
 
 ## Done

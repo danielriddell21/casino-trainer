@@ -2,6 +2,8 @@
 
 Shipped: Play bonuses in v1.5.3, one shared system for Play and Practice in v1.7.5, new chances and prizes in v1.7.7.
 
+Designs: [random events](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-messages).
+
 Coach off only: Coach mode has no random events, in Play or Practice, and builds no chance.
 
 | Prize | Coin rain | Gold chip | Scratch card | Bonus wheel | Slot machine |

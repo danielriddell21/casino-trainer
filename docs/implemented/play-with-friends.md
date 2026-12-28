@@ -2,6 +2,8 @@
 
 Shipped: blackjack in v2.1.7, as an experiment behind a switch. Roulette, the vote to change game and on for everyone in v2.2.0; the switch is gone.
 
+Designs: [friends table](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-friends).
+
 It is Play mode with friends in the seats bots fill, and nothing more.
 
 - At blackjack, a + seat also offers Host a table (you get a 5-letter code to share) and Join with a code. The code and the clock sit in the corner of the felt, or beside the last number at roulette; tapping them opens the table's sheet: share, leave and, at roulette, who is here and which colour is theirs.

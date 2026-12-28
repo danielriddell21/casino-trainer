@@ -2,6 +2,8 @@
 
 Shipped: v2.4.7.
 
+Designs: [update ready](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-update).
+
 An open app stays on its version until it is loaded again. This tells the player a new one is out, so they get it sooner.
 
 - The app opens from the copy on the phone, so a new version is never what opens the first time after it goes live. It asks for the newest version 3 seconds after opening, when the player comes back to it, at most every 10 minutes, and every 30 minutes while it stays open. The service worker answers only once every file of it is on the phone (`newest` in `apps/shell/public/sw.js`), so the update opens at once, even without a connection.

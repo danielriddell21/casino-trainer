@@ -1,5 +1,9 @@
 # Gestures
 
+Designs: [swipes](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-swipes).
+
+![Swipe the page, pull a card down, taps only for moves, hold a number](../images/gestures.webp)
+
 Each gesture has one owner. Check a new one against this table and add it to `tests/gestures.mjs`.
 
 | Where | Gesture | Does |
