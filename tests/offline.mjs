@@ -175,3 +175,20 @@ test('the check page says what the worker, the phone and the site each have', as
   assert.match(await report(), /New version noticed: true, pill: /);
   other = {};
 });
+
+test('takes over from the worker of before v2.3, which kept the new files in a cache of its own', async () => {
+  other = {};
+  const phone = await (await b.newContext()).newPage();
+  await offSeason(phone);
+  await phone.goto(home);
+  const took = await phone.evaluate(async () => {
+    const old = await caches.open('casino-trainer-v16');
+    await old.addAll([...new Set(document.head.innerHTML.match(/assets\/[\w.-]+\.(?:js|css)/g))]);
+    await navigator.serviceWorker.register('sw.js');
+    await Promise.race([navigator.serviceWorker.ready, new Promise(ok => { setTimeout(ok, 5000); })]);
+    return [navigator.serviceWorker.controller?.state ?? (await navigator.serviceWorker.getRegistration())?.active?.state, !!await (await caches.open('casino-trainer')).match('./')];
+  });
+  assert.match(String(took[0]), /^activat/);
+  assert.equal(took[1], true);
+  await phone.context().close();
+});

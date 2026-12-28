@@ -93,10 +93,11 @@ async function keepPage(page, open) {
   await Promise.all(old.map(r => c.delete(r)));
 }
 
-// The page and keepPage often want the same file at the same moment: it is fetched once.
+// The page and keepPage often want the same file at the same moment: it is fetched once. Only this cache counts: the worker from before v2.3 kept every file
+// it saw in one of its own, and a file found there was never put here, so no newer worker could take over from it.
 const coming = new Map();
 async function file(href) {
-  const kept = await caches.match(href);
+  const kept = await (await caches.open(CACHE)).match(href);
   if (kept) return kept;
   if (!coming.has(href)) coming.set(href, fetchFile(href).finally(() => coming.delete(href)));
   return (await coming.get(href)).clone();
