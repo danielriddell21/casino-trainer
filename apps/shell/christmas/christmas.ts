@@ -125,10 +125,9 @@ function xmOn() {
    card, a scroll, the wheel.
    Each page has its own low-resolution depth map (X px a square). Words and numbers are warm zones it can't settle on, so nothing goes unreadable; it creeps a
    little way over the edges of buttons, cards and chips */
-/* XRDY: everything is built and it may show. XOPEN: the app has just opened, so the snow is already lying there in full: growing it would repaint the whole
-   screen ten times a second while the app starts */
+/* XRDY: everything is built and it may show */
 let XRDY = false;
-let XOPEN = true;
+const XQUICK = 6; // seconds it settles faster: as the app opens, and after a card was over it
 
 let XRUN = false;
 let XSTART: () => void;
@@ -697,7 +696,7 @@ class Snow {
     this.pat();
     this.d = new Float32Array(W * H);
     this.zones();
-    this.d = this.cap.map(v => v * (XOPEN ? 1 : 0.75));
+    this.d = this.cap.map(v => v * 0.75);
     this.dirty = true;
     return true;
   }
@@ -1650,9 +1649,6 @@ function xTurn() {
   const k = xKey();
   const was = XCUR;
   if (k === XCUR) return;
-  if (was) {
-    XOPEN = false;
-  }
   if (XSN[XCUR]) {
     XSN[XCUR].gone = Date.now();
   }
@@ -1750,7 +1746,7 @@ let XCP = 0;
         if (c.xb) {
           for (const u in XSN) {
             XSN[u].unplow();
-            XSN[u].fast = 6;
+            XSN[u].fast = XQUICK;
           }
           S.fresh();
         }
@@ -2374,6 +2370,15 @@ document.addEventListener('click', e => {
   }
 });
 
+/* as the app opens the snow settles on a bare table, the same way it grows back. With animations off it is already lying there */
+function xSettle() {
+  [xPage(), ...xBars()].forEach(S => {
+    S.d = S.cap.map(v => motionOff() ? v : 0);
+    S.fast = XQUICK;
+  });
+  XG = performance.now(); // it grows from now, not by all the time since the app opened
+}
+
 /* one heavy piece at a time, with room for the page to draw in between: the grain, the painter, then the snow itself */
 setTimeout(() => {
   xNoiseTex();
@@ -2385,9 +2390,9 @@ setTimeout(() => {
         xApply();
         if (xmOn()) {
           xBars()[0].sync();
+          xSettle();
         }
         setTimeout(() => {
-          XOPEN = false;
           parts.blackjack.fitMine();
           xSync();
         }, 400);
