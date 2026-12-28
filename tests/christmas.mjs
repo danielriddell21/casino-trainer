@@ -298,7 +298,7 @@ test('a phone without the painter gets plain snow', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT); await p.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : f.call(this, t, ...a); }; });
   await p.reload(); await p.waitForFunction(() => window.XRDY); await p.waitForTimeout(500); await ev(fill); await p.waitForTimeout(300);
   assert.ok(await ev(() => { const c = xPage().c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some((v, i) => i % 4 === 3 && v > 100); }));
-  assert.match(await ev(() => phoneSnow()), /^Snow: \d+ frames a second over/); // for the check page
+  assert.match(await ev(() => phoneSnow()[0][1]), /^\d+ frames a second over/); // for the debug screen
   await done();
 });
 

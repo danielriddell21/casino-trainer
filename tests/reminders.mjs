@@ -111,11 +111,11 @@ test.describe('reminders', {concurrency: 2}, () => {
     await a.done();
   });
 
-  test('the check page says how they are, without the address they go to', async () => {
+  test('the debug screen says how they are, without the address they go to', async () => {
     const a = await app.open({}, {before: phone, arg: {perm: 'granted', asked: true, on: true}});
     await a.until(() => PU.sent.length);
     await a.until(() => PLAST);
-    assert.equal(await a.ev(() => pushReport()), 'can have them: true, allowed: granted, signed up: true, told the server this visit: true, server status 200');
+    assert.deepEqual(await a.ev(() => pushReport()), [['Can have them', 'yes'], ['Allowed', 'granted'], ['Signed up', 'yes'], ['Told the server this visit', 'yes'], ['Server', 'status 200']]);
     await a.done();
   });
 

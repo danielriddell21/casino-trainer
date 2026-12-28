@@ -1,7 +1,7 @@
 /* Sounds as sound files, for iPhone and iPad. There, Web Audio can go silent after another app was open: it says it runs, its clock moves, and nothing is heard,
    from new ones too, until the app is closed. Files still play, so there each sound is drawn once into a file on the phone, and played from that.
    sound.ts decides which way a sound goes. Only Apple's browsers have `standalone`, and a Mac has no touch */
-import { note } from './log.ts';
+import { factYes, note, type Facts } from './log.ts';
 
 export const onFiles = navigator.standalone !== undefined && navigator.maxTouchPoints > 0;
 
@@ -120,6 +120,6 @@ export function fileStop(on: HTMLAudioElement | undefined) {
   on.load();
 }
 
-export function filesSay() {
-  return `files: ${players.length} players, ${players.filter(p => !p.paused).length} playing, refused ${refused}`;
+export function filesSay(): Facts {
+  return [['Players', `${players.length}, ${players.filter(p => !p.paused).length} playing`], ['Refused by the phone', factYes(refused)]];
 }

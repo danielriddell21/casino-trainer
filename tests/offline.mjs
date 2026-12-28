@@ -157,24 +157,26 @@ test('an app that asks while the connection is away asks again, and hears of the
   other = {};
 });
 
-test('the check page says what the worker, the phone and the site each have', async () => {
+test('the debug screen says what the worker, the phone and the site each have', async () => {
   other = {};
   await p.reload();
   await until(async f => (await (await (await caches.open('casino-trainer')).match('./')).text()).includes(f), /assets\/base-style-[\w-]+\.css/.exec(await text(''))[0]);
   await p.reload();
   await p.waitForFunction(() => navigator.serviceWorker.controller && typeof probeRun === 'function');
   await p.route('**/*.workers.dev/**', r => r.abort()); // our own servers aren't asked from a test
-  await p.evaluate(() => { if (window.Friends) Friends.report = async () => ''; });
-  const report = () => p.evaluate(async () => { await probeRun(); return probe.report; });
+  await p.evaluate(() => { if (window.Friends) Friends.report = async () => [['Server', 'answers']]; });
+  const report = () => p.evaluate(async () => { await probeRun(); return probeText(); });
   const same = await report();
-  assert.match(same, /Worker \(active \/ waiting \/ installing\): activated \/ - \/ -, in charge: activated/);
-  assert.match(same, /Newest, from the worker: \d+ files, 0 new/);
+  assert.match(same, /Updater \(active \/ waiting \/ installing\): activated \/ - \/ -/);
+  assert.match(same, /Updater in charge: activated/);
+  assert.match(same, /Updates: On the newest version/);
+  assert.match(same, /Newest, from the updater: \d+ files, 0 new/);
   assert.match(same, /Page kept on the phone: \d+ files, 0 new/);
   const page = await text(''), old = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = old.replace('style-', 'style-Checked');
   other = {'/': page.replaceAll(old, next), ['/' + next]: await text(old)};
-  assert.match(await report(), /Newest, from the worker: \d+ files, 1 new/);
+  assert.match(await report(), /Newest, from the updater: \d+ files, 1 new/);
   await p.evaluate(() => { update.ready = true; NAV.v = 'play'; });
-  assert.match(await report(), /New version noticed: true, pill: /);
+  assert.match(await report(), /Updates: A new version is ready\n[^]*New version noticed: yes\n  Update message: /);
   other = {};
 });
 

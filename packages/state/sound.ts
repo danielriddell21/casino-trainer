@@ -1,7 +1,7 @@
 /* Sound effects, all made on the phone: the audio itself, when it may play, and every sound by name (sfx). They play through Web Audio, and on iPhone and iPad as
    files: sound-files.ts says why */
 import { SET, fire } from './core.ts';
-import { note } from './log.ts';
+import { factYes, note, type Facts } from './log.ts';
 import { fileDraw, fileLoad, filePlay, filePlayNext, filesRefused, filesSay, fileStop, onFiles, playersMake, rollPlayer, tunePlayer } from './sound-files.ts';
 
 let AC: AudioContext | null = null;
@@ -328,26 +328,30 @@ const LOOK = 300;
 
 export async function soundReport() {
   const session = navigator.audioSession;
-  const lines = [
-    `sound setting ${SET.snd || 'on'}, left ${soundLeft}, away ${away}, hidden ${document.hidden}`,
-    session ? `session ${session.type}, ${session.state}` : 'no session',
+  const facts: Facts = [
+    ['Setting', SET.snd || 'on'],
+    ['App was left', factYes(soundLeft)],
+    ['Away now', factYes(away)],
+    ['Page hidden', factYes(document.hidden)],
+    ['Session', session ? `${session.type}, ${session.state}` : 'none'],
   ];
-  if (onFiles) return [...lines, filesSay()];
+  if (onFiles) return [...facts, ...filesSay()];
   const audio = AC;
-  if (!audio) return [...lines, 'no sound yet'];
+  if (!audio) return [...facts, ['Web Audio', 'no sound yet']] as Facts;
   const from = audio.currentTime;
   await new Promise(done => { setTimeout(done, LOOK); });
-  return [...lines, `sound ${audio.state}, ${audio.sampleRate} Hz, clock ${from.toFixed(2)} then ${audio.currentTime.toFixed(2)}`];
+  return [...facts, ['Web Audio', `${audio.state}, ${audio.sampleRate} Hz, clock ${from.toFixed(2)} then ${audio.currentTime.toFixed(2)}`]] as Facts;
 }
 
 const BEEP_LATER = 1500;
 
 /* as the app does, the same without a tap of its own, and a new Web Audio */
-export const soundBeeps: { name: string; play: () => void }[] = [
-  { name: 'A', play: () => sfx('win', true) },
-  { name: 'B', play: () => { setTimeout(sfx, BEEP_LATER, 'win', true); } },
+export const soundBeeps: { name: string; about: string; play: () => void }[] = [
+  { name: 'A', about: 'As the app plays', play: () => sfx('win', true) },
+  { name: 'B', about: 'A moment later', play: () => { setTimeout(sfx, BEEP_LATER, 'win', true); } },
   {
     name: 'C',
+    about: 'New Web Audio',
     play: () => {
       const audio = new AudioContext();
       goOn(audio);

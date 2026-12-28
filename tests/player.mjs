@@ -304,10 +304,10 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('the sound check says how the sound is, and each of its beeps starts a sound', async () => {
     const a = await heard();
-    assert.match((await a.ev(() => soundReport())).at(-1), /no sound yet/);
+    assert.match((await a.ev(() => soundReport())).at(-1)[1], /no sound yet/);
     await a.p.click('#g_rl');
     await a.until(() => AC.state === 'running');
-    assert.match((await a.ev(() => soundReport())).at(-1), /^sound running, \d+ Hz, clock/);
+    assert.match((await a.ev(() => soundReport())).at(-1)[1], /^running, \d+ Hz, clock/);
     await a.ev(() => {
       window.started = [];
       const start = OscillatorNode.prototype.start;
@@ -354,8 +354,9 @@ test.describe('player', {concurrency: 2}, () => {
     assert.deepEqual(quiet, []);
     assert.equal(await a.ev(async () => { plays.length = 0; sfx('no such sound'); await FILES.get('no such sound'); return plays.length; }), 0);
     assert.equal(await a.ev(async () => { for (let i = 0; i < 20; i++) sfx('big'); await FILES.get('big'); return new Set(plays.map(p => p.on)).size; }), 16, 'as many at once as there are players');
-    assert.equal((await a.ev(() => soundReport())).at(-2), 'session playback, active');
-    assert.match((await a.ev(() => soundReport())).at(-1), /^files: 16 players, \d+ playing, refused false$/);
+    const facts = Object.fromEntries(await a.ev(() => soundReport()));
+    assert.deepEqual([facts.Session, facts['Refused by the phone']], ['playback, active', 'no']);
+    assert.match(facts.Players, /^16, \d+ playing$/);
     assert.equal(await a.ev(() => { SET.snd = 'off'; plays.length = 0; sfx('win'); return plays.length; }), 0);
     assert.equal(await a.ev(() => webs), 0);
     await a.done();

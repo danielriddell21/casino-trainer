@@ -1,5 +1,5 @@
-/* What the check page (probe.svelte.ts) says about the phone: which one it is, its storage, and how fast it draws */
-import { frames, SET } from '@casino/state';
+/* What the debug screen (probe.svelte.ts) says about the phone: which one it is, its storage, and how fast it draws */
+import { factYes, frames, SET, type Facts } from '@casino/state';
 
 const MB = 1e6;
 const KB = 1e3;
@@ -27,13 +27,19 @@ function phoneEdges() {
   return [paddingTop, paddingRight, paddingBottom, paddingLeft].map(Number.parseFloat).join(' ');
 }
 
-export function phoneReport() {
+export function phoneReport(): Facts {
   const home = matchMedia('(display-mode: standalone)').matches;
   return [
-    `Phone: ${phoneSystem()}, opened from ${home ? 'the Home Screen' : 'a browser tab'}, online: ${navigator.onLine}`,
-    `Screen ${screen.width}x${screen.height} at ${devicePixelRatio}, app ${innerWidth}x${innerHeight}, edges ${phoneEdges()}`,
-    `Animations ${SET.anim}, Reduce Motion: ${matchMedia('(prefers-reduced-motion:reduce)').matches}, text ${SET.text}`,
-    navigator.userAgent,
+    ['System', phoneSystem()],
+    ['Opened from', home ? 'Home Screen' : 'browser tab'],
+    ['Online', factYes(navigator.onLine)],
+    ['Screen', `${screen.width} x ${screen.height} at ${devicePixelRatio}`],
+    ['App', `${innerWidth} x ${innerHeight}`],
+    ['Edges', phoneEdges()],
+    ['Animations', SET.anim],
+    ['Reduce Motion', factYes(matchMedia('(prefers-reduced-motion:reduce)').matches)],
+    ['Text', SET.text],
+    ['Browser', navigator.userAgent],
   ];
 }
 
@@ -52,11 +58,17 @@ export async function phoneStorage() {
   const safe = await navigator.storage.persisted();
   const { usage = 0, quota = 0 } = await navigator.storage.estimate();
   const save = Object.entries(localStorage).reduce((sum, [key, value]) => sum + (key.startsWith('ct_') ? key.length + value.length : 0), 0);
-  return `${(usage / MB).toFixed(1)} MB used of ${Math.round(quota / MB)}, your save ${(save / KB).toFixed(1)} KB, `
-    + `safe from being cleared: ${safe ? 'yes' : 'no'}, takes a save: ${phoneSaves()}`;
+  const facts: Facts = [
+    ['Used', `${(usage / MB).toFixed(1)} MB`],
+    ['Room', `${Math.round(quota / MB)} MB`],
+    ['Your save', `${(save / KB).toFixed(1)} KB`],
+    ['Safe from clearing', factYes(safe)],
+    ['Takes a save', phoneSaves()],
+  ];
+  return facts;
 }
 
-/* frames in a second, with the check page open. Low Power Mode halves them */
+/* frames in a second, with the debug screen open. Low Power Mode halves them */
 export async function phoneDrawn() {
   const from = performance.now();
   let count = 0;
@@ -69,9 +81,11 @@ export async function phoneDrawn() {
 }
 
 /* the snow, since the app opened */
-export function phoneSnow() {
-  if (!frames.all) return 'Snow: not running';
-  const rate = Math.round(frames.all * 1000 / frames.time);
-  return `Snow: ${rate} frames a second over ${Math.round(frames.time / 1000)} s, ${frames.slow} of ${frames.all} slow, `
-    + `longest ${Math.round(frames.worst)} ms, sharpness ${frames.sharp}`;
+export function phoneSnow(): Facts {
+  if (!frames.all) return [['Snow', 'not running']];
+  return [
+    ['Snow', `${Math.round(frames.all * 1000 / frames.time)} frames a second over ${Math.round(frames.time / 1000)} s`],
+    ['Slow frames', `${frames.slow} of ${frames.all}, longest ${Math.round(frames.worst)} ms`],
+    ['Snow sharpness', String(frames.sharp)],
+  ];
 }

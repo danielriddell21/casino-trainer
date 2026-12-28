@@ -13,8 +13,21 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 #psheet.back #cbupd{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:9px;padding:0 14px;border:0;border-radius:12px;background:#e0bf63;color:#1b1405;font-size:15px;font-weight:800}
 #cbsig i{font:italic 17px/1 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;color:#1f2f6b}
 #profbody.nset{padding-top:10px}
-/* the check page (Probe.svelte) */
-.probe .row2{display:flex;gap:8px}.probe pre{margin:10px 0;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+/* the debug screen (Probe.svelte), in place of the list. The list of it scrolls, not the box around it */
+#psheet.back[data-probe] :is(#cbtabs,#cbsig,#cbupd){display:none}
+#psheet[data-probe] #profbody{display:flex;flex-direction:column;gap:8px;padding:0;overflow:hidden;background:none;border-radius:0;--bad:var(--red)}
+body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sframe=platinum]) [data-probe]{--ok:#14532f}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px}.phead :is(b,span){white-space:nowrap}.phead b{font-size:16px}@media (max-width:359px){.phead i{display:none}}.phead i{font-style:normal}.phead span{font-size:13px;color:var(--mut)}.phead .bad{color:var(--bad)}.phead .ok{color:var(--ok)}
+.plist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px;border-radius:14px;background:var(--tin)}
+.prow+.prow{border-top:1px solid var(--line)}
+.prow>button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.prow>button span{flex:1;min-width:0}.prow>button :is(b,small){display:block;line-height:1.3}.prow>button b{font-size:15px}.prow small{font-size:13px;color:var(--mut)}.prow.bad small{color:var(--bad)}
+.prow svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.prow.bad .pmark{color:var(--bad)}.prow.ok .pmark{color:var(--ok)}.prow [aria-expanded=true] .pturn{rotate:180deg}
+.pmore{padding:0 0 10px 26px;user-select:text;-webkit-user-select:text}.pmore p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:4px 0;font-size:13px;line-height:1.35}.pmore p span{color:var(--mut);max-width:50%}.pmore p b{font-weight:600;text-align:right;overflow-wrap:anywhere;min-width:0}
+.pmore .plog{padding:2px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.pmore .btn{display:block;width:100%;height:44px;margin-top:6px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left}
+#pfoot{display:none}#psheet.back #pfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+#pfoot .btn{height:44px;padding:0 4px;border:1px solid currentColor;border-radius:12px;background:none;color:inherit;font-size:15px;font-weight:800}#pfoot .btn.gold{background:#e0bf63;border-color:#e0bf63;color:#1b1405}
+body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sframe=platinum]) #pfoot .btn.gold{background:var(--tink);border-color:var(--tink);color:var(--ton)}
 .nset .gh{margin:20px 4px 8px;font-size:17px;font-weight:900;color:var(--tink);text-transform:none;letter-spacing:0}.nset>.gh:first-child{margin-top:0}.nset .grp.exp{margin-top:12px}.exp .l b{display:inline;margin-right:7px}.pill{display:inline-block;font:700 10.5px/16px system-ui,sans-serif;padding:0 7px;border:1px solid currentColor;border-radius:99px;opacity:.8;vertical-align:1px;white-space:nowrap}
 .nset .grp>*+*{border-top:1px solid var(--line)}
 .nset .srw{min-height:48px;padding:6px 12px}.nset .srw .l b{font-size:15px;font-weight:700}.nset .srw .l small{font-size:12.5px;margin-top:1px}

@@ -105,9 +105,9 @@ test('sharing the code: the share sheet, the clipboard, or just the code', async
   await a.done();
 });
 
-test('the check page tells whether the table server answers, opens no table and never says your code', async () => {
+test('the debug screen tells whether the table server answers, opens no table and never says your code', async () => {
   const net = cloud(), a = await player(net);
-  const report = () => a.ev(() => window.Friends.report());
+  const report = () => a.ev(async () => (await window.Friends.report()).map(f => f.join(' ')).join(', ').toLowerCase());
   assert.equal(await report(), 'server answers, seat none, its line down, tries 0');
   assert.equal(net.tables.size, 0);
   await a.host();

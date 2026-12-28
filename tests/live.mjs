@@ -34,7 +34,7 @@ test('what goes live works', async t => {
       assert.deepEqual(await p.evaluate(() => ['WALLET', 'app', 'render', 'NAV'].filter(k => k in window)), []);
       await ctx.close();
     });
-    await t.test('the hidden check page opens and fills in', async () => {
+    await t.test('the hidden debug screen opens and fills in', async () => {
       const {p, errs, ctx} = await open(browser, SUMMER);
       await popups(p);
       await p.route('**/*.workers.dev/**', r => r.abort());
@@ -43,10 +43,11 @@ test('what goes live works', async t => {
       await p.evaluate(() => document.querySelector('#psheet [data-k=open]').click());
       await p.waitForTimeout(900);
       for (let i = 0; i < 5; i++) await p.locator('#cbhead b').click();
-      const says = p.locator('.probe pre');
-      await p.waitForFunction(() => /Friends tables/.test(document.querySelector('.probe pre')?.textContent));
-      const text = await says.innerText();
-      for (const line of [/Screen \d+x\d+ at/, /takes a save: yes/, /Drawing now: \d+ frames/, /Friends tables: server answers/, /Went wrong: nothing noted/]) assert.match(text, line);
+      await p.locator('.plist').getByText('Server answers').waitFor();
+      for (const [row, line] of [['Phone', /Screen\s*\d+ x \d+ at/], ['Storage', /Takes a save\s*yes/], ['Speed', /Drawing now\s*\d+ frames/], ['Went wrong', /Nothing noted/]]) {
+        await p.locator('.prow>button').filter({has: p.getByText(row, {exact: true})}).click();
+        assert.match(await p.locator('.prow').filter({has: p.getByText(row, {exact: true})}).innerText(), line);
+      }
       assert.deepEqual(errs, []);
       await ctx.close();
     });

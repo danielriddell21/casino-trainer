@@ -1,5 +1,9 @@
-/* What the app noted as it ran, for the check page (apps/shell/probe.svelte.ts). The last lines stay on the phone, so they show when it was opened before.
+/* What the app noted as it ran, for the debug screen (apps/shell/probe.svelte.ts). The last lines stay on the phone, so they show when it was opened before.
    The keys are no ct_ ones: they are no progress, and never go with a progress code. What is kept here gets copied and sent on, so no names or table codes */
+/* one area's answers: what was asked, and what came back */
+export type Facts = [string, string][];
+export const factYes = (is: boolean) => (is ? 'yes' : 'no');
+
 const KEPT = 'casino_log';
 const MOST = 100;
 export const noted = notedBefore();

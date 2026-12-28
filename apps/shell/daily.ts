@@ -1,6 +1,6 @@
 /* The warm-up, the streak, the daily goal, nudges and reminders. */
 import { warmUp, warmedUp } from './Popups.svelte';
-import { $, app, haptic, ls, parts, reward, riskToast, toast, xclose, xmod, xq } from '@casino/state';
+import { $, app, factYes, haptic, ls, parts, reward, riskToast, toast, xclose, xmod, xq, type Facts } from '@casino/state';
 import { evToast, milestone, type Sale } from './events.ts';
 import { NAV, PSC, show } from './nav.ts';
 import { msPending } from './start.ts';
@@ -410,12 +410,13 @@ export function pushRow() {
   return PSUB ? 'on' : 'off';
 }
 
-/* for the check page. The phone's own address for its notifications stays out of it */
+/* for the debug screen. The phone's own address for its notifications stays out of it */
 export async function pushReport() {
   const allowed = 'Notification' in window ? Notification.permission : 'not on this phone';
   const sub = await pushState();
   const server = await fetch(PUSHCFG.url).then(r => `status ${r.status}`, e => `failed: ${e}`);
-  return `can have them: ${pushOK()}, allowed: ${allowed}, signed up: ${!!sub}, told the server this visit: ${!!PLAST}, server ${server}`;
+  const facts: Facts = [['Can have them', factYes(pushOK())], ['Allowed', allowed], ['Signed up', factYes(!!sub)], ['Told the server this visit', factYes(!!PLAST)], ['Server', server]];
+  return facts;
 }
 
 /* notification taps open ./?n=<type> */

@@ -32,7 +32,7 @@ export const AREAS: [RegExp, string][] = [
   [/^apps\/shell\/(player-card\.ts|PlayerCard\.svelte|card\/.*|styles\/player-card\.css)$/, 'card gestures settings landscape career portrait'],
   [/^apps\/shell\/(settings\.ts|settings\/.*|styles\/settings\.css)$/, 'settings seats player reminders card gestures portrait'],
   [/^apps\/shell\/(events\.ts|daily\.ts|bonus\.svelte\.ts|PrizeWheel\.svelte|styles\/events\.css)$/, 'events reminders player practice policy'],
-  [/^apps\/shell\/((update|probe)\.svelte\.ts|probe-phone\.ts|UpdatePill\.svelte|Probe\.svelte)$/, 'update'],
+  [/^apps\/shell\/((update|probe)\.svelte\.ts|probe-(phone|areas)\.ts|UpdatePill\.svelte|Probe(Row|Foot)?\.svelte)$/, 'update'],
   [/^apps\/shell\/(home-screen\.ts|HomeScreen\.svelte)$/, 'reminders'],
   [/^apps\/shell\/public\/sw\.js$/, 'offline update reminders'],
   [/^packages\/state\/(music|tune)\.ts$/, 'music'],

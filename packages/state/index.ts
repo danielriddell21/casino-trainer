@@ -10,7 +10,7 @@ export {
   xq, XQ,
 } from './core.ts';
 export { fm, fmBosses, fmCheck, FMD, fmEq, fmFace, FMHAT, fmOpen, fmSide, init as initFloorManagers } from './floor-managers.ts';
-export { frame, frames, note, noted, wentWrong, wrongs } from './log.ts';
+export { factYes, frame, frames, note, noted, wentWrong, wrongs, type Facts } from './log.ts';
 export { join, parts } from './parts.ts';
 export { popup, popupNow } from './popup.svelte.ts';
 export { Screen } from './screen.svelte.ts';
