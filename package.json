@@ -21,7 +21,7 @@
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@types/node": "22.20.8",
     "magic-string": "1.5.3",
-    "playwright": "1.63.0",
+    "playwright": "1.66.1",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
     "typescript": "6.0.3",
