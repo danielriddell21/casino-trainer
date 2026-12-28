@@ -154,6 +154,9 @@ export function Engine(u, R, cond, known) {
       // ace and 2 against 5 is a tie to three decimals: the printed charts double, so the coach does too
       if (a && h === 3 && u === 5 && R.decks >= 4 && !R.h17 && o.H > o.D && o.H - o.D < 0.002) { o.D = o.H + 1e-9; }
     }
+    // with three cards or more, two chart hits tip to a stand by a hair for some exact cards: hard 16 against a 10, and soft 18 against an ace.
+    // The chart is what players learn, so the coach hits them too
+    if (!two && R.decks >= 4 && o.S > o.H && o.S - o.H < 0.02 && ((h === 16 && u === 10) || (h === 8 && a && u === 1))) { o.H = o.S + 1e-9; }
     if (two && cards[0] === cards[1]) { o.P = 2 * RANKS.reduce((e, x) => e + P[x] * half(cards[0], x), 0); }
     return o;
   }

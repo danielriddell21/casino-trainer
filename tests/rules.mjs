@@ -18,6 +18,24 @@ test('strategy: the squares everybody knows', () => {
   for (const [v, up, m] of [[[8, 8], 6, 'P'], [[8, 8], 10, 'H'], [[1, 1], 6, 'P'], [[1, 1], 1, 'H'], [[10, 10], 6, 'S'], [[5, 5], 6, 'D'], [[10, 6], 10, 'H'], [[10, 2], 4, 'S'], [[10, 2], 3, 'H'], [[5, 6], 6, 'D'], [[5, 6], 10, 'H'], [[1, 7], 6, 'D'], [[1, 7], 9, 'H'], [[1, 2], 5, 'D']]) assert.equal(move(v, up), m, v + ' against ' + up);
   assert.equal(move([5, 6], 10, {...HOUSE, peek: true}), 'D');
 });
+test('strategy: the coach says what the chart says, whatever the hand is made of', () => {
+  // the square a hand is looked up on, by its hard total or its ace
+  const square = c => { const t = c.reduce((m, x) => m + x, 0); if (c.includes(1) && t >= 3 && t <= 11) return [1, t - 1]; if (t <= 8) return [2, 6]; if (t >= 17) return [10, 7]; return {9: [2, 7], 10: [3, 7], 11: [2, 9]}[t] || [10, t - 10]; };
+  const hands = [], grow = (c, t) => { if (c.length > 1 && t > 2) hands.push(c); for (let x = c.at(-1) || 1; x <= 10 && t + x <= 20; x++) grow([...c, x], t + x); };
+  grow([], 0);
+  const wrong = [];
+  for (const rules of [HOUSE, {...HOUSE, decks: 6}, {...HOUSE, peek: true}, {...HOUSE, decks: 6, h17: true}]) {
+    for (const up of R.UPS) {
+      const chart = {};
+      for (const c of hands) {
+        const sq = square(c), o = R.Engine(up, rules, rules.peek, c).options(c), says = {...(chart[sq] ||= R.Engine(up, rules, rules.peek, sq).options(sq))};
+        delete o.P; delete says.P; if (c.length > 2) delete says.D;
+        if (R.bestAct(o) !== R.bestAct(says)) wrong.push(`${c} against ${up}, ${JSON.stringify(rules)}`);
+      }
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
 test('without the cards in play, the odds are those of an endless shoe', () => {
   const o = R.Engine(10, HOUSE, false).options([10, 6]), one = R.Engine(10, {...HOUSE, decks: 0}, false, [10, 6]).options([10, 6]);
   assert.equal(R.bestAct(o), 'H'); assert.equal(R.bestAct(one), 'H');

@@ -279,6 +279,24 @@ test.describe('blackjack', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('a 16 of many cards against a 10 is a hit, on the chart and from the coach', async () => {
+    const a = await table();
+    await a.stack('4♠T♦4♥4♦4♣2♦');
+    await a.bet(10, 'main'); await a.tap('deal');
+    for (const n of [2, 3]) { await a.until(n => G.phase === 'act' && you().hands[0].cards.length === n, n); await a.play('H'); }
+    await a.until(() => G.phase === 'act' && you().hands[0].cards.length === 4);
+    assert.equal(await a.ev(() => G.best), 'H');
+    await a.tap('scard');
+    await a.p.waitForTimeout(400);
+    assert.deepEqual(await a.ev(() => [document.querySelector('#csbody h4').innerText.replace(/\s+/g, ' '), document.querySelector('#chart td.me').innerText]), ['Your 16 vs 10 Hit', 'H']);
+    await a.ev(() => cardsShut());
+    await a.play('H');
+    await a.until(() => G.phase !== 'busy');
+    assert.notEqual(await a.ev(() => G.phase), 'confirm', 'no mistake to ask about');
+    assert.equal(await a.ev(() => GS.ok === GS.dec), true);
+    await a.done();
+  });
+
   test('why the chart and the best move differ', async () => {
     const a = await app.open();
     const [many, poor, rare, same] = await a.ev(() => {

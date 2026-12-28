@@ -67,8 +67,7 @@ export const label = (h: Card[], sp?: boolean) => {
   return (x.soft && x.t < 21 ? 'Soft ' : '') + x.t;
 };
 
-/* the app's own engine, on its default rules, so career mode and the coach never disagree. It weighs the exact cards, and so stands on some 16s of three cards or
-   more against a 10. The chart hits them all, and a move the chart calls right is right */
+/* the app's own engine, on its default rules, so career mode and the coach never disagree. A move the chart calls right is right */
 export function best(h: Card[], up: Card, can?: { d?: boolean; p?: boolean }) {
   const o = Rules.legalMoves(h, val(up), Rules.HOUSE_RULES, { dbl: !!can?.d, split: !!can?.p });
   const m = Rules.bestAct(o);
