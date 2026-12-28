@@ -17,7 +17,7 @@ export { Screen } from './screen.svelte.ts';
 export {
   init as initSeasons, prizeCount, prizeRule, prizeWon, seasonApply, seasonNow, seasonOf, seasonSave, seasonSaved, shakeAsks, shakeOn,
 } from './seasons.ts';
-export { ac, init as initSound, rollStart, rollStop, sfx, soundBeeps, soundReport } from './sound.ts';
+export { init as initSound, rollStart, rollStop, sfx, soundBeeps, soundReport } from './sound.ts';
 export { app } from './state.svelte.ts';
 export { addSwipe, curPanel, follow, RBETS, snapBack, swapAnim } from './swipes.ts';
 export { csAt, csDraw, csSlide } from './switch.ts';

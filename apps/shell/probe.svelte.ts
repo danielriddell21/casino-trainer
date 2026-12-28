@@ -81,7 +81,7 @@ export async function probeRun() {
   ].join('\n');
 }
 
-/* one of the five ways to start a sound, straight from the tap: listen for which are heard */
+/* one of the three ways to start a sound, straight from the tap: listen for which are heard */
 export function probeBeep({ name, play }: (typeof soundBeeps)[number]) {
   note(`beep ${name}`);
   void play();

@@ -159,13 +159,14 @@ test.describe('player', {concurrency: 2}, () => {
   test('every sound plays, and none when they are off', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
     const names = await a.ev(() => {
-      const names = [...String(sfx).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
+      const names = [...String(sfxDraw).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
       window.notes = 0;
       AudioContext.prototype.createGain = function () { globalThis.notes++; return plain.call(this); };
       return {all: names.length, silent: names.filter(n => { const was = notes; sfx(n); return notes === was; })};
     });
     assert.ok(names.all > 10, 'the sounds were found');
     assert.deepEqual(names.silent, [], 'these made no sound');
+    assert.ok(await a.ev(() => { rollStart(2); const rolls = !!ROLL; rollStop(); return rolls && !ROLL; }), 'the ball rolls and stops');
     assert.equal(await a.ev(() => { SET.snd = 'off'; const was = notes; sfx('win'); return notes - was; }), 0);
     await a.done();
   });
@@ -311,18 +312,77 @@ test.describe('player', {concurrency: 2}, () => {
       window.started = [];
       const start = OscillatorNode.prototype.start;
       OscillatorNode.prototype.start = function (...when) { started.push(this.context); return start.apply(this, when); };
-      window.first = AC;
+      soundBeeps.forEach(b => b.play());
     });
-    const beep = i => a.ev(n => soundBeeps[n].play(), i);
-    for (const i of [0, 1, 2]) await beep(i);
-    assert.deepEqual(await a.ev(() => [started.length, started.filter(s => s === AC).length, AC === first]), [3, 1, true]);
-    await a.until(() => started.slice(1).every(s => s.state === 'closed'));
-    await beep(3);
-    assert.deepEqual(await a.ev(() => [first.state, AC !== first, started.at(-1) === AC]), ['closed', true, true]);
-    const file = () => a.ev(() => { const play = Audio.prototype.play; window.src = ''; Audio.prototype.play = function () { src = this.src; return window.refuse ? Promise.reject(new Error('no')) : play.call(this); }; return soundBeeps[4].play().then(() => src); });
-    assert.match(await file(), /^blob:/);
-    await a.ev(() => { window.refuse = true; });
-    await file();
+    await a.until(() => started.filter(s => s === AC).length === 6 && started.filter(s => s !== AC && s.state === 'closed').length === 3);
+    await a.done();
+  });
+
+  /* an iPhone, where sounds are files. Every play is noted: which player, what file, and the file's own bytes */
+  const iphone = (keys = {}) => app.open({ct_set: {level: 'score', snd: 'on'}, ...keys}, {before: () => {
+    Object.defineProperty(navigator, 'standalone', {value: true});
+    Object.defineProperty(navigator, 'maxTouchPoints', {value: 5});
+    Object.defineProperty(navigator, 'audioSession', {value: {type: 'auto', state: 'active'}});
+    window.plays = [];
+    window.files = {};
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = file => { const url = make(file); files[url] = file; return url; };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      plays.push({on: this, src: this.src});
+      return window.refuse ? Promise.reject(Object.assign(new Error('no'), {name: refuse})) : play.call(this);
+    };
+  }});
+
+  test('on an iPhone every sound is a file that can be heard, drawn once, and Web Audio is never used', async () => {
+    const a = await iphone();
+    await a.ev(() => { window.webs = 0; const Real = AudioContext; window.AudioContext = class extends Real { constructor() { super(); webs++; } }; });
+    assert.equal(await a.ev(() => { sfx('win'); return plays.length; }), 0, 'nothing before the first tap');
+    await a.p.click('#g_rl');
+    const quiet = await a.ev(async () => {
+      const out = [];
+      for (const [, kind] of String(sfxDraw).matchAll(/case\s*['"](\w+)['"]/g)) {
+        plays.length = 0;
+        sfx(kind); sfx(kind);
+        while (plays.length < 2) await new Promise(r => setTimeout(r, 5));
+        const file = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await files[plays[0].src].arrayBuffer());
+        const top = Math.max(...file.getChannelData(0).map(Math.abs));
+        if (top < 0.01 || top > 1 || file.duration < 0.25 || file.duration > 1.6 || plays[0].src !== plays[1].src || plays[0].on === plays[1].on) out.push([kind, top, file.duration]);
+      }
+      return out;
+    });
+    assert.deepEqual(quiet, []);
+    assert.equal(await a.ev(async () => { plays.length = 0; sfx('no such sound'); await FILES.get('no such sound'); return plays.length; }), 0);
+    assert.equal(await a.ev(async () => { for (let i = 0; i < 20; i++) sfx('big'); await FILES.get('big'); return new Set(plays.map(p => p.on)).size; }), 8, 'as many at once as there are players');
+    assert.equal((await a.ev(() => soundReport())).at(-2), 'session playback, active');
+    assert.match((await a.ev(() => soundReport())).at(-1), /^files: 8 players, \d playing, refused false$/);
+    assert.equal(await a.ev(() => { SET.snd = 'off'; plays.length = 0; sfx('win'); return plays.length; }), 0);
+    assert.equal(await a.ev(() => webs), 0);
+    await a.done();
+  });
+
+  test('on an iPhone the players are new after leaving the app, and after one was refused', async () => {
+    const a = await iphone();
+    const first = () => a.ev(() => { const was = window.had; window.had = tunePlayer(); return was !== had; });
+    await a.p.click('#g_rl'); assert.equal(await first(), true);
+    await a.p.click('#g_bj'); assert.equal(await first(), false, 'the same while nothing happens');
+    await a.ev(() => document.dispatchEvent(new Event('visibilitychange')));
+    await a.p.click('#g_rl'); assert.equal(await first(), true);
+    await a.ev(() => { window.refuse = 'AbortError'; sfx('win'); }); await a.until(() => plays.length > 0); await a.p.waitForTimeout(50);
+    await a.p.click('#g_bj'); assert.equal(await first(), false, 'one sound cut off by another is no fault');
+    await a.ev(() => { window.refuse = 'NotAllowedError'; sfx('win'); }); await a.until(() => filesRefused());
+    await a.ev(() => { window.refuse = ''; });
+    await a.p.click('#g_rl'); assert.equal(await first(), true);
+    await a.done();
+  });
+
+  test('on an iPhone the ball rolls from a file until it lands', async () => {
+    const a = await iphone();
+    await a.p.click('#g_rl');
+    await a.ev(() => { plays.length = 0; rollStart(3); });
+    await a.until(() => rollPlayer().currentTime > 0 && plays.some(p => p.on === rollPlayer()));
+    assert.deepEqual(await a.ev(() => { rollStop(); return [rollPlayer().paused, rollPlayer().hasAttribute('src')]; }), [true, false]);
+    assert.equal(await a.ev(async () => { plays.length = 0; const was = rollLast; rollStart(3); rollStop(); while (rollLast === was) await new Promise(r => setTimeout(r, 5)); return plays.length; }), 0, 'it landed before the file was ready');
     await a.done();
   });
 

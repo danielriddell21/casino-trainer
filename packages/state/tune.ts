@@ -1,7 +1,7 @@
 /* Which tune plays behind the page that is open. The player (music.ts) and a page's tunes are fetched only when one is first needed, and never while music is
    switched off */
 import { fetched, hook, SET } from './core.ts';
-import { ac } from './sound.ts';
+import { tuneOn } from './sound.ts';
 import { app } from './state.svelte.ts';
 
 /* a page's tunes: the name of their file, and how to load it */
@@ -24,8 +24,8 @@ function tunePlay() {
     void tuneFetch();
     return;
   }
-  const audio = playing && ac();
-  if (audio) app.Music.play(playing, audio);
+  const on = playing && tuneOn();
+  if (on) app.Music.play(playing, on);
   else app.Music?.stop();
 }
 

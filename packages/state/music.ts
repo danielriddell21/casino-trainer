@@ -3,6 +3,7 @@
    There are no audio files: a tune is written out as notes and chords, drawn once into a loop when it is first needed, and played from memory.
    Fetched when the first tune is asked for: tune() in tune.ts. */
 import { soundAway } from './sound.ts';
+import { fileOf, filePlay, fileStop } from './sound-files.ts';
 import { app } from './state.svelte.ts';
 
 const RATE = 32000;
@@ -610,7 +611,12 @@ interface Playing {
   out: GainNode;
   playing: AudioBufferSourceNode[];
 }
-let now: Playing | null = null; // the tune playing: its name, its own volume, and the pieces that sound
+type Sound = AudioContext | HTMLAudioElement; // what the app plays on
+interface PlayingFile {
+  name: string;
+  player: HTMLAudioElement;
+}
+let now: Playing | PlayingFile | null = null; // the tune playing: its name, its own volume, and the pieces that sound
 let wanted = ''; // the tune the screen asks for, kept while the app is out of sight
 const loops = new Map<string, AudioBuffer>(); // the last two tunes, so map and table don't draw theirs again
 
@@ -660,8 +666,37 @@ async function begin(ctx: AudioContext, tune: Playing) {
   loopFrom(tune, ctx, loop, Math.max(start + lineup(tune.name).seconds, ctx.currentTime + 0.05));
 }
 
+/* on iPhone and iPad, from a file: sound-files.ts says why. It starts once the whole tune is drawn */
+const tuneFiles = new Map<string, string>();
+
+function keepFile(name: string, file: string) {
+  tuneFiles.set(name, file);
+  if (tuneFiles.size <= 2) return;
+  const [first, old] = tuneFiles.entries().next().value as [string, string];
+  tuneFiles.delete(first);
+  URL.revokeObjectURL(old);
+}
+
+async function beginFile(tune: PlayingFile) {
+  let file = tuneFiles.get(tune.name);
+  if (!file) {
+    const loop = await draw(tune.name, undefined, () => now === tune);
+    if (!loop || now !== tune) return;
+    file = fileOf(loop, LEVEL);
+  }
+  tuneFiles.delete(tune.name);
+  keepFile(tune.name, file);
+  tune.player.loop = true;
+  filePlay(tune.player, file);
+}
+
 function hush(seconds: number) {
   if (!now) return;
+  if ('player' in now) {
+    fileStop(now.player);
+    now = null;
+    return;
+  }
   const {ctx, out, playing} = now;
   now = null;
   out.gain.cancelScheduledValues(ctx.currentTime);
@@ -669,7 +704,12 @@ function hush(seconds: number) {
   playing.forEach(s => s.stop(ctx.currentTime + seconds));
 }
 
-function start(ctx: AudioContext) {
+function start(on: Sound) {
+  if (on instanceof HTMLAudioElement) {
+    now = {name: wanted, player: on};
+    return beginFile(now);
+  }
+  const ctx = on;
   const out = ctx.createGain();
   out.gain.value = LEVEL;
   out.connect(ctx.destination);
@@ -677,14 +717,15 @@ function start(ctx: AudioContext) {
   return begin(ctx, now);
 }
 
-/* ctx is the app's own sound, already allowed to play by a tap */
-let sound: AudioContext;
-function play(name: string, ctx: AudioContext) {
+/* on is the app's own sound, already allowed to play by a tap */
+let sound: Sound;
+const playsOn = (tune: Playing | PlayingFile) => ('player' in tune ? tune.player : tune.ctx);
+function play(name: string, on: Sound) {
   wanted = name;
-  sound = ctx;
-  if ((now?.name === name && now.ctx === ctx) || soundAway()) return;
+  sound = on;
+  if ((now?.name === name && playsOn(now) === on) || soundAway()) return;
   hush(0.8);
-  void start(ctx);
+  void start(on);
 }
 
 function stop() {

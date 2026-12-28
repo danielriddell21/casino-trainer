@@ -160,6 +160,35 @@ test('it stops while the app is out of sight, and comes back', {timeout: 60000},
   await p.context().close();
 });
 
+test('on an iPhone a tune plays from a file, round and round, and stops when the app is left', {timeout: 60000}, async () => {
+  const p = await alone();
+  await p.evaluate(() => {
+    window.files = [];
+    const make = URL.createObjectURL.bind(URL), gone = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = b => { const url = make(b); files.push({url, size: b.size}); return url; };
+    URL.revokeObjectURL = url => { files.find(f => f.url === url).gone = true; gone(url); };
+    window.on = new Audio();
+    Music.play('boss2', on);
+  });
+  const sounds = n => p.waitForFunction(n => files.length === n && on.src === files.at(-1).url && on.currentTime > 0, n);
+  await sounds(1);
+  assert.deepEqual(await p.evaluate(() => [on.loop, Math.abs(on.duration - Music.lineup('boss2').seconds) < 0.01, Music.playing()]), [true, true, 'boss2']);
+  const hide = on => p.evaluate(h => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => h}); document.dispatchEvent(new Event('visibilitychange')); }, on);
+  await hide(true);
+  assert.deepEqual(await p.evaluate(() => [on.paused, on.hasAttribute('src'), Music.playing()]), [true, false, ''], 'nothing left for the lock screen');
+  await hide(false);
+  await p.waitForFunction(() => !on.paused && on.currentTime > 0);
+  assert.equal(await p.evaluate(() => files.length), 1, 'kept from before');
+  await p.evaluate(() => { Music.play('venue1', on); Music.play('boss0', on); });
+  await sounds(2);
+  await p.evaluate(() => Music.play('boss1', on));
+  await sounds(3);
+  assert.deepEqual(await p.evaluate(() => files.map(f => !!f.gone)), [true, false, false], 'only the last two are kept');
+  await p.evaluate(() => { window.next = new Audio(); Music.play('boss1', next); });
+  await p.waitForFunction(() => !next.paused && next.currentTime > 0 && on.paused);
+  await p.close();
+});
+
 test('one switch turns it all off, and it says nothing about career mode', {timeout: 60000}, async () => {
   const row = p => p.evaluate(() => { document.querySelector('[data-k=prof]').click(); setFlip(true); return !!document.querySelector('#profbody [data-v^="s_mus"]'); });
   const [none, quiet, muted] = await Promise.all([career(), career({ct_career: {on: true}, ct_set: {snd: 'off'}}), career({ct_career: {on: true}, ct_set: {mus: 'off'}})]);
