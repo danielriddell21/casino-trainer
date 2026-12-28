@@ -118,7 +118,7 @@ test.describe('player card', {concurrency: 4}, () => {
       for (const [name, n, pot] of [['locked', -1, 1245], ['two', 2, 1245], ['all', 8, 1234567.5], ['secret', 9, 1234567.5]]) {
         const {p, done} = await open({ct_w: pot, ...(n < 0 ? {} : {ct_career: career(n)}), ...(name === 'secret' ? {ct_pin: ['bQuick exit', 't3', 't10'], ct_bdg: [...STORE.ct_bdg, ...CAREER]} : {})}, size);
         for (const part of ['', 's', 'p', ...(n > 0 ? ['t'] : [])]) {
-          await p.evaluate(v => { PCS = v; PCP = null; pcDraw(); }, part);
+          await p.evaluate(v => { globalThis.PCS = v; globalThis.PCP = null; pcDraw(); }, part);
           const r = await p.evaluate(() => {
             const F = $('pfront').getBoundingClientRect(), out = [];
             document.querySelectorAll('#pfront :is(button,.tsh>*,.pcf b,.pcf>span,.pct p,.pcar,.pcbar,.nx,.pch b)').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < F.left - 1 || b.right > F.right + 1 || b.top < F.top - 1 || b.bottom > F.bottom + 1)) out.push('out:' + e.className + e.tagName); });

@@ -28,7 +28,7 @@ test('a script that gets into the page does not run', async () => {
     document.head.append(inline, other);
     const call = await fetch('https://example.com/').then(() => 'reached', () => 'stopped');
     await new Promise(ok => { setTimeout(ok, 300); });
-    return {ran: window.ran, call, broke: [...new Set(broke)].sort()};
+    return {ran: window.ran, call, broke: [...new Set(broke)].sort((a, b) => a.localeCompare(b))};
   });
   assert.deepEqual(broke, {ran: [], call: 'stopped', broke: ['connect-src', 'script-src-attr', 'script-src-elem']});
   await a.ctx.close();
@@ -42,5 +42,5 @@ test('the policy names every server in the code, and no other', () => {
       found.add(address).add(address.replace('wss:', 'https:')); // friends.ts makes the https one from the other
     }
   }
-  assert.deepEqual([...found].sort(), [...SERVERS].sort());
+  assert.deepEqual(found, new Set(SERVERS));
 });

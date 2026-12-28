@@ -21,7 +21,8 @@ export function holdFocus(box: HTMLElement, before?: Element | null) {
     if (e.key !== 'Tab') return;
     const stops = [...box.querySelectorAll<HTMLElement>(STOPS)].filter(x => x.offsetParent);
     const at = stops.indexOf(page.activeElement as HTMLElement);
-    const next = e.shiftKey ? (at < 1 ? stops.length : at) - 1 : (at + 1) % stops.length;
+    const before = at < 1 ? stops.length - 1 : at - 1;
+    const next = e.shiftKey ? before : (at + 1) % stops.length;
     stops[next]?.focus();
     e.preventDefault();
   }

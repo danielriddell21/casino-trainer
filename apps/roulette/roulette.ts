@@ -7,6 +7,7 @@ import {
   c2Look,
   chipCls,
   chipThatFits,
+  counted,
   fire,
   gbp,
   haptic,
@@ -142,7 +143,7 @@ function ringSetup() {
   let pick: string | null = null;
   if (!lay) return;
   function draw() {
-    RING = Object.assign({}, RING, { pick });
+    RING = { ...RING, pick } as OpenRing;
     ring.redraw();
   }
   function close() {
@@ -212,7 +213,7 @@ function ringSetup() {
     }
   }
   document.addEventListener('pointermove', e => {
-    if (!st || e.pointerId !== st.id) return;
+    if (e.pointerId !== st?.id) return;
     const dx = e.clientX - st.x;
     const dy = e.clientY - st.y;
     if (T) {
@@ -226,7 +227,7 @@ function ringSetup() {
     }
   });
   function up(e: PointerEvent, cancel: boolean) {
-    if (!st || e.pointerId !== st.id) return;
+    if (e.pointerId !== st?.id) return;
     if (T) {
       close();
       return;
@@ -268,7 +269,7 @@ function ringSetup() {
 
 /* plan tab */
 /* b: budget, s: stake a spin, st: style, sp: spins */
-export let PLN: Record<string, any> = { b: 60, s: 10, st: 'red', sp: 6 };
+export const PLN: Record<string, any> = { b: 60, s: 10, st: 'red', sp: 6 };
 
 /* a style: its name, its bets in words, and the bets for a stake of S */
 const STY: Record<string, [name: string, words: string, bets: (S: number) => Bets]> = {
@@ -440,7 +441,7 @@ export function renderPlan() {
     ],
     lost: m.lost,
     nights: m.runs.map(p => ({
-      lost: p[p.length - 1] < 200,
+      lost: (p.at(-1) as number) < 200,
       points: p.map((v, j) => `${((j / 40) * 300).toFixed(1)},${(90 - (Math.max(0, Math.min(400, v)) / 400) * 90).toFixed(1)}`).join(' '),
     })),
   };
@@ -516,7 +517,8 @@ function rbLooks() {
       if (who[at]) {
         Object.keys(b).forEach(k => {
           if (b[k]) {
-            (out[k] = out[k] || []).push(who[at]);
+            out[k] ||= [];
+            out[k].push(who[at]);
           }
         });
       }
@@ -530,7 +532,7 @@ let WANG = 0;
 let RSP: ((value?: unknown) => void) | null = null;
 app.RHIST = ls('ct_rh') || [];
 /* your roulette so far. st: staked. ex: what it cost on average. exst, sm: for the value bets figure. bull: single numbers hit */
-export const RS: Record<string, number> = Object.assign({ spins: 0, net: 0 }, ls('ct_rs') || {});
+export const RS: Record<string, number> = { spins: 0, net: 0, ...(ls('ct_rs') || {}) };
 let RSS = 0;
 /* the last spin */
 let RLR: { tot: number; net: number } | null = null;
@@ -576,12 +578,12 @@ export function colName(n: number) {
 }
 
 export function bName(k: string): string {
-  if (k[0] === 'm') {
+  if (k.startsWith('m')) {
     const ns = k.slice(1).split('-');
     const names: Record<number, string> = { 2: 'Split ', 3: ns.includes('0') ? 'Trio ' : 'Street ', 4: 'Corner ', 6: 'Six line ' };
     return (names[ns.length] || '') + (ns.length === 6 ? `${ns[0]}–${ns[5]}` : ns.join('/'));
   }
-  return k[0] === 'n' ? k.slice(1) : BNAME[k];
+  return k.startsWith('n') ? k.slice(1) : BNAME[k];
 }
 
 /* the equipped wheel and ball, drawn again when they change */
@@ -608,6 +610,12 @@ interface Cell {
   under?: string;
 }
 
+/* how an outside bet is drawn: red and black in their own colour */
+function outsideLook(k: string) {
+  if (k === 'red') return 'o rd';
+  return k === 'black' ? 'o bk' : 'o';
+}
+
 export function cells() {
   const wide = LS.matches;
   const L: Cell[] = [];
@@ -623,10 +631,6 @@ export function cells() {
   function cell(look: string, k: string, t: Place, col: Place, row: Place, under?: string) {
     L.push({ look, k, t, col, row, under });
   }
-  function side(k: string) {
-    if (k === 'red') return 'o rd';
-    return k === 'black' ? 'o bk' : 'o';
-  }
   if (wide) {
     cell('zr', 'n0', 0, '1', '1/4');
     for (n = 1; n <= 36; n++) {
@@ -639,12 +643,12 @@ export function cells() {
       cell('o', `d${i + 1}`, t, `${2 + i * 4}/span 4`, '4');
     });
     ev.forEach((e, i) => {
-      cell(side(e[0]), e[0], e[1], `${2 + i * 2}/span 2`, '5');
+      cell(outsideLook(e[0]), e[0], e[1], `${2 + i * 2}/span 2`, '5');
     });
   } else {
     cell('zr', 'n0', 0, '3/6', '1');
     ev.forEach((e, i) => {
-      cell(side(e[0]), e[0], e[1], '1', `${2 + i * 2}/span 2`);
+      cell(outsideLook(e[0]), e[0], e[1], '1', `${2 + i * 2}/span 2`);
     });
     ['1st', '2nd', '3rd'].forEach((t, i) => {
       cell('o', `d${i + 1}`, t, '2', `${2 + i * 4}/span 4`, '12');
@@ -719,7 +723,7 @@ export function rWarn(B: Bets, tot: number) {
     if (B[s.opp]) w.push(`${BNAME[s.col]} came up ${s.len} times in a row. ${BNAME[s.opp]} isn't "due". It's still 48.6%.`);
     else if (B[s.col]) w.push(`${BNAME[s.col]} isn't "hot" either. Every spin is 48.6%.`);
   }
-  if (Object.keys(B).filter(k => k[0] === 'n').length >= 10) {
+  if (Object.keys(B).filter(k => k.startsWith('n')).length >= 10) {
     w.push('Covering lots of single numbers just means frequent small wins and steady losses.');
   }
   if (RSS >= 6) w.push(`${RSS} spins this session. A good plan is 6 spins, then switch to blackjack.`);
@@ -895,11 +899,11 @@ export function renderR() {
     go = app.Friends.board(broke) || go;
   }
   TABLE = {
-    bets: Object.fromEntries(B.filter(k => k[0] !== 'm').map(k => [k, rChips(k)])),
+    bets: Object.fromEntries(B.filter(k => !k.startsWith('m')).map(k => [k, rChips(k)])),
     others: rbLooks(),
     between: $('lay').hidden
       ? []
-      : B.filter(k => k[0] === 'm')
+      : B.filter(k => k.startsWith('m'))
           .map(between)
           .filter(b => b !== null),
     covered: WHEEL.filter(n => B.some(k => covers1(k, n))),
@@ -924,7 +928,7 @@ export function renderR() {
 }
 
 function covers1(k: string, n: number) {
-  return k === `n${n}` || (k[0] === 'm' && k.slice(1).split('-').map(Number).includes(n));
+  return k === `n${n}` || (k.startsWith('m') && k.slice(1).split('-').map(Number).includes(n));
 }
 
 /* a bet on several numbers lies between their cells; a street or six line on the edge of the layout, beside its first number */
@@ -992,7 +996,7 @@ function trackChips() {
     });
   }
   Object.keys(app.RB).forEach(k => {
-    const q = k[0] === 'n' && TPOS[+k.slice(1)];
+    const q = k.startsWith('n') && TPOS[+k.slice(1)];
     if (q) {
       const dx = 180 - q[0];
       const dy = 88 - q[1];
@@ -1393,18 +1397,19 @@ export function rlLand(n: number, tot: number, ws: string[], stk0: Placed[]) {
         nl++;
         return null;
       }
-      return `${bName(b)} £${app.RB[b]}: ${d > 0 ? `<span class="g">+£${d}</span>` : 'half back'}`;
+      const came = d > 0 ? `<span class="g">+£${d}</span>` : 'half back';
+      return `${bName(b)} £${app.RB[b]}: ${came}`;
     })
     .filter(l => l !== null);
   if (nl) {
-    lines.push(
-      `<span class="b">${nl === 1 && !lines.length ? `${bName(Object.keys(app.RB)[0])} ` : `${nl} losing bet${nl > 1 ? 's' : ''} `}-£${lost}</span>`,
-    );
+    const which = nl === 1 && !lines.length ? bName(Object.keys(app.RB)[0]) : counted(nl, 'losing bet');
+    lines.push(`<span class="b">${which} -£${lost}</span>`);
   }
-  let pre = `<b>${n} ${colName(n)}.</b> ${out ? 'You sat this one out.' : `${rNet(net)} this spin.`}<div class="note" style="color:var(--ink)">${lines}</div>`;
+  const came = out ? 'You sat this one out.' : `${rNet(net)} this spin.`;
+  let pre = `<b>${n} ${colName(n)}.</b> ${came}<div class="note" style="color:var(--ink)">${lines}</div>`;
   if (SET.level === 'score' && !out) {
     pre += ws.length
-      ? `<div style="margin-top:4px"><b class="b">Your bet: ${ws.length} issue${ws.length > 1 ? 's' : ''}</b></div>${ws
+      ? `<div style="margin-top:4px"><b class="b">Your bet: ${counted(ws.length, 'issue')}</b></div>${ws
           .map(x => `<div class="note" style="color:var(--red)">✗ ${x}</div>`)
           .join('')}`
       : '<div style="margin-top:4px"><b class="g">Your bet: sensible ✓</b></div>';
@@ -1448,10 +1453,11 @@ export function rlLand(n: number, tot: number, ws: string[], stk0: Placed[]) {
 let BALLEND = false;
 
 /* the curve CSS calls cubic-bezier, so the ball can follow the wheel */
+function cbzAt(a1: number, a2: number, t: number) {
+  return 3 * a1 * t * (1 - t) * (1 - t) + 3 * a2 * t * t * (1 - t) + t * t * t;
+}
+
 function cbz(x1: number, y1: number, x2: number, y2: number) {
-  function c(a1: number, a2: number, t: number) {
-    return 3 * a1 * t * (1 - t) * (1 - t) + 3 * a2 * t * t * (1 - t) + t * t * t;
-  }
   return function (x: number) {
     if (x <= 0) return 0;
     if (x >= 1) return 1;
@@ -1460,10 +1466,10 @@ function cbz(x1: number, y1: number, x2: number, y2: number) {
     let t = x;
     for (let i = 0; i < 30; i++) {
       t = (lo + hi) / 2;
-      if (c(x1, x2, t) < x) lo = t;
+      if (cbzAt(x1, x2, t) < x) lo = t;
       else hi = t;
     }
-    return c(y1, y2, t);
+    return cbzAt(y1, y2, t);
   };
 }
 
@@ -1591,7 +1597,7 @@ function ballAnim(dur: number, k: number, st: number, W0: number, W1: number, xd
     const t = tw;
     const free = th0 - 360 * spins * E(t);
     const pk = pocket(t);
-    let bl = t < 0.7 ? 0 : t > 0.9 ? 1 : (t - 0.7) / 0.2;
+    let bl = Math.max(0, Math.min(1, (t - 0.7) / 0.2));
     bl = bl * bl * (3 - 2 * bl);
     let d = ((((pk - free) % 360) + 540) % 360) - 180;
     if (t >= 0.7) {

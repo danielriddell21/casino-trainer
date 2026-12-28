@@ -1,6 +1,6 @@
 /* History: rounds, weeks and the charts. */
 import { info, retFor } from '@casino/rules';
-import { $, app, csAt, csDraw, faces, gbp, haptic, ls, motionOff, NAME, parts, Screen, SET, spd, upName } from '@casino/state';
+import { $, app, counted, csAt, csDraw, faces, gbp, haptic, ls, motionOff, NAME, parts, Screen, SET, spd, upName } from '@casino/state';
 import type { TableCard } from '@casino/state';
 
 /* play history: every hand and spin in Play for 30 days (HMAX at most), newest first, in ct_hist. Practice and career mode are not saved.
@@ -65,7 +65,8 @@ function hStat(x: Day, bj: boolean) {
 }
 
 function hAvg(q: number[], bj: boolean) {
-  return q[1] ? ((bj ? 100 : 1) * q[0]) / q[1] : null;
+  if (!q[1]) return null;
+  return ((bj ? 100 : 1) * q[0]) / q[1];
 }
 
 /* what each letter of the made-up rounds stands for: won, lost, pushed, or a mistake (12 stood against a 2). Two of each, to take in turn */
@@ -99,7 +100,9 @@ export function hDemo() {
           const t = n - d * 86400 - 300 - ((j * 1700) % 9e3) - i * 70;
           const [v, ...hand] = DEMO[c][i % 2];
           const [cards, result, dealer, move] = hand;
-          o.push(['b', t, v, [[cards, 10, result, 0]], dealer, [move], '', 0], ['r', t, v || -5, v > 0 ? 32 : v ? 17 : 0, { red: 10 }, 0, 0.14]);
+          let landed = v ? 17 : 0;
+          if (v > 0) landed = 32;
+          o.push(['b', t, v, [[cards, 10, result, 0]], dealer, [move], '', 0], ['r', t, v || -5, landed, { red: 10 }, 0, 0.14]);
         });
     });
   return o;
@@ -119,7 +122,7 @@ function hTime(t: number) {
 }
 
 function hFmt(n: number, o: Intl.DateTimeFormatOptions) {
-  return hDate(n).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o));
+  return hDate(n).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 }
 
 function hName(n: number) {
@@ -149,7 +152,7 @@ export function hCards(cs: TableCard[]) {
 }
 
 export function hDeck(x: string) {
-  return (String(x).match(/[A2-9TJQK][♠♥♦♣]/g) || []).map(c => ({ r: c[0] === 'T' ? '10' : c[0], s: c[1], shown: true }));
+  return (String(x).match(/[A2-9TJQK][♠♥♦♣]/g) || []).map(c => ({ r: c.startsWith('T') ? '10' : c[0], s: c[1], shown: true }));
 }
 
 /* a hand that has been paid out. y: your seat, or sit when you only bet behind */
@@ -170,7 +173,7 @@ export function histBj(y: Paid, net: number) {
 }
 
 export function histRl(n: number, net: number, ex: number) {
-  hAdd(['r', Math.floor(Date.now() / 1000), net, n, Object.assign({}, app.RB), SET.partage ? 1 : 0, Math.round(ex * 100) / 100]);
+  hAdd(['r', Math.floor(Date.now() / 1000), net, n, { ...app.RB }, SET.partage ? 1 : 0, Math.round(ex * 100) / 100]);
 }
 
 /* sessions: a new one starts after a 30-minute gap or at midnight. Each is {id,day,r:[rounds, newest first]}; id is the time of its first round */
@@ -185,7 +188,7 @@ function hSes() {
   let last = 0;
   ((app.HX || HS) as Round[]).forEach(r => {
     const d = hDay(r[1]);
-    if (!cur || cur.day !== d || last - r[1] > HGAP) {
+    if (cur?.day !== d || last - r[1] > HGAP) {
       cur = { id: 0, day: d, r: [] };
       out.push(cur);
     }
@@ -214,10 +217,10 @@ function hCount(a: Round[]) {
   const s = a.length - h;
   const o = [];
   if (h) {
-    o.push(`${h} hand${h > 1 ? 's' : ''}`);
+    o.push(counted(h, 'hand'));
   }
   if (s) {
-    o.push(`${s} spin${s > 1 ? 's' : ''}`);
+    o.push(counted(s, 'spin'));
   }
   return o.join(', ') || 'No rounds';
 }
@@ -255,7 +258,8 @@ function hSub(r: Round) {
 function hShort(v: number) {
   const a = Math.abs(v);
   if (!v) return 'Even';
-  return (v > 0 ? '+£' : '-£') + (a < 1000 ? Math.round(a) : `${(a / 1000).toFixed(a < 9950 ? 1 : 0)}k`);
+  const places = a < 9950 ? 1 : 0;
+  return (v > 0 ? '+£' : '-£') + (a < 1000 ? Math.round(a) : `${(a / 1000).toFixed(places)}k`);
 }
 
 /* Rounds: HW is the week shown, 0 for the last 7 days back to -3; HD is the day picked, or null. The oldest week also lists the 2 days before it, so all 30 can
@@ -272,7 +276,7 @@ function hDays(n: number) {
     const d = parts.practice.today() - i;
     o.push({
       d,
-      r: P.filter(s => s.day === d).map(s => s.r).flat(),
+      r: P.filter(s => s.day === d).flatMap(s => s.r),
     });
   }
   return o;
@@ -287,7 +291,7 @@ export function weekBar() {
   const k = hWeek();
   const A = hPick()
     .filter(s => s.day >= k.lo && s.day <= k.b)
-    .map(s => s.r).flat();
+    .flatMap(s => s.r);
   return {
     title: HW ? `${hDm(k.a)} to ${hDm(k.b)}` : 'Last 7 days',
     count: hCount(A),
@@ -341,7 +345,7 @@ export function sessions() {
 }
 
 export function when(s: Session) {
-  return { day: hName(s.day), time: `${hTime(s.r[s.r.length - 1][1])} to ${hTime(s.r[0][1])}`, count: hCount(s.r), net: hSum(s.r) };
+  return { day: hName(s.day), time: `${hTime((s.r.at(-1) as Round)[1])} to ${hTime(s.r[0][1])}`, count: hCount(s.r), net: hSum(s.r) };
 }
 
 /* the three figures at the top of an open session */
@@ -355,7 +359,7 @@ export function tiles(a: Round[]) {
   } else if (SET.level === 'clean') {
     v = '-';
   } else {
-    const bad = a.map(hBad).flat();
+    const bad = a.flatMap(hBad);
     const c = bad.reduce((m, x) => m + (+x[4] || 0), 0);
     v = bad.length ? `${bad.length} (${gbp(Math.round(c * 100) / 100)})` : 'None';
   }
@@ -366,22 +370,28 @@ export function tiles(a: Round[]) {
 export function trend(a: Round[]) {
   const c = [0];
   for (let i = a.length - 1; i >= 0; i--) {
-    c.push(c[c.length - 1] + a[i][2]);
+    c.push((c.at(-1) as number) + a[i][2]);
   }
   const hi = Math.max.apply(null, c);
   const lo = Math.min.apply(null, c);
   const y = (v: number) => (4 + ((hi - v) / Math.max(1, hi - lo)) * 28).toFixed(1);
+  const points = c.map((v, k) => `${(2 + (k / (c.length - 1)) * 72).toFixed(1)} ${y(v)}`);
   return {
     even: `M0 ${y(0)}H76`,
-    path: `M${c.map((v, k) => `${(2 + (k / (c.length - 1)) * 72).toFixed(1)} ${y(v)}`).join('L')}`,
+    path: `M${points.join('L')}`,
   };
 }
 
 export function row(r: Round) {
+  let cards = null;
+  if (r[0] === 'b') {
+    const first = r[3].length ? r[3][0][0] : r[4];
+    cards = faces(hDeck(first).slice(0, 2));
+  }
   return {
     n: r[0] === 'r' ? r[3] : 0,
     i: (app.HX || HS).indexOf(r),
-    cards: r[0] === 'b' ? faces(hDeck(r[3].length ? r[3][0][0] : r[4]).slice(0, 2)) : null,
+    cards,
     head: hHead(r),
     bad: hBad(r).length,
     sub: hSub(r),
@@ -417,7 +427,8 @@ export function chart(D: Day[], kind: 'net' | 'right' | 'edge'): ChartShapes {
   const nn = v.filter(x => x !== null);
   const mx = Math.max.apply(null, nn);
   const mn = Math.min.apply(null, nn);
-  const hi = pct ? 100 : Math.max(mx, net ? 1 : 0.01);
+  const least = net ? 1 : 0.01;
+  const hi = pct ? 100 : Math.max(mx, least);
   let lo = 0;
   if (pct) lo = Math.min(80, Math.floor(mn / 10) * 10);
   if (net) lo = nn.length ? Math.min(mn, 0) : -1;
@@ -468,10 +479,10 @@ export function chart(D: Day[], kind: 'net' | 'right' | 'edge'): ChartShapes {
     { old: false, p: o.points.slice(no) },
   ]
     .filter(a => a.p.length > 1)
-    .map(a => ({
-      old: a.old,
-      d: `M${a.p.map(q => `${q.x} ${q.y}`).join('L')}`,
-    }));
+    .map(a => {
+      const points = a.p.map(q => `${q.x} ${q.y}`);
+      return { old: a.old, d: `M${points.join('L')}` };
+    });
   if (net) {
     const u = D.filter(x => hOld(x.d)).length;
     if (u > 11) {
@@ -498,7 +509,7 @@ export function chart(D: Day[], kind: 'net' | 'right' | 'edge'): ChartShapes {
 export function overTime() {
   const D = hDays(30);
   const bj = parts.shell.NAV.g === 'bj';
-  const A = D.map(x => x.r).flat();
+  const A = D.flatMap(x => x.r);
   const P = D.filter(x => x.r.length).sort((a, b) => hSum(b.r) - hSum(a.r));
   const t = D.map(x => hStat(x, bj)).reduce((m, q) => [m[0] + q[0], m[1] + q[1]], [0, 0]);
   const q = hAvg(t, bj);
@@ -516,7 +527,7 @@ export function overTime() {
     net: P.length ? hSum(A) : null,
     bars: chart(D, 'net'),
     avg,
-    days: [day(P[0], 'Best'), day(P[P.length - 1], 'Worst')],
+    days: [day(P[0], 'Best'), day(P.at(-1), 'Worst')],
   };
 }
 
@@ -567,10 +578,10 @@ export function hwkSwipe(b: HTMLElement) {
   let m: { id: number; x: number; y: number; lx: number; w: number; l: number; mv: boolean } | null = null;
   b.addEventListener('pointerdown', e => {
     if (e.button || e.isPrimary === false || !(e.target as Element).closest('.hscard')) return;
-    m = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, w: HWT === null ? HW : HWT, l: 0, mv: false };
+    m = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, w: HWT ?? HW, l: 0, mv: false };
   });
   b.addEventListener('pointermove', e => {
-    if (!m || e.pointerId !== m.id) return;
+    if (e.pointerId !== m?.id) return;
     const dx = e.clientX - m.x;
     const dy = e.clientY - m.y;
     const t = $('hwks');
@@ -600,13 +611,14 @@ export function hwkSwipe(b: HTMLElement) {
     }
   });
   function up(e: PointerEvent) {
-    if (!m || e.pointerId !== m.id) return;
+    if (e.pointerId !== m?.id) return;
     const q = m;
     const d = (e.type === 'pointerup' ? e.clientX : q.lx) - q.x;
     m = null;
     if (!q.mv) return;
     app.SWIPED = Date.now();
-    hwkTo(Math.abs(d) < 30 ? q.w : q.w + (d > 0 ? -1 : 1));
+    const step = d > 0 ? -1 : 1;
+    hwkTo(Math.abs(d) < 30 ? q.w : q.w + step);
   }
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);

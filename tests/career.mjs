@@ -35,7 +35,8 @@ const BOT = () => {
   const $ = s => document.getElementById('career').shadowRoot.querySelector(s), all = (e, s) => [...e.querySelectorAll(s)];
   const read = e => all(e, '.card').map(c => ({r: c.querySelector('.cr').textContent.replace('10', 'T'), s: c.querySelector('.cs').textContent}));
   const num = e => +e.textContent.replace(/[^\d]/g, '');
-  const total = h => { let t = 0, a = 0; for (const c of h) { t += c.r === 'A' ? 11 : 'TJQK'.includes(c.r) ? 10 : +c.r; a += c.r === 'A'; } while (t > 21 && a) { t -= 10; a--; } return t; };
+  const worth = r => { if (r === 'A') return 11; return 'TJQK'.includes(r) ? 10 : +r; };
+  const total = h => { let t = 0, a = 0; for (const c of h) { t += worth(c.r); a += c.r === 'A'; } while (t > 21 && a) { t -= 10; a--; } return t; };
   if ($('#pop')) return 'pop';
   if ($('#table')) {
     const deal = $('[data-a=deal]');
@@ -62,14 +63,16 @@ const BOT = () => {
     if (!seat) a = total(me) < 17 ? 'h' : 's';
     else {
       const h = read(seat), r = Career.pay(h, me, 100);
-      a = r < 0 ? 'take' : r === 0 ? 'push' : r === 150 ? 'bj' : 'pay';
+      a = r < 0 ? 'take' : {0: 'push', 150: 'bj'}[r] ?? 'pay';
     }
     $(`[data-a=call][data-v=${a}]`).click();
     return 'shift';
   }
   return $('.sc')?.id;
 };
-const tap = (p, sel) => p.evaluate(s => { const b = document.getElementById('career').shadowRoot.querySelector(s); if (!b) throw new Error('missing ' + s); if (b.disabled) throw new Error('disabled ' + s); b.click(); }, sel);
+const tap = (p, sel) => p.evaluate(s => { const b = document.getElementById('career').shadowRoot.querySelector(s); if (!b) throw new Error('missing ' + s);
+  if (b.disabled) throw new Error('disabled ' + s);
+  b.click(); }, sel);
 const has = (p, sel) => p.evaluate(s => !!document.getElementById('career').shadowRoot.querySelector(s), sel);
 // opens the profile and taps something in it (clicked in the page, since daily popups may be on top)
 const profile = (p, sel) => p.evaluate(s => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet ' + s).click(); }, sel);
@@ -129,7 +132,7 @@ test('moves match the coach and payouts follow the rules', {timeout: 60000}, () 
     const H = s => [...s].map(r => ({r, s: '♠'})), all = {d: true, p: true}, m = (h, u, can = all) => Career.best(H(h), H(u)[0], can).m;
     const bad = [];
     for (const u of 'A23456789T') for (const x of 'A23456789T') for (const y of 'A23456789T') {
-      const v = c => c === 'A' ? 1 : c === 'T' ? 10 : +c, app = chartBest([{r: x === 'T' ? '10' : x}, {r: y === 'T' ? '10' : y}], v(u));
+      const v = c => ({A: 1, T: 10}[c] ?? +c), app = chartBest([{r: x === 'T' ? '10' : x}, {r: y === 'T' ? '10' : y}], v(u));
       if (app && !Career.best(H(x + y), H(u)[0], all).ok(app.toLowerCase())) bad.push(`${x}${y} v ${u}: ${m(x + y, u)} not ${app}`);
     }
     const g = (him, pot, hl) => i => Career.hisBet({i, him, pot, hl, v: {min: 100}});
@@ -153,7 +156,8 @@ test('career deals are a little kinder, and lean towards the mission', {timeout:
     window.rnd = m => { x = (x * 48271) % 2147483647; return Math.floor(x / 2147483647 * m); };
     const all = {d: true, p: true}, bj = o => Rules.natural(o.me), N = 4000;
     const is = {dbl: o => !bj(o) && Career.best(o.me, o.up, all).m === 'd', soft: o => !bj(o) && Rules.info(o.me).soft};
-    const share = (goal, f) => { let n = 0; for (let i = 0; i < N; i++) n += f(Career.opening(goal)); return n / N; };
+    const share = (goal, f) => { let n = 0; for (let i = 0; i < N; i++) n += f(Career.opening(goal));
+      return n / N; };
     const worth = o => bj(o) ? 1.5 : Career.best(o.me, o.up, all).v;
     return {dbl: share('dbl', is.dbl), dblElse: share('win', is.dbl), soft: share('soft', is.soft), softElse: share('win', is.soft), edge: share('', worth)};
   });
@@ -428,7 +432,7 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
 
   // three stars from before the badges existed count
   ({ctx, p} = await start({P: [[3, 3, 3, 3], ...new Array(6).fill([1, 1, 1, 1])]}));
-  await p.evaluate(() => { BCT = 0; badgeCheck(); });
+  await p.evaluate(() => { globalThis.BCT = 0; badgeCheck(); });
   assert.deepEqual(await badges(p), ['Clean gloves']);
   await ctx.close();
 }));
@@ -436,7 +440,7 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
 test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
   const SIZES = [[375, 548], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1440, 900]];
   const bad = [];
-  const done = n => Array.from({length: 7}, (_, i) => i < n ? [3, 2, 3, 3] : i === n ? [1, 1, 1, 0] : [0, 0, 0, 0]);
+  const done = n => Array.from({length: 7}, (_, i) => { if (i < n) return [3, 2, 3, 3]; return i === n ? [1, 1, 1, 0] : [0, 0, 0, 0]; });
   await Promise.all(SIZES.map(async size => {
     for (const [name, c, steps] of [
       ['uk', 3, [['map'], ['sheet', '.dock [data-a=venue]'], ['boss', '[data-a=play][data-v="3,3"]'], ['boss dealt', '[data-a=deal]']]],
@@ -450,7 +454,8 @@ test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
         if (sel) await tap(p, sel);
         const off = await p.evaluate(() => {
           const r = document.getElementById('career').shadowRoot, out = [];
-          r.querySelectorAll('button,.tot,.bet,.cards,h2').forEach(e => { const q = e.getBoundingClientRect(); if (q.width && (q.left < -1 || q.right > innerWidth + 1 || q.top < -1 || q.bottom > innerHeight + 1)) out.push((e.dataset.a || e.className || e.tagName) + ' off screen'); if (e.matches('.btn') && e.scrollWidth > e.clientWidth + 1) out.push(e.textContent + ' is cut off'); });
+          r.querySelectorAll('button,.tot,.bet,.cards,h2').forEach(e => { const q = e.getBoundingClientRect(); if (q.width && (q.left < -1 || q.right > innerWidth + 1 || q.top < -1 || q.bottom > innerHeight + 1)) out.push((e.dataset.a || e.className || e.tagName) + ' off screen');
+            if (e.matches('.btn') && e.scrollWidth > e.clientWidth + 1) out.push(e.textContent + ' is cut off'); });
           r.querySelectorAll('#pop>div,#sheet>div,.felt').forEach(e => { if (e.scrollHeight > e.clientHeight + 1) out.push((e.className || 'panel') + ' overflows by ' + (e.scrollHeight - e.clientHeight)); });
           return [...new Set(out)];
         });
@@ -564,7 +569,7 @@ test('a win with mistakes says how to earn the next star', {timeout: 60000}, () 
     const {ctx, p, errs} = await open(b, {store: {ct_w: 1000, ct_career: {on: true, P: [[3, 0, 0, 0], ...new Array(6).fill([0, 0, 0, 0])], let: 0, seen: 0, job: false, sh: [0, 0, 0, 0], got: []}}});
     await profile(p, '.cgc');
     await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,1"]'); // 10 right moves in a row
-    await p.evaluate(() => { rnd = n => Math.trunc(n * 0.72); }); // every card is a ten, so taking one on 20 is always wrong
+    await p.evaluate(() => { globalThis.rnd = n => Math.trunc(n * 0.72); }); // every card is a ten, so taking one on 20 is always wrong
     for (let n = 0; n < wrong; n++) {
       for (let i = 0; i < 20 && !await has(p, '[data-a=deal]:not(:disabled)'); i++) await p.clock.runFor(700);
       await tap(p, '[data-a=deal]');

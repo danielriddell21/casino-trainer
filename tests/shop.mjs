@@ -46,7 +46,7 @@ test.describe('shop', {concurrency: 4}, () => {
     s = await state(p);
     assert.deepEqual([s.pot, s.on, s.own], [440, 'green', true]);
     assert.equal(await p.textContent('#shpot'), '£440', 'the pot in the header follows');
-    assert.equal(await p.evaluate(() => { const id = SHOPI.cel.it.find(x => x[2])[0]; SHOP.own['cel.' + id] = 1; let n = 0; const c = celebrate; celebrate = () => { n++; }; shPick('cel.' + id); celebrate = c; return [n, SHOP.eq.cel].join(); }), '1,none', 'a win effect you own is shown, not worn');
+    assert.equal(await p.evaluate(() => { const id = SHOPI.cel.it.find(x => x[2])[0]; SHOP.own['cel.' + id] = 1; let n = 0; const c = celebrate; globalThis.celebrate = () => { n++; }; shPick('cel.' + id); celebrate = c; return [n, SHOP.eq.cel].join(); }), '1,none', 'a win effect you own is shown, not worn');
     await p.click('#shx');
     assert.ok(await p.evaluate(() => $('shop').hidden && PSC.y >= 1), 'back to the table');
     await done();
@@ -66,7 +66,7 @@ test.describe('shop', {concurrency: 4}, () => {
 
   test('a floor manager can be bought and given back', async () => {
     const {p, done} = await open();
-    const r = await p.evaluate(() => { const was = fmEq(), st = x => shSt('fm', x[0]); WALLET = 1e5; shUndo(); shOpen('fm.b'); const id = SHOPI.fm.it.find(x => st(x).pz && !st(x).lk && !st(x).own)[0]; shPick('fm.' + id); shBuy(); const on = fmEq() === id, paid = 1e5 - WALLET; shUndo(); return [on, paid > 0, fmEq() === was, WALLET]; });
+    const r = await p.evaluate(() => { const was = fmEq(), st = x => shSt('fm', x[0]); globalThis.WALLET = 1e5; shUndo(); shOpen('fm.b'); const id = SHOPI.fm.it.find(x => st(x).pz && !st(x).lk && !st(x).own)[0]; shPick('fm.' + id); shBuy(); const on = fmEq() === id, paid = 1e5 - WALLET; shUndo(); return [on, paid > 0, fmEq() === was, WALLET]; });
     assert.deepEqual(r, [true, true, true, 1e5]);
     await done();
   });
@@ -133,7 +133,7 @@ test.describe('shop', {concurrency: 4}, () => {
         const out = [], w = $('shstg').getBoundingClientRect();
         for (const [id] of SHOPI.fm.it) {
           if (!FMD[id][15]) out.push(id + ' has nothing to say');
-          SHSEL = ['fm', id]; shWin();
+          globalThis.SHSEL = ['fm', id]; shWin();
           for (const e of $('shstg').querySelectorAll('.fmb,.rw,.rw span')) { const b = e.getBoundingClientRect(); if (b.top < w.top || b.bottom > w.bottom || b.right > w.right || e.scrollWidth > e.clientWidth + 1) out.push(id + ' spills'); }
         }
         return out;
@@ -212,7 +212,7 @@ test.describe('shop', {concurrency: 4}, () => {
   });
 
   test('career mode stays secret until something is won there', async () => {
-    const text = p => p.evaluate(() => ['all', ...SHG.map(g => g[0])].map(f => { SHF = f; shAll(); return $('shop').innerText + $('shop').innerHTML; }).join(' '));
+    const text = p => p.evaluate(() => ['all', ...SHG.map(g => g[0])].map(f => { globalThis.SHF = f; shAll(); return $('shop').innerText + $('shop').innerHTML; }).join(' '));
     const secret = /career|blackpool|manchester|kit\b|sonny|pier/i;
     let t = await open(); await t.go();
     assert.doesNotMatch(await text(t.p), secret, 'never invited');

@@ -25,10 +25,10 @@ test('no line is too long to read', () => {
 });
 
 const unit = f => f.split('/').slice(0, 2).join('/');
-const asks = f => [...read(f).matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)].map(m => m[1]);
+const asks = f => [...read(f).matchAll(/(?:from|import)\s*(?:\(\s*)?'([^']+)'/g)].map(m => m[1]);
 
 test('a part never imports from another part, only from the shared packages', () => {
-  const reach = f => asks(f).filter(a => (a.startsWith('.') ? unit(path.normalize(path.join(path.dirname(f), a))) !== unit(f) : /^@casino\//.test(a) && !/^@casino\/(state|ui|rules)$/.test(a)));
+  const reach = f => asks(f).filter(a => (a.startsWith('.') ? unit(path.normalize(path.join(path.dirname(f), a))) !== unit(f) : a.startsWith('@casino/') && !/^@casino\/(state|ui|rules)$/.test(a)));
   const wrong = Object.fromEntries(code.map(f => [f, reach(f)]).filter(([, r]) => r.length));
   assert.deepEqual(wrong, {
     // the shell opens the parts, and parts.ts names the types of what they promise
@@ -48,7 +48,7 @@ test('a contract holds only what someone uses', () => {
   const unused = ['shell', 'blackjack', 'roulette', 'practice', 'history', 'shop'].flatMap(p => {
     const names = [...read(`apps/${p}/contract.ts`).matchAll(/^export (?:\{ (.*) \}|const (\w+))/gm)].flatMap(m => (m[1] ?? m[2]).split(', ').map(n => n.split(' as ').at(-1)));
     const others = code.filter(f => unit(f) !== `apps/${p}`).map(read).join('\n');
-    return names.filter(n => !new RegExp(`parts\\.${p}\\.${n.replace('$', '\\$')}\\b`).test(others)).map(n => `${p}: ${n}`);
+    return names.filter(n => !new RegExp(String.raw`parts\.${p}\.${n.replace('$', String.raw`\$`)}\b`).test(others)).map(n => `${p}: ${n}`);
   });
   assert.deepEqual(unused, []);
 });
@@ -67,7 +67,10 @@ test('AGENTS.md points to every page of conventions', () => {
 test('no two files share a name at the top, or the tests would reach the wrong one', () => {
   const holders = {};
   for (const f of src.filter(f => f.endsWith('.ts') && !/(?:\/career\/)|(?:(?:friends|music)\.ts$)/.test(f))) { // career, friends and the music player keep theirs to themselves: tools/for-tests.ts
-    for (const m of read(f).matchAll(/^(?:export )?(?:(?:async )?function\*?|class|var|let|const) (\w+)/gm)) (holders[m[1]] ??= []).push(f);
+    for (const m of read(f).matchAll(/^(?:export )?(?:(?:async )?function\*?|class|var|let|const) (\w+)/gm)) {
+      holders[m[1]] ??= [];
+      holders[m[1]].push(f);
+    }
   }
   assert.deepEqual(Object.entries(holders).filter(([n, l]) => l.length > 1 && n !== 'init'), []);
 });
@@ -101,5 +104,5 @@ test('every moment a file joins in with is one the app announces, and is describ
   const names = re => [...new Set([...all.matchAll(re)].map(m => m[1]))].sort(byName);
   const fired = names(/\bfire\('(\w+)'/g), notes = read('packages/state/core.ts').split('const HOOKS')[0].split("hook('drawn'").at(-1);
   assert.deepEqual(names(/\bhook\('(\w+)'/g), fired);
-  assert.deepEqual(fired.filter(n => !new RegExp(`\\b${n}\\b`).test(notes)), []);
+  assert.deepEqual(fired.filter(n => !new RegExp(String.raw`\b${n}\b`).test(notes)), []);
 });

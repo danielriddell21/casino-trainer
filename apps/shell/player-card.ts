@@ -109,7 +109,7 @@ export function pinAll(): string[] {
 export function pinGet(id: string): [string, string, string, number] | null {
   const v = id.slice(1);
   const k = parts.practice.BADGES.findIndex(b => b[1] === v);
-  if (id[0] === 'b') return k >= 0 && bGot(parts.practice.BADGES[k]) ? [v, `<span>${parts.practice.BADGES[k][0]}</span>`, 'p', k] : null;
+  if (id.startsWith('b')) return k >= 0 && bGot(parts.practice.BADGES[k]) ? [v, `<span>${parts.practice.BADGES[k][0]}</span>`, 'p', k] : null;
   const t = app.PCAR?.trophy(+v);
   return t ? [t[0], t[1], 't', +v] : null;
 }
@@ -217,6 +217,6 @@ export function pcDraw(enters?: boolean) {
   if (!app.BGOT) {
     app.BGOT = ls('ct_bdg') || [];
   }
-  FRONT = Object.assign({ side: app.PCS, career: app.PCAR && app.PCAR.box(), enters }, FACES[app.PCS]());
+  FRONT = { side: app.PCS, career: app.PCAR?.box(), enters, ...FACES[app.PCS]() };
   front.redraw();
 }

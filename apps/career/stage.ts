@@ -37,7 +37,7 @@ export function stageNow() {
 }
 
 function put(x: Partial<Shown>) {
-  ON = Object.assign({}, ON, x);
+  ON = { ...ON, ...x };
   stage.redraw();
 }
 

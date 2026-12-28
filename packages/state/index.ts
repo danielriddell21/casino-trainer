@@ -4,7 +4,7 @@ export { chipThatFits, NO_MONEY, sideBetsClear } from './bets.ts';
 export { faces, type TableCard } from './cards.ts';
 export { chipCls } from './chips.ts';
 export {
-  $, addCoin, applyAnim, APPV, BUILD, c2Look, c2Put, C2S, chipFly, coins, coinsNow, dealSnd, fbOn, fetched, fire, gbp, give, hapSync, haptic, hapWatch,
+  $, addCoin, applyAnim, APPV, BUILD, c2Look, c2Put, C2S, chipFly, coins, coinsNow, counted, dealSnd, fbOn, fetched, fire, gbp, give, hapSync, haptic, hapWatch,
   hook, houseEdge, HSW, init as initCore, input, isFast, ls, mk, motionOff, NAME, pace, pcls, PIECES, pieces, popMood, popTitle, pTxt, rankOf,
   renderCoins, reward, rnd, saveSet, saveW, SET, setSel, sgn, spd, takeCoin, tipMood, upName, VERB, wait, WAITR, walFmt, winSnd, xauto, xclose, xmod,
   xq, XQ,

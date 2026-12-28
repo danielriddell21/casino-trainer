@@ -152,14 +152,15 @@ function offPlay(L: Flying[], root: Element, ms: number, path: Path, r: number) 
 /* hand by hand in the order they were dealt, the dealer's own last, each squared onto the stack. Then it is turned face down and goes to the discard tray, on
    the dealer's right */
 export function offCards(L: Copy[] | null, root: Element) {
-  if (!L || !L.length) return;
+  if (!L?.length) return;
   const H: { el: Copy['hand']; n: number; L: Copy[]; t: number }[] = [];
   const T = root.getBoundingClientRect();
   const ord = G.seats.map((s: Seat) => (s.you ? 'you' : s.name));
   L.forEach(o => {
     let h = H.find(q => q.el === o.hand);
     if (!h) {
-      H.push((h = { el: o.hand, n: o.who ? ord.indexOf(o.who) : 99, L: [], t: 0 }));
+      h = { el: o.hand, n: o.who ? ord.indexOf(o.who) : 99, L: [], t: 0 };
+      H.push(h);
     }
     h.L.push(o);
   });
@@ -184,7 +185,7 @@ export function offCards(L: Copy[] | null, root: Element) {
     }
     P.push([h.t, x, y]);
   });
-  const e = P[P.length - 1];
+  const e = P.at(-1) as number[];
   const end = e[0] + 470;
   const back = document.createElement('div');
   P.push([e[0] + 150, e[1] - S * 0.35, e[2] + S * 0.12], [end, T.left - S * 0.9, T.top + S * 1.1]);
@@ -237,14 +238,15 @@ export function offLost(L: Copy[] | null, root: Element) {
   if (!L.length) return;
   const T = root.getBoundingClientRect();
   const P: number[][] = [];
-  L.sort((a, b) => b.y - a.y).forEach((o, i) => {
+  L.sort((a, b) => b.y - a.y);
+  L.forEach((o, i) => {
     o.t = 60 + i * 150;
     if (!i) {
       P.push([0, o.x, o.y]);
     }
     P.push([o.t, o.x, o.y]);
   });
-  const end = P[P.length - 1][0] + 520;
+  const end = (P.at(-1) as number[])[0] + 520;
   P.push([end, T.left + T.width / 2, T.top - L[0].w]);
   const path = offPath(P);
   L.forEach((o, i) => {
@@ -260,8 +262,8 @@ export function offLost(L: Copy[] | null, root: Element) {
 /* the losing chips are swept up from the far end of the board into one growing pile, off past the zero to the wheel. Winners stay */
 export function offSweep(L: Copy[] | null, root: Element, sel: string) {
   if (!L) return;
-  const left = [...root.querySelectorAll(sel)].map(offKey);
-  L = L.filter(o => !left.includes(o.k));
+  const left = new Set([...root.querySelectorAll(sel)].map(offKey));
+  L = L.filter(o => !left.has(o.k));
   if (!L.length) return;
   const T = root.getBoundingClientRect();
   const X = !$('lay').hidden && $('lay').classList.contains('hz');

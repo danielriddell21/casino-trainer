@@ -17,7 +17,7 @@ async function open(set = {}, more = {}) {
 const again = async p => { await p.reload(); await p.waitForFunction(() => typeof G === 'object' && document.readyState === 'complete'); };
 const state = p => p.evaluate(() => ({w: WALLET, phase: G.phase, stake: ls('ct_stake'), hands: GS.hands, net: GS.net, hist: HS.length, dealer: hCards(G.dealer), you: G.seats.length ? you().hands.map(h => [hCards(h.cards), h.bet, h.res || '']) : []}));
 // a shoe that deals these cards first
-const stack = (p, cards) => p.evaluate(cards => { newShoe = () => { SHOE = hDeck('5♣'.repeat(60)).concat(hDeck(cards).reverse()); CUT = 5; SHOEDK = RULES.decks; }; }, cards);
+const stack = (p, cards) => p.evaluate(cards => { globalThis.newShoe = () => { globalThis.SHOE = hDeck('5♣'.repeat(60)).concat(hDeck(cards).reverse()); globalThis.CUT = 5; globalThis.SHOEDK = RULES.decks; }; }, cards);
 const deal = (p, side = {}) => p.evaluate(side => { G.bet = 10; Object.assign(SIDE, side); render(); round(); }, side);
 const turn = p => p.waitForFunction(() => G.phase === 'act' || G.phase === 'done' || G.phase === 'broke');
 
@@ -64,7 +64,7 @@ test('with bots, their hands come back too', async () => {
   if ((await state(p)).phase === 'act') { const a = await all(); await again(p); await turn(p); assert.equal(await all(), a); } await ctx.close();
 });
 test('a spin pays what it landed on', async () => {
-  const {ctx, p, errs} = await open({anim: 'on'}); await p.evaluate(() => { rnd = () => 17; RB = {n17: 2, red: 10}; spinR(); });
+  const {ctx, p, errs} = await open({anim: 'on'}); await p.evaluate(() => { globalThis.rnd = () => 17; globalThis.RB = {n17: 2, red: 10}; spinR(); });
   assert.equal(await p.evaluate(() => WALLET), 188); await again(p); const s = await state(p);
   assert.deepEqual([s.w, s.stake, s.hist, await p.evaluate(() => [RS.spins, RHIST[0], Object.keys(RB).length].join())], [260, 0, 1, '1,17,0']);
   await again(p); assert.equal((await state(p)).w, 260); assert.deepEqual(errs, []); await ctx.close();

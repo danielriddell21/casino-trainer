@@ -100,7 +100,7 @@ test('tapping faster than the table allows: it catches up with your chips by its
   await a.ev(async () => { for (let i = 0; i < 105; i++) { for (const k of ['[data-k=spot][data-v=main]', '[data-k=bundo]']) { document.querySelector(k).click(); await new Promise(r => { setTimeout(r); }); } } document.querySelector('[data-k=spot][data-v=main]').click(); });
   await there({main: 20}); assert.equal(await a.ev(() => G.bet), 20);
   await a.p.waitForTimeout(2500); await toWheel(a); // one more message each second
-  await a.ev(() => { for (let i = 0; i < 210; i++) { RB = {red: 10 + i % 2}; renderR(); } });
+  await a.ev(() => { for (let i = 0; i < 210; i++) { globalThis.RB = {red: 10 + i % 2}; renderR(); } });
   await there({red: 11}); assert.deepEqual(await a.ev(() => RB), {red: 11});
   await a.done();
 });

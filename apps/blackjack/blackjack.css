@@ -33,12 +33,11 @@
 @keyframes pop{from{transform:translate(-50%,6px);opacity:0}}
 .mine{display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;height:190px;overflow:hidden}
 .hand{text-align:center;padding:6px;border-radius:12px;border:1.5px solid transparent;align-self:flex-start}
-#mine{position:relative;box-sizing:border-box;padding:22px 6px 6px;border-radius:14px;background:rgba(224,191,99,.1);border:1.5px solid rgba(224,191,99,.3);align-items:center;transition:border-color .2s}
+#mine{position:relative;box-sizing:border-box;padding:22px 6px 6px;border-radius:14px;background:rgba(224,191,99,.1);border:1.5px solid rgba(224,191,99,.3);align-items:center;transition:border-color .2s;container-type:size}
 #mine.on{border-color:var(--gold)}
-#mine{container-type:size}
 #mine .spot.sm{width:max(40px,min(66px,38cqh));height:max(40px,min(66px,38cqh))}
-.srow.pc{height:min(66px,38cqh);align-items:center;gap:8px;--cw:calc(min(66px,38cqh) / 1.42)}
-.srow.pc{position:static}.srow.pc .cards{--cw:inherit;min-height:0}.srow.pc .tot{position:absolute;top:2px;left:50%;transform:translateX(-50%);margin:0;font-size:12px;line-height:17px;padding:0 8px}
+.srow.pc{height:min(66px,38cqh);align-items:center;gap:8px;--cw:calc(min(66px,38cqh) / 1.42);position:static}
+.srow.pc .cards{--cw:inherit;min-height:0}.srow.pc .tot{position:absolute;top:2px;left:50%;transform:translateX(-50%);margin:0;font-size:12px;line-height:17px;padding:0 8px}
 .spot.pl{cursor:default}.spot.pl .res{position:absolute;left:-60px;right:-60px;margin:0 auto!important;width:max-content;top:-11px;z-index:4;white-space:nowrap;font-size:12px;line-height:20px;padding:0 10px;border-radius:999px;background:rgba(8,20,14,.92);border:1px solid currentColor;animation:resin calc(.25s*var(--spd)) both}
 @keyframes resin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .spot.mn .sl{height:13px;line-height:13px}
@@ -57,7 +56,6 @@
 #coach{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;max-height:72%;overflow:auto;border-radius:14px}
 #coach .coach{margin:0;background:rgba(10,8,0,.94);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
 #bdrop{background:rgba(10,8,0,.94);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
-.tnote{cursor:pointer}
 .tdrop{position:fixed!important;left:var(--dl,8px)!important;right:var(--dr,8px)!important;top:var(--dt,8px)!important;bottom:auto!important;margin:0 auto!important;max-height:45vh;overflow:auto;z-index:30!important;border-radius:14px;animation:tdrop calc(.28s*var(--spd)) cubic-bezier(.2,.8,.3,1) both;padding:8px 12px!important;font-size:13px!important;line-height:1.35;background:#0c0f09!important}
 @keyframes tdrop{from{transform:translateY(-40px);opacity:0}}
 .tdrop .thd{color:var(--gold);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
@@ -141,7 +139,7 @@ body.fav #s_bp .tbl::after,body.fav #s_rp .laywrap::after{content:"\2728  Feelin
 .rtoast{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;margin:0;background:rgba(10,8,0,.9);box-shadow:0 8px 24px rgba(0,0,0,.55);max-height:62%;overflow:auto;padding-right:34px}
 .rtoast .tx{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:13px;line-height:1}
 #seatpop .hd{color:var(--gold);font-weight:800;font-size:15px;margin-bottom:2px}
-.tnote{position:absolute;left:10px;right:10px;top:44px;z-index:4;background:rgba(10,8,0,.82);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.35}
+.tnote{cursor:pointer;position:absolute;left:10px;right:10px;top:44px;z-index:4;background:rgba(10,8,0,.82);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.35}
 .c10{background:#2f5fd0}.c25{background:#161616}.c100{background:#f6f2ea;color:#b3246e!important;border-color:#e86aa6!important}
 .gst{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);margin-top:10px}
 @media (orientation:landscape) and (max-height:600px){.zone{height:96px}.cards{--cw:46px}.seats{margin:10px 0 6px}.mine{height:150px}}

@@ -90,7 +90,7 @@ function qBets(): Bets {
     const k = qBetKey(t);
     if (bets[k]) continue;
     if ((t === 'red' && bets.black) || (t === 'black' && bets.red)) continue;
-    bets[k] = k[0] === 'n' ? [2, 5, 10][rnd(3)] : [10, 20][rnd(2)];
+    bets[k] = k.startsWith('n') ? [2, 5, 10][rnd(3)] : [10, 20][rnd(2)];
   }
   return bets;
 }
@@ -119,25 +119,25 @@ function qSpin(): Question {
   let p36 = 0;
   ks.forEach(b => {
     const a = bets[b];
-    const win = b[0] === 'n' ? +b.slice(1) === n : covers(b, n);
+    const win = b.startsWith('n') ? +b.slice(1) === n : covers(b, n);
     if (win) {
-      const p = b[0] === 'n' ? 35 : PAY[b];
+      const p = b.startsWith('n') ? 35 : PAY[b];
       wonOnly += a * p;
       withStake += a * (p + 1);
-      p36 += a * (b[0] === 'n' ? 36 : p);
+      p36 += a * (b.startsWith('n') ? 36 : p);
     } else {
       withStake -= a;
       p36 -= a;
     }
   });
   [wonOnly, withStake, p36, net + 10, net - 10, -net, net + 2].forEach(v => {
-    if (opts.indexOf(v) < 0 && opts.length < 4) opts.push(v);
+    if (!opts.includes(v) && opts.length < 4) opts.push(v);
   });
   const exp = ks
     .map(b => {
       const a = bets[b];
-      const win = b[0] === 'n' ? +b.slice(1) === n : covers(b, n);
-      const p = b[0] === 'n' ? 35 : PAY[b];
+      const win = b.startsWith('n') ? +b.slice(1) === n : covers(b, n);
+      const p = b.startsWith('n') ? 35 : PAY[b];
       const hb = !win && n === 0 && SET.partage && EVEN[b];
       return `${parts.roulette.bName(b)}: ${parts.shell.qRes(a, p, win, hb)}`;
     })
@@ -207,8 +207,7 @@ function croupQ(): Question {
   const cl = p.c === 2 ? 1 : p.c;
   const rr = p.r < 12 ? p.r : p.r - 1;
   const b0 = 3 * rr - 2 + cl;
-  opts.push([`m${[b0, b0 + 1, b0 + 3, b0 + 4].join('-')}`, 8]);
-  opts.push([`m${[3 * p.r - 2, 3 * p.r - 1, 3 * p.r].join('-')}`, 11]);
+  opts.push([`m${[b0, b0 + 1, b0 + 3, b0 + 4].join('-')}`, 8], [`m${[3 * p.r - 2, 3 * p.r - 1, 3 * p.r].join('-')}`, 11]);
   const k = 1 + rnd(3);
   shuffle(opts)
     .slice(0, k)
@@ -222,8 +221,9 @@ function croupQ(): Question {
   const html = `<div class="qbets">${bets
     .map(x => `<span>£${x[1]} ${parts.roulette.bName(x[0])}</span>`)
     .join('')}</div>Ball lands on <span class="ball ${parts.roulette.ncls(n)}">${n}</span>`;
+  const sums = bets.map(x => `${parts.roulette.bName(x[0])}: £${x[1]} × ${x[2]} = £${x[1] * x[2]}<br>`);
   const exp =
-    `${bets.map(x => `${parts.roulette.bName(x[0])}: £${x[1]} × ${x[2]} = £${x[1] * x[2]}`).join('<br>')}<br>` +
+    `${sums.join('')}` +
     `<b>Winnings: £${win}</b> (your stakes stay on the table).`;
   if (check) {
     return {
@@ -259,7 +259,7 @@ function callQ(): Question {
     const u = [2, 5][rnd(2)];
     const a = x[1] * u;
     const o = shuffle([a, a + u, a - u, a + 2 * u].filter((v, i, s) => v > 0 && s.indexOf(v) === i)).slice(0, 4);
-    if (o.indexOf(a) < 0) o[0] = a;
+    if (!o.includes(a)) o[0] = a;
     return {
       html: `<b>${x[0]} at £${u} a chip. Total stake?</b>`,
       opts: shuffle(o).map(v => `£${v}`),
@@ -281,7 +281,7 @@ function callQ(): Question {
     const o2 = [right];
     while (o2.length < 4) {
       const w = wr();
-      if (o2.indexOf(w) < 0 && w.indexOf(`-${n}-`) < 0) o2.push(w);
+      if (!o2.includes(w) && !w.includes(`-${n}-`)) o2.push(w);
     }
     return {
       html: `<b>Neighbours of ${n} (2 each side on the wheel)?</b>`,

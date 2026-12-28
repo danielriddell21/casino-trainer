@@ -256,8 +256,10 @@ export const KEEP = [
 export const kp = (i: number, s: number) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${KEEP[i][1]}</svg>`;
 
-const sv = (w: number, h: number, s: string) =>
-  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${s}</svg>`)}")`;
+const sv = (w: number, h: number, s: string) => {
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${s}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(drawing)}")`;
+};
 /* felts: woven or printed in one or two quiet inks, over whatever felt colour is on */
 const PLAID = '#0000 9.500px 22px,#08183030 22px 46px,#0000 46px 58px,#ffffff30 58px 59px,#0000 59px 68px';
 const RINGS =
@@ -305,14 +307,19 @@ export const FDB = [
   'repeating-linear-gradient(90deg,#0000 0 13px,#e0bf634d 13px 14px) 50% 0,linear-gradient(90deg,#0004,#0000 22%,#0000 78%,#0004)',
 ];
 
+/* a lit window above another, and a doorway with a round top */
+const litPair = (x: number) =>
+  `<rect x="${x}" y="44" width="14" height="18" fill="#ffd97a"/><rect x="${x}" y="78" width="14" height="28" fill="#ffd97a"/>`;
+const archway = (x: number) => `<path d="M${x} 106V86Q${x + 7} 76 ${x + 14} 86V106Z" fill="#7a4a3a"/>`;
+
 /* what a celebration looks like in the list of prizes: fireworks, gold sparks or golden rain */
 const SPARKS = [
   () =>
-    [...Array(12)].map(
+    [...new Array(12)].map(
       (_, i) =>
         `<path d="M32 28V6" transform="rotate(${i * 30} 32 28)" stroke="#7ab0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 4"/>`,
     ),
-  () => [...Array(16)].map((_, i) => `<circle cx="${6 + ((i * 23) % 54)}" cy="${5 + ((i * 17) % 46)}" r="${2 + (i % 3)}" fill="#ffd76a"/>`),
+  () => [...new Array(16)].map((_, i) => `<circle cx="${6 + ((i * 23) % 54)}" cy="${5 + ((i * 17) % 46)}" r="${2 + (i % 3)}" fill="#ffd76a"/>`),
   () =>
     ['8 6', '22 2', '36 8', '52 4', '14 20', '30 20', '46 20', '8 34', '24 36', '40 34', '56 36'].map(
       at => `<path d="M${at}v9" stroke="#ffd76a" stroke-width="3.500" stroke-linecap="round"/>`,
@@ -325,8 +332,9 @@ export const seal = (i: number, s?: number, c = '') => {
   const d = `color-mix(in srgb,${w} 62%,#000)`;
   const l = `color-mix(in srgb,${w} 62%,#fff)`;
   const edge = `color-mix(in srgb,${w} 84%,#000)`;
+  const size = s ? `width="${s}" height="${s}"` : '';
   return (
-    `<svg class="${c || 'wx'}" ${s ? `width="${s}" height="${s}"` : ''} viewBox="0 0 100 100" aria-hidden="true">` +
+    `<svg class="${c || 'wx'}" ${size} viewBox="0 0 100 100" aria-hidden="true">` +
     `<path d="M50 3C60 1 66 8 75 10C86 13 88 22 92 31C98 41 95 48 96 57C96 69 88 74 82 82C74 92 64 91 54 96` +
     `C43 99 36 92 27 90C16 87 13 78 8 69C2 60 5 51 4 42C4 30 12 26 18 18C26 8 38 8 50 3Z" fill="${edge}"/>` +
     `<path d="M50 9C60 7 66 14 73 16C82 19 83 27 87 34C91 42 89 49 90 56C89 66 82 70 77 77C70 85 62 84 54 89" fill="none" stroke="${l}" stroke-width="3" stroke-linecap="round" opacity=".75"/>` +
@@ -447,7 +455,7 @@ export function art(i: number) {
       `<path d="M306 140V72H360V140Z" fill="#6d5a3a"/>${win(312, 82, 6, 3, 8, 16)}<path d="M92 140V34H270V140Z" fill="#e9e0cd"/>` +
       '<path d="M86 28H276V38H86Z" fill="#cdbf9f"/>' +
       '<path d="M92 66H270" stroke="#cdbf9f" stroke-width="3"/>' +
-      `${[104, 134, 216, 244].map(x => `<rect x="${x}" y="44" width="14" height="18" fill="#ffd97a"/><rect x="${x}" y="78" width="14" height="28" fill="#ffd97a"/>`).join('')}` +
+      [104, 134, 216, 244].map(litPair).join('') +
       '<path d="M160 140V88H202V140Z" fill="#cdbf9f"/>' +
       '<path d="M168 140V96H194V140Z" fill="#111820"/><circle cx="189" cy="120" r="2" fill="#e0bf63"/>' +
       '<path d="M152 88L181 70L210 88Z" fill="#fff8e6"/><path d="M0 132H360V140H0Z" fill="#0c1524"/>',
@@ -459,7 +467,7 @@ export function art(i: number) {
       '<path d="M96 66V40H124V66ZM236 66V40H264V66Z" fill="#ead9b8"/><path d="M92 40Q110 10 128 40ZM232 40Q250 10 268 40Z" fill="#4f8f86"/>' +
       '<path d="M146 66Q180 34 214 66Z" fill="#4f8f86"/><circle cx="180" cy="62" r="7" fill="#fff"/>' +
       '<path d="M64 64H296V70H64Z" fill="#c9b184"/>' +
-      `${[84, 112, 140, 206, 234, 262].map(x => `<path d="M${x} 106V86Q${x + 7} 76 ${x + 14} 86V106Z" fill="#7a4a3a"/>`).join('')}` +
+      [84, 112, 140, 206, 234, 262].map(archway).join('') +
       '<path d="M168 116V84Q180 70 192 84V116Z" fill="#8c2447"/>' +
       '<path d="M0 114H360V140H0Z" fill="#1c6f9c"/><path d="M20 126H78L68 136H30ZM282 122H346L334 134H294Z" fill="#fffdf6"/>' +
       '<path d="M48 126V98L66 122ZM312 122V92L332 118Z" fill="#fff" opacity=".92"/>',

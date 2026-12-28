@@ -1,10 +1,9 @@
 /* The bar at the top: the game switch and the gear. */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;margin:0 -8px;background:linear-gradient(to bottom,var(--f1) 72%,rgba(20,82,54,0))}
-.seg{flex:1;display:flex;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:3px;max-width:340px}
-.seg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 4px;font-weight:800;font-size:14px;color:var(--mut);white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--gold);color:var(--on-gold)}
-.gear{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .2s}
-.gear{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--pan);font-size:18px;line-height:1;flex:none}
+.seg{position:relative;flex:1;display:flex;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:3px;max-width:340px}
+.seg button{position:relative;flex:1;border:0;background:none;border-radius:999px;padding:8px 4px;font-weight:800;font-size:14px;color:var(--mut);white-space:nowrap}
+.seg button[aria-pressed=true]{background:none;color:var(--on-gold)}
+.gear{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .2s;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--pan);font-size:18px;line-height:1;flex:none}
 @media (orientation:landscape) and (max-height:600px){.top{position:static;padding:6px 0}}
 /* the game switch: its gold half slides, and follows a finger */
-.seg{position:relative}.seg::before{content:'';position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:999px;background:var(--gold);transform:translateX(calc(var(--gp,0)*100%));transition:transform .28s cubic-bezier(.2,.8,.3,1.15)}.seg.drag::before,.noanim .seg::before{transition:none}.seg button{position:relative}.seg button[aria-pressed=true]{background:none}
+.seg::before{content:'';position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:999px;background:var(--gold);transform:translateX(calc(var(--gp,0)*100%));transition:transform .28s cubic-bezier(.2,.8,.3,1.15)}.seg.drag::before,.noanim .seg::before{transition:none}

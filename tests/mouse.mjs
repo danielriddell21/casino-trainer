@@ -74,7 +74,7 @@ test('the tour’s bubble goes where there is room for it, beside the table in t
 
 test('buttons show their keys, the keys press them, and a phone shows none', async () => {
   const keys = ev => ev(() => [...document.querySelectorAll('.btn')].filter(e => e.offsetParent && !e.disabled)
-    .map(e => getComputedStyle(e, '::before').content.match(/"(.)"/)?.[1] || '').join(''));
+    .map(e => /"(.)"/.exec(getComputedStyle(e, '::before').content)?.[1] || '').join(''));
   const {p, ev, done} = await desk({ct_nav: {g: 'bj', v: 'play'}});
   assert.equal(await keys(ev), '↵');
   const plain = await ev(() => getComputedStyle(document.querySelector('#s_bp [data-k=deal]')).backgroundColor);
@@ -92,7 +92,8 @@ for (const [who, size, seen] of [['new player', [1440, 900], {ct_intro: null}], 
   const {p, ev, done} = await open({ct_v2: null, ct_noask: null, ct_set: {anim: 'fast', snd: 'off'}, ...seen}, {size, context: {hasTouch: false, isMobile: false}});
   const said = [], pill = () => ev(() => $('wback').hidden ? '' : $('wback').textContent), step = async h => {
     await p.waitForFunction(h => document.querySelector('#wsay b')?.textContent === h, h); said.push(await ev(() => $('wsay').innerText));
-    assert.ok(await ev(() => { const g = $('wgho'); if (!g) return true; const r = g.getBoundingClientRect(), q = $('wring').getBoundingClientRect(); return r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom; }), h + ': the hand points inside the ring');
+    assert.ok(await ev(() => { const g = $('wgho'); if (!g) return true;
+      const r = g.getBoundingClientRect(), q = $('wring').getBoundingClientRect(); return r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom; }), h + ': the hand points inside the ring');
   };
   const next = () => p.click('#wsay [data-k=welgo]'), ring = async () => { const b = await p.locator('#wring').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
   said.push(await ev(() => $('xmod').innerText)); await p.click('#xmod [data-k=welgo]');

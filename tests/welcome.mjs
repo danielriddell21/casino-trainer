@@ -30,7 +30,8 @@ async function app(size, seed, fn) {
       await shot();
       assert.deepEqual(await ev(() => [...document.querySelectorAll('#xmod.inv:not([hidden])>div,#xmod.inv:not([hidden]) .btn,#wsay .fmsay,#wring')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(e => e.id || e.className)), []);
       assert.ok(await ev(() => { const w = document.querySelector('#xmod.inv:not([hidden]) .wab'); return !w || w.scrollHeight <= w.clientHeight + 1; }), 'the invitation scrolls');
-      assert.ok(await ev(() => { const a = document.querySelector('#wsay .fmb'), b = $('wring'); if (!a || getComputedStyle(b).visibility === 'hidden') return true; const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom; }), 'the words cover what they point at');
+      assert.ok(await ev(() => { const a = document.querySelector('#wsay .fmb'), b = $('wring'); if (!a || getComputedStyle(b).visibility === 'hidden') return true;
+        const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom; }), 'the words cover what they point at');
     };
     await fn({p, ev, tap, drag, says, fits, load});
     assert.deepEqual(errs, []);
@@ -123,7 +124,8 @@ test('new player: the tour leads into the warm-up', {timeout: 60000}, () => app(
 test('skip works on the invitation and on every step, and it stays skipped', {timeout: 90000}, async () => {
   const steps = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const leave = step => app([393, 737], OLD, async ({p, ev, tap, says, load}) => {
-    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8 || i === 9) HSEC = 'time'; HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
+    if (step >= 0) await ev(i => { if (i) { NAV.v = i < 4 ? 'prac' : 'hist'; if (i === 8 || i === 9) globalThis.HSEC = 'time';
+      globalThis.HX = hDemo(); show(); if (i === 6) document.querySelector('#hlist .hst').click(); } welStep(i); }, step);
     if (step < 0) await tap('[data-k=welskip]');
     else { // Skip asks first, a double tap doesn't leave, and Keep going stays on the step
       const now = await says();
@@ -167,7 +169,7 @@ test('turning the phone on the Over time step turns the slider and the words wit
 
 test('Next turns up on every step you do yourself, and gets past it', {timeout: 180000}, async () => {
   for (const g of ['bj', 'rl']) await app([393, 737], {...OLD, ct_nav: {g, v: 'play'}}, async ({p, ev, tap, says, fits}) => {
-    await ev(() => { WAID = 600; }); const before = await ev(() => JSON.stringify([WALLET, SHOP, HS]));
+    await ev(() => { globalThis.WAID = 600; }); const before = await ev(() => JSON.stringify([WALLET, SHOP, HS]));
     await tap('[data-k=welgo]'); const seen = [];
     for (let i = 0; i < 20; i++) {
       await p.waitForTimeout(1100); const now = await says(); if (now === "You've got it") break;

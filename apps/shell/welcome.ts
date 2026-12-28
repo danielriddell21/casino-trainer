@@ -250,7 +250,7 @@ const WST = [
   {
     pg: 'hist',
     el() {
-      if (!WSH || !WSH.isConnected) {
+      if (!WSH?.isConnected) {
         WSH = $('shbody').querySelector('.shi:not(.on):not([data-v^="cel."]):not([data-v^="fm."])');
       }
       return WSH;
@@ -261,7 +261,7 @@ const WST = [
     m: { h: 'Click something you like' },
     p: 'You can try on anything, even before you own it.',
     end() {
-      return WSH && WSH.classList.contains('on');
+      return WSH?.classList.contains('on');
     },
   },
   {
@@ -321,7 +321,7 @@ export function tourNow() {
 }
 
 function tourStuck(on: boolean) {
-  TOUR = Object.assign({}, TOUR, { stuck: on });
+  TOUR = { ...TOUR, stuck: on };
   tour.redraw();
 }
 
@@ -349,14 +349,14 @@ export function welStep(i: number, ask?: boolean) {
   const hov = mouse();
   const s = hov ? { ...WST[i], ...WST[i].m } : WST[i];
   let el = s.el();
-  const k = s.c && s.c();
+  const k = s.c?.();
   let was = false;
   let fl = SET.swipe === 'off';
   let RK = '';
   if (el && s.pg === 'hist' && !k) {
     el.scrollIntoView({ block: 'nearest' });
   }
-  if (!el || !el.offsetWidth) {
+  if (!el?.offsetWidth) {
     welStep(i + 1);
     return;
   }
@@ -386,8 +386,8 @@ export function welStep(i: number, ask?: boolean) {
     el = s.el();
     if (!el) return;
     const r = el.getBoundingClientRect();
-    const hb = $('hlist') && $('hlist').contains(el) ? $('histbody').getBoundingClientRect().bottom : innerHeight;
-    const q = ((s.at && s.at()) || el).getBoundingClientRect();
+    const hb = $('hlist')?.contains(el) ? $('histbody').getBoundingClientRect().bottom : innerHeight;
+    const q = (s.at?.() || el).getBoundingClientRect();
     const K = [r.left, r.top, r.right, r.bottom, q.left, q.top, hb].join();
     if (K === RK) return;
     RK = K;
@@ -478,7 +478,7 @@ export function welStep(i: number, ask?: boolean) {
         P.hidden = !mv;
         end = was && !mv;
       } else if (s.end) {
-        if (s.back && s.back()) {
+        if (s.back?.()) {
           welStep(i - 1);
           return;
         }

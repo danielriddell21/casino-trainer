@@ -43,7 +43,7 @@ export async function start() {
     const {p, ctx, ev, done} = await phone(browser, {size, context, store: {...STORE, ...store}, load: false});
     if (before) await p.addInitScript(before, arg);
     await p.goto(page + query);
-    if (!unlocks) await p.evaluate(() => { fmCheck = shCheck = () => {}; if (FMPOP) $('xmod').hidden = true; });
+    if (!unlocks) await p.evaluate(() => { globalThis.fmCheck = globalThis.shCheck = () => {}; if (FMPOP) $('xmod').hidden = true; });
     await p.waitForTimeout(wait);
     const tap = k => p.locator(`[data-k="${k}"]:visible`).first().click();
     return {
@@ -54,7 +54,7 @@ export async function start() {
       toast: re => p.locator('.dtoast', {hasText: re}).first().waitFor(),
       saved: k => p.evaluate(k => JSON.parse(localStorage.getItem(k)), k),
       /* Math.random gives these in turn, then the last one for good; with none it is random again */
-      luck: (...n) => p.evaluate(n => { window.__r ??= Math.random; let i = 0; Math.random = n.length ? () => n[Math.min(i++, n.length - 1)] : window.__r; window.__n ??= rnd; rnd = n.length ? k => Math.floor(Math.random() * k) : window.__n; }, n),
+      luck: (...n) => p.evaluate(n => { window.__r ??= Math.random; let i = 0; Math.random = n.length ? () => n[Math.min(i++, n.length - 1)] : window.__r; window.__n ??= rnd; globalThis.rnd = n.length ? k => Math.floor(Math.random() * k) : window.__n; }, n),
     };
   }
   return {open, stop: () => browser.close()};

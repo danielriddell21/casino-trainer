@@ -13,7 +13,9 @@ const server = http.createServer(async (q, r) => {
   const {pathname} = new URL(q.url, 'https://x');
   asked.push(pathname);
   const real = await fetch(new URL('.' + q.url, app)), body = other[pathname];
-  r.writeHead(body === null ? 404 : body ? 200 : real.status, {'content-type': pathname.endsWith('.css') ? 'text/css' : real.headers.get('content-type')}).end(body ?? Buffer.from(await real.arrayBuffer()));
+  let status = body ? 200 : real.status;
+  if (body === null) status = 404;
+  r.writeHead(status, {'content-type': pathname.endsWith('.css') ? 'text/css' : real.headers.get('content-type')}).end(body ?? Buffer.from(await real.arrayBuffer()));
 });
 let b, p, home;
 before(async () => {
@@ -53,7 +55,7 @@ test('a file the phone has is not fetched again', async () => {
 });
 
 test('a new version is used at once, and kept only when all of it has arrived', async () => {
-  const page = await text(''), main = page.match(/assets\/base-style-[\w-]+\.css/)[0], next = main.replace('style-', 'style-New'), was = await files(), career = chunk('career');
+  const page = await text(''), main = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = main.replace('style-', 'style-New'), was = await files(), career = chunk('career');
   const index = page.replaceAll(main, next).replaceAll(career, 'assets/career-missing.js');
   other = {'/': index, ['/' + next]: await text(main) + ':root{--newer:1}', '/assets/career-missing.js': null};
   await p.reload();

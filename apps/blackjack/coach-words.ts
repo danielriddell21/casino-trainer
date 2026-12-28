@@ -1,6 +1,6 @@
 /* What the coach says about a move: why it is right, in short or in full, and what each move is worth. */
 import { bestAct, dealerDist, Engine, info, isPair, probs, rv, type Moves } from '@casino/rules';
-import { app, NAME, SET, sgn, type TableCard, upName, wait } from '@casino/state';
+import { app, NAME, SET, sgn, type TableCard, upName } from '@casino/state';
 
 function bustP(u: number): number {
   const k = `${JSON.stringify(app.RULES)}|${u}`;

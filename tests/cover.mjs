@@ -52,7 +52,8 @@ async function start(page) {
 function context(ctx) {
   const page = ctx.newPage.bind(ctx), close = ctx.close.bind(ctx);
   ctx.newPage = async (...a) => start(await page(...a));
-  ctx.close = async (...a) => { for (const p of ctx.pages()) await stop(p); return close(...a); };
+  ctx.close = async (...a) => { for (const p of ctx.pages()) await stop(p);
+    return close(...a); };
   return ctx;
 }
 
@@ -60,7 +61,8 @@ function browser(b) {
   const ctx = b.newContext.bind(b), page = b.newPage.bind(b), close = b.close.bind(b);
   b.newContext = async (...a) => context(await ctx(...a));
   b.newPage = async (...a) => start(await page(...a));
-  b.close = async (...a) => { for (const p of [...open]) if (p.context().browser() === b) await stop(p); return close(...a); };
+  b.close = async (...a) => { for (const p of [...open]) if (p.context().browser() === b) await stop(p);
+    return close(...a); };
   return b;
 }
 

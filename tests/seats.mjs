@@ -122,7 +122,7 @@ test('four players fit in both orientations', async () => {
 test('with no chips down, Deal and Spin become Sit out: nothing paid, counted or saved', async () => {
   const {p, ev, done} = await table();
   const kept = () => ev(() => JSON.stringify([WALLET, GS, RS, HS.length, RLAST, FAV, PSN, ls('ct_dh')]));
-  await ev(() => { WALLET = 180; FAV = 1; RLAST = {red: 10}; }); const was = await kept();
+  await ev(() => { globalThis.WALLET = 180; globalThis.FAV = 1; globalThis.RLAST = {red: 10}; }); const was = await kept();
   const main = () => ev(() => document.querySelector(NAV.g === 'bj' ? '#ctl .row3 .btn:last-child' : '#rspin').textContent);
   assert.equal(await main(), 'Sit out'); await p.tap('[data-k=deal]');
   await p.waitForFunction(() => G.phase === 'done');
@@ -147,7 +147,7 @@ test('the other players bet at roulette in their own colour, and never touch you
   assert.equal(await ev(() => new Set([...document.querySelectorAll('#lay .rbd')].map(e => e.getAttribute('style'))).size), 3, 'a colour each');
   assert.ok(await ev(() => Object.values(RBB).every(r => Object.keys(r.b).every(k => r.b[k] >= (k.startsWith('n') ? 2 : 10)))), 'at the table minimums');
   // winners stay, losers go, and nothing of yours moves
-  const r = await ev(() => { const w = WALLET; RBB = {0: {t: 'pro', b: {red: 10, n5: 2}}, 2: {t: 'bad', b: {n6: 2}}, 3: {t: 'avg', b: {odd: 10}}}; const say = rbSettle(1), left = JSON.stringify([RBB[0].b, RBB[2].b, RBB[3].b]); RBB[0].b = {red: 10}; rbSettle(0); return [say, left, JSON.stringify(RBB[0].b), WALLET - w, rTotal()]; });
+  const r = await ev(() => { const w = WALLET; globalThis.RBB = {0: {t: 'pro', b: {red: 10, n5: 2}}, 2: {t: 'bad', b: {n6: 2}}, 3: {t: 'avg', b: {odd: 10}}}; const say = rbSettle(1), left = JSON.stringify([RBB[0].b, RBB[2].b, RBB[3].b]); RBB[0].b = {red: 10}; rbSettle(0); return [say, left, JSON.stringify(RBB[0].b), WALLET - w, rTotal()]; });
   assert.deepEqual(r, ['Rob -£2 · Priya +£8 · Jess +£10', '[{"red":10},{},{"odd":10}]', '{}', 0, 0]);
   await p.tap('#rspin'); await p.waitForFunction(() => !RSPIN && RHIST.length); assert.match(await ev(() => $('rmsg').textContent), /You sat this one out.*Rob .*Priya .*Jess /);
   await p.waitForFunction(() => !RBNEW); assert.ok(await chips() >= 3, 'they bet again');

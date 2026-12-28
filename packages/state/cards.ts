@@ -21,7 +21,9 @@ export function faces(cards: TableCard[]) {
     if (enters || flips) dealSnd();
     card.shown = true;
     if (!card.back) card.flipNow = false;
-    const move = enters ? ' in' : flips ? ' flip' : '';
+    let move = '';
+    if (enters) move = ' in';
+    else if (flips) move = ' flip';
     if (card.back) return { card, look: `card back${move}` };
     return { card, r: card.r, s: card.s, look: `card${card.s === '♥' || card.s === '♦' ? ' red' : ''} su${SUIT[card.s]}${move}` };
   });

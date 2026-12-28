@@ -125,16 +125,18 @@ export function drawChart() {
         if (b === 'D') {
           const vs = c[0] + c[1];
           const a = c[0] === 1 || c[1] === 1;
-          t = E.stand(a && vs + 10 <= 21 ? vs + 10 : vs) > E.hit(vs, a) ? 'Ds' : 'D';
+          const best = a && vs + 10 <= 21 ? vs + 10 : vs;
+          t = E.stand(best) > E.hit(vs, a) ? 'Ds' : 'D';
         }
         const sr = parts.practice.SR[`${key}|${u}`];
         const miss = sr && sr.m > 0 && sr.b < 2;
         const picked = app.CHCOL === u ? ' hc' : ' dim';
+        const known = parts.practice.mastered(`${key}|${u}`) ? ' ms' : ' um';
         return {
           v: `${name}|${u}|${c.join(',')}`,
           t: t === 'P' ? 'Sp' : t,
           missed: miss ? sr.m : undefined,
-          look: `a${t}${miss ? ' miss' : ''}${parts.practice.mastered(`${key}|${u}`) ? ' ms' : ' um'}${app.CHCOL ? picked : ''}`,
+          look: `a${t}${miss ? ' miss' : ''}${known}${app.CHCOL ? picked : ''}`,
         };
       }),
     };

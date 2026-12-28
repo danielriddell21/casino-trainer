@@ -4,11 +4,11 @@
 :root{--brass:#e0bf63;--on-gold:#2a1f05;--spark:#ffd76a;--paper:#fffdf6;--felt-light:#1e6d48;--felt-dark:#0f4129;--wood:#3b2414;--f1:#145236;--f2:#0a2a1c;--ink:#f4efe1;--mut:#b5c2b3;--gold:var(--brass);--line:rgba(255,255,255,.14);--pan:rgba(0,0,0,.26);--red:#ff8b82;--ok:#86e0ac;--spd:1;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html{background:#0a2a1c;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .rtog button{position:relative}.rtog button::after{content:'';position:absolute;inset:-5px}
 @media (max-width:380px){html .top{gap:6px}html .seg button{font-size:13px;padding:8px 2px;min-width:0;overflow:hidden;text-overflow:ellipsis}html .seg{min-width:0}}
 @media (orientation:portrait) and (max-height:600px){#gst,#rst{display:none}}
-@media (max-width:340px){html #s_bp .bchips .chips [data-v="2"]{display:none}html .seg button{font-size:12px}html .wal{width:84px}}html{background:#0a2a1c;overscroll-behavior:none}.sh,.spbody,.tdrop,#coach{overscroll-behavior-y:contain}
+@media (max-width:340px){html #s_bp .bchips .chips [data-v="2"]{display:none}html .seg button{font-size:12px}html .wal{width:84px}}.sh,.spbody,.tdrop,#coach{overscroll-behavior-y:contain}
 body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(130% 70% at 50% 0%,var(--f1),var(--f2) 75%);pointer-events:none}
 body{position:relative;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 .wrap{max-width:none;margin:0;padding:0 8px calc(76px + env(safe-area-inset-bottom))}
@@ -32,7 +32,6 @@ select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--l
 #s_bp .two>div:first-child{flex:1;display:flex;flex-direction:column}
 #s_bp #tbl{flex:1}
 #s_rp .two>div:last-child{flex:1;display:flex;flex-direction:column}
-#s_rp .row3{margin-top:auto}
 #s_rp .laywrap{flex:1;display:flex;flex-direction:column;min-height:0}
 #s_rp .lay{flex:1;grid-auto-rows:1fr}
 #s_rp .track{flex:1}

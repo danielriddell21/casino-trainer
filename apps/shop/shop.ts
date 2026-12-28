@@ -9,7 +9,7 @@ import { unlocked } from './Popups.svelte';
 /* ---------- shop ---------- */
 /* one thing in the shop. career: the place in career mode it is won at. free: why it costs nothing */
 type Item = [id: string, name: string, price: number, colour: string, picture?: string, career?: string, free?: string];
-export let SHOPI: Record<string, { n: string; it: Item[] }> = {
+export const SHOPI: Record<string, { n: string; it: Item[] }> = {
   felt: {
     n: 'Table felt',
     it: [
@@ -261,7 +261,7 @@ export function owned(c: string, id: string) {
     shFree(c, id) ||
     SHOP.own[`${c}.${id}`] ||
     (SHOPU[`${c}.${id}`]?.[0] === 'season' && uOpen(c, id)) ||
-    (c === 'fm' && FMD[id] && FMD[id][1] === 0 && fmOpen(id))
+    (c === 'fm' && FMD[id]?.[1] === 0 && fmOpen(id))
   );
 }
 
@@ -484,7 +484,7 @@ let LKC: MiniChart | null = null;
 export function shChart(): MiniChart {
   const u = UPS;
   const k = JSON.stringify(app.RULES);
-  if (LKC && LKC.k === k) return LKC;
+  if (LKC?.k === k) return LKC;
   LKC = {
     k,
     up: u.map(x => (x === 1 ? 'A' : x)),
@@ -584,7 +584,7 @@ function tile(c: string, id: string, bar?: boolean) {
 
 /* the one button: k is what it does, and without it there is nothing to do */
 function shBtn(c: string, id: string, s: ReturnType<typeof shSt>): { k?: string; t: string; go?: boolean; locked?: boolean; v?: number } {
-  if (SHU && SHU[0] === c && SHU[1] === id) return { k: 'shundo', t: 'Undo' };
+  if (SHU?.[0] === c && SHU[1] === id) return { k: 'shundo', t: 'Undo' };
   if (s.lk) return { locked: true, t: `🔒 ${shNeed(c, id)[0]}` };
   if (s.use) return { t: '✓ In use' };
   if (s.own) return { k: 'shuse', go: true, t: 'Use it' };
@@ -613,7 +613,7 @@ export function inWindow() {
   if (!OPEN) return null;
   const [c, id] = SHSEL;
   const s = shSt(c, id);
-  const e: Record<string, string> = Object.assign({}, SHOP.eq, { fm: fmEq() });
+  const e: Record<string, string> = { ...SHOP.eq, fm: fmEq() };
   e[c] = id;
   return {
     k: `${c}.${id}`,

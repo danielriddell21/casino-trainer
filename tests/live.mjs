@@ -57,7 +57,7 @@ test('what goes live works', async t => {
       await ctx.close();
     });
     await t.test('career mode, with a boss as the floor manager', async () => {
-      const {p, errs, ctx} = await open(browser, SUMMER, {ct_career: {on: true, P: [[3, 3, 3, 3], [1, 1, 1, 0], ...Array(5).fill([0, 0, 0, 0])], let: 1, seen: 1, sh: [0, 0, 0, 0], got: [0], sec: [], job: false}, ct_shop: {own: {'fm.kit': 1}, eq: {fm: 'kit'}}});
+      const {p, errs, ctx} = await open(browser, SUMMER, {ct_career: {on: true, P: [[3, 3, 3, 3], [1, 1, 1, 0], ...new Array(5).fill([0, 0, 0, 0])], let: 1, seen: 1, sh: [0, 0, 0, 0], got: [0], sec: [], job: false}, ct_shop: {own: {'fm.kit': 1}, eq: {fm: 'kit'}}});
       await popups(p);
       await p.waitForFunction(() => document.getElementById('career'));
       await p.evaluate(() => { document.querySelector('[data-k=prof]').click(); document.querySelector('.cgc').click(); }); await p.waitForTimeout(500);

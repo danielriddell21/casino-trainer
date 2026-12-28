@@ -32,7 +32,7 @@ test('the pot counter follows the chips and coins', async () => {
       assert.equal(r.end, r.pot, `${name}: ends on the pot`);
       assert.equal(r.fly, 0, `${name}: nothing left in the air`);
     };
-    const mine = got => p.evaluate(g => watch(() => { WALLET += g; saveW(); winSnd(g / 2, $('wal').parentNode.parentNode, g); }), got);
+    const mine = got => p.evaluate(g => watch(() => { globalThis.WALLET += g; saveW(); winSnd(g / 2, $('wal').parentNode.parentNode, g); }), got);
     const reset = () => p.evaluate(() => { WALLET = 200; saveW(); });
     for (const g of [2, 25, 37.5, 720]) { await reset(); check('chips £' + g, await mine(g)); }
     for (const a of [.25, 1.75, 5, 88.75, 430]) { await reset(); check('coins £' + a, await p.evaluate(a => watch(() => reward(a, '', document.querySelector('.nav'))), a)); }
@@ -41,10 +41,10 @@ test('the pot counter follows the chips and coins', async () => {
     const c = await p.evaluate(() => watch(() => reward(7.5, '', document.querySelector('.nav'))));
     assert.ok(c.out.every(([v]) => [5, 7, 7.5].includes(v - c.from)), JSON.stringify(c));
     // a real spin and a real hand: the bet's stake and winnings come up with the chips
-    await p.evaluate(() => { fmCheck = shCheck = nudge = evPlay = tipAsk = () => {}; $('xmod').hidden = true; XQ = []; SET.level = 'clean'; SET.bots = ['', '', '', '']; SET.anim = 'fast'; applyAnim(); });
-    const spin = await p.evaluate(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); WALLET = 205; saveW(); const old = rnd; rnd = () => 17; RB = {n17: 5}; spinR(); const r = watch(() => {}); return r.then(x => { rnd = old; return x; }); });
+    await p.evaluate(() => { globalThis.fmCheck = globalThis.shCheck = globalThis.nudge = globalThis.evPlay = globalThis.tipAsk = () => {}; $('xmod').hidden = true; XQ.length = 0; SET.level = 'clean'; SET.bots = ['', '', '', '']; SET.anim = 'fast'; applyAnim(); });
+    const spin = await p.evaluate(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); WALLET = 205; saveW(); const old = rnd; globalThis.rnd = () => 17; globalThis.RB = {n17: 5}; spinR(); const r = watch(() => {}); return r.then(x => { rnd = old; return x; }); });
     check('spin', spin); assert.equal(spin.from, 200); assert.equal(spin.pot, 380);
-    const hand = await p.evaluate(() => { NAV.g = 'bj'; show(); WALLET = 220; saveW(); previewSeats(); G.bet = 20; const c = ['K', '9', 'K']; draw = () => ({r: c.shift() || 'K', s: '♠'}); userDecide = async () => 'S'; round(); return watch(() => {}); });
+    const hand = await p.evaluate(() => { NAV.g = 'bj'; show(); WALLET = 220; saveW(); previewSeats(); G.bet = 20; const c = ['K', '9', 'K']; globalThis.draw = () => ({r: c.shift() || 'K', s: '♠'}); globalThis.userDecide = async () => 'S'; round(); return watch(() => {}); });
     check('hand', hand); assert.equal(hand.from, 200); assert.equal(hand.pot, 240);
     // a side bet pays its own chips as it wins, a pair of kings here
     const side = await p.evaluate(() => { WALLET = 225; saveW(); G.phase = 'bet'; previewSeats(); G.bet = 20; SIDE.pp = 5; const c = ['K', '9', 'K']; draw = () => ({r: c.shift() || 'K', s: '♠'}); round(); return watch(() => {}); });

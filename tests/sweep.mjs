@@ -16,7 +16,7 @@ test('old cards, lost bets and losing chips are gathered up, once, without holdi
   }
   // a finished hand on the table, a lost bet, then the first draw of the next one
   const hand = p => p.evaluate(async () => {
-    const C = (r, s) => ({ r, s }), wait = ms => new Promise(r => setTimeout(r, ms)), at = t => OFFL && OFFL.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = t * spd(); });
+    const C = (r, s) => ({ r, s }), wait = ms => new Promise(r => setTimeout(r, ms)), at = t => OFFL?.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = t * spd(); });
     const spots = () => OFFL ? [...OFFL.querySelectorAll('.card:not(.back)')].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }) : [];
     const spread = L => L.length ? Math.max(...L.map(a => Math.max(...L.map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))))) : 0;
     G.dealer = [C('10', '♠'), C('8', '♥')]; G.seats.forEach(s => { s.hands[0].cards = [C('9', '♦'), C('6', '♥')]; }); you().hands[0].bet = G.bet = 10; G.phase = 'busy'; render(); await wait(500);
@@ -27,12 +27,14 @@ test('old cards, lost bets and losing chips are gathered up, once, without holdi
     const o = { before, won, lost, onTable: document.querySelectorAll('#tbl .card').length, copies: document.querySelectorAll('.offl .card:not(.back)').length };
     at(0); const s = spots(), last = document.querySelector('.offl .card:nth-last-child(3)')?.getBoundingClientRect(); o.off = last && Math.hypot(last.left - box.left, last.top - box.top); o.start = spread(s);
     at(830); o.stack = spread(spots()); at(1010); const k = OFFL?.querySelector('.back'); o.down = k && getComputedStyle(k).opacity === '1';
-    if (OFFL) OFFL.getAnimations({ subtree: true }).forEach(a => a.play()); return o;
+    if (OFFL) OFFL.getAnimations({ subtree: true }).forEach(a => a.play());
+    return o;
   });
   const spin = (p, track) => p.evaluate(async track => {
     NAV.g = 'rl'; show(); document.getElementById(track ? 'rv_track' : 'rv_grid').click();
-    RB = {}; for (let i = 1; i <= 36; i++) RB['n' + i] = 2; RB.red = 10; RB.black = 10; renderR();
-    const go = offSweep; let got; offSweep = (L, r, s) => { go(L, r, s); got = { slid: OFFL ? OFFL.children.length : 0, kept: [...document.querySelectorAll('#s_rp .stk,#tchips circle')].filter(e => e.getBoundingClientRect().width).length } };
+    globalThis.RB = {}; for (let i = 1; i <= 36; i++) RB['n' + i] = 2;
+    RB.red = 10; RB.black = 10; renderR();
+    const go = offSweep; let got; globalThis.offSweep = (L, r, s) => { go(L, r, s); got = { slid: OFFL ? OFFL.children.length : 0, kept: [...document.querySelectorAll('#s_rp .stk,#tchips circle')].filter(e => e.getBoundingClientRect().width).length } };
     const s = spinR(), k = setInterval(() => { if (RSP) RSP() }, 30); await s; clearInterval(k); return { ...got, ready: !RSPIN };
   }, track);
 

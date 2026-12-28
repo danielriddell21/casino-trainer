@@ -1,6 +1,5 @@
 /* ---- Christmas: snow and crackers ---- */
-.xair{inset:0;width:100%;height:100%}
-#xclip{position:fixed;inset:0;overflow:hidden;z-index:21;pointer-events:none;opacity:0}#xclip.on{opacity:1;transition:opacity .5s}#xclip.now{transition:none}.xair{position:fixed;pointer-events:none}.xsnow{position:absolute;pointer-events:none}
+#xclip{position:fixed;inset:0;overflow:hidden;z-index:21;pointer-events:none;opacity:0}#xclip.on{opacity:1;transition:opacity .5s}#xclip.now{transition:none}.xair{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.xsnow{position:absolute;pointer-events:none}
 .xsnow.xin{position:absolute;inset:0;width:100%;height:100%;z-index:6;border-radius:inherit}
 @keyframes xup{from{transform:translateY(26px) scale(.5);opacity:0}}
 .xck{height:112px;display:grid;place-items:center;margin:4px -6px 8px;touch-action:none;cursor:grab;position:relative}

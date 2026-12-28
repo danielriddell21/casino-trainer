@@ -258,7 +258,7 @@ export function isRed(n) { return REDS.has(n); }
 export function covers(k, n) {
   if (n === 0 || !PAY[k]) { return false; }
   if (COVERS[k]) { return COVERS[k](n); }
-  return k[0] === 'd' ? Math.ceil(n / 12) === +k[1] : n % 3 === +k[1] % 3;
+  return k.startsWith('d') ? Math.ceil(n / 12) === +k[1] : n % 3 === +k[1] % 3;
 }
 // what one bet gets back, stake included. half: zero gives back half of an even-money bet
 /** @param {string} k

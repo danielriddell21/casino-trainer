@@ -69,7 +69,8 @@ export function seasonHat(manager: FloorManager) {
 
 /* ---- what has been done and won. The Shop asks in any month */
 export function seasonSaved(id: string) {
-  return SEASONSAVED[id] ||= ls(seasonOf(id).save) || {};
+  SEASONSAVED[id] ||= ls(seasonOf(id).save) || {};
+  return SEASONSAVED[id];
 }
 export function seasonSave(id: string, key: string, value: unknown) {
   seasonSaved(id)[key] = value;

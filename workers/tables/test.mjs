@@ -25,7 +25,7 @@ test('10,000 blackjack rounds: the money always adds up and no round sticks', ()
   const r = table(5); let now = 0;
   for (let i = 0; i < 10000; i++) {
     const pots = r.players.map(p => p.pot), ids = r.players.map(p => p.id);
-    const back = [...Array(5).keys()].map(j => 'b' + r.players[(j + 1) % 5].n + '.');
+    const back = [...new Array(5).keys()].map(j => 'b' + r.players[(j + 1) % 5].n + '.');
     ids.forEach((id, j) => go(r, [id], i % 3 ? { main: 10 } : { main: 25, pp: 5, t3: 5, top: 10, [back[j] + 'main']: 15, [back[j] + 'pp']: 5 }, now));
     let g = 0;
     while (r.phase === 'act') { assert.ok(g++ < 200); const o = Object.keys(r.moves()); assert.equal(act(r, o[rnd(o.length)], ++now), ''); }

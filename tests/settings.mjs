@@ -165,7 +165,7 @@ test('progress moves with a code', async () => {
 test('reminders follow the phone', async () => {
   const {ev, done} = await settings();
   assert.match(await ev(() => $('profbody').textContent), /Open the Home Screen app to turn these on/);
-  await ev(() => { pushOK = () => true; PSUB = null; renderSet(); });
+  await ev(() => { globalThis.pushOK = () => true; globalThis.PSUB = null; renderSet(); });
   await ev(() => new Promise(r => { setTimeout(r, 300); })); // it asks the phone, and hears that nobody signed up
   assert.equal(await ev(() => document.querySelector('[data-k=pkon]').getAttribute('aria-checked')), 'false');
   assert.match(await ev(() => $('profbody').textContent), /Sends your streak, last practice, coins, shop items and time zone/, 'it says what it sends');
@@ -179,7 +179,7 @@ test('it fits every screen, open rows included', async () => {
     const {ev, done} = await settings({}, size);
     for (const k of ['', 'rules', 'bots', 's_anim']) {
       const r = await ev(k => {
-        SROW = k; renderSet();
+        globalThis.SROW = k; renderSet();
         const b = $('profbody'), c = $('psheet').getBoundingClientRect(), t = document.querySelector('#cbhead button').getBoundingClientRect(), s = $('cbsig').getBoundingClientRect();
         return {wide: b.scrollWidth - b.clientWidth, inside: c.right <= innerWidth && t.right <= c.right && s.bottom <= c.bottom && s.bottom <= innerHeight, tall: b.clientHeight, cut: Array.from(b.querySelectorAll('.pls button')).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)};
       }, k);

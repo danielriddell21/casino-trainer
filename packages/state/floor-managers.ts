@@ -541,7 +541,7 @@ export function fmEq() {
 
 export function fmOpen(id: string) {
   const d = FMD[id];
-  if (!d || !d[2]) return true;
+  if (!d?.[2]) return true;
   if (d[2] === 'push') return parts.shell.PSUB === true;
   if (d[2] === 'unit') return (parts.practice.PATH.done as (string | number)[]).includes(d[3]);
   if (d[2] === 'streak') return (parts.shell.DAY.best || 0) >= Number(d[3]);

@@ -428,7 +428,7 @@ export class Room {
     }
     // bets behind follow the first hand only, and never double or split. If that player left in the middle, they come back
     for (const p of this.people()) {
-      for (const [k, a] of Object.entries(p.bets).filter(x => x[0][0] === 'b' && x[0].endsWith('.main'))) {
+      for (const [k, a] of Object.entries(p.bets).filter(x => x[0].startsWith('b') && x[0].endsWith('.main'))) {
         this.pay(p, a * (1 + (this.at(behind(k).n)?.hands[0]?.w ?? 0)), a);
       }
     }

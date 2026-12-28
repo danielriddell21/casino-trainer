@@ -28,7 +28,7 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
         await p.evaluate(([g, v, drill]) => { NAV.g = g; NAV.v = v; show(); if (drill) begin(g, drill); }, [g, v, drill]);
         await p.waitForTimeout(300);
         const r = await p.evaluate(([sels, pairs]) => {
-          const box = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().toJSON(); };
+          const box = s => { const e = document.querySelector(s); return e?.getBoundingClientRect().toJSON(); };
           return {
             sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight,
             nav: box('.nav'), top: box('.top'),
@@ -40,7 +40,7 @@ test('landscape pages fit the screen', {timeout: 120000}, async () => {
         if (r.sw > w || r.sh > h) bad.push(`${at}: page scrolls (${r.sw}x${r.sh})`);
         if (r.nav.bottom > r.top.bottom + 1 || r.nav.left < 0 || r.nav.right > w) bad.push(`${at}: tabs are not in the header`);
         for (const [s, b] of r.boxes) {
-          if (!b || !b.width) bad.push(`${at}: ${s} missing`);
+          if (!b?.width) bad.push(`${at}: ${s} missing`);
           else if (b.left < 0 || b.right > w + 1 || b.top < r.top.bottom - 1 || b.bottom > h + 1) bad.push(`${at}: ${s} off screen ${JSON.stringify(b)}`);
         }
         for (const o of r.overlaps) bad.push(`${at}: ${o}`);
@@ -64,14 +64,14 @@ test('upright tablets and narrow windows are filled', {timeout: 120000}, async (
         await p.evaluate(([g, v, drill]) => { NAV.g = g; NAV.v = v; show(); if (drill) begin(g, drill); }, [g, v, drill]);
         await p.waitForTimeout(300);
         const r = await p.evaluate(sels => {
-          const box = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().toJSON(); };
+          const box = s => { const e = document.querySelector(s); return e?.getBoundingClientRect().toJSON(); };
           return {sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, nav: box('.nav'), top: box('.top'), boxes: sels.map(s => [s, box(s)])};
         }, sels);
         const at = `${w}x${h} ${name}`;
         if (r.sw > w || r.sh > h) bad.push(`${at}: page scrolls (${r.sw}x${r.sh})`);
         if (Math.abs(r.nav.bottom - h) > 1 || r.nav.width < w - 1) bad.push(`${at}: the bar is not along the bottom`);
         for (const [s, b] of r.boxes) {
-          if (!b || !b.width) bad.push(`${at}: ${s} missing`);
+          if (!b?.width) bad.push(`${at}: ${s} missing`);
           else if (b.left < 0 || b.right > w + 1 || b.top < r.top.bottom - 1 || b.bottom > r.nav.top + 1) bad.push(`${at}: ${s} off screen ${JSON.stringify(b)}`);
         }
         const [, first] = r.boxes[0], low = Math.max(...r.boxes.map(([, b]) => b.bottom));
@@ -103,7 +103,7 @@ test('cards and popups stay narrow in landscape', {timeout: 120000}, async () =>
       const over = await p.evaluate(() => {
         const out = [], box = s => document.querySelector(s).getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
         for (const d of ['short', 'why', 'maths']) for (const s of ['H', 'S', 'P']) {
-          SET.detail = d; CHSEC = s; CSEL = null; csRender();
+          SET.detail = d; globalThis.CHSEC = s; globalThis.CSEL = null; csRender();
           for (const v of [...document.querySelectorAll('#chart td')].map(t => t.dataset.v)) {
             CSEL = v; csRender();
             const text = [...$('csbody').children].map(e => e.getBoundingClientRect());

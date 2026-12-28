@@ -417,7 +417,7 @@ let XBLURT: Float32Array | null = null;
 
 function xBlur(a: Float32Array, o: Float32Array, W: number, H: number) {
   let t = XBLURT;
-  if (!t || t.length !== a.length) {
+  if (t?.length !== a.length) {
     t = XBLURT = new Float32Array(a.length);
   }
   let x, y, i;
@@ -540,22 +540,23 @@ function xPaint(S: Snow) {
 /* soft round pictures for everything in the air: a ball of snow lit from the top left, a wisp of powder, a flake out of focus */
 let XSP: Sprites | null = null;
 
+function xBall(st: [at: number, colour: string][], x: number, y: number) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 48;
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  const r = g.createRadialGradient(x, y, 1, 24, 24, 23);
+  st.forEach(s => {
+    r.addColorStop(s[0], s[1]);
+  });
+  g.fillStyle = r;
+  g.fillRect(0, 0, 48, 48);
+  return c;
+}
+
 function xSpr(): Sprites {
   if (XSP) return XSP;
-  function mk(st: [at: number, colour: string][], x: number, y: number) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 48;
-    const g = c.getContext('2d') as CanvasRenderingContext2D;
-    const r = g.createRadialGradient(x, y, 1, 24, 24, 23);
-    st.forEach(s => {
-      r.addColorStop(s[0], s[1]);
-    });
-    g.fillStyle = r;
-    g.fillRect(0, 0, 48, 48);
-    return c;
-  }
   XSP = {
-    ball: mk(
+    ball: xBall(
       [
         [0, '#fff'],
         [0.6, '#fffdf6'],
@@ -566,7 +567,7 @@ function xSpr(): Sprites {
       17,
       15,
     ),
-    wisp: mk(
+    wisp: xBall(
       [
         [0, 'rgba(255,255,255,.5)'],
         [0.4, 'rgba(248,252,255,.24)'],
@@ -575,7 +576,7 @@ function xSpr(): Sprites {
       24,
       24,
     ),
-    flake: mk(
+    flake: xBall(
       [
         [0, '#fff'],
         [0.5, 'rgba(255,255,255,.85)'],
@@ -776,7 +777,6 @@ class Snow {
     const W = this.W;
     const H = this.H;
     const X = this.X;
-    const s = this;
     const m = new Float32Array(W * H);
     const w0 = new Float32Array(W * H).fill(1);
     const b = this.b;
@@ -788,9 +788,10 @@ class Snow {
       /* drifts along the rail of a table, the edge of a card, and above the bar */
       const edges = this.host ? [this.c] : [...this.root().querySelectorAll<HTMLElement>('.tbl,.laywrap')].filter(e => e.offsetWidth);
       edges.forEach(e => {
-        const q = s.box(e.getBoundingClientRect());
-        const lo = s.host ? 4 : 7;
-        const O = s.host ? 0 : 20 / X;
+        const q = this.box(e.getBoundingClientRect());
+        const lo = this.host ? 4 : 7;
+        const deep = this.host ? 14 : 26;
+        const O = this.host ? 0 : 20 / X;
         const x0 = Math.max(0, Math.trunc(q[0] - O));
         const x1 = Math.min(W, q[2] + O);
         for (y = Math.max(0, Math.trunc(q[1] - O)); y < Math.min(H, q[3] + O); y++) {
@@ -799,14 +800,9 @@ class Snow {
             const u = Math.max(q[0] - x, 0, x + 1 - q[2]);
             const v = Math.max(q[1] - y, 0, y + 1 - q[3]);
             const d = Math.min(x - q[0], y - q[1], q[2] - 1 - x, q[3] - 1 - y) * X;
-            m[i] = Math.max(
-              m[i],
-              xSt(
-                u || v
-                  ? 1.3 - (Math.hypot(u, v) * X) / (1 + 19 * b[i] * b[i] * (0.3 + 0.7 * XAM))
-                  : 1.3 - d / (lo + (s.host ? 14 : 26) * b[i] * (0.15 + 0.85 * XAM)),
-              ),
-            );
+            const outside = (Math.hypot(u, v) * X) / (1 + 19 * b[i] * b[i] * (0.3 + 0.7 * XAM));
+            const inside = d / (lo + deep * b[i] * (0.15 + 0.85 * XAM));
+            m[i] = Math.max(m[i], xSt(1.3 - (u || v ? outside : inside)));
           }
         }
       });
@@ -839,7 +835,7 @@ class Snow {
     const far = new Float32Array(W * H).fill(1);
     const FR = 24 / X;
     Z.forEach(z => {
-      const q = s.box(z[0]);
+      const q = this.box(z[0]);
       const hx = (q[2] - q[0]) / 2;
       const hy = (q[3] - q[1]) / 2;
       const cx = (q[0] + q[2]) / 2;
@@ -861,7 +857,7 @@ class Snow {
     }
     /* buttons, switches, cards and chips keep clear, but here and there the snow has crept a little way over an edge, on any side */
     K.forEach(z => {
-      const q = s.box(z[0]);
+      const q = this.box(z[0]);
       const hx = (q[2] - q[0]) / 2;
       const hy = (q[3] - q[1]) / 2;
       const cx = (q[0] + q[2]) / 2;
@@ -876,7 +872,7 @@ class Snow {
         for (let x = Math.max(0, Math.floor(cx - hx - F)); x < x1; x++) {
           const D = xSdf(x, y, cx, cy, hx, hy, R) * X;
           const i = y * W + x;
-          const a = (z[3] * (s.e[(i + o) % s.e.length] - 0.62 + 0.16 * XAM)) / 0.3;
+          const a = (z[3] * (this.e[(i + o) % this.e.length] - 0.62 + 0.16 * XAM)) / 0.3;
           const c = a > 0 ? 0.95 * xSt((a - Math.abs(D)) / 7 + 0.3) : 0;
           const v = D <= 0 ? 0 : xSt(D / f);
           if (D < f + z[3]) {
@@ -887,9 +883,9 @@ class Snow {
       }
     });
     Z.forEach(z => {
-      const q = s.box(z[0]);
+      const q = this.box(z[0]);
       const g = z[1] / X;
-      const f = ((z[3] === undefined ? 5 : z[3]) + 5) / X;
+      const f = ((z[3] ?? 5) + 5) / X;
       const hx = (q[2] - q[0]) / 2 + g;
       const hy = (q[3] - q[1]) / 2 + g;
       const cx = (q[0] + q[2]) / 2;
@@ -1002,17 +998,16 @@ class Snow {
   /* cards, chips and landed numbers dig themselves a space */
   sync() {
     if (!this.size()) return;
-    const s = this;
     const now: Record<string, Lying> = {};
     const R = this.c.getBoundingClientRect();
     const root = this.root();
-    const old = Object.keys(s.seen)
-      .map(q => s.seen[q])
+    const old = Object.keys(this.seen)
+      .map(q => this.seen[q])
       .filter(o => o.t === 'o');
-    function add(e: Element, t: string) {
+    const add = (e: Element, t: string) => {
       const r = e.getBoundingClientRect();
       const k = `${t + Math.round(r.left / 5)},${Math.round(r.top / 5)},${Math.round(r.width / 5)}`;
-      let o = s.seen[k];
+      let o = this.seen[k];
       if (
         !r.width ||
         r.bottom < R.top ||
@@ -1027,13 +1022,13 @@ class Snow {
         if (was) {
           was.kept = true;
         } else {
-          s.dig(r, t === 'o');
+          this.dig(r, t === 'o');
         }
         o = { t, n: was ? was.n : rnd(9999), b: [] };
       }
       o.b = [r.left, r.top, r.right, r.bottom];
       now[k] = o;
-    }
+    };
     if (!this.host && !this.bar) {
       root.querySelectorAll('.card').forEach(e => {
         add(e, 'c');
@@ -1045,15 +1040,15 @@ class Snow {
       });
     }
     const gone: Lying[] = [];
-    for (const q in s.seen) {
+    for (const q in this.seen) {
       if (!now[q]) {
-        gone.push(s.seen[q]);
+        gone.push(this.seen[q]);
       }
     }
-    if (Date.now() - s.haulAt >= 1500) {
+    if (Date.now() - this.haulAt >= 1500) {
       gone.forEach(o => {
         if (o.t === 'o' && !o.kept) {
-          s.jolt(o.b);
+          this.jolt(o.b);
         }
       });
     }
@@ -1270,7 +1265,7 @@ class Snow {
   /* the ridge travels with the card: it is lifted before each step, and gone once the card stops or turns back */
   unplow() {
     const R = this.rg;
-    if (!R || !R.length) return;
+    if (!R?.length) return;
     for (let j = 0; j < R.length; j += 2) {
       this.d[R[j]] = Math.min(this.d[R[j]], R[j + 1]);
     }
@@ -1339,7 +1334,6 @@ class Snow {
     this.c.style[p] = v;
   }
   tick(dt: number) {
-    const me = this;
     this.dr = this.dr.filter(o => {
       o.t += dt / o.s;
       const u = Math.min(1, o.t);
@@ -1351,7 +1345,7 @@ class Snow {
       const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 7));
       XV = [(dx / dt) * 0.35, (dy / dt) * 0.35];
       for (let i = 1; i <= n; i++) {
-        me.brush(o.x + (dx * i) / n, o.y + (dy * i) / n, o.r, dx, dy);
+        this.brush(o.x + (dx * i) / n, o.y + (dy * i) / n, o.r, dx, dy);
       }
       XV = [0, 0];
       o.x = x;
@@ -1363,7 +1357,7 @@ class Snow {
 
 /* ---- bits in the air, over everything but popups */
 let XV = [0, 0];
-var XHOLD = 0;
+let XHOLD = 0;
 
 function xPuff(x: number, y: number, n: number, rx: number, ry: number, big?: boolean) {
   if (motionOff() || XP.length > 260) return;
@@ -1439,7 +1433,7 @@ function xAir(dt: number) {
     const u = p.t / p.l;
     const z = p.w ? p.s * (1 + 1.6 * u) : p.s * 1.15;
     p.vx *= k;
-    p.vy = p.vy * k + (p.g === undefined ? 230 : p.g) * dt;
+    p.vy = p.vy * k + (p.g ?? 230) * dt;
     if (u < 1) {
       g.globalAlpha = p.w ? 0.8 * (1 - u) : Math.min(1, 2.5 * (1 - u));
       g.drawImage(p.w ? P.wisp : P.ball, p.x - z, p.y - z, z * 2, z * 2);
@@ -1750,7 +1744,7 @@ let XCP = 0;
       }
     }
     const pop = !$('xmod').hidden || !$('wov').hidden;
-    const open = SHEETS.filter(c => c.y < 1).pop();
+    const open = SHEETS.findLast(c => c.y < 1);
     SHEETS.forEach(c => {
       if (c.y >= 1) {
         if (c.xb) {
@@ -1961,7 +1955,7 @@ let XCP = 0;
   addEventListener(
     'pointermove',
     e => {
-      if (!f || e.pointerId !== f.id) return;
+      if (e.pointerId !== f?.id) return;
       if (f.sl) {
         slid(f.sl, e.clientX, 24);
       }
@@ -2137,8 +2131,8 @@ function xMotion(e: DeviceMotionEvent) {
   if (document.hidden || !xmOn() || SET.xshk === 'off') return;
   let a = e.acceleration as { x: number; y: number; z: number } | null;
   const g = e.accelerationIncludingGravity as { x: number; y: number; z: number } | null;
-  if (!a || a.x === null) {
-    if (!g || g.x === null) return;
+  if (typeof a?.x !== 'number') {
+    if (typeof g?.x !== 'number') return;
     const w = XSG || { x: g.x, y: g.y, z: g.z };
     XSG = w;
     w.x += (g.x - w.x) * 0.1;
@@ -2257,18 +2251,20 @@ function xCrown(colour: string) {
 
 const XCOL = ['#8b4fc0', '#2f9e5b', '#e0457b', '#e8a91c', '#2f7fd0'];
 
+/* one end of a cracker. s: -1 is the left, 1 the right */
+function crackHalf(s: number) {
+  const g = `<g class="h ${s < 0 ? 'l' : 'r'}" style="transform-origin:160px 50px"><g transform="translate(160 50) scale(${s} 1)">` +
+    '<path d="M0 -25 H62 Q70 0 62 25 H0Z" fill="#b3202c"/><path d="M0 -25 H62 Q64 -20 65 -14 H0Z" fill="#fff" opacity=".16"/>' +
+    '<path d="M62 -25 Q76 -12 82 -9 Q84 0 82 9 Q76 12 62 25 Q70 0 62 -25Z" fill="#7d141e"/>' +
+    '<path d="M80 -9 Q100 -20 132 -31 L124 -20 L136 -11 L126 0 L136 11 L124 20 L132 31 Q100 20 80 9 Q84 0 80 -9Z" fill="#b3202c"/>' +
+    '<path d="M86 -5 L118 -17 M87 0 L120 0 M86 5 L118 17" stroke="#7d141e" stroke-width="2"/>' +
+    '<rect x="76" y="-11" width="8" height="22" rx="4" fill="#e0bf63"/><rect x="48" y="-25" width="6" height="50" fill="#e0bf63"/>';
+  return `${g}</g></g>`;
+}
+
 function crackSvg() {
-  function half(s: number) {
-    const g = `<g class="h ${s < 0 ? 'l' : 'r'}" style="transform-origin:160px 50px"><g transform="translate(160 50) scale(${s} 1)">` +
-      '<path d="M0 -25 H62 Q70 0 62 25 H0Z" fill="#b3202c"/><path d="M0 -25 H62 Q64 -20 65 -14 H0Z" fill="#fff" opacity=".16"/>' +
-      '<path d="M62 -25 Q76 -12 82 -9 Q84 0 82 9 Q76 12 62 25 Q70 0 62 -25Z" fill="#7d141e"/>' +
-      '<path d="M80 -9 Q100 -20 132 -31 L124 -20 L136 -11 L126 0 L136 11 L124 20 L132 31 Q100 20 80 9 Q84 0 80 -9Z" fill="#b3202c"/>' +
-      '<path d="M86 -5 L118 -17 M87 0 L120 0 M86 5 L118 17" stroke="#7d141e" stroke-width="2"/>' +
-      '<rect x="76" y="-11" width="8" height="22" rx="4" fill="#e0bf63"/><rect x="48" y="-25" width="6" height="50" fill="#e0bf63"/>';
-    return `${g}</g></g>`;
-  }
   return (
-    `<svg viewBox="0 0 320 100" aria-hidden="true">${half(-1)}${half(1)}<g class="h m">` +
+    `<svg viewBox="0 0 320 100" aria-hidden="true">${crackHalf(-1)}${crackHalf(1)}<g class="h m">` +
     '<circle cx="160" cy="50" r="17" fill="#f4ead2" stroke="#e0bf63" stroke-width="3"/>' +
     '<path d="M160 39 C153 47 149 50 149 54 C149 59 155 60 158 57 L156 62 H164 L162 57 C165 60 171 59 171 54 C171 50 167 47 160 39Z" fill="#1b1b20"/>' +
     '</g></svg>'

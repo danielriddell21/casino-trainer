@@ -84,7 +84,10 @@ function onCardLine() {
   const c = cur();
   if (waits()) return ['A letter for you', 'Tap to open it'];
   if (!starsN()) return ['Your invitation', "Tap when you're ready"];
-  if (c < 7) return [V[c].n, `${V[c].c}, ${nextM(c) < 3 ? `mission ${nextM(c) + 1} of 3` : 'boss table'}`];
+  if (c < 7) {
+    const next = nextM(c) < 3 ? `mission ${nextM(c) + 1} of 3` : 'boss table';
+    return [V[c].n, `${V[c].c}, ${next}`];
+  }
   if (!ST.job) return ['The Lucky Comet', 'The Legend wants a word'];
   const k = ST.sh.findIndex(s => !s);
   return k >= 0 ? ['The Lucky Comet', `Shift ${k + 1} of 4, ${SH[k].n}`] : ['You run the floor', 'Replay any table or shift'];
@@ -99,7 +102,7 @@ app.PCAR = {
   box: () => (ST.on ? { what: onCard, props: { line: onCardNow(), won: won8() } } : null),
   trophies: (pick: number) => {
     const g = won8();
-    const i = g.includes(pick) ? pick : g[g.length - 1];
+    const i = g.includes(pick) ? pick : (g.at(-1) as number);
     return { i, n: g.length, what: trophies, props: { i, won: g, line: onCardNow(), name: KEEP[i][0], tell: won(i) } };
   },
   trophy: (i: number) => (won8().includes(i) ? [KEEP[i][0], kp(i, 40)] : null),

@@ -278,7 +278,9 @@ test('a drag that is cut short, flicked or lost never leaves a slider stuck', as
   const {touch, mid, ev, p, go, done} = await finger();
   await go('bj', 'hist');
   const [x, y] = await mid('#hsec [data-v=rounds]');
-  const slide = async (steps, end) => { await touch('touchStart', x, y); for (const d of steps) await touch('touchMove', x + d, y); if (end) await touch(end); await p.waitForTimeout(400); };
+  const slide = async (steps, end) => { await touch('touchStart', x, y); for (const d of steps) await touch('touchMove', x + d, y);
+    if (end) await touch(end);
+    await p.waitForTimeout(400); };
   const back = async () => { await ev(() => $('hsec').firstElementChild.click()); await p.waitForTimeout(300); };
   const state = () => ev(() => [HSEC, $('hsec').classList.contains('drag'), $('hsec').style.getPropertyValue('--sp')]);
   const cancel = () => ev(() => $('hsec').dispatchEvent(new PointerEvent('pointercancel', {bubbles: true, pointerId: window.PID})));
@@ -373,7 +375,7 @@ test('two fingers never zoom, and no text box is small enough for iPhone to zoom
     // Chromium has no gesture events and obeys touch-action, so what iPhone needs is checked by itself
     assert.deepEqual(await ev(() => ['gesturestart', 'gesturechange'].map(k => document.elementFromPoint(196, 400).dispatchEvent(new Event(k, {bubbles: true, cancelable: true, composed: true})))), [false, false], where + ': an iPhone pinch gets through');
   };
-  const big = async (sel, where) => assert.ok(await ev(s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), sel) >= 16, where + ': the text box is under 16px');
+  const big = async (sel, where) => assert.ok(await ev(s => Number.parseFloat(getComputedStyle(document.querySelector(s)).fontSize), sel) >= 16, where + ': the text box is under 16px');
   await ev(() => { SET.bots = ['', '', '', '']; seatSync(); });
   await pinch('Play');
   await tap('[data-k=seatadd]');
@@ -403,7 +405,8 @@ test('a drag never slides the page, and a swipe down closes a sheet after scroll
   const round = async () => { await ev(() => histRound(0)); await p.waitForTimeout(500); return sheet(); };
   let s = await round(); assert.ok(s.on && s.over <= 1, 'a short round has nothing to scroll');
   const bar = () => ev(() => document.querySelector('.top').getBoundingClientRect().top), was = await bar();
-  await touch('touchStart', 200, s.top + 200); for (let d = 10; d <= 80; d += 10) await touch('touchMove', 200, s.top + 200 + d); await p.waitForTimeout(40);
+  await touch('touchStart', 200, s.top + 200); for (let d = 10; d <= 80; d += 10) await touch('touchMove', 200, s.top + 200 + d);
+  await p.waitForTimeout(40);
   assert.ok(Math.abs((await sheet()).top - s.top - 80) < 3, 'the sheet follows the finger'); assert.equal(await bar(), was, 'the page behind stays still');
   await touch('touchEnd'); await p.waitForTimeout(400); assert.ok((await sheet()).on, 'a short pull lets it go back');
   await drag(200, s.top + 200, 200, s.top + 340); assert.equal((await sheet()).on, false, 'swiped away');

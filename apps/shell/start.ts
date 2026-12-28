@@ -37,7 +37,7 @@ function careerOk() {
 
 export function careerAsk() {
   const c = ls('ct_career');
-  if ((c && c.on) || !careerOk()) return;
+  if (c?.on || !careerOk()) return;
   careerLoad(() => {
     setTimeout(function w() {
       if (!$('xmod').hidden || PSC.y < 1 || !['bet', 'done'].includes(parts.blackjack.G.phase) || NAV.g !== 'bj' || NAV.v !== 'play') {

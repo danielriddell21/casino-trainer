@@ -20,8 +20,8 @@ const RULES = 'packages/rules/rules.js';
 const FILES = [RULES, ...['apps', 'packages'].flatMap(d => fs.readdirSync(path.join(root, d), {recursive: true}).map(f => d + '/' + f)).filter(f => /\.(ts|svelte)$/.test(f)).sort((a, b) => a.localeCompare(b)), ...NODE_FILES];
 const NODE = ['tests/rules.mjs', 'workers/push/test.mjs', 'workers/tables/test.mjs'];
 // Not measured: the helpers, and those that only look at the layout, which counting makes several times slower
-const TOOLS = ['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'parts', 'portrait', 'landscape', 'explain', 'finger', 'friends-table'];
-const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.includes(f) && !['rules', 'conventions'].includes(f));
+const TOOLS = new Set(['pw', 'app', 'season', 'cover', 'coverage', 'left-out', 'serve', 'static', 'live', 'parts', 'portrait', 'landscape', 'explain', 'finger', 'friends-table']);
+const pages = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4)).filter(f => !TOOLS.has(f) && !['rules', 'conventions'].includes(f));
 const read = process.argv[2] === '--read' && path.resolve(process.env.COVER);
 const asked = read ? [] : process.argv.slice(2).filter(s => s !== '--areas');
 const suites = [...pages.map(s => `tests/${s}.mjs`), ...NODE];
@@ -105,7 +105,7 @@ for (const s of seen.values()) {
 const wrong = [], skip = Object.fromEntries(FILES.map(f => [f, new Uint8Array(text[f].length)]));
 for (const [file, from, to, why] of LEFT_OUT) {
   const a = text[file].indexOf(from), b = a < 0 ? -1 : text[file].indexOf(to, a + Math.max(0, from.length - to.length));
-  if (b < 0 || text[file].indexOf(from, a + 1) >= 0) wrong.push(`left-out.mjs: "${from.slice(0, 60)}" (${why}) is not in ${file} exactly once`);
+  if (b < 0 || text[file].includes(from, a + 1)) wrong.push(`left-out.mjs: "${from.slice(0, 60)}" (${why}) is not in ${file} exactly once`);
   else skip[file].fill(1, a, b + to.length);
 }
 
@@ -125,7 +125,7 @@ FILES.forEach((file, id) => {
     let here = -1, a;
     for (let i = 0; i < s.source.length; i++) {
       if (!counts(i)) continue;
-      if (at[i] !== here) a = area(here = at[i]);
+      if (at[i] !== here) { here = at[i]; a = area(here); }
       a[1]++; a[0] += s.ran[i];
     }
     for (const [k, f] of Object.entries(s.fns)) {
@@ -133,7 +133,8 @@ FILES.forEach((file, id) => {
       const name = f.name.replace(/\$\d+$/, ''), a = area(at[k]);
       // a component's functions are the compiler's, not ours, so only its percentage counts
       if (!file.endsWith('.svelte')) { a[3]++; if (f.ran) a[2]++; else gaps.push([1e6, `${file}:${line(at[k])}`, `never run: ${name || 'unnamed'} ${s.source.slice(+k, +k + 90).replace(/\s+/g, ' ')}`]); }
-      if (MONEY[file] === 'all' || MONEY[file]?.includes(name)) { let n = 0; for (let i = +k; i < f.end; i++) if (!s.ran[i] && counts(i)) n++; money.set(`${file} ${name}`, n); }
+      if (MONEY[file] === 'all' || MONEY[file]?.includes(name)) { let n = 0; for (let i = +k; i < f.end; i++) if (!s.ran[i] && counts(i)) n++;
+        money.set(`${file} ${name}`, n); }
     }
     let i = 0;
     while (i < s.ran.length) {
@@ -156,7 +157,8 @@ FILES.forEach((file, id) => {
 });
 row('Everything', total);
 const list = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gaps-')), 'gaps.txt');
-fs.writeFileSync(list, gaps.sort((a, b) => b[0] - a[0]).map(g => (g[0] === 1e6 ? '' : g[0] + ' characters | ') + g[1] + ' | ' + g[2]).join('\n'));
+gaps.sort((a, b) => b[0] - a[0]);
+fs.writeFileSync(list, gaps.map(g => (g[0] === 1e6 ? '' : g[0] + ' characters | ') + g[1] + ' | ' + g[2]).join('\n'));
 if (lost) console.log(`${lost} pages closed before they could be read`);
 console.log('Gaps, biggest first:', list);
 if (!asked.length) {

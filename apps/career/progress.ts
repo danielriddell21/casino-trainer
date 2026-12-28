@@ -165,10 +165,10 @@ interface Story {
   let?: number;
   seen?: number;
 }
-export const ST: Story = Object.assign({ on: false, P: null, job: false, sh: [0, 0, 0, 0], got: [], sec: [] }, ls('ct_career') || {});
-ST.x = Object.assign({ nc: [0, 0, 0, 0, 0, 0, 0], cl: [0, 0, 0, 0, 0, 0, 0], cr: ['', '', '', '', '', '', ''], n: 0, w: '' }, ST.x);
+export const ST: Story = { on: false, P: null, job: false, sh: [0, 0, 0, 0], got: [], sec: [], ...(ls('ct_career') || {}) };
+ST.x = { nc: [0, 0, 0, 0, 0, 0, 0], cl: [0, 0, 0, 0, 0, 0, 0], cr: ['', '', '', '', '', '', ''], n: 0, w: '', ...(ST.x as object) } as Story['x'];
 
-if (ST.P && ST.P.length === 6) {
+if (ST.P?.length === 6) {
   ST.P.splice(5, 0, [0, 0, 0, 0]);
   ST.got = ST.got.filter(i => i < 5);
   ST.job = false;

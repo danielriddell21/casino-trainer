@@ -16,7 +16,7 @@ const LHR: At = [-0.13, 51.5];
 /* where the plane is going, and when it left: 0 while it stands still */
 let flyTo = 0;
 let leftAt = 0;
-const eu = () => cur() < 5 && !(flyTo > 4);
+const eu = () => cur() < 5 && flyTo <= 4;
 
 /* the part of the world in view, in degrees */
 const VIEW = {
@@ -158,7 +158,8 @@ function plane(way: Way[], c: number) {
     return { x, y, turn: a.an(t), small };
   };
   if (leftAt) {
-    const t = motionOff() ? 1 : Math.min(1, (performance.now() - leftAt) / pace(flyTo === 5 ? 3200 : 1800));
+    const long = flyTo === 5 ? 3200 : 1800;
+    const t = motionOff() ? 1 : Math.min(1, (performance.now() - leftAt) / pace(long));
     return at(way[flyTo - 4], t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
   }
   const small = c < 5;

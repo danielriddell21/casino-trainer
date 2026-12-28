@@ -18,9 +18,14 @@ export function forTests(): Plugin {
         if (d?.type === 'VariableDeclaration') for (const v of d.declarations) if (v.id.type === 'Identifier') names.push([v.id.name, d.kind !== 'const']);
       }
       const shared = id.endsWith('state.svelte.ts') ? '\nfor (const k of Object.keys(Object.getOwnPropertyDescriptors(app)).concat(Object.keys(Object.getOwnPropertyDescriptors(State.prototype)))) if (k !== "constructor") Object.defineProperty(globalThis, k, {configurable: true, get: () => app[k], set: v => { app[k] = v; }});'
-        : id.endsWith('/rules.js') ? `\nglobalThis.Rules = {${names.map(n => n[0]).join(', ')}};` : '';
+        : '';
+      const rules = id.endsWith('/rules.js') ? `\nglobalThis.Rules = {${names.map(n => n[0]).join(', ')}};` : '';
+      const open = names.map(([n, set]) => {
+        const change = set ? `${n} = v` : `throw new TypeError('${n} is a const')`;
+        return `Object.defineProperty(globalThis, '${n}', {configurable: true, get: () => ${n}, set: v => { ${change}; }});`;
+      });
       return {
-        code: code + '\n' + names.map(([n, set]) => `Object.defineProperty(globalThis, '${n}', {configurable: true, get: () => ${n}, set: v => { ${set ? `${n} = v` : `throw new TypeError('${n} is a const')`}; }});`).join('') + shared,
+        code: code + '\n' + open.join('') + shared + rules,
         map: null,
       };
     },

@@ -12,7 +12,7 @@ const page = (a, g, v) => a.ev(([g, v]) => { NAV.g = g; NAV.v = v; show(); }, [g
 test.describe('player', {concurrency: 2}, () => {
   test('blackjack plays from the keyboard', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off', explain: 'off', bots: ['', '', '', '']}}), key = k => a.p.keyboard.press(k);
-    await a.ev(() => { G.bet = 10; render(); window.said = []; const u = userDecide; userDecide = (h, ...r) => u(h, ...r).then(m => { said.push(m); return m; }); draw = () => ({r: '5', s: '♠'}); });
+    await a.ev(() => { G.bet = 10; render(); window.said = []; const u = userDecide; globalThis.userDecide = (h, ...r) => u(h, ...r).then(m => { said.push(m); return m; }); globalThis.draw = () => ({r: '5', s: '♠'}); });
     await key('Enter');
     await a.until(() => document.querySelector('#s_bp [data-k=in][data-v=S]:not(:disabled)'));
     await key('h');
@@ -49,7 +49,7 @@ test.describe('player', {concurrency: 2}, () => {
     await key('Enter');
     assert.equal(await a.ev(() => Q.done), true);
 
-    await a.ev(() => { runStop(); NAV.v = 'play'; show(); RB = {red: 10}; RSTK = [['red', 10]]; renderR(); });
+    await a.ev(() => { runStop(); NAV.v = 'play'; show(); globalThis.RB = {red: 10}; globalThis.RSTK = [['red', 10]]; renderR(); });
     const before = await a.ev(() => GS.spins ?? HS.length);
     await key('Enter');
     await a.until(n => (GS.spins ?? HS.length) > n, before);
@@ -136,7 +136,7 @@ test.describe('player', {concurrency: 2}, () => {
       const P = pathOf('bj').P, U = pathOf('bj').U;
       P.done = U.map((u, i) => i).slice(0, -1); P.u = U.length - 1;
       NAV.g = 'bj'; NAV.v = 'prac'; show();
-      UNIT = {g: 'bj', u: U.length - 1, n: 10, c: 10, i: 10, p: []};
+      globalThis.UNIT = {g: 'bj', u: U.length - 1, n: 10, c: 10, i: 10, p: []};
       unitEnd();
       return $('xmod').innerText;
     });
@@ -161,7 +161,7 @@ test.describe('player', {concurrency: 2}, () => {
     const names = await a.ev(() => {
       const names = [...String(sfx).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
       window.notes = 0;
-      AudioContext.prototype.createGain = function () { notes++; return plain.call(this); };
+      AudioContext.prototype.createGain = function () { globalThis.notes++; return plain.call(this); };
       return {all: names.length, silent: names.filter(n => { const was = notes; sfx(n); return notes === was; })};
     });
     assert.ok(names.all > 10, 'the sounds were found');
@@ -380,10 +380,10 @@ test.describe('player', {concurrency: 2}, () => {
     await page(a, 'bj', 'prac');
     await a.ev(() => { begin('bj', 'all'); CSC.open(); csRender(true); });
     assert.match(await a.text('#csbody'), /Your .* vs [\s\S]*Cost per £10/);
-    await a.ev(() => { CHSEC = 'H'; csRender(false); document.querySelector('#chart td[data-k=chc]').click(); });
+    await a.ev(() => { globalThis.CHSEC = 'H'; csRender(false); document.querySelector('#chart td[data-k=chc]').click(); });
     await a.until(() => /Hard/.test($('csbody').innerText));
     await page(a, 'rl', 'prac');
-    await a.ev(() => { runStop(); begin('rl', 'mix'); csRender(true); CSEL = 'red'; csRender(false); });
+    await a.ev(() => { runStop(); begin('rl', 'mix'); csRender(true); globalThis.CSEL = 'red'; csRender(false); });
     assert.match(await a.text('#csbody'), /Red/);
     await a.done();
   });
@@ -398,7 +398,7 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('the warm-up pays £10, and a day that is a milestone gets its own popup', async () => {
     const a = await app.open({ct_day: {wu: 0, last: day(1), streak: 2, goal: 20, dw: day(), ask: day()}});
-    await a.ev(() => { WARM = {i: 13, day: today(), p: []}; warmDone(); });
+    await a.ev(() => { globalThis.WARM = {i: 13, day: today(), p: []}; warmDone(); });
     await a.until(() => WALLET === 510);
     await a.until(() => /3-day streak|3 days/i.test($('xmod').innerText));
     assert.equal((await a.saved('ct_day')).streak, 3);
@@ -409,7 +409,7 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('a random bonus shows itself a moment after the hand', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off'}});
-    assert.equal(await a.ev(() => { Object.assign(EVP, {e: 20, b: 5}); evOff = () => false; Math.random = () => 0; return evPick(); }), true);
+    assert.equal(await a.ev(() => { Object.assign(EVP, {e: 20, b: 5}); globalThis.evOff = () => false; Math.random = () => 0; return evPick(); }), true);
     await a.until(() => !$('xmod').hidden || document.querySelector('.dtoast'));
     assert.ok(await a.ev(() => EVP.e) < 20, 'it comes out of what the player has lost');
     await a.done();
@@ -431,13 +431,13 @@ test.describe('player', {concurrency: 2}, () => {
     assert.match(await a.ev(() => copied), /^CT1\./);
     await a.until(() => document.querySelector('.nset [data-k=pxout]').textContent === 'Copy');
     await a.ev(() => { ok = false; pxOut(); });
-    await a.until(() => $('pxt') && $('pxt').value.startsWith('CT1.'));
+    await a.until(() => $('pxt')?.value.startsWith('CT1.'));
     await a.done();
   });
 
   test('small things: haptics buzz when switched on, a reward floats up and goes, a new day asks for the warm-up', async () => {
     const a = await app.open();
-    await a.ev(() => { window.buzz = []; haptic = k => buzz.push(k); setSel('s_hap', 'on'); });
+    await a.ev(() => { window.buzz = []; globalThis.haptic = k => buzz.push(k); setSel('s_hap', 'on'); });
     await a.until(() => buzz.includes('good'));
     await a.ev(() => reward(2, 'Bonus'));
     assert.match(await a.text('.ftx'), /Bonus \+£2/);
@@ -445,9 +445,9 @@ test.describe('player', {concurrency: 2}, () => {
     await a.ev(() => { const q = getComputedStyle; getComputedStyle = e => e === document.documentElement ? {getPropertyValue: () => ''} : q(e); reward(0, '', $('s_bp')); getComputedStyle = q; });
     await a.until(() => !document.querySelector('.flyk'));
     assert.equal(await a.ev(() => WALLET), 502, 'a reward of nothing changes nothing');
-    await a.ev(() => { BDAY = today() - 1; DAY.wu = DAY.ask = 0; document.dispatchEvent(new Event('visibilitychange')); });
+    await a.ev(() => { globalThis.BDAY = today() - 1; DAY.wu = DAY.ask = 0; document.dispatchEvent(new Event('visibilitychange')); });
     await a.until(() => /Daily warm-up/.test($('xmod').innerText));
-    await a.ev(() => { window.risk = 0; riskBanner = () => { risk++; }; xclose(); });
+    await a.ev(() => { window.risk = 0; globalThis.riskBanner = () => { globalThis.risk++; }; xclose(); });
     await a.until(() => risk > 0);
     await a.done();
   });
@@ -477,7 +477,8 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('settings that were never saved show their defaults', async () => {
     const a = await app.open({ct_setc: {bj: {m: 'nopeek'}}});
-    const now = await a.ev(() => { for (const k of ['detail', 'tiph', 'ride', 'hap', 'snd', 'swipe', 'xdrop', 'xrev', 'xcol', 'xmas']) delete SET[k]; syncUI(); return ['s_det', 's_tiph', 's_ride', 's_hap', 's_snd', 's_swp', 's_xdrop', 's_xrev', 's_xcol', 's_xmas'].map(i => $(i).value); });
+    const now = await a.ev(() => { for (const k of ['detail', 'tiph', 'ride', 'hap', 'snd', 'swipe', 'xdrop', 'xrev', 'xcol', 'xmas']) delete SET[k];
+      syncUI(); return ['s_det', 's_tiph', 's_ride', 's_hap', 's_snd', 's_swp', 's_xdrop', 's_xrev', 's_xcol', 's_xmas'].map(i => $(i).value); });
     assert.deepEqual(now, ['why', '10', 'ride', 'on', 'on', 'off', 'off', 'off', 'on', 'on']);
     assert.equal(await a.ev(() => { SETS.bj = {m: 'nopeek'}; RULES.peek = true; rulesChanged(); return SETS.bj; }), null, 'no no-peek practice at a table that peeks');
     await a.done();

@@ -52,13 +52,15 @@ test('a chip makes a gap its own size, more on the pile leave it be, and the hea
   await ev(fill);
   assert.ok(await ev(() => { const S = xPage(), n = Math.floor(document.querySelector('.top').getBoundingClientRect().bottom / S.X) * S.W; return S.c.getBoundingClientRect().top === 0 && S.d.slice(0, n).filter(v => v > 0.42).length / n; }) > 0.08, 'snow in the header');
   // the corners of the bet spot, well clear of the chip, keep what they had
-  const corners = () => { const S = xPage(), q = S.box(document.querySelector('#mine .spot.mn').getBoundingClientRect()), n = 9, o = []; for (const x of [q[0] + 1, q[2] - n - 1]) for (const y of [q[1] + 1, q[3] - n - 1]) { let a = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a += S.d[Math.trunc(y + j) * S.W + Math.trunc(x + i)]; o.push(a); } return o; };
+  const corners = () => { const S = xPage(), q = S.box(document.querySelector('#mine .spot.mn').getBoundingClientRect()), n = 9, o = []; for (const x of [q[0] + 1, q[2] - n - 1]) for (const y of [q[1] + 1, q[3] - n - 1]) { let a = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a += S.d[Math.trunc(y + j) * S.W + Math.trunc(x + i)];
+    o.push(a); }
+    return o; };
   await ev(() => { const S = xPage(); S.cap.fill(1); S.d.fill(1); S.zones = () => {}; });
   const was = await ev(corners);
   await p.tap('#mine .spot.mn'); await p.waitForTimeout(500);
   const now = await ev(corners);
   now.forEach((v, i) => assert.ok(v > was[i] * 0.8, 'corner ' + i + ': ' + v + ' of ' + was[i]));
-  await ev(() => { const S = xPage(); window.DUG = 0; const d = S.dig, j = S.jolt; S.dig = function (...a) { DUG++; return d.apply(S, a); }; S.jolt = function (...a) { DUG++; return j.apply(S, a); }; });
+  await ev(() => { const S = xPage(); window.DUG = 0; const d = S.dig, j = S.jolt; S.dig = function (...a) { globalThis.DUG++; return d.apply(S, a); }; S.jolt = function (...a) { DUG++; return j.apply(S, a); }; });
   await p.tap('#mine .spot.mn'); await p.waitForTimeout(500);
   assert.equal(await ev(() => DUG), 0, 'the pile is already dug in');
   await done();
@@ -88,7 +90,7 @@ test('three crackers win the wrapping paper; a cracker pays up to £1', async ()
   const {p, ev, title, tapx, done} = await open('2026-12-10', GOT);
   for (let i = 0; i < 3; i++) {
     const was = await ev(() => WALLET);
-    await ev(() => { if (!window.heard) { const real = sfx; window.heard = []; sfx = (k, f) => { window.heard.push(k); real(k, f); }; } window.heard.length = 0; });
+    await ev(() => { if (!window.heard) { const real = sfx; window.heard = []; globalThis.sfx = (k, f) => { window.heard.push(k); real(k, f); }; } window.heard.length = 0; });
     await ev(() => crackShow()); await title('Pull a cracker'); await tapx('pull');
     assert.deepEqual(await ev(() => window.heard.filter(k => k === 'snap' || k === 'fireworks')), ['snap'], 'a cracker is one snap');
     await title('The hat suits me'); await tapx('joke'); assert.ok(await ev(() => $('xans').textContent.length > 3)); await tapx('crack');
@@ -175,7 +177,7 @@ test('shaking the phone clears the snow on every page and wins Avalanche; a nudg
     await ev(shakes, 6); assert.ok(await gone(() => ev(deep)), `${g} ${v} is clear`);
   }
   assert.ok(await ev(() => ls('ct_bdg').includes('Avalanche'))); assert.ok(!await ev(() => ls('ct_bdg').includes('Snow angel')), 'that one is for fingers');
-  await ev(() => { XHOLD = 0; }); await ev(fill); assert.ok(await ev(deep) > 0.1, 'it comes back');
+  await ev(() => { globalThis.XHOLD = 0; }); await ev(fill); assert.ok(await ev(deep) > 0.1, 'it comes back');
   await ev(() => { SET.anim = 'off'; }); await ev(shakes, 6); assert.ok(await ev(deep) < 0.01, 'at once with animations off');
   await ev(() => { SET.anim = 'on'; XHOLD = 0; PSC.to(0); }); await p.waitForTimeout(900);
   const onCard = () => ev(() => PSC.xs.d.reduce((a, v) => a + (v > 0.42 ? 1 : 0), 0) / PSC.xs.d.length);
@@ -188,7 +190,8 @@ test('shaking the phone clears the snow on every page and wins Avalanche; a nudg
 test('a finger that clears the table makes a snow angel, a tab and a dragged tab wipe their own snow, and a prize waits for the hand', async () => {
   const {p, ev, title, done} = await open('2026-12-25', {...GOT, ct_bdg: ['Merry Christmas']});
   await p.waitForTimeout(700); await ev(fill);
-  const over = q => ev(q => { const S = xPage(), b = S.box(document.querySelector(q).getBoundingClientRect()); let n = 0; for (let y = Math.max(0, Math.ceil(b[1])); y < b[3]; y++) for (let x = Math.ceil(b[0]); x < b[2]; x++) n += S.d[y * S.W + x]; return n; }, q);
+  const over = q => ev(q => { const S = xPage(), b = S.box(document.querySelector(q).getBoundingClientRect()); let n = 0; for (let y = Math.max(0, Math.ceil(b[1])); y < b[3]; y++) for (let x = Math.ceil(b[0]); x < b[2]; x++) n += S.d[y * S.W + x];
+    return n; }, q);
   // a tap on a tab, then a finger along it
   await ev(() => { const S = xPage(); S.cap.fill(1); S.d.fill(1); S.zones = () => {}; }); const deep = await over('.seg');
   await p.click('#g_bj'); await p.waitForTimeout(200); const tapped = await over('.seg'); assert.ok(tapped < deep, `tapped: ${tapped} of ${deep}`);
@@ -201,7 +204,7 @@ test('a finger that clears the table makes a snow angel, a tab and a dragged tab
   const t = await p.locator('#tbl').boundingBox();
   await p.mouse.move(t.x + 60, t.y + 40); await p.mouse.down(); await p.mouse.move(t.x + 160, t.y + 60, {steps: 5}); await p.mouse.up();
   await p.waitForFunction(() => ls('ct_bdg').includes('Snow angel'));
-  await p.waitForTimeout(300); await ev(() => { XQ = []; $('xmod').hidden = true; });
+  await p.waitForTimeout(300); await ev(() => { XQ.length = 0; $('xmod').hidden = true; });
   // a prize won in the middle of a hand is given after it
   await ev(() => { G.phase = 'act'; xWin('felt.ginger', 'Play 5 days at Christmas'); }); await p.waitForTimeout(400); assert.equal(await ev(() => $('xmod').hidden), true);
   await ev(() => { G.phase = 'bet'; }); await title('');
@@ -209,7 +212,7 @@ test('a finger that clears the table makes a snow angel, a tab and a dragged tab
 });
 
 test('iPhone is asked for motion only from the popup or the switch, never when the app opens', async () => {
-  const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { ASKS++; return Promise.resolve(say); }; };
+  const ios = say => { window.ASKS = 0; DeviceMotionEvent.requestPermission = () => { globalThis.ASKS++; return Promise.resolve(say); }; };
   for (const [say, tap, on, asks] of [['granted', 'shkyes', true, 1], ['denied', 'shkyes', false, 1], ['granted', 'shkno', false, 0]]) {
     const {p, ev, title, tapx, done} = await open('2026-12-10', GOT); await p.addInitScript(ios, say); await p.reload();
     await title('Snowed in?'); assert.equal(await ev(() => shakeOn()), false); assert.equal(await p.locator('#xmod [data-x] > .hpl').count(), 2, 'both buttons can buzz'); await tapx(tap); await p.waitForTimeout(200);
@@ -231,7 +234,7 @@ test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared 
   await ev(fill); await swipe(250, 160, -30); await settled('play'); // let go early: back where it was
   await swipe(300, 160, -200); await settled('prac'); // the next page brings its own snow
   await ev(() => { NAV.g = 'rl'; NAV.v = 'hist'; show(); }); await p.waitForTimeout(500); await ev(fill);
-  await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
+  await ev(() => { window.moved = 0; const S = xPage(), f = S.shift; S.shift = (r, d) => { globalThis.moved += d; return f.call(S, r, d); }; const b = $('histbody'); b.scrollTop = 60; }); await p.waitForTimeout(200);
   assert.ok(await ev(() => moved > 0), 'a list takes its snow along');
   await ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); }); await p.waitForTimeout(500); await ev(fill);
   const [was, now] = await ev(async () => { const S = xPage(), sum = () => S.d.reduce((a, v) => a + v, 0), was = sum(); fire('swept', u => [60 + 250 * u, 300], .3, 20); await new Promise(r => { setTimeout(r, 700); }); return [was, sum()]; });
@@ -241,14 +244,14 @@ test('snow goes with the page: a swipe, a swipe let go of, a list and a cleared 
 
 test('a spinning wheel flings its snow off', async () => {
   const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500});
-  await ev(() => { NAV.g = 'rl'; show(); RB = {}; renderR(); spinR(); }); await p.waitForFunction(() => XWH && XWH.P.length > 0);
+  await ev(() => { NAV.g = 'rl'; show(); globalThis.RB = {}; renderR(); spinR(); }); await p.waitForFunction(() => XWH && XWH.P.length > 0);
   const n = await ev(() => XWH.P.length); await p.waitForFunction(n => !XWH || XWH.P.length < n, n); await p.waitForFunction(() => !RSPIN, null, {timeout: 20000}); await p.waitForFunction(() => !XWH);
   await done();
 });
 
 test('crackers come with a blackjack or your number, and pull apart by hand', async () => {
   const {p, ev, title, done} = await open('2026-12-10', {...GOT, ct_w: 500, ct_set: {explain: 'off', anim: 'off', level: 'score', bots: ['', '', '', '']}});
-  await ev(() => { const c = [['A', '♠'], ['9', '♦'], ['K', '♠']], more = draw; draw = () => { const x = c.shift(); return x ? {r: x[0], s: x[1]} : more(); }; G.bet = 10; render(); document.querySelector('#ctl [data-k=deal]').click(); });
+  await ev(() => { const c = [['A', '♠'], ['9', '♦'], ['K', '♠']], more = draw; globalThis.draw = () => { const x = c.shift(); return x ? {r: x[0], s: x[1]} : more(); }; G.bet = 10; render(); document.querySelector('#ctl [data-k=deal]').click(); });
   await title('Pull a cracker');
   const box = await p.locator('#xck').boundingBox(), x = box.x + 60, y = box.y + box.height / 2;
   await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 15, y); assert.match(await ev(() => document.querySelector('#xck .l').style.transform), /translateX\(-/);
@@ -263,7 +266,8 @@ test('a phone that only measures weight shakes too, and a lost picture is painte
   await ev(fill);
   await ev(() => { for (let i = 0; i < 9; i++) dispatchEvent(new DeviceMotionEvent('devicemotion', {accelerationIncludingGravity: {x: i % 2 ? 40 : -40, y: 9.8, z: 0}})); });
   await p.waitForFunction(() => ls('ct_bdg').includes('Avalanche'));
-  await ev(() => { window.painted = 0; const S = xPage(), d = S.draw; S.draw = () => { if (S.dirty) painted++; d.call(S); }; const x = XGL.g.getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 100); });
+  await ev(() => { window.painted = 0; const S = xPage(), d = S.draw; S.draw = () => { if (S.dirty) globalThis.painted++;
+    d.call(S); }; const x = XGL.g.getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 100); });
   await p.waitForFunction(() => !XGL.g.isContextLost() && painted > 0);
   await p.setViewportSize({width: 430, height: 800}); await p.waitForTimeout(600);
   assert.equal(await p.locator('.xsnow').count() > 0, true);
@@ -296,10 +300,11 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
   const {p, ev, done} = await open('2026-12-10', {...GOT, ct_w: 500});
   await ev(fill);
   await ev(() => { NAV.v = 'prac'; show(); }); await p.waitForTimeout(300);
-  await ev(() => { window.fresh = 0; Object.values(XSN).forEach(S => { if (S.gone) S.gone -= 5000; const f = S.fresh; S.fresh = () => { fresh++; return f.call(S); }; }); NAV.v = 'play'; show(); });
+  await ev(() => { window.fresh = 0; Object.values(XSN).forEach(S => { if (S.gone) S.gone -= 5000;
+    const f = S.fresh; S.fresh = () => { globalThis.fresh++; return f.call(S); }; }); NAV.v = 'play'; show(); });
   await p.waitForFunction(() => fresh > 0);
   await ev(() => PSC.open()); await p.waitForTimeout(900);
-  await ev(() => { window.shook = 0; CARDS.forEach(c => { if (c.xs) { const f = c.xs.shake; c.xs.shake = function (...a) { shook++; return f.apply(this, a); }; } }); follow($('psheet') || document.body, 40, true); });
+  await ev(() => { window.shook = 0; CARDS.forEach(c => { if (c.xs) { const f = c.xs.shake; c.xs.shake = function (...a) { globalThis.shook++; return f.apply(this, a); }; } }); follow($('psheet') || document.body, 40, true); });
   assert.ok(await ev(() => shook) > 0, 'a card that turns shakes its snow');
   await ev(() => { const h = document.querySelector('.hcard'), r = h.getBoundingClientRect(); for (const t of ['pointerdown', 'pointermove', 'pointerup']) h.dispatchEvent(new PointerEvent(t, {bubbles: true, isPrimary: true, clientX: r.left + 40, clientY: r.top + 60})); });
   await ev(() => { shkNo(); document.dispatchEvent(new Event('visibilitychange')); });

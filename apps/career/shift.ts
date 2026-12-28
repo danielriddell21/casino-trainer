@@ -155,16 +155,16 @@ function round() {
     .slice(0, 3)
     .map(([f, n]) => {
       const h = [draw(), draw()];
-      const stop = 13 + ((rf() * 5) | 0);
+      const stop = 13 + Math.trunc(rf() * 5);
       while (tot(h).t < stop) h.push(draw());
-      const b = min * [1, 2, 3, 5][(rf() * 4) | 0];
+      const b = min * [1, 2, 3, 5][Math.trunc(rf() * 4)];
       return { f, n, h, b, was: b, late: false, done: '' };
     });
   s.me = [draw(), draw()];
   s.step = 'dr';
   s.seat = 0;
   s.q0 = Date.now();
-  s.cheat = (s.r === 1 && s.k === 0) || rf() < s.c.ch ? (rf() * 3) | 0 : -1;
+  s.cheat = (s.r === 1 && s.k === 0) || rf() < s.c.ch ? Math.trunc(rf() * 3) : -1;
   s.seen = 0;
   s.first = true;
   drawS();
@@ -262,7 +262,7 @@ function mark(ok: boolean, b: Element) {
   s.all++;
   if (ok) {
     s.ok++;
-    const sp = Math.max(0, (5 - (Date.now() - s.q0) / 1000) | 0);
+    const sp = Math.max(0, Math.trunc(5 - (Date.now() - s.q0) / 1000));
     s.tips += 50 + sp * 20;
   } else s.rep = Math.max(0, s.rep - 1);
   s.q0 = Date.now();

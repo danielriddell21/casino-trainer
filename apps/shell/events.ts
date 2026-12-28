@@ -2,6 +2,7 @@
 import {
   $,
   app,
+  counted,
   fire,
   fmEq,
   fmFace,
@@ -238,7 +239,7 @@ export function lvlSet(v: string) {
   saveSet();
   syncUI();
   if (parts.blackjack.G.phase !== 'confirm' && parts.blackjack.G.phase !== 'pause') {
-    if (v !== 'coach' && parts.blackjack.G.coach && parts.blackjack.G.coach.hd === 'Hint') parts.blackjack.G.coach = null;
+    if (v !== 'coach' && parts.blackjack.G.coach?.hd === 'Hint') parts.blackjack.G.coach = null;
     parts.blackjack.render();
   }
   if (!app.RSPIN) parts.roulette.rCoach();
@@ -274,8 +275,8 @@ function evPick() {
 }
 
 const MWB = [50, 75, 100, 60, 150, 80, 120, 90];
-var MWS = MWB;
-var MWK = 0;
+let MWS = MWB;
+let MWK = 0;
 
 function msShow(t: string, amt: number, head: string, s?: number) {
   haptic('big');
@@ -577,7 +578,7 @@ export function dwSpin() {
   let off = 0;
   if (v < 5 && Math.random() < 0.4) {
     const nb = [(k + 1) % 8, (k + 7) % 8];
-    const big = nb.filter(j => DWP[j][0] >= 10)[0];
+    const big = nb.find(j => DWP[j][0] >= 10);
     if (big !== undefined) off = (big === (k + 1) % 8 ? -1 : 1) * 19;
   }
   const base = DWROT - (DWROT % 360) + 360 * 5 + ((360 - k * 45) % 360);
@@ -702,7 +703,7 @@ const SLT: Record<number, string> = { 0.25: 'mix', 0.5: 'mix', 1: 'pair', 2: 'pa
 export function slSym(k: string) {
   const w = fmEq();
   if (k === '7') return '<b class="s7">7</b>';
-  if (k.charAt(0) === 'f') {
+  if (k.startsWith('f')) {
     const m = k.split(':');
     return fmFace(m[1], 38, m[2] || w);
   }
@@ -711,7 +712,7 @@ export function slSym(k: string) {
 
 function slBase() {
   const w = fmEq();
-  const o = ['j', 'g', 'b', 'h'].filter(x => x !== w)[0];
+  const o = ['j', 'g', 'b', 'h'].find(x => x !== w);
   return ['7', '♠', '♥', '♦', '♣', `f:happy:${w}`, `f:wow:${o}`];
 }
 
@@ -803,7 +804,8 @@ export function slPull() {
     st.style.transition = 'none';
     st.style.transform = `translateY(${-(n - 3) * h}px)`;
     st.getBoundingClientRect();
-    st.style.transition = d ? `transform ${d}s ${slow ? 'cubic-bezier(.1,.6,.05,1)' : 'cubic-bezier(.2,.75,.25,1.02)'}` : 'none';
+    const ease = slow ? 'cubic-bezier(.1,.6,.05,1)' : 'cubic-bezier(.2,.75,.25,1.02)';
+    st.style.transition = d ? `transform ${d}s ${ease}` : 'none';
     st.style.transform = 'translateY(0)';
     last = Math.max(last, d);
     setTimeout(() => {
@@ -1023,14 +1025,14 @@ function saleMaybe(force?: boolean) {
 
 export function salePrice(c: string, id: string, base: number) {
   const s = saleGet();
-  return s && s.c === c && s.id === id ? Math.round((base * (100 - s.pct)) / 100) : base;
+  return s?.c === c && s.id === id ? Math.round((base * (100 - s.pct)) / 100) : base;
 }
 
 export function saleLeft() {
   const s = saleGet();
   if (!s) return '';
   const m = Math.max(0, Math.round((s.until - Date.now()) / 60000));
-  return `${Math.floor(m / 60)}h ${`0${m % 60}`.slice(-2)}m`;
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
 }
 
 /* expiring coins */
@@ -1048,7 +1050,7 @@ export function coinExpire() {
   if (app.PCOINS.length < n) {
     ls('ct_coins', app.PCOINS);
     renderCoins();
-    evToast(`💨 ${n - app.PCOINS.length} uncollected coin${n - app.PCOINS.length > 1 ? 's' : ''} expired`);
+    evToast(`💨 ${counted(n - app.PCOINS.length, 'uncollected coin')} expired`);
   }
 }
 

@@ -163,7 +163,7 @@ export function warmDone() {
   DAY.dbl = Date.now() + 15 * 60000;
   saveDay();
   const s = DAY.streak;
-  const mk = [3, 7, 14, 30].indexOf(s) >= 0 || (s > 30 && s % 30 === 0);
+  const mk = [3, 7, 14, 30].includes(s) || (s > 30 && s % 30 === 0);
   if (!(cr && mk)) xmod(warmedUp, { streak: s });
   const q = WARMQ;
   WARMQ = [];
@@ -377,7 +377,7 @@ export function pushOn() {
       haptic('good');
     })
     .catch(e => {
-      evToast(e && e.message === 'denied' ? 'Reminders need notifications allowed in iPhone Settings' : 'Could not turn on reminders');
+      evToast(e?.message === 'denied' ? 'Reminders need notifications allowed in iPhone Settings' : 'Could not turn on reminders');
     });
 }
 
@@ -457,7 +457,7 @@ export function init() {
     });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', e => {
-        const n = e.data && e.data.n;
+        const n = e.data?.n;
         if (PUSHN.has(n)) {
           pushSync(true);
           xq(() => {

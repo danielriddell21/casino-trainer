@@ -26,7 +26,7 @@ test('mastered and weak squares stand out in every look', {timeout: 120000}, asy
       for (const look of LOOKS) {
         for (const sec of ['H', 'S', 'P']) {
           bad.push(...await p.evaluate(([look, sec]) => {
-            SHOP.eq.look = look; shopApply(); CHSEC = sec; CSEL = null; csRender(false);
+            SHOP.eq.look = look; shopApply(); globalThis.CHSEC = sec; globalThis.CSEL = null; csRender(false);
             const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
             const rgb = c => { cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
             const lum = c => rgb(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
@@ -36,7 +36,8 @@ test('mastered and weak squares stand out in every look', {timeout: 120000}, asy
             for (const td of tds) {
               const s = getComputedStyle(td), t = td.innerText.trim(), m = td.classList.contains('ms');
               if (con(s.color, s.backgroundColor) < 4.5) say(`${t} ${m ? 'mastered' : 'to learn'} contrast ${con(s.color, s.backgroundColor).toFixed(1)}`);
-              (seen[t] ||= {})[m ? 'm' : 'u'] = s.backgroundColor;
+              seen[t] ||= {};
+              seen[t][m ? 'm' : 'u'] = s.backgroundColor;
             }
             for (const t in seen) if (seen[t].m && seen[t].u) {
               const a = rgb(seen[t].m), b = rgb(seen[t].u), d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

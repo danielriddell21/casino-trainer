@@ -107,11 +107,11 @@ function setList() {
     edge: app.EDGE,
     bots: parts.blackjack.botN(),
     goal: DAY.goal,
-    name: (ls('ct_me') || {}).name || '',
+    name: ls('ct_me')?.name || '',
     reminders: pushRow(),
     matches: parts.shop.SHOP.eq.chips && parts.shop.SHOP.eq.chips !== 'classic' && $('s_c2').value === C2S[0][0],
     music: SET.snd !== 'off',
-    shake: (seasonNow() || {}).shake && window.DeviceMotionEvent,
+    shake: seasonNow()?.shake && window.DeviceMotionEvent,
   };
 }
 
@@ -220,10 +220,10 @@ export function setFlip(back: boolean, d?: number) {
 }
 
 /* who this phone is, and its table with friends, never go with a code */
-const PXOWN = ['ct_me', 'ct_fr'];
+const PXOWN = new Set(['ct_me', 'ct_fr']);
 
 function pxGoes(k: string) {
-  return k.startsWith('ct_') && !PXOWN.includes(k);
+  return k.startsWith('ct_') && !PXOWN.has(k);
 }
 
 /* a code can come from anyone, and some saved words are drawn as markup. The coach's coloured ones (bresTxt, sideText) are all that may stay: any other tag
@@ -246,7 +246,8 @@ function pxCode() {
   } catch {
     /* the phone keeps nothing: the code is empty */
   }
-  return `CT1.${btoa(unescape(encodeURIComponent(JSON.stringify(o))))}`;
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  return `CT1.${btoa(Array.from(bytes, b => String.fromCodePoint(b)).join(''))}`;
 }
 
 export function pxOut() {
@@ -332,7 +333,8 @@ export function pxLoad() {
     if (!v.startsWith('CT1.')) {
       throw new Error('not a progress code');
     }
-    o = JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));
+    const bytes = Uint8Array.from(atob(v.slice(4)), c => c.codePointAt(0) as number);
+    o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     if (
       !o ||
       typeof o !== 'object' ||
@@ -397,7 +399,7 @@ export function qZero(n: number) {
 }
 
 function npoSync() {
-  if (app.RULES.peek && parts.practice.SETS.bj && parts.practice.SETS.bj.m === 'nopeek') {
+  if (app.RULES.peek && parts.practice.SETS.bj?.m === 'nopeek') {
     parts.practice.SETS.bj = null;
     parts.practice.saveSets();
   }
@@ -418,7 +420,7 @@ export function rulesChanged() {
 
 /* friends.js runs the shared table */
 export function frOn() {
-  return !!(app.Friends && app.Friends.on);
+  return !!app.Friends?.on;
 }
 
 export function frLoad() {
@@ -429,7 +431,7 @@ export function frLoad() {
 
 /* what this area listens for, once the page is there */
 export function init() {
-  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
+  if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     });
@@ -513,9 +515,8 @@ export function init() {
   $('s_nb').onchange = function () {
     parts.blackjack.seatCount(+$('s_nb').value);
   };
-  parts.roulette.LS.addEventListener &&
-    parts.roulette.LS.addEventListener('change', () => {
-      parts.roulette.buildLay();
-      parts.roulette.renderR();
-    });
+  parts.roulette.LS.addEventListener?.('change', () => {
+    parts.roulette.buildLay();
+    parts.roulette.renderR();
+  });
 }

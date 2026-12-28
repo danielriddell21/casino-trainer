@@ -1,7 +1,6 @@
 /* What tells a swipe from a tap, and how a page follows the finger, springs back or makes way for the next. */
 import { app } from './state.svelte.ts';
-import { $, SET, fire, haptic, motionOff, setSel, spd } from './core.ts';
-import { parts } from './parts.ts';
+import { SET, fire, motionOff, spd } from './core.ts';
 
 /* the roulette bets a player is asked about: [id, name, how many numbers it covers, what it pays to 1, how it is described] */
 export const RBETS: [string, string, number, number, string][] = [

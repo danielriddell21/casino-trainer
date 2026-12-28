@@ -173,7 +173,7 @@ function backed(b: Bets) {
 
 // ---------- the connection. An iPhone drops it whenever the app leaves the screen, and doesn't always say so
 function send(m: object) {
-  if (ws && ws.readyState === 1 && up) {
+  if (ws?.readyState === 1 && up) {
     ws.send(JSON.stringify(m));
     return true;
   }
@@ -282,7 +282,7 @@ function closed(code: number, why: string) {
     return;
   }
   if (code === 4004) {
-    gone(on || (S && S.n) ? 'Your table has closed' : 'No table has that code');
+    gone(on || S?.n ? 'Your table has closed' : 'No table has that code');
     return;
   }
   lost();
@@ -306,7 +306,7 @@ function refused(why: string) {
     setTimeout(again, 1500);
   }
   // a move the table didn't take: ask for it again
-  else if (V && V.phase === 'act' && asked) {
+  else if (V?.phase === 'act' && asked) {
     asked = '';
     Q.push(V);
     void run();
@@ -329,7 +329,7 @@ function again() {
 // asks if the line is still there. No answer in 2.5 seconds: dial again
 function check() {
   if (!S || document.hidden) return;
-  if (!ws || ws.readyState !== 1 || !up) {
+  if (ws?.readyState !== 1 || !up) {
     tries = 0;
     dial();
     return;
@@ -354,6 +354,7 @@ setInterval(() => {
 }, 20000);
 
 // ---------- sitting down and leaving
+const CANT_OPEN = "Couldn't open a table. Check your connection and try again";
 function join(c: string) {
   S = { c, n: 0, b: 0, p: 0, f: 0 };
   bye = false;
@@ -374,12 +375,12 @@ function host() {
           throw new Error('That is a lot of tables. Try again in a minute');
         }
         if (!r.ok) {
-          throw new Error('');
+          throw new Error(CANT_OPEN);
         }
         return r.json();
       },
       () => {
-        throw new Error('');
+        throw new Error(CANT_OPEN);
       },
     )
     .then(r => {
@@ -388,7 +389,7 @@ function host() {
     })
     .catch(e => {
       clearTimeout(slow);
-      toast(e.message || "Couldn't open a table. Check your connection and try again");
+      toast(e.message || CANT_OPEN);
     });
 }
 
@@ -476,7 +477,7 @@ function stop(why: string) {
     app.RSPIN = false;
     parts.roulette.rbSync(true);
     parts.roulette.renderR();
-    app.RULES = Object.assign({}, TABLE, ls('ct_r') || {});
+    app.RULES = { ...TABLE, ...(ls('ct_r') || {}) };
     parts.blackjack.G.out = false;
     parts.blackjack.bjKeep();
     rulesChanged();
@@ -520,7 +521,7 @@ function sit() {
   app.BEHIND = {};
   app.BEHSIDE = {};
   app.BSTK = [];
-  app.RULES = Object.assign({}, TABLE);
+  app.RULES = { ...TABLE };
   zero = SET.partage;
   SET.partage = true;
   rulesChanged();
@@ -544,7 +545,7 @@ async function play(v: View) {
   if (!m) return;
   first = false;
   V = v;
-  const moved = !on || !old || old.game !== v.game;
+  const moved = !on || old?.game !== v.game;
   if (!on) {
     sit();
   }
@@ -552,7 +553,7 @@ async function play(v: View) {
   if (moved) {
     move(old);
   }
-  if (old && old.vote && !old.vote.soon && !v.vote && !moved) {
+  if (old?.vote && !old.vote.soon && !v.vote && !moved) {
     toast(`${old.host === v.me && !took ? 'Not enough said yes. ' : ''}Staying on ${GAME[v.game]}`);
   }
   if (!v.vote) {
@@ -656,7 +657,7 @@ async function spin(v: View, m: Player, fresh: boolean, old: View | null) {
   }
   // a new round starts with nothing down at the server, so chips that stayed on are sent again
   if (v.phase === 'bet') {
-    if (!old || old.phase !== 'bet') {
+    if (old?.phase !== 'bet') {
       sent = JSON.stringify(m.bets);
       if (idle()) {
         app.RB = {};
@@ -760,7 +761,7 @@ function game(g: string) {
 
 // the popup follows the vote. Another popup that is open is left alone until it closes
 function ballot() {
-  const t = on && V && V.vote;
+  const t = on && V?.vote;
   const x = $('xmod');
   const mineOpen = !x.hidden && !!x.querySelector('.frvote');
   if (!t || t.soon || (t.said && V.host !== V.me) || took) {
@@ -784,7 +785,7 @@ function ballot() {
 }
 
 function answer(yes: boolean) {
-  const t = V && V.vote;
+  const t = V?.vote;
   if (t && send({ k: 'vote', g: t.v, v: yes })) {
     t.said = true;
     if (yes && t.all - t.yes > 1) {
@@ -815,7 +816,7 @@ function betting(m: Player, fresh: boolean, old: View | null) {
   seats();
   parts.blackjack.render();
   parts.blackjack.seatSeen();
-  if (back && !fresh && old && old.phase === 'bet' && !m.ready) {
+  if (back && !fresh && old?.phase === 'bet' && !m.ready) {
     send({ k: 'bet', b: myBets() });
   }
   // chips left down from the last hand play again, as in roulette
@@ -881,8 +882,9 @@ function seats() {
 // the same card object as last time, so only new cards are dealt in
 function card(k: string, c: Dealt, shown: boolean) {
   const o = cards[k];
-  if (o && o.r === c.r && o.s === c.s) return o;
-  return (cards[k] = { r: c.r, s: c.s, shown, fresh: !shown });
+  if (o?.r === c.r && o.s === c.s) return o;
+  cards[k] = { r: c.r, s: c.s, shown, fresh: !shown };
+  return cards[k];
 }
 
 function begin(v: View, m: Player) {
@@ -953,14 +955,14 @@ const rode = (m: Player) =>
 
 // what the last player did, for the label over their seat
 function did(old: View | null, v: View) {
-  if (!old || old.phase !== 'act' || old.round !== v.round || !old.turn) return null;
+  if (old?.phase !== 'act' || old.round !== v.round || !old.turn) return null;
   const t = old.turn;
   const of = (x: View) => x.players.find(p => p.n === t.n)?.hands;
   const a = of(old);
   const b = of(v);
   if (!a || !b || t.n === v.me) return null;
   const more = b[t.h].cards.length > a[t.h].cards.length;
-  const same = v.turn && v.turn.n === t.n && v.turn.h === t.h;
+  const same = v.turn?.n === t.n && v.turn.h === t.h;
   let k = 'S';
   if (b.length > a.length) {
     k = 'P';
@@ -988,7 +990,7 @@ function lay(v: View, fresh: boolean, act: { n: number; lbl: string } | null) {
       dbl: !!h.dbl,
       done: !!h.done,
     }));
-    if (act && act.n === s.p.n) {
+    if (act?.n === s.p.n) {
       s.lbl = act.lbl;
     }
     s.hands.forEach(h => {
@@ -1017,7 +1019,7 @@ async function hand(v: View, m: Player, fresh: boolean, old: View | null) {
     app.PEND = null;
     parts.blackjack.G.phase = 'busy';
     parts.blackjack.G.active = null;
-    if (parts.blackjack.G.coach && parts.blackjack.G.coach.btns) {
+    if (parts.blackjack.G.coach?.btns) {
       parts.blackjack.G.coach = null;
     }
   }
@@ -1151,7 +1153,8 @@ let clockOn: HTMLElement | null = null;
 export const ticksNow = () => TICKS;
 
 function clock() {
-  const at = on ? $(wheel() ? 'rres' : 'tbl') : null;
+  let at: HTMLElement | null = null;
+  if (on) at = $(wheel() ? 'rres' : 'tbl');
   if (at !== clockOn && CLOCK) {
     void unmount(CLOCK);
     CLOCK = null;
@@ -1217,7 +1220,7 @@ function sheet(at?: number) {
       boss && !p
         ? Object.keys(parts.blackjack.BOTT).map(t => ({ v: `${at}|${t}`, name: parts.blackjack.BOTT[t], about: parts.blackjack.BOTD[t] }))
         : null,
-    bot: p && p.bot ? { v: `${at}|`, name: p.name, about: parts.blackjack.BOTT[p.bot] } : null,
+    bot: p?.bot ? { v: `${at}|`, name: p.name, about: parts.blackjack.BOTT[p.bot] } : null,
   });
 }
 

@@ -1,5 +1,5 @@
 /* The Practice page: the hub, units, drills, quizzes, Storm and Sudden death. */
-import { bestAct, covers, Engine, info, isPair, RK, rv, UPS, type Moves } from '@casino/rules';
+import { bestAct, Engine, info, isPair, RK, rv, UPS, type Moves } from '@casino/rules';
 import {
   $, addCoin, app, dealSnd, faces, fbOn, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, SET, sfx, type TableCard,
   upName, xauto, xclose, xmod,
@@ -116,8 +116,8 @@ function kHard(t: number) {
 
 function kCards(k: string) {
   const t = +k.slice(1);
-  if (k[0] === 'P') return [t, t];
-  return k[0] === 'S' ? [1, t - 11] : kHard(t);
+  if (k.startsWith('P')) return [t, t];
+  return k.startsWith('S') ? [1, t - 11] : kHard(t);
 }
 
 function kAct(k: string, u: number) {
@@ -170,7 +170,8 @@ function kLines(ks2: [key: string, name: string][]) {
   });
   return out.map(o => {
     const l = o[0];
-    return `${l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]}: ${o[1]}.`;
+    const named = l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0];
+    return `${named}: ${o[1]}.`;
   });
 }
 
@@ -429,7 +430,7 @@ function stormAns(ok: boolean) {
   }
   fbOn(bj ? 'fbw' : 'qfbw', !ok);
   tb.classList.remove('fg', 'fr');
-  void tb.offsetWidth;
+  tb.getBoundingClientRect(); /* so the flash starts again */
   tb.classList.add(ok ? 'fg' : 'fr');
   const next = () => {
     if (STORM !== s) return;
@@ -764,7 +765,7 @@ function runBar() {
     const l = Math.ceil(Math.max(0, s.end - Date.now()) / 1000);
     o.title = '⚡ Storm';
     o.hurry = l <= 10;
-    o.text = `${Math.floor(l / 60)}:${`0${l % 60}`.slice(-2)} · ${s.c} right`;
+    o.text = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')} · ${s.c} right`;
   } else if (d) {
     o.title = '💀 Sudden death';
     o.lives = Math.max(0, d.lives);
@@ -870,7 +871,7 @@ export function wkStat(pre: string[]) {
   let n = 0;
   let m = 0;
   Object.keys(WK).forEach(k => {
-    if (pre.some(p => k.indexOf(`${p}|`) === 0)) {
+    if (pre.some(p => k.startsWith(`${p}|`))) {
       n += WK[k][0];
       m += WK[k][1];
     }
@@ -898,7 +899,7 @@ export function qkSet(v: string) {
 /* by chart square: times asked, times wrong, right in a row */
 export const WK: Record<string, number[]> = ls('ct_wk') || {};
 /* when each square is due again. b: how well it is known, 0 to 4. d: the day it is due. n: times asked. m: times wrong */
-export let SR: Record<string, { b: number; d: number; n: number; m: number }> = ls('ct_sr') || {};
+export const SR: Record<string, { b: number; d: number; n: number; m: number }> = ls('ct_sr') || {};
 
 /* days until a square is asked again, by how well it is known */
 const SRI = [0, 1, 3, 7, 14];
@@ -1079,7 +1080,7 @@ function dealKey(k: string) {
 export function newDrill() {
   PTPEND = false;
   const LOCKU = SETS.bj ? SETS.bj.u : 0;
-  if (UNIT && UNIT.g === 'bj') {
+  if (UNIT?.g === 'bj') {
     dealKey(unitPick(UNIT.u));
     return;
   }
@@ -1094,7 +1095,7 @@ export function newDrill() {
     if (!wk.length) {
       wk = weakKeys();
     }
-    wk = wk.filter(k => RECENT.indexOf(k) < 0);
+    wk = wk.filter(k => !RECENT.includes(k));
     if (wk.length) {
       dealKey(wk[rnd(Math.min(wk.length, 4))]);
       return;
@@ -1104,13 +1105,13 @@ export function newDrill() {
   }
   if (m === 'lock' && LOCKU) {
     const lk = ALLK.filter(k => +k.split('|')[1] === LOCKU && k !== `H17|${LOCKU}` && k !== `H8|${LOCKU}`);
-    const ld = lk.filter(k => SR[k] && SR[k].d <= today() && RECENT.indexOf(k) < 0);
+    const ld = lk.filter(k => SR[k] && SR[k].d <= today() && !RECENT.includes(k));
     const pk = ld.length && rnd(2) ? ld[rnd(ld.length)] : lk[rnd(lk.length)];
     dealKey(pk);
     return;
   }
   if (m === 'smart') {
-    const du = srDue().filter(k => RECENT.indexOf(k) < 0);
+    const du = srDue().filter(k => !RECENT.includes(k));
     const un = srUnseen();
     const r = rnd(100);
     if (du.length && r < 65) {
@@ -1178,7 +1179,7 @@ export function ptWaitSet(on: boolean) {
 }
 
 function ptDone() {
-  if (parts.shell.NAV.g === 'bj') return !!(app.DR && app.DR.locked);
+  if (parts.shell.NAV.g === 'bj') return !!app.DR?.locked;
   return !!Q?.done;
 }
 
@@ -1273,7 +1274,7 @@ export function handNow() {
 }
 
 export function drillNow() {
-  return Object.assign({}, SAID);
+  return { ...SAID };
 }
 
 export function drShow() {
@@ -1400,7 +1401,7 @@ export function drAnswer(a: string) {
 }
 
 // ---------- roulette practice (quiz)
-export const RQ: Score & { bs: number } = Object.assign({ c: 0, n: 0, st: 0, bs: 0 }, ls('ct_rq') || {});
+export const RQ: Score & { bs: number } = { c: 0, n: 0, st: 0, bs: 0, ...(ls('ct_rq') || {}) };
 export let Q: Question | null = null;
 /* asked and right, by kind of question. Then asked, wrong and right in a row, by question */
 const RQT: Record<string, number[]> = ls('ct_rqt') || {};
@@ -1443,7 +1444,7 @@ function answerLook(t: string) {
 export function newQ() {
   PTPEND = false;
   ptReset();
-  const last = Q && Q.key;
+  const last = Q?.key;
   let m = drillMode('rl');
   if (UNIT?.g === 'rl') m = RUNITS[UNIT.u].m as string;
   if (parts.shell.WARM) m = 'pay';

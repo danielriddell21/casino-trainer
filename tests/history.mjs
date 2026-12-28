@@ -29,10 +29,12 @@ test('hands and spins are saved, practice is not', {timeout: 180000}, async () =
   try {
     const {p, errs} = await open(browser, [393, 737]);
     // a losing run or a lucky win brings up a popup, which would cover the buttons this test presses
-    await p.evaluate(() => { xq = () => {}; evPick = () => false; });
+    await p.evaluate(() => { globalThis.xq = () => {}; globalThis.evPick = () => false; });
     await p.click('#mine .spot.mn');
     for (let i = 1; i <= 12; i++) {
-      await p.evaluate(() => { SIDE.pp = 5; BEHIND = {}; const b = G.seats.find(s => !s.you); if (b) BEHIND[b.name] = 10; if (!G.bet) G.bet = 10; render(); document.querySelector('#ctl :is([data-k=deal],[data-k=again])').click(); });
+      await p.evaluate(() => { SIDE.pp = 5; globalThis.BEHIND = {}; const b = G.seats.find(s => !s.you); if (b) BEHIND[b.name] = 10;
+        if (!G.bet) G.bet = 10;
+        render(); document.querySelector('#ctl :is([data-k=deal],[data-k=again])').click(); });
       for (let n = 0; n < 200 && await p.evaluate(() => HS.length) < i; n++) {
         await p.evaluate(() => { const b = document.querySelector('#ctl [data-k=in][data-v="' + (G.phase === 'act' ? G.best : 'S') + '"]:not([disabled])'); if (b) b.click(); });
         await p.waitForTimeout(40);
@@ -47,7 +49,7 @@ test('hands and spins are saved, practice is not', {timeout: 180000}, async () =
     assert.match(bj.last[6], /Behind /);
     await p.evaluate(() => { NAV.g = 'rl'; show(); });
     for (let i = 1; i <= 8; i++) {
-      await p.evaluate(() => { RB = {red: 10, n17: 2, 'm1-2': 2}; renderR(); document.querySelector('#rspin').click(); });
+      await p.evaluate(() => { globalThis.RB = {red: 10, n17: 2, 'm1-2': 2}; renderR(); document.querySelector('#rspin').click(); });
       await p.waitForFunction(n => HS.length === n, 12 + i);
       await p.waitForTimeout(500);
     }
@@ -159,7 +161,7 @@ test('daily totals keep the newest 30 days', {timeout: 60000}, async () => {
       const old = {}, t = today(), row = {bn: 1, bc: 1, bx: 0, qn: 0, qc: 0, sp: 0, sx: 0};
       for (let d = 40; d > 0; d--) old[t - d] = row;
       old[9999] = row;
-      ls('ct_dh', old); DH = null;
+      ls('ct_dh', old); globalThis.DH = null;
       dh(); dhSave();
       return [Object.keys(DH).map(Number), Array.from({length: 30}, (_, i) => t - 29 + i), Object.keys(ls('ct_dh')).length];
     });
@@ -189,7 +191,10 @@ test('the graphs line up, and History follows a header that grows after a cold s
 test('history fits every screen', {timeout: 120000}, async () => {
   const browser = await pw.chromium.launch(), bad = [];
   const big = [];
-  for (let d = 0; d < 7; d++) for (let i = 0; i < 9; i++) big.push(i % 2 ? hand(at(d, 40 - i), d % 2 ? -1250.5 : 400) : spin(at(d, 40 - i), 10));
+  for (let d = 0; d < 7; d++) for (let i = 0; i < 9; i++) {
+    const net = d % 2 ? -1250.5 : 400;
+    big.push(i % 2 ? hand(at(d, 40 - i), net) : spin(at(d, 40 - i), 10));
+  }
   try {
     for (const [name, data] of [['seed', SEED], ['big', big], ['empty', []]]) {
       const sizes = [[320, 568], [375, 667], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1920, 1080]];
@@ -212,7 +217,8 @@ test('history fits every screen', {timeout: 120000}, async () => {
           const rows = await p.evaluate(() => [...document.querySelectorAll(innerWidth > innerHeight ? '.top,.hsc,.hsx' : '.top,#hsec,.hsc,.hsx')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.bottom]));
           rows.forEach((r, i) => { if (i && r[0] < rows[i - 1][1] - 1) bad.push(`${at}: History sits under the row above`); });
           if (await p.evaluate(() => innerWidth > innerHeight && $('hsec').getBoundingClientRect().right > $('histbody').getBoundingClientRect().left + 1)) bad.push(`${at}: the side menu covers History`);
-          if (data.length) { await p.click('.hsx button'); await p.waitForTimeout(200); await check(g + ' day'); if (!await p.locator('.hsr').count()) await p.locator('[data-k=hses]').first().click(); await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check(g + ' round'); await p.click('[data-k=hrx]'); }
+          if (data.length) { await p.click('.hsx button'); await p.waitForTimeout(200); await check(g + ' day'); if (!await p.locator('.hsr').count()) await p.locator('[data-k=hses]').first().click();
+            await p.locator('.hsr').first().click(); await p.waitForTimeout(300); await check(g + ' round'); await p.click('[data-k=hrx]'); }
         }
         for (const e of errs) bad.push(`${at}: ${e}`);
         await ctx.close();

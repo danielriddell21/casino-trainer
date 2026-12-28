@@ -27,7 +27,7 @@ test('chip sets, edges and the £2 colour', async () => {
         const match = look(set, 'c2').fill, edge = look(set, 'c2').edge, seen = new Set([match + look(set, 'c2').text]);
         for (const [v] of C2S.slice(1)) { pick(v); const l = look(set, 'c2'); seen.add(l.fill + l.text); if (l.edge !== edge && !(set === 'noir' && !['brass', 'goldrim'].includes(ce))) out.push(`${set} ${ce}: picking ${v} changes the edge`); }
         // easy to tell from every other chip in the set, by its fill, or by its number on the black set
-        const rgb = l => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = set === 'noir' ? l.text : (l.fill.match(/(rgb|color)\([^)]*\)/g) || []).filter(x => x !== 'rgba(0, 0, 0, 0)').pop(); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+        const rgb = l => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = set === 'noir' ? l.text : (l.fill.match(/(rgb|color)\([^)]*\)/g) || []).findLast(x => x !== 'rgba(0, 0, 0, 0)'); c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
         for (const [v] of C2S.slice(1)) { pick(v); const a = rgb(look(set, 'c2')); for (const c of vals.slice(1)) { const b = rgb(look(set, c)), d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (d < 40) out.push(`${set} ${ce}: £2 in ${v} is too close to ${c} (${Math.round(d)})`); } }
         if (seen.size !== C2S.length) out.push(`${set} ${ce}: a picked £2 colour does not show`);
         pick(C2S[0][0]); if (look(set, 'c2').fill !== match) out.push(`${set}: Match does not come back`);

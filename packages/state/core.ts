@@ -16,7 +16,8 @@ import { parts } from './parts.ts';
 type Hook = (...about: any[]) => void;
 const HOOKS: Record<string, Hook[]> = {};
 export function hook(name: string, run: Hook) {
-  (HOOKS[name] ||= []).push(run);
+  HOOKS[name] ||= [];
+  HOOKS[name].push(run);
 }
 export function fire(name: string, ...about: unknown[]) {
   (HOOKS[name] || []).forEach(run => run(...about));
@@ -237,7 +238,7 @@ export function addCoin(a: number) {
 export const coins = new Screen();
 
 export function coinsNow() {
-  return app.PCOINS.map(c => Object.assign({}, c));
+  return app.PCOINS.map(c => ({ ...c }));
 }
 
 export function renderCoins() {
@@ -266,7 +267,7 @@ export function takeCoin(id: string, el: Element) {
   }, 100);
 }
 export const APPV = '2.4.7';
-export const BUILD = 1;
+export const BUILD = 2;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
@@ -363,7 +364,7 @@ export function xclose() {
 }
 
 /* popups waiting for the open one to close */
-export let XQ: (() => void)[] = [];
+export const XQ: (() => void)[] = [];
 
 export function xq(f: () => void) {
   if ($('xmod').hidden && !parts.shell.WEL) f();
@@ -387,7 +388,8 @@ export function reward(amt: number, lab: string, from?: Element | null) {
     const r = w.getBoundingClientRect();
     const f = document.createElement('span');
     f.className = 'ftx';
-    f.textContent = `${lab ? `${lab} ` : ''}+${pTxt(amt)}`;
+    const what = lab ? `${lab} ` : '';
+    f.textContent = `${what}+${pTxt(amt)}`;
     document.body.appendChild(f);
     f.style.top = `${r.bottom + 4}px`;
     f.style.left = `${Math.max(4, Math.min(innerWidth - f.offsetWidth - 4, r.left + r.width / 2 - f.offsetWidth / 2))}px`;
@@ -486,7 +488,8 @@ export let $ = (id: string) => document.getElementById(id) as HTMLElement;
 /* a file that is only needed later, by its name. An iPhone never asks again for an import that failed, so the import waits until the file has arrived. The
    page's head names them all */
 export async function fetched<T>(name: string, load: () => Promise<T>) {
-  const files = new Set(document.head.innerHTML.match(new RegExp(`assets/${name}-[\\w-]+\\.(js|css)`, 'g')));
+  const named = document.head.innerHTML.matchAll(new RegExp(String.raw`assets/${name}-[\w-]+\.(?:js|css)`, 'g'));
+  const files = new Set(Array.from(named, m => m[0]));
   await Promise.all([...files].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); })));
   return load();
 }
@@ -536,6 +539,11 @@ export function walFmt(a: number) {
   return `£${(Math.floor(a / 1e4) / 100).toFixed(2)}m`;
 }
 
+/* 1 hand, 2 hands */
+export function counted(n: number, what: string) {
+  return `${n} ${what}${n > 1 ? 's' : ''}`;
+}
+
 export function gbp(x: number) {
   const s = x < 0 ? '-' : '';
   const p = (Math.abs(x) % 1 ? Math.abs(x).toFixed(2) : Math.abs(x).toFixed(0)).split('.');
@@ -576,7 +584,7 @@ const DEF = {
   xmas: 'on',
 };
 
-export const SET = Object.assign({}, DEF, ls('ct_set') || {});
+export const SET = { ...DEF, ...(ls('ct_set') || {}) };
 
 /* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS in rules.js), so the first
    two players sit in the middle.

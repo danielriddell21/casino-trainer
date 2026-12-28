@@ -1,10 +1,10 @@
 /* What both tables share: how they shrink to fit a short screen, and the button rows. */
-.bchips,#s_rp .rbar{height:46px;box-sizing:border-box}
+.bchips,#s_rp .rbar{height:46px;box-sizing:content-box}
 #ctl .row3>.btn,#s_rp .row3>.btn{height:49px;box-sizing:border-box}
 @media (orientation:portrait),(orientation:landscape){
 #s_bp .two,#s_rp .two{min-height:0}
 #s_bp .two>div:first-child,#s_rp .two>div{min-height:0}
-#s_bp #tbl{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#s_bp #tbl{container-type:size;flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #s_bp .zone{flex:none;height:110px;min-height:0}
 #s_bp .seat{height:108px;box-sizing:border-box}
 #s_bp .seats{flex:none}
@@ -12,7 +12,6 @@
 #s_rp .laywrap{flex:1 1 0;min-height:0;overflow:hidden}
 #s_rp .lay{grid-auto-rows:minmax(0,1fr);min-height:0}
 #s_rp .track{min-height:0!important}
-#s_bp #tbl{container-type:size}
 @container (max-height:470px){
  #s_bp .zone{height:92px}
  #s_bp .seat{height:100px;min-height:0}
@@ -43,7 +42,6 @@
 }
 #ctl [data-k=deal]{font-size:16px}
 #ctl .acts .btn{padding:0;height:49px;font-size:16px}
-.bchips,#s_rp .rbar{height:46px;box-sizing:content-box}
 .bchips .note,#s_rp .rbar .t{font-size:11.5px;line-height:1.35;max-height:46px;overflow:hidden}
 @media (orientation:landscape) and (max-height:600px),(orientation:landscape) and (min-width:700px){#s_rp .two{display:block}#s_rp .two>div{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}#s_rp .laywrap{grid-column:1;grid-row:1/3}#s_rp .rbar{grid-column:2;grid-row:1;margin:0 0 14px}#s_rp .row3{grid-column:2;grid-row:2;margin:0;align-self:start}}
 #s_rp .laywrap{margin-bottom:0}

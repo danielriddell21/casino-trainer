@@ -52,7 +52,7 @@ export function csSlide(c: Switch) {
   addEventListener(
     'pointermove',
     e => {
-      if (!m || e.pointerId !== m.id) return;
+      if (e.pointerId !== m?.id) return;
       m.lx = e.clientX;
       m.ly = e.clientY;
       const dx = m.v ? e.clientY - m.y : e.clientX - m.x;
@@ -72,7 +72,7 @@ export function csSlide(c: Switch) {
   );
   /* letting go anywhere counts, and so does the phone taking the touch away: it settles where the finger got to */
   function up(e: PointerEvent) {
-    if (!m || e.pointerId !== m.id) return;
+    if (e.pointerId !== m?.id) return;
     const q = m;
     const ok = e.type === 'pointerup';
     m = null;

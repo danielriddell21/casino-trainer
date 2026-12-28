@@ -78,7 +78,7 @@ export function dhSave() {
 }
 
 // ---------- navigation & clicks
-export const NAV = Object.assign({ g: 'bj', v: 'play' }, ls('ct_nav') || {});
+export const NAV = { g: 'bj', v: 'play', ...(ls('ct_nav') || {}) };
 
 /* ---- chip bar: one position P (0 Play, 1 Practice, 2 History, fractions while moving) draws everything ---- */
 const PGS = ['play', 'prac', 'hist'];
@@ -404,9 +404,9 @@ function hangCard(btn: HTMLElement, sheet: HTMLElement, fill: () => void, grab: 
       f.className = `${btn.id}f hface`;
       f.setAttribute('aria-hidden', 'true');
       f.tabIndex = -1;
-      [f, ...f.querySelectorAll('[id]')].forEach(x => {
+      [f, ...f.querySelectorAll<HTMLElement>('[id]')].forEach(x => {
         x.removeAttribute('id');
-        x.removeAttribute('data-k');
+        delete x.dataset.k;
       });
       f.style.width = `${g.w}px`;
       f.style.height = `${g.h}px`;
@@ -465,7 +465,7 @@ function hangCard(btn: HTMLElement, sheet: HTMLElement, fill: () => void, grab: 
   });
   sheet.addEventListener('pointerdown', start(false));
   addEventListener('pointermove', e => {
-    if (!m || e.pointerId !== m.id) return;
+    if (e.pointerId !== m?.id) return;
     m.ly = e.clientY;
     const d = pull(e.clientX, e.clientY, m);
     if (!m.mv) {
@@ -479,7 +479,7 @@ function hangCard(btn: HTMLElement, sheet: HTMLElement, fill: () => void, grab: 
     c.draw(y < 0 ? y * 0.12 : Math.min(1, y));
   });
   function up(e: PointerEvent) {
-    if (!m || e.pointerId !== m.id) return;
+    if (e.pointerId !== m?.id) return;
     const q = m;
     m = null;
     if (!q.mv) {
@@ -724,7 +724,7 @@ export function init() {
       }
     }
     if (g === 'bj' && v === 'prac') {
-      if ('HSDP'.indexOf(K) >= 0 && K.length === 1) {
+      if ('HSDP'.includes(K) && K.length === 1) {
         cl(`#s_bd [data-k=dr][data-v=${K}]`);
         return;
       }
@@ -743,7 +743,7 @@ export function init() {
       const asked = parts.practice.Q;
       const open = asked && !asked.done;
       if (open && asked.kp) {
-        if (/^[0-9]$/.test(k)) {
+        if (/^\d$/.test(k)) {
           cl(`[data-k=qkey][data-v="${k}"]`);
           return;
         }
@@ -800,7 +800,9 @@ export function init() {
         dx = 0;
         try {
           n.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch {
+          /* that finger is already off the glass */
+        }
       }
       let p = p0 + dx / u();
       const o = Math.round(CP);
@@ -975,8 +977,8 @@ export function init() {
     e => !(e.target as Element).closest('#profbody'),
   );
   document.addEventListener('click', e => {
-    if (HSW && HSW.contains(e.target as Node)) return;
-    if ((e.target as Element).classList && (e.target as Element).classList.contains('hpi')) return;
+    if (HSW?.contains(e.target as Node)) return;
+    if ((e.target as Element).classList?.contains('hpi')) return;
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-k]');
     if (b && !b.disabled) haptic(tapKind(b));
     if (!b) {
@@ -1026,7 +1028,7 @@ export function init() {
     if (b.disabled) return;
     const k = b.dataset.k;
     const v = b.dataset.v as string; // every button that needs one has it
-    if (app.Friends && app.Friends.tap(k, v)) return;
+    if (app.Friends?.tap(k, v)) return;
     switch (k) {
       case 'game':
         gameGo(v);
@@ -1257,7 +1259,7 @@ export function init() {
         const g = DAY.goal;
         try {
           Object.keys(localStorage).forEach(k => {
-            if (k.indexOf('ct_') === 0 && !KEEP[k] && !/mig$/.test(k)) localStorage.removeItem(k);
+            if (k.startsWith('ct_') && !KEEP[k] && !k.endsWith('mig')) localStorage.removeItem(k);
           });
         } catch (e) {}
         ls('ct_day', { goal: g });
@@ -1351,7 +1353,7 @@ export function init() {
         break;
       }
       case 'rb':
-        if (parts.roulette.RBT !== 'n' && v[0] === 'n') {
+        if (parts.roulette.RBT !== 'n' && v.startsWith('n')) {
           parts.roulette.insideTap(+v.slice(1));
           break;
         }
@@ -1510,7 +1512,7 @@ export function init() {
         show();
         break;
       case 'slpull':
-        if (SLM && SLM.on) {
+        if (SLM?.on) {
           if (FXSK) FXSK();
         } else {
           slPull();

@@ -15,7 +15,8 @@ const phone = o => {
   Object.defineProperty(navigator, 'standalone', {value: true});
   window.Notification = {permission: o.asked ? o.perm : 'default', requestPermission: async () => o.perm};
   window.PushManager = function () {};
-  const reg = {pushManager: {getSubscription: async () => window.PU.sub, subscribe: async s => { window.PU.key = s.applicationServerKey.length; if (o.fail) throw new Error('no service'); window.PU.sub = sub; return sub; }}};
+  const reg = {pushManager: {getSubscription: async () => window.PU.sub, subscribe: async s => { window.PU.key = s.applicationServerKey.length; if (o.fail) throw new Error('no service');
+    window.PU.sub = sub; return sub; }}};
   Object.defineProperty(navigator, 'serviceWorker', {value: Object.assign(new EventTarget(), {ready: Promise.resolve(reg), register: async () => reg})});
   const real = window.fetch;
   window.fetch = async (u, x) => {
@@ -42,7 +43,7 @@ test.describe('reminders', {concurrency: 2}, () => {
     for (const v of ['introskip', 'introon']) {
       await a.ev(() => { DAY.wu = 0; introShow('new'); });
       await a.tap(v);
-      assert.equal(await a.ev(() => { const on = !!WARM; WARM = null; return on; }), true, 'a new player goes on to the warm-up');
+      assert.equal(await a.ev(() => { const on = !!WARM; globalThis.WARM = null; return on; }), true, 'a new player goes on to the warm-up');
     }
     await a.done();
   });
@@ -51,7 +52,8 @@ test.describe('reminders', {concurrency: 2}, () => {
     const tab = o => {
       Object.defineProperty(navigator, 'standalone', {value: o.home ?? false});
       Object.defineProperty(navigator, 'maxTouchPoints', {value: o.touch ?? 5});
-      Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { if (window.full) throw new Error('no'); window.copied = t; }}});
+      Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { if (window.full) throw new Error('no');
+        window.copied = t; }}});
     };
     const rounds = (a, hands, spins) => a.ev(([hands, spins]) => { GS.hands += hands; RS.spins += spins; render(); }, [hands, spins]);
     let a = await app.open({}, {before: tab, arg: {}});
@@ -166,7 +168,8 @@ test.describe('reminders', {concurrency: 2}, () => {
 
   test('the evening warning shows from 6pm only while a streak is at risk, and leads to Practice', async () => {
     const a = await app.open({ct_day: {...STORE.ct_day, last: day(1), streak: 4, cnt: 3, cd: day()}});
-    const show = (h, f) => a.ev(([h, f]) => { const g = Date.prototype.getHours; Date.prototype.getHours = () => h; if (f) DAY.last = today(); riskBanner(); Date.prototype.getHours = g; return !!document.querySelector('.rbn'); }, [h, f]);
+    const show = (h, f) => a.ev(([h, f]) => { const g = Date.prototype.getHours; Date.prototype.getHours = () => h; if (f) DAY.last = today();
+      riskBanner(); Date.prototype.getHours = g; return !!document.querySelector('.rbn'); }, [h, f]);
     assert.equal(await show(17), false);
     assert.equal(await show(19), true);
     assert.match(await a.text('.rbn'), /4-day streak[\s\S]*17 right answers/);
@@ -215,7 +218,7 @@ test.describe('reminders', {concurrency: 2}, () => {
 
   test('a new day while the app is open starts afresh', async () => {
     const a = await app.open({ct_day: {...STORE.ct_day, last: day(1), wu: day(1), ask: day(1), streak: 1}});
-    await a.ev(() => { BDAY--; document.dispatchEvent(new Event('visibilitychange')); });
+    await a.ev(() => { globalThis.BDAY--; document.dispatchEvent(new Event('visibilitychange')); });
     await a.until(() => /Daily warm-up/.test($('xmod').innerText));
     await a.done();
   });

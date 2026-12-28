@@ -9,13 +9,13 @@ test.after(app.stop);
 const QUIET = {...STORE.ct_set, anim: 'off', bots: ['', '', '', '']};
 async function table(set = {}, store = {}, o = {}) {
   const a = await app.open({ct_nav: {g: 'rl', v: 'play'}, ct_set: {...QUIET, ...set}, ...store}, o);
-  await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); evPick = () => false; });
+  await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); globalThis.evPick = () => false; });
   a.bets = () => a.ev(() => ({...RB}));
   a.says = () => a.ev(() => $('rmsg').hidden ? '' : $('rmsg').innerText);
-  a.bet = b => a.ev(b => { RB = b; RSTK = stkKeep([]); renderR(); rCoach(); }, b);
+  a.bet = b => a.ev(b => { globalThis.RB = b; globalThis.RSTK = stkKeep([]); renderR(); rCoach(); }, b);
   /* spin, and the ball lands on n */
   a.spin = async n => {
-    await a.ev(n => { window.__n ??= rnd; rnd = k => k === 37 ? n : window.__n(k); RSPT = 0; $('rspin').click(); }, n);
+    await a.ev(n => { window.__n ??= rnd; globalThis.rnd = k => k === 37 ? n : window.__n(k); globalThis.RSPT = 0; $('rspin').click(); }, n);
     await a.until(() => !RSPIN);
     await a.ev(() => { rnd = window.__n; });
   };
@@ -45,7 +45,8 @@ test.describe('roulette', {concurrency: 2}, () => {
   test('inside bets: every shape, from any number', async () => {
     const a = await table();
     const got = await a.ev(() => {
-      const out = {}, put = (t, ...n) => { RB = {}; RSTK = []; RBT = t; for (const x of n) document.querySelector(`#lay [data-v="n${x}"]`).click(); RBT = 'n'; SPL = null; return Object.keys(RB)[0] || $('rmsg').innerText.replace(/\s+/g, ' ').trim(); };
+      const out = {}, put = (t, ...n) => { RB = {}; RSTK = []; globalThis.RBT = t; for (const x of n) document.querySelector(`#lay [data-v="n${x}"]`).click();
+        RBT = 'n'; globalThis.SPL = null; return Object.keys(RB)[0] || $('rmsg').innerText.replace(/\s+/g, ' ').trim(); };
       out.street = put('street', 5); out.line = put('line', 5); out.lineEnd = put('line', 36); out.corner = put('corner', 2); out.cornerEnd = put('corner', 36);
       out.split = put('split', 8, 5); out.zero = put('split', 0, 2); out.far = put('split', 1, 36); out.same = put('split', 4, 4); out.none = put('street', 0);
       RBT = 'split'; SPL = 7; renderR(); RB = {}; RBT = 'n'; document.querySelector('#lay [data-v=red]').click(); out.clears = SPL;
@@ -72,10 +73,10 @@ test.describe('roulette', {concurrency: 2}, () => {
 
   test('the racetrack: called bets and neighbours, and undo takes a whole one back', async () => {
     const a = await table();
-    await a.ev(() => { setRView('track'); RCHIP = 2; });
+    await a.ev(() => { setRView('track'); globalThis.RCHIP = 2; });
     const press = v => a.ev(v => document.querySelector(`#tsvg [data-v="${v}"]`).dispatchEvent(new MouseEvent('click', {bubbles: true})), v);
     for (const [v, n, tot] of [['cb:zero', 4, 8], ['cb:voisins', 7, 18], ['cb:orph', 5, 10], ['cb:tiers', 6, 12], ['nb:0', 5, 10]]) {
-      await a.ev(() => { RB = {}; RSTK = []; RCALL = {}; renderR(); });
+      await a.ev(() => { RB = {}; RSTK = []; globalThis.RCALL = {}; renderR(); });
       await press(v);
       assert.deepEqual([Object.keys(await a.bets()).length, await a.ev(() => rTotal())], [n, tot], v);
       assert.match(await a.says(), new RegExp(`${n} bets, £${tot} total`));
@@ -83,7 +84,7 @@ test.describe('roulette', {concurrency: 2}, () => {
     assert.deepEqual(new Set(Object.keys(await a.bets())), new Set(['n0', 'n26', 'n3', 'n32', 'n15']));
     await a.ev(() => document.querySelector('#s_rp [data-k=rundo]').click());
     assert.deepEqual(await a.bets(), {});
-    await a.ev(() => { WALLET = 5; });
+    await a.ev(() => { globalThis.WALLET = 5; });
     await press('cb:voisins');
     assert.match(await a.says(), /Not enough/);
     await a.done();
@@ -101,14 +102,15 @@ test.describe('roulette', {concurrency: 2}, () => {
     assert.match(await a.says(), /Not enough in the pot for that/);
     await a.ev(() => { WALLET = 5; rOk(); });
     assert.match(await a.says(), /Not enough in the pot/);
-    await a.ev(() => { RB = {}; RLAST = {red: 50}; document.querySelector('[data-k=rre]')?.click(); WALLET = 1; renderR(); });
+    await a.ev(() => { RB = {}; globalThis.RLAST = {red: 50}; document.querySelector('[data-k=rre]')?.click(); WALLET = 1; renderR(); });
     assert.match(await a.text('#rspin'), /Practice/);
     await a.done();
   });
 
   test('a big bet asks, and Lower it takes chips off the top', async () => {
     const a = await table({level: 'coach'});
-    await a.ev(() => { RCHIP = 25; for (let i = 0; i < 4; i++) placeR('red'); RCHIP = 100; });
+    await a.ev(() => { RCHIP = 25; for (let i = 0; i < 4; i++) placeR('red');
+      RCHIP = 100; });
     await a.ev(() => $('rspin').click());
     assert.match(await a.text('#tpan'), /over 10% of your pot[\s\S]*Keep bet/);
     await a.p.locator('#tpan [data-k=rlow]').click();
@@ -124,7 +126,7 @@ test.describe('roulette', {concurrency: 2}, () => {
   test('the coach warns about every habit that costs money, in every detail', async () => {
     const a = await table({level: 'coach', detail: 'maths'});
     const w = await a.ev(() => {
-      const ask = f => { RHIST = []; RLR = null; RSS = 0; f(); return rWarn(RB, rTotal()).join(' '); };
+      const ask = f => { globalThis.RHIST = []; globalThis.RLR = null; globalThis.RSS = 0; f(); return rWarn(RB, rTotal()).join(' '); };
       return [
         ask(() => { RB = {red: 10, black: 10}; }), ask(() => { SET.partage = false; RB = {odd: 10, even: 10}; }),
         ask(() => { RB = {red: 100}; }), ask(() => { RB = {red: 20}; RLR = {net: -10, tot: 10}; }),
@@ -146,7 +148,7 @@ test.describe('roulette', {concurrency: 2}, () => {
       await a.bet(bet); await a.spin(n);
       assert.match(await a.says(), re); assert.equal(await a.ev(() => WALLET), pot);
     }
-    await a.ev(() => { SET.partage = false; RLOSS = 0; });
+    await a.ev(() => { SET.partage = false; globalThis.RLOSS = 0; });
     await a.bet({red: 10}); await a.spin(0);
     assert.match(await a.says(), /Zero is how the house wins/);
     for (let i = 0; i < 2; i++) { await a.bet({red: 10}); await a.spin(2); }
@@ -200,8 +202,8 @@ test.describe('roulette', {concurrency: 2}, () => {
   test('the bet plan: every style and budget is worked out', async () => {
     const a = await table();
     const r = await a.ev(() => {
-      const out = []; for (const st of ['red', 'doz', 'num', 'voi']) for (const s of [10, 50]) { PLN = {b: 30, s, st, sp: 6}; renderPlan(); out.push([st, simPlan().mean < 0, /NaN|undefined/.test($('rplan').innerHTML)]); }
-      PLN = {b: 30, s: 50, st: 'red', sp: 6}; renderPlan(); out.push($('rplan').textContent.includes('More than your whole budget'));
+      const out = []; for (const st of ['red', 'doz', 'num', 'voi']) for (const s of [10, 50]) { Object.assign(PLN, {b: 30, s, st, sp: 6}); renderPlan(); out.push([st, simPlan().mean < 0, /NaN|undefined/.test($('rplan').innerHTML)]); }
+      Object.assign(PLN, {b: 30, s: 50, st: 'red', sp: 6}); renderPlan(); out.push($('rplan').textContent.includes('More than your whole budget'));
       document.querySelector('[data-k=pln][data-v="b|100"]').click(); out.push(PLN.b);
       return out;
     });
@@ -241,7 +243,7 @@ test.describe('roulette', {concurrency: 2}, () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'off'}});
     await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; show(); RB = {n1: 5, n2: 5}; RCALL = {'cb:x': 10}; RSTK = [{g: [['n1', 5], ['n2', 5]], cb: 'cb:x', tot: 10}]; });
     assert.equal(await a.ev(async () => { RSPT = Date.now(); await spinR(); return WALLET; }), 500);
-    await a.ev(() => { RSPT = 0; window.kept = null; const f = rlLand; rlLand = (n, t, w, s) => { kept = s; return f(n, t, w, s); }; spinR(); });
+    await a.ev(() => { RSPT = 0; window.kept = null; const f = rlLand; globalThis.rlLand = (n, t, w, s) => { globalThis.kept = s; return f(n, t, w, s); }; spinR(); });
     await a.until(() => kept);
     assert.deepEqual(await a.ev(() => kept), [{g: [['n1', 5], ['n2', 5]], cb: 'cb:x', tot: 10}]);
     await a.done();

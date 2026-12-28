@@ -16,7 +16,7 @@ async function app(fn, seed = {}) {
       timeout: 30000, load: false, every: {ct_noask: 1},
       store: {ct_intro: 1, ct_srmig: 1, ct_set: {anim: 'off'}, ct_nav: {g: 'bj', v: 'prac'}, ct_day: {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]}, ...seed},
     });
-    const load = async () => { await p.waitForTimeout(300); await p.goto(page); await p.evaluate(() => { fmCheck = shCheck = nudge = evCheck = () => {}; }); await p.waitForTimeout(900); await p.evaluate(() => { $('xmod').hidden = true; XQ = []; }); };
+    const load = async () => { await p.waitForTimeout(300); await p.goto(page); await p.evaluate(() => { globalThis.fmCheck = globalThis.shCheck = globalThis.nudge = globalThis.evCheck = () => {}; }); await p.waitForTimeout(900); await p.evaluate(() => { $('xmod').hidden = true; XQ.length = 0; }); };
     await load();
     const tap = s => p.locator(s + ':visible').first().click({timeout: 3000});
     const onHub = () => ev(() => $(NAV.g === 'bj' ? 's_bd' : 's_rq').classList.contains('ishub'));
@@ -85,7 +85,7 @@ test('a wrong answer becomes a mistake to fix, and fixing it clears it', {timeou
       if (await p.locator('[data-k=setagain]').isVisible()) await tap('[data-k=setagain]');
     }
     assert.equal(await ev(g => mistakes(g).length, g), 0, g);
-    await ev(() => { xclose(); XQ = []; runStop(); });
+    await ev(() => { xclose(); XQ.length = 0; runStop(); });
   }
 }));
 
@@ -95,7 +95,7 @@ test('Fix mistakes at roulette always opens on a missed question', {timeout: 600
     const all = new Set(), bad = new Set();
     for (const m of ['pay', 'odds', 'croup', 'call']) for (let i = 0; i < 1000; i++) all.add(qMake(m).key);
     begin('rl', 'weak');
-    for (const k of all) { RQW = {[k]: [1, 1, 0]}; for (let i = 0; i < 20; i++) { Q = null; newQ(); if (Q.key !== k) bad.add(k); } }
+    for (const k of all) { globalThis.RQW = {[k]: [1, 1, 0]}; for (let i = 0; i < 20; i++) { globalThis.Q = null; newQ(); if (Q.key !== k) bad.add(k); } }
     return [all.size, [...bad]];
   });
   assert.ok(keys > 20); assert.deepEqual(bad, []);
@@ -170,9 +170,9 @@ test('a set saved by an older version carries on, and coins left on the table ca
 test('the smart mix brings back what is due, the least known hands first', () => app(async ({ev}) => {
   const picked = await ev(() => {
     const due = b => ({b, d: today(), n: 3, m: 1});
-    SR = {'H16|10': due(3), 'S18|9': due(1), 'P8|10': due(2), 'H12|2': due(4), 'H15|7': due(5)};
-    SETS.bj = {m: 'smart', u: 0, n: 0, c: 0, coins: 0, p: []}; RECENT = [];
-    rnd = () => 0;
+    Object.assign(SR, {'H16|10': due(3), 'S18|9': due(1), 'P8|10': due(2), 'H12|2': due(4), 'H15|7': due(5)});
+    SETS.bj = {m: 'smart', u: 0, n: 0, c: 0, coins: 0, p: []}; globalThis.RECENT = [];
+    globalThis.rnd = () => 0;
     newDrill();
     return [DR.p.map(c => c.r).sort(), DR.d.r];
   });
@@ -190,8 +190,8 @@ test('a close call is right, answers show the maths and the bonus they paid, and
   assert.match(await p.locator('#qfb').textContent(), /Correct.*\(×2\).*37 pockets/s);
   for (const g of ['rl', 'bj']) { // the wheel comes up a second after the answer
     await tap('[data-k=prstop]').catch(() => {}); await game(g); await tap(`[data-k=prgo][data-v=${g === 'rl' ? 'odds' : 'hard'}]`);
-    await ev(() => { DAY.dw = 0; DAY.cd = today(); DAY.cnt = 6; DWQ = false; $('xmod').hidden = true; XQ = []; });
+    await ev(() => { DAY.dw = 0; DAY.cd = today(); DAY.cnt = 6; globalThis.DWQ = false; $('xmod').hidden = true; XQ.length = 0; });
     await answer(true); await p.waitForFunction(() => DWQ, null, {timeout: 4000});
-    await p.waitForTimeout(300); await ev(() => { DAY.dw = today(); $('xmod').hidden = true; XQ = []; });
+    await p.waitForTimeout(300); await ev(() => { DAY.dw = today(); $('xmod').hidden = true; XQ.length = 0; });
   }
 }));

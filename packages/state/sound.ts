@@ -162,7 +162,9 @@ export function sfx(kind: string, force?: boolean) {
         });
         break;
     }
-  } catch (e) {}
+  } catch {
+    /* the phone can't play it: the game goes on without */
+  }
 }
 
 let ROLL: { s: AudioBufferSourceNode; v: GainNode } | null = null;

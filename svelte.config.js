@@ -12,7 +12,8 @@ const lineBreaks = {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) return node.forEach(walk);
       if (node.type === 'Fragment') for (const n of node.nodes) if (n.type === 'Text') {
-        const text = content.slice(n.start, n.end), head = /^\s*\n\s*/.exec(text)?.[0].length ?? 0, tail = head < text.length ? (/\s*\n\s*$/.exec(text)?.[0].length ?? 0) : 0;
+        const text = content.slice(n.start, n.end), head = /^\s*\n\s*/.exec(text)?.[0].length ?? 0, end = text.slice(text.trimEnd().length);
+        const tail = head < text.length && end.includes('\n') ? end.length : 0;
         if (head) out.remove(n.start, n.start + head);
         if (tail) out.remove(n.end - tail, n.end);
       }

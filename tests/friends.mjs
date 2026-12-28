@@ -69,7 +69,7 @@ test('betting behind a friend and a bot: every pot stays right, and pins show on
     await Promise.all([a, b].map(x => x.until(() => G.phase === 'bet')));
     await a.spot(); await b.ev(([boss, i]) => {
       const other = G.seats.find(s => !s.you && s.name !== boss).name, put = (n, k) => { showSeat(n); document.querySelector(`#seatpop [data-k=bhspot][data-v=${k}]`).click(); };
-      document.querySelector('#ctl [data-k=clr]')?.click(); CHIPB = 25; put(other, 'main'); put(boss, 'main'); put(boss, 't3'); if (i % 2) { put(boss, 'pp'); CHIPB = 10; document.querySelector('[data-k=spot][data-v=main]').click(); }
+      document.querySelector('#ctl [data-k=clr]')?.click(); globalThis.CHIPB = 25; put(other, 'main'); put(boss, 'main'); put(boss, 't3'); if (i % 2) { put(boss, 'pp'); CHIPB = 10; document.querySelector('[data-k=spot][data-v=main]').click(); }
       document.querySelector('#seatpop [data-k=bhdone]').click();
     }, [boss, i]);
     await a.deal(); await b.deal(); await stand(a, b);

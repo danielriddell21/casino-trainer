@@ -12,7 +12,8 @@ const SUITS: Record<string, string> = {
 };
 /* z: how big. turn: in degrees. o: how strong */
 function suit(k: string, x: number, y: number, z: number, turn = 0, o = 0) {
-  return `<path d="${SUITS[k]}" transform="translate(${f(x)} ${f(y)}) rotate(${turn}) scale(${z})"${o ? ` opacity="${o}"` : ''}/>`;
+  const see = o ? ` opacity="${o}"` : '';
+  return `<path d="${SUITS[k]}" transform="translate(${f(x)} ${f(y)}) rotate(${turn}) scale(${z})"${see}/>`;
 }
 
 const ARTS: Record<string, () => string> = {

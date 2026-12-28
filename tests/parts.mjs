@@ -17,7 +17,7 @@ test('the page names every file, so a phone keeps all of them, in versions that 
 });
 
 test('every name a part asks for is on the page', () => {
-  const asked = files.filter(f => f.endsWith('.js')).flatMap(f => [...read(f).matchAll(/(?:from|import)\s*\(?\s*["'`]((?:@casino\/|svelte)[\w/-]*)["'`]/g)].map(m => m[1]));
+  const asked = files.filter(f => f.endsWith('.js')).flatMap(f => [...read(f).matchAll(/(?:from|import)\s*(?:\(\s*)?["'`]((?:@casino\/|svelte)[\w/-]*)["'`]/g)].map(m => m[1]));
   assert.ok(asked.length > 30);
   assert.deepEqual([...new Set(asked)].filter(n => !names[n]), []);
 });

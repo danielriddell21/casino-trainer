@@ -5,8 +5,8 @@ import {
   type Card, type Moves,
 } from '@casino/rules';
 import {
-  $, app, chipFly, chipThatFits, faces, fire, FMD, gbp, haptic, input, ls, motionOff, NAME, parts, pieces, pTxt, rnd, saveSet, saveW, Screen, SET, sfx,
-  sgn, sideBetsClear, spd, type TableCard, tipMood, upName, VERB, wait, winSnd,
+  $, app, chipFly, chipThatFits, counted, faces, fire, FMD, gbp, haptic, input, ls, motionOff, NAME, parts, pieces, pTxt, rnd, saveSet, saveW, Screen, SET, sfx,
+  sgn, sideBetsClear, type TableCard, tipMood, upName, VERB, wait, winSnd,
 } from '@casino/state';
 import { offCards, offLost, offTake } from './clearing.ts';
 import { chartBest, evMaybe, why } from './coach-words.ts';
@@ -56,7 +56,7 @@ export function tl(cards: TableCard[]) {
   if (i.t === 21) return '21';
   if (isPair(cards)) {
     const v = rv(cards[0].r);
-    return `Pair of ${v === 1 ? 'Aces' : `${v}s`}`;
+    return v === 1 ? 'Pair of Aces' : `Pair of ${v}s`;
   }
   return (i.soft ? 'Soft ' : '') + i.t;
 }
@@ -81,7 +81,7 @@ export function draw() {
 // ---------- blackjack game
 export const BOTT: Record<string, string> = { pro: 'Pro', avg: 'Casual', bad: 'Hunch player' };
 
-export const GS = Object.assign({ hands: 0, net: 0, dec: 0, ok: 0, cost: 0 }, ls('ct_gs') || {});
+export const GS = { hands: 0, net: 0, dec: 0, ok: 0, cost: 0, ...(ls('ct_gs') || {}) };
 
 export function saveGS() {
   ls('ct_gs', GS);
@@ -99,7 +99,7 @@ function bsT() {
   return t;
 }
 
-export let G: any = { phase: 'bet', bet: 10, lastBet: 10, seats: [], dealer: [], hole: null, coach: null, active: null, mythShown: false };
+export const G: any = { phase: 'bet', bet: 10, lastBet: 10, seats: [], dealer: [], hole: null, coach: null, active: null, mythShown: false };
 
 export function tbT() {
   let t = G.bet + app.SIDE.pp + app.SIDE.top + app.SIDE.t3 + bsT();
@@ -430,13 +430,13 @@ function seatNow(at: number, left: boolean) {
   const bet = G.phase === 'bet';
   const on = app.BEHIND[n];
   const bs = app.BEHSIDE[n] || {};
-  const won = (G.bsRes || {})[n] || {};
+  const won = G.bsRes?.[n] || {};
   const side = G.bsDone ? [] : ['pp', 'top', 't3'].filter(k => bs[k]).map(k => ({ list: greedyChips(bs[k]), won: won[k] }));
   return {
     at,
     name: n,
     left,
-    active: G.active && G.active.seat === s,
+    active: G.active?.seat === s,
     backed: on || bs.pp || bs.t3 || bs.top,
     betting: bet,
     behind: on ? chipsOf('behind', n, on) : [],
@@ -478,9 +478,11 @@ function youNow() {
   const n = y.hands.length;
   const bet = G.phase === 'bet';
   const mt = y.hands.reduce((a, h) => a + h.bet, 0);
+  const staked = !bet && !y.sit && mt ? ` · £${mt}` : '';
+  const hands = n > 1 ? ` · ${n} hands` : '';
   const r: any = {
-    label: `You${!bet && !y.sit && mt ? ` · £${mt}` : ''}${n > 1 ? ` · ${n} hands` : ''}`,
-    active: !!(G.active && G.active.seat === y),
+    label: `You${staked}${hands}`,
+    active: G.active?.seat === y,
     width: [58, 46, 36][n - 1] || 30,
     done: G.phase === 'done',
     swept: G.phase === 'done' && !G.bet,
@@ -536,7 +538,7 @@ export function renderCoach() {
       tp._h = ph;
       tp.classList.add('bjp');
     }
-  } else if (tp && tp.classList.contains('bjp')) {
+  } else if (tp?.classList.contains('bjp')) {
     tp.hidden = true;
     tp.classList.remove('bjp');
     tp._h = '';
@@ -593,8 +595,8 @@ interface Drop extends HTMLElement {
 
 function dropPlace(el: Drop, host: Element | null) {
   el._host = host;
-  const r = host && host.getBoundingClientRect();
-  if (!r || !r.width) return;
+  const r = host?.getBoundingClientRect();
+  if (!r?.width) return;
   el.style.setProperty('--dt', `${Math.round(r.top + 8)}px`);
   el.style.setProperty('--dl', `${Math.round(r.left + 8)}px`);
   el.style.setProperty('--dr', `${Math.round(innerWidth - r.right + 8)}px`);
@@ -603,7 +605,7 @@ function dropPlace(el: Drop, host: Element | null) {
 export function rShow(h: string, pre?: string, lbl?: string) {
   const m = $('rmsg');
   let l = pre ? 'Table' : 'Coach';
-  if (pre && pre.includes(' this spin.')) {
+  if (pre?.includes(' this spin.')) {
     l = 'Spin';
   }
   if (lbl) {
@@ -1152,7 +1154,7 @@ async function bjDealOut() {
         const won = x.res && x.am * x.res[1];
         let says = over ? `-£${x.am}` : `Lost £${x.am}`;
         if (x.res) {
-          says = `${over ? '' : `${x.res[0]} `}+£${won}`;
+          says = over ? `+£${won}` : `${x.res[0]} +£${won}`;
         }
         return { k: x.k, look: x.res ? 'w' : 'l', says };
       }),
@@ -1354,7 +1356,7 @@ export async function userDecide(h: Hand, o: Moves, bst: string, up: number) {
     render();
     a = await input();
     G.coach = null;
-  } else if (!G.coach || !G.coach.pk) G.coach = null;
+  } else if (!G.coach?.pk) G.coach = null;
   G.phase = 'busy';
   render();
   return a;
@@ -1466,8 +1468,9 @@ function review() {
   });
   const graded = G.log.filter((d: any) => !d.side && d.type !== 'friend');
   const bad = graded.filter((d: any) => !d.ok).length;
-  const verdict = bad ? `${bad} mistake${bad > 1 ? 's' : ''}` : 'perfect ✓';
-  const head = graded.length ? `<div style="margin-top:8px"><b class="${bad ? 'b' : 'g'}">Your play: ${verdict}</b></div>` : none;
+  const verdict = bad ? counted(bad, 'mistake') : 'perfect ✓';
+  const colour = bad ? 'b' : 'g';
+  const head = graded.length ? `<div style="margin-top:8px"><b class="${colour}">Your play: ${verdict}</b></div>` : none;
   return `${head}<div class="note" style="color:var(--ink)">${G.log.map(logLine).join('<br>')}</div>`;
 }
 
@@ -1520,7 +1523,8 @@ export function finish() {
       app.WALLET += ba + ba * bw;
       net += ba * bw;
       s.bres = bresTxt(bw, ba);
-      G.sideMsg = `${G.sideMsg ? `${G.sideMsg} · ` : ''}Behind ${s.name}: ${s.bres}`;
+      const before = G.sideMsg ? `${G.sideMsg} · ` : '';
+      G.sideMsg = `${before}Behind ${s.name}: ${s.bres}`;
     }
   });
   if (G.out) {
@@ -1600,7 +1604,7 @@ const BHC: Record<string, number> = { pro: 0.0232, avg: 0.1016, bad: 0.1482 };
 const BHK = [...SIDE_SPOTS, ['main', 'Behind']];
 
 function bhOf(n: string, k: string): number {
-  return (k === 'main' ? app.BEHIND[n] : (app.BEHSIDE[n] || {})[k]) || 0;
+  return (k === 'main' ? app.BEHIND[n] : app.BEHSIDE[n]?.[k]) || 0;
 }
 
 function bhSum(n: string) {
@@ -1656,7 +1660,7 @@ const BOTW: Record<string, { look: { frame: string; title: string }; art: string
 
 function botP(s: Seat) {
   const w = BOTW[s.type];
-  return { look: Object.assign({ art: w.art[s.at], fm: w.fm && w.fm[s.at] }, w.look), pins: w.pins };
+  return { look: { art: w.art[s.at], fm: w.fm?.[s.at], ...w.look }, pins: w.pins };
 }
 
 type Pin = [icon: string, name: string, about: string, look: string];
@@ -1664,9 +1668,9 @@ type Pin = [icon: string, name: string, about: string, look: string];
 /* a friend's pin as this phone knows it: a badge or trophy it hasn't met is left out, so career mode stays a secret */
 function pinOf(id: string): Pin | null {
   const v = id.slice(1);
-  const b = id[0] === 'b' && parts.practice.BADGES.find(x => x[1] === v);
+  const b = id.startsWith('b') && parts.practice.BADGES.find(x => x[1] === v);
   if (b) return [`<span>${b[0]}</span>`, b[1], b[2], ''];
-  const t = id[0] === 't' && app.PCAR ? app.PCAR.trophy(+v) : null;
+  const t = id.startsWith('t') && app.PCAR ? app.PCAR.trophy(+v) : null;
   return t ? [t[1], t[0], 'A career trophy', ' tr'] : null;
 }
 
@@ -1678,6 +1682,7 @@ function seatCard(s: Seat, free: boolean) {
   const P: Pin[] = (p.pins || []).map(pinOf).filter(Boolean);
   const guest = () => (app.Friends.hosts(p.n) ? 'Host' : 'Friend');
   const o = P[SPP];
+  const type = bot ? ` · ${BOTT[s.type]}` : '';
   return {
     name: s.name,
     frame: it('frame')[0],
@@ -1688,7 +1693,7 @@ function seatCard(s: Seat, free: boolean) {
     remove: free ? `${s.at}|` : '',
     pins: P,
     open: SPP,
-    line: o ? o[1] : it('title')[1] + (bot ? ` · ${BOTT[s.type]}` : ''),
+    line: o ? o[1] : it('title')[1] + type,
     about: o?.[2] ?? (bot ? BOTD[s.type] : ''),
   };
 }
@@ -1729,7 +1734,7 @@ function seatHand(s: Seat) {
   const lines = (a && !s.bres ? [`£${a} behind ${n}`] : []).concat(L);
   /* copies of the cards: these lie still, and leave the ones on the table alone */
   function copy(c: TableCard[]) {
-    return faces(c.map(x => Object.assign({}, x, { shown: true })));
+    return faces(c.map(x => ({ ...x, shown: true })));
   }
   const shown = s.hands[0].cards.length ? s.hands : [];
   const hands: { cards: ReturnType<typeof faces>; text: string; res?: string; look?: string }[] = shown.map(h => ({
@@ -1921,7 +1926,7 @@ function asButtons() {
   tag();
   document.addEventListener('keydown', e => {
     const t = e.target as HTMLElement | null;
-    if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('role') === 'button' && t.tagName !== 'BUTTON') {
+    if ((e.key === 'Enter' || e.key === ' ') && t?.getAttribute?.('role') === 'button' && t.tagName !== 'BUTTON') {
       e.preventDefault();
       t.click();
     }

@@ -1,8 +1,7 @@
 // Playwright for every test: the installed one, or the shared copy in the tools folder
 import {createRequire} from 'node:module';
 const here = createRequire(import.meta.url), tools = createRequire('/opt/node-tools/');
-let pw;
-try { pw = here('playwright'); } catch { pw = tools('playwright'); }
+const installed = () => { try { return here('playwright'); } catch { return tools('playwright'); } };
 // Set by coverage.mjs only: note down which code each page runs
-if (process.env.COVER) pw = (await import('./cover.mjs')).watch(pw, process.env.COVER);
+const pw = process.env.COVER ? (await import('./cover.mjs')).watch(installed(), process.env.COVER) : installed();
 export default pw;

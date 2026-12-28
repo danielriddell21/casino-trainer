@@ -50,7 +50,7 @@ export interface Game {
 const game = () => play.table as Game;
 
 export const rf = () => rnd(1e6) / 1e6;
-export const draw = (): Card => ({ r: 'A23456789TJQK'[(rf() * 13) | 0], s: '♠♥♦♣'[(rf() * 4) | 0] });
+export const draw = (): Card => ({ r: 'A23456789TJQK'[Math.trunc(rf() * 13)], s: '♠♥♦♣'[Math.trunc(rf() * 4)] });
 /* cards are counted and paid by rules.js, the same as in Play */
 export const { info: tot, natural: nat } = Rules;
 
@@ -162,12 +162,13 @@ function look(g: Game) {
   const can = on ? cando(g) : null;
   const up = m?.[0] === 'up' ? Math.max(0, g.pot - min * 20) / min : g.prog;
   const o = g.seen || { me: [], de: 0, bs: 0 };
+  const kind = g.boss ? 'Boss table' : `Mission ${g.k + 1}`;
   return {
     i: g.i,
     boss: g.boss ? v.boss : null,
     look: g.boss ? BT[g.i] : v,
     venue: v.n,
-    what: `${g.boss ? 'Boss table' : `Mission ${g.k + 1}`} · ${kk(min)} min`,
+    what: `${kind} · ${kk(min)} min`,
     pot: gbp(g.pot),
     him: gbp(g.him),
     hand: Math.min(10, g.n + (g.ph === 'bet' ? 1 : 0)),

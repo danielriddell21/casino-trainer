@@ -14,7 +14,7 @@ test.describe('events', {concurrency: 2}, () => {
     const a = await app.open();
     await a.luck(0);
     const r = await a.ev(() => {
-      const shown = []; evShow = (...x) => shown.push(x);
+      const shown = []; globalThis.evShow = (...x) => shown.push(x);
       const out = {};
       EVP.e = 100; evPlay(-10, 10); out.loss = {w: EVP.w, last: EVP.last};
       evPlay(0, 10); out.push = {w: EVP.w, last: EVP.last};
@@ -149,7 +149,7 @@ test.describe('events', {concurrency: 2}, () => {
     await a.tap('slre');
     assert.equal(await pot(a), was - 5);
     await a.p.locator('#slres [data-k=slre]').waitFor();
-    await a.ev(() => { WALLET = 4; window.buzz = []; haptic = k => buzz.push(k); });
+    await a.ev(() => { globalThis.WALLET = 4; window.buzz = []; globalThis.haptic = k => buzz.push(k); });
     await a.tap('slre');
     assert.equal(await pot(a), 4);
     await a.toast(/Not enough in the pot/);
@@ -182,7 +182,7 @@ test.describe('events', {concurrency: 2}, () => {
     const r = await a.ev(async () => {
       const real = evShow, shown = [], wait = () => new Promise(r => setTimeout(r, 800));
       evShow = (...x) => shown.push(x[0]);
-      rnd = k => Math.floor(Math.random() * k);
+      globalThis.rnd = k => Math.floor(Math.random() * k);
       const R = Math.random, roll = (...n) => { let i = 0; Math.random = () => n[Math.min(i++, n.length - 1)]; };
       evCheck(false); const wrong = EVP.last;
       EVP.r = 5; PQ.lk = false; roll(.99); evCheck(true); const miss = EVP.b;
@@ -198,7 +198,7 @@ test.describe('events', {concurrency: 2}, () => {
 
   test('leaving the page ends the run', async () => {
     const a = await app.open();
-    assert.deepEqual(await a.ev(() => { EVV = 'play'; EVP.w = 4; NAV.v = 'play'; evTab(); const same = EVP.w; NAV.v = 'hist'; evTab(); return [same, EVP.w]; }), [4, 0]);
+    assert.deepEqual(await a.ev(() => { globalThis.EVV = 'play'; EVP.w = 4; NAV.v = 'play'; evTab(); const same = EVP.w; NAV.v = 'hist'; evTab(); return [same, EVP.w]; }), [4, 0]);
     await a.done();
   });
 
@@ -212,7 +212,8 @@ test.describe('events', {concurrency: 2}, () => {
     assert.equal(await a.p.locator('#xmod').isHidden(), true, 'one a day');
     const near = await a.ev(() => { // the draw that lands beside a £10+ slice
       let sum = 0;
-      for (let k = 0; k < 8; k++) { if (DWP[k][0] < 5 && [(k + 1) % 8, (k + 7) % 8].some(j => DWP[j][0] >= 10)) return (sum + .001) / 100; sum += DWP[k][1]; }
+      for (let k = 0; k < 8; k++) { if (DWP[k][0] < 5 && [(k + 1) % 8, (k + 7) % 8].some(j => DWP[j][0] >= 10)) return (sum + .001) / 100;
+        sum += DWP[k][1]; }
     });
     await a.ev(() => { DAY.dw = 0; dailyWheel(); });
     await a.luck(near, .1);
@@ -238,7 +239,7 @@ test.describe('events', {concurrency: 2}, () => {
     const got = await a.ev(async () => {
       const out = [], R = Math.random; let sum = 0;
       for (const [v, n] of DWP) {
-        DAY.dw = 0; DWQ = false; dailyWheel(); let first = true; const at = (sum + n / 2) / 100; sum += n;
+        DAY.dw = 0; globalThis.DWQ = false; dailyWheel(); let first = true; const at = (sum + n / 2) / 100; sum += n;
         Math.random = () => { if (first) { first = false; return at; } return .9; };
         dwSpin(document.querySelector('[data-k=dwspin]')); Math.random = R;
         await new Promise(r => setTimeout(r, 250));
@@ -302,7 +303,7 @@ test.describe('events', {concurrency: 2}, () => {
     await a.tap('wbgo');
     assert.deepEqual(await a.ev(() => [NAV.v, DAY.dbl > Date.now(), coinMult()]), ['prac', true, 2]);
     // when the time is up, the page shows it without a tap
-    await a.ev(() => { window.drawn = 0; const was = dayUI; dayUI = () => { drawn++; was(); }; DAY.dbl = Date.now() + 500; });
+    await a.ev(() => { window.drawn = 0; const was = dayUI; globalThis.dayUI = () => { globalThis.drawn++; was(); }; DAY.dbl = Date.now() + 500; });
     await a.until(() => drawn > 0 && coinMult() === 1);
     await a.done();
   });
@@ -318,7 +319,8 @@ test.describe('events', {concurrency: 2}, () => {
     assert.deepEqual([r.price, r.other], [100 - r.pct, 100]);
     assert.match(r.left, /^\dh \d\dm$/);
     await a.toast(/Flash sale/);
-    await a.ev(() => { localStorage.removeItem('ct_sale'); for (const c in SHOPI) for (const x of SHOPI[c].it) SHOP.own[c + '.' + x[0]] = 1; saleMaybe(true); });
+    await a.ev(() => { localStorage.removeItem('ct_sale'); for (const c in SHOPI) for (const x of SHOPI[c].it) SHOP.own[c + '.' + x[0]] = 1;
+      saleMaybe(true); });
     assert.deepEqual([await a.saved('ct_sale'), await a.ev(() => saleLeft())], [null, ''], 'nothing left to sell');
     await a.done();
   });

@@ -88,7 +88,7 @@ async function main() {
   if (wrong.length) { console.error(`No such test: ${wrong.join(', ')}. There are: ${SUITES.join(', ')}`); process.exit(1); }
   const some = named.length ? named : files.flatMap(testsFor), wanted = new Set<string>(all ? SUITES : some);
   const list = [...wanted].sort((a, b) => rank(a) - rank(b));
-  console.log(`${files.length} files changed. Tests: conventions${list.map(s => `, ${s}`).join('')}`);
+  console.log(`${files.length} files changed. Tests: ${['conventions', ...list].join(', ')}`);
   if (asked.includes('--list')) return;
 
   const built = await Promise.all([suite('conventions'), run('types', 'npm', ['run', 'check']), run('build', 'npm', ['run', 'build:test'])]);

@@ -10,9 +10,9 @@ const COACH = {...STORE.ct_set, anim: 'off', level: 'coach', bots: ['', '', '', 
 /* a blackjack table where the next cards are known: 'T♠9♥…' in the order they are dealt */
 async function table(set = {}, store = {}, o = {}) {
   const a = await app.open({ct_set: {...COACH, ...set}, ...store}, o);
-  await a.ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); evPick = () => false; });
-  a.stack = cards => a.ev(cards => { const c = hDeck(cards).map(x => ({r: x.r, s: x.s})); newShoe = () => { SHOE = new Array(60).fill(0).map(() => ({r: '10', s: '♣'})).concat(c.slice().reverse()); CUT = 5; SHOEDK = RULES.decks; }; }, cards);
-  a.bet = (chip, ...spots) => a.ev(([chip, spots]) => { G.bet = 0; for (const s of spots) { CHIPB = chip; document.querySelector(`#mine [data-k=spot][data-v=${s}]`).click(); } }, [chip, spots]);
+  await a.ev(() => { NAV.g = 'bj'; NAV.v = 'play'; show(); globalThis.evPick = () => false; });
+  a.stack = cards => a.ev(cards => { const c = hDeck(cards).map(x => ({r: x.r, s: x.s})); globalThis.newShoe = () => { globalThis.SHOE = new Array(60).fill(0).map(() => ({r: '10', s: '♣'})).concat(c.slice().reverse()); globalThis.CUT = 5; globalThis.SHOEDK = RULES.decks; }; }, cards);
+  a.bet = (chip, ...spots) => a.ev(([chip, spots]) => { G.bet = 0; for (const s of spots) { globalThis.CHIPB = chip; document.querySelector(`#mine [data-k=spot][data-v=${s}]`).click(); } }, [chip, spots]);
   a.play = v => a.ev(v => document.querySelector(`${G.phase === 'act' ? '#ctl' : '#tpan'} [data-k=in][data-v="${v}"]`).click(), v);
   a.phase = p => a.until(p => G.phase === p, p);
   a.coach = () => a.ev(() => (G.coach ? G.coach.html : '').replace(/<[^<>]*>/g, ''));
@@ -54,7 +54,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
     const a = await table({}, {ct_w: 500});
     const shut = i => a.ev(i => $(i).hidden, i);
     await a.bet(50, 'main', 'pp', 't3');
-    await a.ev(() => { BSTK = [['spot', 'main', 50], ['spot', 'pp', 50], ['spot', 't3', 50]]; });
+    await a.ev(() => { globalThis.BSTK = [['spot', 'main', 50], ['spot', 'pp', 50], ['spot', 't3', 50]]; });
     await a.tap('deal'); await a.p.locator('[data-k=blow]:visible').click();
     assert.match(await a.coach(), /Side bets and bets behind keep it over 10%/);
     await a.ev(() => $('bdrop').click()); assert.equal(await a.ev(() => G.coach), null, 'a tap on what the coach said puts it away');
@@ -68,7 +68,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
     await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(400);
     await a.ev(() => { NAV.g = 'rl'; show(); rCoach('A note'); }); assert.equal(await shut('rmsg'), false);
     await a.p.locator('#rmsg').click(); assert.equal(await shut('rmsg'), true);
-    await a.ev(() => { RSPIN = true; NAV.g = 'bj'; NAV.v = 'prac'; show(); }); assert.deepEqual(await a.ev(() => [NAV.g, NAV.v]), ['rl', 'play'], 'the wheel stays on screen until it stops');
+    await a.ev(() => { globalThis.RSPIN = true; NAV.g = 'bj'; NAV.v = 'prac'; show(); }); assert.deepEqual(await a.ev(() => [NAV.g, NAV.v]), ['rl', 'play'], 'the wheel stays on screen until it stops');
     await a.done();
   });
 
@@ -120,19 +120,19 @@ test.describe('blackjack', {concurrency: 2}, () => {
     const name = await a.ev(() => others()[0].name), was = await a.ev(() => WALLET);
     // you 10♠, them 9♠, dealer 9♠, you 10♥, them 9♠ then dealer 7 and a ten: they win
     await a.stack('T♠9♠9♠T♥9♠7♦T♣');
-    await a.ev(n => { botAct = () => 'S'; showSeat(n); for (const k of ['pp', 'top', 't3', 'main']) { CHIPB = 10; bhTap('bhspot', k); } bhTap('bhdone'); }, name);
+    await a.ev(n => { globalThis.botAct = () => 'S'; showSeat(n); for (const k of ['pp', 'top', 't3', 'main']) { CHIPB = 10; bhTap('bhspot', k); } bhTap('bhdone'); }, name);
     await a.bet(10, 'main');
     await a.tap('deal');
     await a.phase('act');
     assert.equal(await a.ev(() => G.sideNet), 10 * (25 + 270 + 100));
     await a.play('S');
     await a.phase('done');
-    assert.match(await a.coach(), new RegExp(`Behind ${name}: \\+£10[\\s\\S]*Played behind ${name}`));
+    assert.match(await a.coach(), new RegExp(String.raw`Behind ${name}: \+£10[\s\S]*Played behind ${name}`));
     await a.ev(n => showSeat(n), name);
     assert.match(await a.text('#seatpop'), /Perfect Pairs[\s\S]*Bet behind/);
     assert.ok(await a.ev(() => WALLET) > was);
     await a.ev(() => bhTap('bhnew'));
-    await a.ev(n => { G.phase = 'bet'; BEHIND = {[n]: 10}; BEHSIDE = {[n]: {pp: 5}}; BSTK = [['behind', n, 10]]; SET.bots = ['', '', '', '']; bhPrune(); }, name);
+    await a.ev(n => { G.phase = 'bet'; globalThis.BEHIND = {[n]: 10}; globalThis.BEHSIDE = {[n]: {pp: 5}}; BSTK = [['behind', n, 10]]; SET.bots = ['', '', '', '']; bhPrune(); }, name);
     await a.toast(/£15 behind a player who left/);
     await a.done();
   });
@@ -206,7 +206,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
     await a.tap('tip');
     assert.deepEqual(await a.ev(() => [WALLET, GS.tips, FAV, document.body.classList.contains('fav')]), [500, 1, 1, true]);
     assert.match(await a.coach(), /Thanks/);
-    await a.ev(() => { tipDealer(); favNext(); favNext(); NAV.g = 'rl'; show(); WALLET = 500.5; tipDealer(); });
+    await a.ev(() => { tipDealer(); favNext(); favNext(); NAV.g = 'rl'; show(); globalThis.WALLET = 500.5; tipDealer(); });
     assert.match(await a.text('#rmsg'), /Thanks/);
     assert.equal(await a.ev(() => GS.tips), 2, 'no pence, no tip');
     await a.done();
@@ -214,7 +214,8 @@ test.describe('blackjack', {concurrency: 2}, () => {
 
   test('a shoe that is dealt down: a new one is announced, and unplayable bets are refused', async () => {
     const a = await table({level: 'score'}, {ct_r: {decks: 2, peek: false, h17: false, dbl: 'any', das: true, csm: false}});
-    await a.ev(() => { SHOE = []; window.said = []; const r = render; render = () => { if (G.coach) said.push(G.coach.html); r(); }; });
+    await a.ev(() => { SHOE = []; window.said = []; const r = render; globalThis.render = () => { if (G.coach) said.push(G.coach.html);
+      r(); }; });
     await a.bet(10, 'main');
     await a.tap('deal');
     await a.until(() => G.phase !== 'busy');
@@ -266,7 +267,8 @@ test.describe('blackjack', {concurrency: 2}, () => {
 
   test('lost bets go to the dealer one after another, and the bets behind others go with them', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'off', anim: 'fast', explain: 'off', ride: 'clear', bots: ['pro', 'bad', '', '']}});
-    await a.ev(() => { const n = others().map(o => o.name); G.bet = 10; BEHIND = {[n[0]]: 10, [n[1]]: 10}; draw = () => ({r: '10', s: '♠'}); render(); window.paths = 0; const f = offPlay; offPlay = (L, ...r) => { if (L.length > 1 && L.every(o => o.who)) paths++; return f(L, ...r); }; const u = userDecide; userDecide = async () => 'S'; window.fin = finish; finish = (was => () => { G.dealer = [{r: '10', s: '♠'}, {r: 'A', s: '♠'}]; return was(); })(finish); round(); });
+    await a.ev(() => { const n = others().map(o => o.name); G.bet = 10; BEHIND = {[n[0]]: 10, [n[1]]: 10}; globalThis.draw = () => ({r: '10', s: '♠'}); render(); window.paths = 0; const f = offPlay; globalThis.offPlay = (L, ...r) => { if (L.length > 1 && L.every(o => o.who)) globalThis.paths++;
+      return f(L, ...r); }; globalThis.userDecide = async () => 'S'; window.fin = finish; globalThis.finish = (was => () => { G.dealer = [{r: '10', s: '♠'}, {r: 'A', s: '♠'}]; return was(); })(finish); round(); });
     await a.until(() => G.phase === 'done' || G.phase === 'bet');
     await a.until(() => paths > 0);
     assert.equal(await a.ev(() => WALLET), 470);
@@ -281,7 +283,7 @@ test.describe('blackjack', {concurrency: 2}, () => {
     const a = await app.open();
     const [many, poor, rare, same] = await a.ev(() => {
       const four = {hands: [1, 2, 3, 4]}, one = {hands: [1]}, y = you;
-      you = () => four; const many = mkHead('P', 'H', true); you = () => one; const poor = mkHead('D', 'H', true); you = y;
+      globalThis.you = () => four; const many = mkHead('P', 'H', true); you = () => one; const poor = mkHead('D', 'H', true); you = y;
       return [many, poor, mkHead('H', 'S', false), mkHead('H', 'H', false)];
     });
     assert.match(many, /Best here is Hit[\s\S]*can’t split now: 4 hands is the limit/);
