@@ -1,4 +1,4 @@
-# "New version's in"
+# "New version ready"
 
 Shipped: v2.4.7.
 

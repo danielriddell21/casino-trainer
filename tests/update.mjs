@@ -52,6 +52,7 @@ test.describe('a new version', {concurrency: 2}, () => {
     assert.deepEqual([await pill(a), await dot(a)], [0, 1], 'not during a hand');
     await a.ev(() => { G.phase = 'done'; render(); });
     await a.p.locator('.upd').waitFor();
+    assert.equal(await (await a.p.locator('.upd').textContent()).trim(), 'New version ready. Tap to update');
     assert.equal(await dot(a), 0, 'one at a time');
     await a.ev(() => { NAV.v = 'prac'; show(); });
     await a.p.locator('.upd').waitFor({state: 'detached'});

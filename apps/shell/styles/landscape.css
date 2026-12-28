@@ -48,7 +48,7 @@
 .fbw.on{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + (100% - 30px - var(--r))/2);width:min(520px,calc(100% - 40px - var(--r)))}
 .cmod,.sheet,#hist,#shop,.hcard{zoom:var(--zt,1)}.tdrop,#tpan{zoom:var(--z,1)}
 /* over the middle of the table, clear of the buttons beside it */
-.dtoast.upd{left:calc(50% - (var(--r) + 10px)/2)}
+.dtoast.upd{left:calc(50% - (var(--r) + 10px)/2)}@media (max-width:700px){.dtoast.upd{margin-left:-14px}}
 #shop:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:44px auto minmax(0,1fr) 62px;column-gap:4px;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#shhd{grid-column:1/-1;height:44px}#shhd button{height:40px}#shwin{grid-column:1;grid-row:2/4;height:auto;margin:0 0 0 10px}#shinf{grid-column:1;grid-row:4}#shtab{grid-column:2;grid-row:2;padding:2px 10px 6px}#shbody{grid-column:2;grid-row:3/5}
 @media (max-width:760px){#shinf{padding:0 4px 0 12px}#shinf .btn{max-width:44%;padding:0 8px;font-size:14px}#shinf b{font-size:15px}#shinf small{font-size:12px;line-height:1.15}}
 @media (min-width:1000px) and (min-height:600px){#shop:not([hidden]){padding:0 max(0px,calc((100vw / var(--zt,1) - 1100px)/2)) 14px;grid-template-rows:60px auto minmax(0,1fr) 72px}#shhd{height:60px}}
