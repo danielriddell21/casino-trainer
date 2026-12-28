@@ -355,7 +355,7 @@ test('a small card keeps its look as it starts to move, with everything the Shop
     const {ev, done} = await finger({ct_v2: 1}, size);
     const bad = await ev(() => {
       const LOOK = ['backgroundImage', 'backgroundColor', 'color', 'width', 'height', 'padding', 'borderTopWidth', 'borderRadius', 'fontSize', 'fontFamily', 'fontWeight', 'lineHeight', 'textAlign', 'display', 'gap', 'opacity', 'maskImage', 'maskSize', 'maskPosition'], out = [];
-      const near = (a, b) => a === b || (/^[\d.]+px$/.test(a) && Math.abs(parseFloat(a) - parseFloat(b)) < 0.6); // the copy is in whole pixels
+      const near = (a, b) => a === b || (/^[\d.]+px$/.test(a) && Math.abs(Number.parseFloat(a) - Number.parseFloat(b)) < 0.6); // the copy is in whole pixels
       const same = (name, a, b, from) => LOOK.forEach(k => { if (!near(a[k], b[k]) && !(from && k === 'opacity')) out.push(`${name} ${k}: ${a[k]} became ${b[k]}`); });
       const move = (id, card, tag) => {
         const small = $(id); card.draw(0.99);

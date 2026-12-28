@@ -71,7 +71,7 @@ test('what is cleared away or flies to the pot looks like what was on the table'
     const bad = await p.evaluate(async () => {
       const C = (r, s) => ({ r, s }), out = [], LOOK = ['width', 'height', 'backgroundImage', 'backgroundColor', 'borderTopWidth', 'borderTopStyle', 'borderTopColor'];
       G.dealer = [C('10', '♠'), C('8', '♥')]; G.seats.forEach(s => { s.hands[0].cards = [C('9', '♦'), C('6', '♥')]; }); you().hands[0].bet = G.bet = 135; G.phase = 'busy'; render(); await new Promise(r => setTimeout(r, 500));
-      const near = (a, b) => a === b || (/^[\d.]+px$/.test(a) && Math.abs(parseFloat(a) - parseFloat(b)) < 0.1); // the browser rounds
+      const near = (a, b) => a === b || (/^[\d.]+px$/.test(a) && Math.abs(Number.parseFloat(a) - Number.parseFloat(b)) < 0.1); // the browser rounds
       const box = document.createElement('div'); box.className = 'offl'; document.body.append(box);
       const real = [...document.querySelectorAll('#tbl .card,#mine .stk')].filter(e => e.getBoundingClientRect().width);
       if (!real.some(e => e.matches('.stk'))) out.push('no bet on the table');
