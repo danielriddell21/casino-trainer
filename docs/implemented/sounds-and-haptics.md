@@ -8,7 +8,8 @@ Shipped: haptics v0.4.0, sounds reworked in v1.1.2 and v1.2.0.
 
 | Sound | When |
 |---|---|
-| Card | Dealt or turned, and a bonus envelope opened |
+| Card flick | A card dealt, and a bonus envelope opened |
+| Card snap | A card turned over |
 | Ball | Rolls, bounces, ticks past the last pockets and lands |
 | Chip click | A chip put down in either game (v2.4.1), a win reaching the pot, the gold chip turned over, the slot machine pulled |
 | Coin chime | Coins paid into the pot |
@@ -18,10 +19,11 @@ Shipped: haptics v0.4.0, sounds reworked in v1.1.2 and v1.2.0.
 | Three notes | A badge, a shop item or a floor manager won. One chime, however many come at once (v2.4.1) |
 | Fanfare | A career mission, boss or shift passed (v2.4.1) |
 
+- The cards are recordings of real ones (v2.4.7, `packages/state/card-clips.ts`), as the drawn one was only a short hiss. They are by Kenney ([kenney.nl](https://kenney.nl), CC0, so free to use). Each has a few takes, and never the same one twice in a row. Every other sound is drawn by the app.
 - Silent on purpose: losing, a push, clearing snow, scratching a card, and every other button and message.
 - Nothing sounds before the first tap: a phone would hold it back and play it late.
 - Sounds are on by default (v2.0.0). Before, they played only when the phone couldn't vibrate. Off stays off; the old default moved to On once (`ct_sndmig`). A plain switch since v2.4.1.
-- On iPhone and iPad every sound and tune is played as a sound file, drawn on the phone (v2.4.7, `packages/state/sound-files.ts`). Web Audio went silent there after another app was open: it said it was running, new ones were silent too, and only files were still heard. Everywhere else it is still Web Audio.
+- On iPhone and iPad every sound and tune is played as a sound file, put together on the phone (v2.4.7, `packages/state/sound-files.ts`). Web Audio went silent there after another app was open: it said it was running, new ones were silent too, and only files were still heard. Everywhere else it is still Web Audio.
 - Coming back to the app brings the sound back (v2.4.1): the first tap after coming back makes everything that plays anew, and so does switching Sounds on (`packages/state/sound.ts`). It doesn't rely on iPhone saying the app was left. `soundNew` tells the music.
 - The sounds of play are drawn and loaded at the first tap, so they start at once. A new tune starts once what is drawn lasts longer than drawing the rest will take, and goes over to the whole tune at a bar line. The ball and the music stop at once, not with a fade: an iPhone doesn't let a page change how loud a file plays.
 - Music plays in the [shop](shop.md) (v2.4.1) and in [career mode](career-mode.md) (v2.3.0). One switch, Music, turns both off, and so does turning Sounds off. A page asks for its tune with `tune()` (`packages/state/tune.ts`).

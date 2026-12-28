@@ -158,6 +158,20 @@ test.describe('player', {concurrency: 2}, () => {
 
   test('every sound plays, and none when they are off', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
+    await a.ev(() => clipsReady());
+    const cards = await a.ev(() => {
+      const start = AudioBufferSourceNode.prototype.start, long = [];
+      AudioBufferSourceNode.prototype.start = function (...at) { long.push(this.buffer.duration - at[1]); return start.apply(this, at); };
+      const takes = kind => Array.from({length: 40}, () => takeOf(kind));
+      clipNames.forEach(n => sfx(n)); sfx('deal'); sfx('turn');
+      AudioBufferSourceNode.prototype.start = start;
+      return {long, all: clipNames.length, deal: takes('deal'), turn: takes('turn'), chip: takeOf('chip')};
+    });
+    assert.ok(cards.long.length === cards.all + 2 && cards.long.every(d => d > 0.05 && d < 0.6), 'each recording of a card plays: ' + cards.long);
+    for (const [kind, takes] of [['deal', 4], ['turn', 3]]) {
+      assert.equal(new Set(cards[kind]).size, takes, kind); assert.ok(cards[kind].every((t, i) => t !== cards[kind][i - 1]), kind + ': never the same twice in a row');
+    }
+    assert.equal(cards.chip, 'chip');
     const names = await a.ev(() => {
       const names = [...String(sfxDraw).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), plain = AudioContext.prototype.createGain;
       window.notes = 0;
@@ -341,7 +355,7 @@ test.describe('player', {concurrency: 2}, () => {
     await a.p.click('#g_rl');
     const quiet = await a.ev(async () => {
       const out = [];
-      for (const [, kind] of String(sfxDraw).matchAll(/case\s*['"](\w+)['"]/g)) {
+      for (const kind of [...[...String(sfxDraw).matchAll(/case\s*['"](\w+)['"]/g)].map(m => m[1]), ...clipNames]) {
         plays.length = 0;
         sfx(kind); sfx(kind);
         while (plays.length < 2) await new Promise(r => setTimeout(r, 5));
@@ -353,10 +367,10 @@ test.describe('player', {concurrency: 2}, () => {
     });
     assert.deepEqual(quiet, []);
     assert.equal(await a.ev(async () => { plays.length = 0; sfx('no such sound'); await FILES.get('no such sound'); return plays.length; }), 0);
-    assert.equal(await a.ev(async () => { for (let i = 0; i < 20; i++) sfx('big'); await FILES.get('big'); return new Set(plays.map(p => p.on)).size; }), 16, 'as many at once as there are players');
+    assert.equal(await a.ev(async () => { for (let i = 0; i < 20; i++) sfx('big'); await FILES.get('big'); return new Set(plays.map(p => p.on)).size; }), 20, 'as many at once as there are players');
     const facts = Object.fromEntries(await a.ev(() => soundReport()));
     assert.deepEqual([facts.Session, facts['Refused by the phone']], ['playback, active', 'no']);
-    assert.match(facts.Players, /^16, \d+ playing$/);
+    assert.match(facts.Players, /^20, \d+ playing$/);
     assert.equal(await a.ev(() => { SET.snd = 'off'; plays.length = 0; sfx('win'); return plays.length; }), 0);
     assert.equal(await a.ev(() => webs), 0);
     await a.done();
@@ -368,7 +382,7 @@ test.describe('player', {concurrency: 2}, () => {
     await a.until(() => players.filter(p => p.readyState === 4).length >= READY.length);
     await a.p.waitForTimeout(500);
     const played = kind => a.ev(async k => { const file = await sfxDrawn(k), ready = players.filter(p => p.src === file && p.paused).length; plays.length = 0; sfx(k); await 0; await 0; await new Promise(r => setTimeout(r)); return [ready > 0, plays[0].src === file, plays[0].on.readyState, plays[0].on.currentTime < 0.1]; }, kind);
-    for (const kind of ['chip', 'deal', 'land']) assert.deepEqual(await played(kind), [true, true, 4, true], kind);
+    for (const kind of ['chip', 'deal1', 'deal4', 'turn3', 'land']) assert.deepEqual(await played(kind), [true, true, 4, true], kind);
     await a.until(() => players.every(p => p.paused && p.currentTime === 0));
     await a.done();
   });

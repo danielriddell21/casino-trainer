@@ -5,8 +5,8 @@ import { factYes, note, type Facts } from './log.ts';
 
 export const onFiles = navigator.standalone !== undefined && navigator.maxTouchPoints > 0;
 
-const RATE = 44100;
-const PLAYERS = 16; // sounds at the same time
+export const RATE = 44100;
+const PLAYERS = 20; // sounds at the same time
 const QUIET = 0.0005; // what is under this at the end of a drawing is cut off
 const SHORTEST = 0.25; // seconds: the shortest sounds are a hundredth, which a player may skip
 const HEAD = 44; // bytes before the sound in a WAV file

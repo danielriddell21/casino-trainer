@@ -127,12 +127,12 @@ function flyToPot(look: string, x: number, y: number, drift: number, sizes: [num
 
 let DSND = 0;
 
-export function dealSnd() {
+export function dealSnd(kind: 'deal' | 'turn' = 'deal') {
   if (parts.practice.PTW) return;
   const n = Date.now();
   if (n - DSND < 70) return;
   DSND = n;
-  sfx('deal');
+  sfx(kind);
 }
 
 /* how long the phone buzzes for, or buzzes and pauses in turn */
@@ -268,7 +268,7 @@ export function takeCoin(id: string, el: Element) {
   }, 100);
 }
 export const APPV = '2.4.7';
-export const BUILD = 16;
+export const BUILD = 17;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {

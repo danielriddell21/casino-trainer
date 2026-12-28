@@ -1,5 +1,6 @@
-/* Sound effects, all made on the phone: the audio itself, when it may play, and every sound by name (sfx). They play through Web Audio, and on iPhone and iPad as
+/* Sound effects, made on the phone but for the cards (card-clips.ts): the audio itself, when it may play, and every sound by name (sfx). They play through Web Audio, and on iPhone and iPad as
    files: sound-files.ts says why */
+import { clipNames, clipOf, clipsReady, takeOf } from './card-clips.ts';
 import { SET, fire } from './core.ts';
 import { factYes, note, type Facts } from './log.ts';
 import { fileDraw, fileLoad, filePlay, filePlayNext, filesRefused, filesSay, fileStop, onFiles, playersMake, rollPlayer, tunePlayer } from './sound-files.ts';
@@ -91,6 +92,18 @@ function noise(t: number, d: number, g: number, ftype: BiquadFilterType, f: numb
   s.start(t, Math.random() * 0.5);
   s.stop(t + d + 0.02);
 }
+
+/* a recording, as it is */
+function clip(take: string, t: number) {
+  const found = clipOf(take);
+  if (!found) return;
+  const a = PAPER;
+  const s = a.createBufferSource();
+  s.buffer = found.sound;
+  s.connect(a.destination);
+  s.start(t, found.from);
+}
+
 /* before the first tap a phone holds every sound back and plays it late, so there are none until then */
 const untouched = () => navigator.userActivation?.hasBeenActive === false;
 
@@ -144,9 +157,6 @@ function sfxDraw(kind: string, on: BaseAudioContext, t: number) {
     case 'lose':
       tone(196, t, 0.3, 0.14, 'triangle', 147);
       break;
-    case 'deal':
-      noise(t, 0.07, 0.12, 'bandpass', 1800, 0.7);
-      break;
     case 'rain':
       [0, 0.12, 0.25, 0.4, 0.55, 0.7].forEach((d, i) => {
         tone(1500 + (i % 3) * 400, t + d, 0.08, 0.08);
@@ -178,14 +188,21 @@ function sfxDraw(kind: string, on: BaseAudioContext, t: number) {
         noise(t + d, 0.03, 0.3 - i * 0.03, 'bandpass', 2400 + i * 300, 3);
       });
       break;
+    default:
+      clip(kind, t);
   }
 }
 
 const LONGEST = 1.6; // seconds, the fireworks
 const FILES = new Map<string, Promise<string>>(); // each sound is drawn once
 
+async function sfxDraws(kind: string) {
+  if (clipNames.includes(kind)) await clipsReady();
+  return fileDraw(LONGEST, paper => sfxDraw(kind, paper, 0));
+}
+
 function sfxDrawn(kind: string) {
-  const file = FILES.get(kind) || fileDraw(LONGEST, paper => sfxDraw(kind, paper, 0));
+  const file = FILES.get(kind) || sfxDraws(kind);
   FILES.set(kind, file);
   return file;
 }
@@ -195,7 +212,7 @@ async function sfxFile(kind: string) {
 }
 
 /* the sounds of play, loaded before they are asked for. One that comes in quick turns has more than one player */
-const READY = ['chip', 'chip', 'chip', 'deal', 'deal', 'deal', 'tick', 'tick', 'bounce', 'bounce', 'coin', 'coin', 'chips', 'land', 'win'];
+const READY = ['chip', 'chip', 'chip', ...clipNames, 'tick', 'tick', 'bounce', 'bounce', 'coin', 'coin', 'chips', 'land', 'win'];
 
 async function sfxReady() {
   for (const kind of READY) fileLoad(await sfxDrawn(kind));
@@ -204,12 +221,13 @@ async function sfxReady() {
 export function sfx(kind: string, force?: boolean) {
   if (untouched() || (!force && !sndOn())) return;
   try {
+    const take = takeOf(kind);
     if (onFiles) {
-      void sfxFile(kind);
+      void sfxFile(take);
       return;
     }
     const a = ac();
-    if (a) sfxDraw(kind, a, a.currentTime + 0.005);
+    if (a) sfxDraw(take, a, a.currentTime + 0.005);
   } catch {
     /* the phone can't play it: the game goes on without */
   }
@@ -363,6 +381,7 @@ export const soundBeeps: { name: string; about: string; play: () => void }[] = [
 
 /* what this area listens for, once the page is there */
 export function init() {
+  void clipsReady();
   document.addEventListener('visibilitychange', leftOrBack);
   window.addEventListener('pageshow', leftOrBack);
   setInterval(beat, BEAT);

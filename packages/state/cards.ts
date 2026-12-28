@@ -18,7 +18,7 @@ export function faces(cards: TableCard[]) {
   return cards.map(card => {
     const enters = !card.shown;
     const flips = card.shown && card.flipNow && !card.back;
-    if (enters || flips) dealSnd();
+    if (enters || flips) dealSnd(enters ? 'deal' : 'turn');
     card.shown = true;
     if (!card.back) card.flipNow = false;
     let move = '';
