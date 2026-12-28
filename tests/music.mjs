@@ -160,32 +160,42 @@ test('it stops while the app is out of sight, and comes back', {timeout: 60000},
   await p.context().close();
 });
 
-test('on an iPhone a tune plays from a file, round and round, and stops when the app is left', {timeout: 60000}, async () => {
+test('on an iPhone a tune starts on its first bars, goes on as a whole from there, and stops when the app is left', {timeout: 90000}, async () => {
   const p = await alone();
   await p.evaluate(() => {
     window.files = [];
     const make = URL.createObjectURL.bind(URL), gone = URL.revokeObjectURL.bind(URL);
     URL.createObjectURL = b => { const url = make(b); files.push({url, size: b.size}); return url; };
-    URL.revokeObjectURL = url => { files.find(f => f.url === url).gone = true; gone(url); };
-    window.on = new Audio();
+    URL.revokeObjectURL = url => { const f = files.find(f => f.url === url); if (f) f.gone = true; gone(url); };
+    window.plays = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { plays.push({on: this, from: this.currentTime, at: performance.now()}); return play.call(this); };
+    window.on = [new Audio(), new Audio()];
+    window.whole = n => Music.lineup(n).seconds;
     Music.play('boss2', on);
   });
-  const sounds = n => p.waitForFunction(n => files.length === n && on.src === files.at(-1).url && on.currentTime > 0, n);
-  await sounds(1);
-  assert.deepEqual(await p.evaluate(() => [on.loop, Math.abs(on.duration - Music.lineup('boss2').seconds) < 0.01, Music.playing()]), [true, true, 'boss2']);
+  await p.waitForFunction(() => plays.length === 1 && on[0].currentTime > 0);
+  const opening = await p.evaluate(() => on[0].duration);
+  assert.ok(opening < await p.evaluate(() => whole('boss2')), 'only the first bars');
+  await p.waitForFunction(() => plays.length === 2 && on[1].currentTime > plays[1].from && !on[0].hasAttribute('src'), null, {timeout: 60000});
+  const [gap, from, loops, length] = await p.evaluate(() => [(plays[1].at - plays[0].at) / 1000, plays[1].from, on[1].loop, Math.abs(on[1].duration - whole('boss2')) < 0.01]);
+  assert.ok(Math.abs(from - opening) < 0.01, `it goes on where the first bars end: ${from}, ${opening}`);
+  assert.ok(Math.abs(gap - opening) < 0.5, `as they end: ${gap}, ${opening}`);
+  assert.deepEqual([loops, length], [true, true]);
   const hide = on => p.evaluate(h => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => h}); document.dispatchEvent(new Event('visibilitychange')); }, on);
   await hide(true);
-  assert.deepEqual(await p.evaluate(() => [on.paused, on.hasAttribute('src'), Music.playing()]), [true, false, ''], 'nothing left for the lock screen');
+  assert.deepEqual(await p.evaluate(() => [on.some(o => !o.paused || o.hasAttribute('src')), Music.playing()]), [false, ''], 'nothing left for the lock screen');
+  const made = await p.evaluate(() => files.length);
   await hide(false);
-  await p.waitForFunction(() => !on.paused && on.currentTime > 0);
-  assert.equal(await p.evaluate(() => files.length), 1, 'kept from before');
-  await p.evaluate(() => { Music.play('venue1', on); Music.play('boss0', on); });
-  await sounds(2);
-  await p.evaluate(() => Music.play('boss1', on));
-  await sounds(3);
-  assert.deepEqual(await p.evaluate(() => files.map(f => !!f.gone)), [true, false, false], 'only the last two are kept');
-  await p.evaluate(() => { window.next = new Audio(); Music.play('boss1', next); });
-  await p.waitForFunction(() => !next.paused && next.currentTime > 0 && on.paused);
+  await p.waitForFunction(() => !on[1].paused && on[1].currentTime > 0);
+  assert.deepEqual(await p.evaluate(() => [plays.at(-1).from, files.length]), [0, made], 'kept from before, from the start');
+  await p.evaluate(() => { window.next = [new Audio(), new Audio()]; Music.play('boss2', next); });
+  await p.waitForFunction(() => !next[1].paused && next[1].currentTime > 0 && on[1].paused);
+  await p.evaluate(() => { Music.play('venue1', next); Music.play('boss0', next); });
+  await p.waitForFunction(() => next[1].loop && next[1].src && next[1].src === files.at(-1).url);
+  await p.evaluate(() => Music.play('boss1', next));
+  await p.waitForFunction(() => next[1].src && Math.abs(next[1].duration - whole('boss1')) < 0.01);
+  assert.equal(await p.evaluate(() => files.filter(f => !f.gone && f.size > 5e6).length), 2, 'only the last two are kept');
   await p.close();
 });
 

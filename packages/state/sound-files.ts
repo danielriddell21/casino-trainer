@@ -6,7 +6,7 @@ import { note } from './log.ts';
 export const onFiles = navigator.standalone !== undefined && navigator.maxTouchPoints > 0;
 
 const RATE = 44100;
-const PLAYERS = 8; // sounds at the same time
+const PLAYERS = 16; // sounds at the same time
 const QUIET = 0.0005; // what is under this at the end of a drawing is cut off
 const SHORTEST = 0.25; // seconds: the shortest sounds are a hundredth, which a player may skip
 const HEAD = 44; // bytes before the sound in a WAV file
@@ -31,13 +31,10 @@ function wav(drawn: AudioBuffer, frames: number, loud: number) {
   file.setUint16(34, 16, true);
   word(36, 'data');
   file.setUint32(40, frames * size, true);
-  let at = HEAD;
-  for (let i = 0; i < frames; i++) {
-    for (const channel of channels) {
-      file.setInt16(at, Math.max(-1, Math.min(1, channel[i] * loud)) * 32767, true);
-      at += 2;
-    }
-  }
+  const sound = new Int16Array(file.buffer, HEAD);
+  channels.forEach((channel, c) => {
+    for (let i = 0; i < frames; i++) sound[i * channels.length + c] = Math.max(-1, Math.min(1, channel[i] * loud)) * 32767;
+  });
   return file.buffer;
 }
 
@@ -54,11 +51,13 @@ export async function fileDraw(seconds: number, draw: (paper: OfflineAudioContex
   return last < 0 ? '' : fileOf(drawn, 1, Math.max(last + 1, SHORTEST * RATE));
 }
 
+/* a tune's first bars play on one while the rest is drawn, and the whole of it on the other */
+export type TunePlayers = [opening: HTMLAudioElement, whole: HTMLAudioElement];
+
 /* ---- the players. A phone lets one play later on its own only once a tap has loaded it, so they are made in a tap and used again and again */
-let players: HTMLAudioElement[] = [];
+let players: HTMLAudioElement[] = []; // the one that played longest ago first
 let rolling: HTMLAudioElement | undefined; // the ball
-let tuning: HTMLAudioElement | undefined; // the music
-let next = 0;
+let tuning: TunePlayers | undefined; // the music
 let refused = false;
 
 export const filesRefused = () => refused;
@@ -67,21 +66,29 @@ export const rollPlayer = () => rolling;
 
 function player() {
   const made = new Audio();
+  made.preload = 'auto';
   made.load();
+  return made;
+}
+
+/* it goes back to its start as it ends, so it is ready for the next time */
+function playerAgain() {
+  const made = player();
+  made.addEventListener('ended', () => { made.currentTime = 0; });
   return made;
 }
 
 export function playersMake() {
   refused = false;
   fileStop(rolling);
-  fileStop(tuning);
-  players = Array.from({ length: PLAYERS }, player);
+  tuning?.forEach(fileStop);
+  players = Array.from({ length: PLAYERS }, playerAgain);
   rolling = player();
-  tuning = player();
+  tuning = [player(), player()];
 }
 
 export function filePlay(on: HTMLAudioElement, file: string) {
-  on.src = file;
+  if (on.src !== file) on.src = file;
   on.play().catch((e: Error) => {
     if (e.name === 'AbortError') return; // stopped, or given another sound, before it began
     refused = true;
@@ -89,11 +96,20 @@ export function filePlay(on: HTMLAudioElement, file: string) {
   });
 }
 
-/* on a player that is free, or the one that has played longest */
+/* on a free player that has it loaded already, which starts at once, or the one that played longest ago */
 export function filePlayNext(file: string) {
   if (!file || !players.length) return;
-  const free = players.find(p => p.paused);
-  filePlay(free || players[next++ % PLAYERS], file);
+  const free = players.filter(p => p.paused);
+  const on = free.find(p => p.src === file) || free[0] || players[0];
+  players = [...players.filter(p => p !== on), on];
+  if (!on.paused) on.currentTime = 0;
+  filePlay(on, file);
+}
+
+/* loaded into a player that has nothing yet, before it is asked for */
+export function fileLoad(file: string) {
+  const empty = players.find(p => !p.hasAttribute('src'));
+  if (empty) empty.src = file;
 }
 
 /* with no file left in it, it doesn't stay on the lock screen as something to play */

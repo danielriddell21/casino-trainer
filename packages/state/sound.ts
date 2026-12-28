@@ -2,7 +2,7 @@
    files: sound-files.ts says why */
 import { SET, fire } from './core.ts';
 import { note } from './log.ts';
-import { fileDraw, filePlay, filePlayNext, filesRefused, filesSay, fileStop, onFiles, playersMake, rollPlayer, tunePlayer } from './sound-files.ts';
+import { fileDraw, fileLoad, filePlay, filePlayNext, filesRefused, filesSay, fileStop, onFiles, playersMake, rollPlayer, tunePlayer } from './sound-files.ts';
 
 let AC: AudioContext | null = null;
 let PAPER: BaseAudioContext; // what a sound is being drawn on
@@ -184,10 +184,21 @@ function sfxDraw(kind: string, on: BaseAudioContext, t: number) {
 const LONGEST = 1.6; // seconds, the fireworks
 const FILES = new Map<string, Promise<string>>(); // each sound is drawn once
 
-async function sfxFile(kind: string) {
+function sfxDrawn(kind: string) {
   const file = FILES.get(kind) || fileDraw(LONGEST, paper => sfxDraw(kind, paper, 0));
   FILES.set(kind, file);
-  filePlayNext(await file);
+  return file;
+}
+
+async function sfxFile(kind: string) {
+  filePlayNext(await sfxDrawn(kind));
+}
+
+/* the sounds of play, loaded before they are asked for. One that comes in quick turns has more than one player */
+const READY = ['chip', 'chip', 'chip', 'deal', 'deal', 'deal', 'tick', 'tick', 'bounce', 'bounce', 'coin', 'coin', 'chips', 'land', 'win'];
+
+async function sfxReady() {
+  for (const kind of READY) fileLoad(await sfxDrawn(kind));
 }
 
 export function sfx(kind: string, force?: boolean) {
@@ -298,6 +309,7 @@ export function soundRenew() {
     playOnSilent();
     playersMake();
     note('players made');
+    void sfxReady();
     fire('soundNew');
     return;
   }

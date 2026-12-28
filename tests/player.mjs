@@ -353,17 +353,28 @@ test.describe('player', {concurrency: 2}, () => {
     });
     assert.deepEqual(quiet, []);
     assert.equal(await a.ev(async () => { plays.length = 0; sfx('no such sound'); await FILES.get('no such sound'); return plays.length; }), 0);
-    assert.equal(await a.ev(async () => { for (let i = 0; i < 20; i++) sfx('big'); await FILES.get('big'); return new Set(plays.map(p => p.on)).size; }), 8, 'as many at once as there are players');
+    assert.equal(await a.ev(async () => { for (let i = 0; i < 20; i++) sfx('big'); await FILES.get('big'); return new Set(plays.map(p => p.on)).size; }), 16, 'as many at once as there are players');
     assert.equal((await a.ev(() => soundReport())).at(-2), 'session playback, active');
-    assert.match((await a.ev(() => soundReport())).at(-1), /^files: 8 players, \d playing, refused false$/);
+    assert.match((await a.ev(() => soundReport())).at(-1), /^files: 16 players, \d+ playing, refused false$/);
     assert.equal(await a.ev(() => { SET.snd = 'off'; plays.length = 0; sfx('win'); return plays.length; }), 0);
     assert.equal(await a.ev(() => webs), 0);
     await a.done();
   });
 
+  test('on an iPhone the sounds of play wait loaded, and one plays where it is loaded', async () => {
+    const a = await iphone();
+    await a.p.click('#g_rl');
+    await a.until(() => players.filter(p => p.readyState === 4).length >= READY.length);
+    await a.p.waitForTimeout(500);
+    const played = kind => a.ev(async k => { const file = await sfxDrawn(k), ready = players.filter(p => p.src === file && p.paused).length; plays.length = 0; sfx(k); await 0; await 0; await new Promise(r => setTimeout(r)); return [ready > 0, plays[0].src === file, plays[0].on.readyState, plays[0].on.currentTime < 0.1]; }, kind);
+    for (const kind of ['chip', 'deal', 'land']) assert.deepEqual(await played(kind), [true, true, 4, true], kind);
+    await a.until(() => players.every(p => p.paused && p.currentTime === 0));
+    await a.done();
+  });
+
   test('on an iPhone the players are new after leaving the app, and after one was refused', async () => {
     const a = await iphone();
-    const first = () => a.ev(() => { const was = window.had; window.had = tunePlayer(); return was !== had; });
+    const first = () => a.ev(() => { const was = window.had; window.had = tunePlayer()?.[0]; return was !== had; });
     await a.p.click('#g_rl'); assert.equal(await first(), true);
     await a.p.click('#g_bj'); assert.equal(await first(), false, 'the same while nothing happens');
     await a.ev(() => document.dispatchEvent(new Event('visibilitychange')));
