@@ -42,7 +42,7 @@ export function bProg(n: string): [number, number, (v: number) => string] | null
     'Cool head': [parts.blackjack.GS.coolb, 50],
     'Good tipper': [parts.blackjack.GS.tips, 10],
   };
-  const m = all[n];
+  const m = all[n] || app.PCAR?.far(n);
   return m ? [m[0] || 0, m[1], m[2] || (v => v.toLocaleString('en-GB'))] : null;
 }
 
@@ -202,7 +202,7 @@ const FACES: Record<string, () => object> = {
   },
   t() {
     const t = app.PCAR.trophies(app.PCP);
-    return { count: t.n + (t.n === 1 ? ' trophy' : ' trophies'), open: t.i, what: t.what, props: t.props, pinned: pinAll().includes(`t${t.i}`) };
+    return { count: t.n + (t.n === 1 ? ' trophy' : ' trophies'), open: t.i, got: t.got, what: t.what, props: t.props, pinned: pinAll().includes(`t${t.i}`) };
   },
 };
 

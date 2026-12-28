@@ -17,4 +17,4 @@ Badges are re-checked against saved stats, so ones built on existing stats count
 
 Shipped: v2.1.6. Tap an earned badge or a career trophy on the player card and choose Pin: up to 3, in any mix, sit over the pot on the front of the card. A fourth takes the oldest one's place. Tap a pinned one to open it, and Unpin to take it off. Saved in `ct_pin`.
 
-Career mode also has three secret badges and three secret trophies: see [career mode](career-mode.md).
+Career mode also has three secret badges and three secret trophies, greyed out with a clue once it is unlocked (v2.4.8): see [career mode](career-mode.md).

@@ -60,11 +60,36 @@ test.describe('player card', {concurrency: 4}, () => {
     assert.match(await c.text('.pcar'), /Your invitation/); assert.equal(await c.p.locator('.tsh').count(), 0, 'no empty shelf'); await c.done();
     c = await open({ct_career: career(2)});
     assert.equal(await c.p.locator('.tsh i').count(), 2); assert.equal(await c.text('.tsh span'), '?');
-    await c.p.click('.tsh'); assert.match(await c.text('.pct'), /Stage microphone\s*Won from Sonny Mills in Manchester/);
+    await c.p.click('.tsh'); assert.equal(await c.text('.pch b'), '2 trophies'); assert.match(await c.text('.pct'), /Stage microphone\s*Won from Sonny Mills in Manchester/);
     await c.p.click('.tcase [data-v="0"]'); assert.match(await c.text('.pct'), /Stick of rock/);
     assert.doesNotMatch(await c.p.locator('#pfront').innerHTML(), /Thistle brooch|Pocket watch|Ashby/);
     await c.p.click('.cgc'); await c.p.waitForTimeout(200); assert.equal(await c.p.evaluate(() => PSC.y), 1); await c.done();
-    c = await open({ct_career: career(8)}); assert.equal(await c.p.locator('.tsh i').count(), 8); assert.equal(await c.p.locator('.tsh span').count(), 0); await c.done();
+    c = await open({ct_career: career(8)}); assert.equal(await c.p.locator('.tsh i').count(), 8); assert.equal(await c.text('.tsh span'), '?', 'secret ones are left'); await c.done();
+    c = await open({ct_career: career(9), ct_bdg: CAREER}); assert.equal(await c.p.locator('.tsh i').count(), 11); assert.equal(await c.p.locator('.tsh span').count(), 0, 'all won'); await c.done();
+  });
+
+  test('secret badges and trophies stand greyed out with a clue once career mode is unlocked', async () => {
+    const pins = c => c.p.locator('.pcg [aria-label]').evaluateAll(l => l.map(e => e.getAttribute('aria-label')));
+    const badges = c => c.p.click('#pfront .pbx[data-v=p]');
+    let c = await open(); await badges(c);
+    assert.ok(!(await pins(c)).some(n => /Clean gloves|No earpiece|Quick exit/.test(n)), 'a secret before the invitation'); await c.done();
+
+    const x = {nc: [5, 0, 0, 0, 0, 0, 0], cl: [1, 2, 0, 0, 0, 0, 0], cr: ['a', 'a', 'kit', '', '', '', ''], n: 0, w: ''};
+    c = await open({ct_career: {...career(2), x}}); await badges(c);
+    const clue = async (sel, says, bar) => {
+      await c.p.click(sel); assert.match((await c.text('.pct')).replace(/\s+/g, ' '), says);
+      assert.equal(await c.p.locator('.pct .pcbar i').evaluateAll(l => l.map(e => e.style.width).join()), bar);
+      assert.equal(await c.p.locator('.pcpn').count(), 0, 'nothing to pin yet');
+    };
+    await clue('[aria-label="Clean gloves"]', /^Clean gloves Be spotless .* 3 of 4$/, '75%');
+    await clue('[aria-label="No earpiece"]', /^No earpiece Beat a casino without the strategy card · 2 of 4$/, '50%');
+    await clue('[aria-label="Quick exit"]', /^Quick exit Clean out a boss before they’ve warmed up$/, '');
+    await c.p.click('.pcbk'); await c.p.click('.tsh');
+    assert.equal(await c.p.locator('.tcase .left').count(), 3); assert.equal(await c.p.locator('.tcase span').count(), 1);
+    await clue('.tcase [data-v="8"]', /^Not a scratch Get through .* 2 of 4$/, '50%');
+    await clue('.tcase [data-v="9"]', /^Same crew Bring the same face to every boss · 2 so far$/, '');
+    await clue('.tcase [data-v="10"]', /^Gambler Mastermind The whole story .*without the strategy card$/, '');
+    await c.done();
   });
 
   test('up to three badges and trophies can be pinned to the front', async () => {
@@ -117,8 +142,8 @@ test.describe('player card', {concurrency: 4}, () => {
     await Promise.all(SIZES.map(async size => {
       for (const [name, n, pot] of [['locked', -1, 1245], ['two', 2, 1245], ['all', 8, 1234567.5], ['secret', 9, 1234567.5]]) {
         const {p, done} = await open({ct_w: pot, ...(n < 0 ? {} : {ct_career: career(n)}), ...(name === 'secret' ? {ct_pin: ['bQuick exit', 't3', 't10'], ct_bdg: [...STORE.ct_bdg, ...CAREER]} : {})}, size);
-        for (const part of ['', 's', 'p', ...(n > 0 ? ['t'] : [])]) {
-          await p.evaluate(v => { globalThis.PCS = v; globalThis.PCP = null; pcDraw(); }, part);
+        for (const [part, pick] of [[''], ['s'], ['p'], ...(n < 0 ? [] : [['p', 'No earpiece']]), ...(n > 0 ? [['t'], ['t', 10]] : [])]) { // the two longest clues too
+          await p.evaluate(([v, pick]) => { globalThis.PCS = v; globalThis.PCP = v === 'p' && pick ? BADGES.findIndex(b => b[1] === pick) : pick ?? null; pcDraw(); }, [part, pick]);
           const r = await p.evaluate(() => {
             const F = $('pfront').getBoundingClientRect(), out = [];
             document.querySelectorAll('#pfront :is(button,.tsh>*,.pcf b,.pcf>span,.pct p,.pcar,.pcbar,.nx,.pch b)').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.left < F.left - 1 || b.right > F.right + 1 || b.top < F.top - 1 || b.bottom > F.bottom + 1)) out.push('out:' + e.className + e.tagName); });
@@ -126,8 +151,8 @@ test.describe('player card', {concurrency: 4}, () => {
             K.forEach(([a, x], i) => K.slice(i + 1).forEach(([c, y]) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(a + ' over ' + c); }));
             return [...new Set(out)];
           });
-          if (r.length) bad.push([size.join('x'), name, part || 'front', ...r].join(' '));
-          if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${part || 'front'}.png`});
+          if (r.length) bad.push([size.join('x'), name, part || 'front', pick ?? '', ...r].join(' '));
+          if (SHOTS) await p.screenshot({path: `${SHOTS}/${size.join('x')}-${name}-${part || 'front'}${pick ? '-clue' : ''}.png`});
         }
         await done();
       }

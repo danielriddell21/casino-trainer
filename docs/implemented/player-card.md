@@ -9,7 +9,7 @@ A membership card in the colour of the frame you equip. It replaced the old Prof
 - Front: pot, title, the equipped floor manager as a faint engraved portrait, the streak and the badges. Nothing scrolls.
 - Streak: a loyalty card. One stamp a day, with a gift on days 3, 7, 14 and 30, then every 30 days on a new card.
 - Badges: the latest six, and the one you are closest to. Tap for all of them as pins.
-- Career mode: nothing at all until it is unlocked. Then a black and gold panel with where you are, and your trophies on its shelf, with one "?" while there are more to win.
+- Career mode: nothing at all until it is unlocked. Then a black and gold panel with where you are, and your trophies on its shelf, with one "?" while there are more to win. With the shelf open, the secret trophies still to win are greyed out, each with a clue (v2.4.8).
 - Tapping a part opens it on the card itself. Dan did not want a sheet sliding up over the card.
 
 ## Where the old parts went

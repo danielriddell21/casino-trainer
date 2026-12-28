@@ -8,6 +8,6 @@
 <Head small="Career mode" big={on.count} sub />
 <div class="pa">{@render on.what({ part: 'all', ...on.props })}</div>
 <div class="pb">
-  <div class="pct"><Pin id="t{on.open}" on={on.pinned} />{@render on.what({ part: 'about', ...on.props })}</div>
+  <div class="pct">{#if on.got}<Pin id="t{on.open}" on={on.pinned} />{/if}{@render on.what({ part: 'about', ...on.props })}</div>
   <div class="pcar">{@render on.what({ part: 'open', ...on.props })}</div>
 </div>

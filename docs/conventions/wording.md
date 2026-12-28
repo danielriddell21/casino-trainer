@@ -8,7 +8,7 @@ How the app talks to players. The rules for each kind of message are in [message
 - The same thing has the same name in both games, on buttons, tips and Settings.
 - An empty place shows a placeholder or says what would fill it.
 - Practice chips are never called real money, and luck is never claimed to change the odds.
-- Career mode, its places, bosses and secret badges are never named or hinted at before the player reaches them.
+- Career mode, its places and bosses are never named or hinted at before the player reaches them. Its secret badges and trophies give a clue only once career mode is unlocked, and never say how many places or bosses there are.
 - A failure says what happened and what to do next: "Couldn't open a table. Check your connection and try again".
 
 ## Money words

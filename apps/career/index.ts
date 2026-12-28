@@ -3,7 +3,7 @@
 import { app, haptic, motionOff, parts, sfx } from '@casino/state';
 import { flight, invite, map } from './map.ts';
 import { KEEP, kp } from './art.ts';
-import { ST, cur, extras, nextM, save, starsN, unlock, waits, won, won8 } from './progress.ts';
+import { SEC, ST, cur, extras, nextM, save, secretFar, secretsLeft, starsN, unlock, waits, won, won8 } from './progress.ts';
 import { act, inPage, later, leave, play, pop, popShut, scene, sheet, sheetShut } from './stage.ts';
 import { best, hisBet, opening, pay } from './table.ts';
 import { SH } from './shift.ts';
@@ -93,6 +93,8 @@ function onCardLine() {
   return k >= 0 ? ['The Lucky Comet', `Shift ${k + 1} of 4, ${SH[k].n}`] : ['You run the floor', 'Replay any table or shift'];
 }
 
+const farText = ([now, target]: [now: number, target?: number]) => (target ? `${now}\u00a0of\u00a0${target}` : `${now}\u00a0so\u00a0far`);
+
 function onCardNow() {
   const [title, text] = onCardLine();
   return { title, text, stars: starsN(), seal: waits() ? cur() : Math.min(cur(), 6) };
@@ -102,8 +104,17 @@ app.PCAR = {
   box: () => (ST.on ? { what: onCard, props: { line: onCardNow(), won: won8() } } : null),
   trophies: (pick: number) => {
     const g = won8();
-    const i = g.includes(pick) ? pick : (g.at(-1) as number);
-    return { i, n: g.length, what: trophies, props: { i, won: g, line: onCardNow(), name: KEEP[i][0], tell: won(i) } };
+    const left = secretsLeft();
+    const i = [...g, ...left].includes(pick) ? pick : (g.at(-1) as number);
+    const got = g.includes(i);
+    const far = got ? null : secretFar(i - 5);
+    let tell = `${won(i)}.`;
+    if (!got) tell = SEC[i - 5][3] + (far ? ` · ${farText(far)}` : '');
+    return { i, n: g.length, got, what: trophies, props: { i, won: g, left, line: onCardNow(), name: KEEP[i][0], tell, share: far?.[1] ? far[0] / far[1] : null } };
+  },
+  far(name: string) {
+    const k = SEC.findIndex(s => s[1] === name);
+    return k < 0 ? null : secretFar(k);
   },
   trophy: (i: number) => (won8().includes(i) ? [KEEP[i][0], kp(i, 40)] : null),
 };

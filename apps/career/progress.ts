@@ -55,15 +55,15 @@ export const BADGE: [string, string, string][] = [
   ['🔑', 'Both sides of the table', 'Finish career mode'],
 ];
 
-/* secret rewards for how a casino is beaten, after the bonus challenges of a good heist game: three badges, then three trophies (KEEP 8 to 10). Nothing shows
-   until one is earned */
-export const SEC: [string, string, string][] = [
-  ['🧤', 'Clean gloves', 'Three stars at every table in one casino'],
-  ['🎧', 'No earpiece', 'Win every table in one casino with the coach off'],
-  ['🏃', 'Quick exit', 'Clean out a boss before the tenth hand'],
-  ['', 'Not a scratch', 'Clear a casino without going broke, losing to its boss or walking out while down'],
-  ['', 'Same crew', 'Beat all seven bosses with the same floor manager'],
-  ['', 'Gambler Mastermind', 'All 28 tables in order: coach off, one floor manager, never broke'],
+/* secret rewards for how a casino is beaten, after the bonus challenges of a good heist game: three badges, then three trophies (KEEP 8 to 10).
+   Icon, name, what for, and the clue that shows while it is still to win. A clue never says how many casinos or bosses there are */
+export const SEC: [icon: string, name: string, about: string, clue: string][] = [
+  ['🧤', 'Clean gloves', 'Three stars at every table in one casino', 'Be spotless at every table in one casino'],
+  ['🎧', 'No earpiece', 'Win every table in one casino without the strategy card', 'Beat a casino without the strategy card'],
+  ['🏃', 'Quick exit', 'Clean out a boss before the tenth hand', 'Clean out a boss before they’ve warmed up'],
+  ['', 'Not a scratch', 'Clear a casino without going broke, losing to its boss or walking out while down', 'Get through a casino without a knock'],
+  ['', 'Same crew', 'Beat all seven bosses with the same floor manager', 'Bring the same face to every boss'],
+  ['', 'Gambler Mastermind', 'All 28 tables in order: no strategy card, one floor manager, never broke', 'The whole story in one perfect run, without the strategy card'],
 ];
 
 /* each boss gives pieces of the types the shop already sells: [type, id, name]. An x marks the ones that were in the shop before */
@@ -207,9 +207,26 @@ export const won = (i: number) => {
   if (i < 7) return `Won from ${V[i].boss[1]} in ${V[i].c}`;
   return i === 7 ? 'Handed over by The Legend' : SEC[i - 5][2];
 };
-/* the shelf on the player card: what was won, and one "?" while there are more to win */
+/* the shelf on the player card: what was won, and one "?" while there are bosses' trophies left. The secret ones still to win stand greyed out after it */
 export const won8 = () => [...[...ST.got].sort((a, b) => a - b), ...ST.sec.filter(k => k > 2).sort((a, b) => a - b).map(k => k + 5)];
 export const more = () => ST.got.length < 8;
+export const secretsLeft = () => [3, 4, 5].filter(k => !ST.sec.includes(k)).map(k => k + 5);
+
+/* how far a secret reward is: [now, target]. No target where the number would say how much of the story is left, null while there is nothing to count */
+export function secretFar(k: number): [now: number, target?: number] | null {
+  const { nc, cl, cr, n } = ST.x;
+  const most = (l: number[]) => Math.max(...l);
+  const now = [
+    most(P.map(a => a.filter(s => s === 3).length)),
+    most(nc.map(bits => [0, 1, 2, 3].filter(t => bits & (1 << t)).length)),
+    0,
+    most(cl),
+    most(cr.map(w => (w ? cr.filter(c => c === w).length : 0))),
+    n,
+  ][k];
+  if ([0, 1, 3].includes(k)) return [now, 4];
+  return now ? [now] : null;
+}
 
 export function unlock() {
   ST.on = true;
@@ -221,13 +238,18 @@ export function unlock() {
 export function extras() {
   ST.got.forEach(own);
   if (P.some(clean) && !ST.sec.includes(0)) ST.sec.push(0);
-  ST.sec.forEach(secOwn);
+  if (ST.on) [0, 1, 2].forEach(secretBadge);
 }
 
 const clean = (a: number[]) => a.every(n => n === 3);
 
-function secOwn(k: number) {
-  if (k < 3 && !parts.practice.BADGES.some(b => b[1] === SEC[k][1])) parts.practice.BADGES.push([...SEC[k], () => true]);
+/* a secret badge stands with the app's own: its clue until it is won, then what it was for */
+function secretBadge(k: number) {
+  const [icon, name, about, clue] = SEC[k];
+  const says = ST.sec.includes(k) ? about : clue;
+  const there = parts.practice.BADGES.find(b => b[1] === name);
+  if (there) there[2] = says;
+  else parts.practice.BADGES.push([icon, name, says, () => ST.sec.includes(k)]);
 }
 
 function pin(n: string) {
@@ -263,8 +285,10 @@ export function secWon(g: Game) {
   return SEC.filter((b, n) => {
     if (!won[n] || ST.sec.includes(n)) return false;
     ST.sec.push(n);
-    secOwn(n);
-    if (n < 3) pin(b[1]);
+    if (n < 3) {
+      secretBadge(n);
+      pin(b[1]);
+    }
     return true;
   });
 }

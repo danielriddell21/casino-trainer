@@ -366,7 +366,7 @@ test('the map swipes between UK and International, and a sheet swipes away', {ti
   await Promise.all([full([393, 737]), full([852, 393]), early(), settings()]);
 }));
 
-test('secret badges and trophies reward how a casino is beaten, and stay hidden until then', {timeout: 60000}, () => withBrowser(async b => {
+test('secret badges and trophies reward how a casino is beaten, and give a clue until then', {timeout: 60000}, () => withBrowser(async b => {
   const NAMES = ['Clean gloves', 'No earpiece', 'Quick exit'], TROPHIES = ['Not a scratch', 'Same crew', 'Gambler Mastermind'];
   const P = new Array(7).fill([1, 1, 1, 1]), got = [0, 1, 2, 3, 4, 5, 6];
   const start = (store = {}, set = {}) => open(b, {store: {ct_w: 1000, ct_set: {anim: 'off', explain: 'off', nbots: 0, level: 'clean', ...set}, ct_career: {on: true, P, let: 6, seen: 7, job: false, sh: [0, 0, 0, 0], got, ...store}}});
@@ -385,7 +385,9 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
   let {ctx, p, errs} = await start({x: {...x, n: 24, w: 'a', cl: [0, 0, 0, 0, 0, 0, 0]}});
   await profile(p, '.cgc');
   assert.deepEqual(await badges(p), []);
-  assert.ok(!await p.evaluate(n => BADGES.some(b => n.includes(b[1])), [...NAMES, ...TROPHIES]), 'nothing hints at them');
+  assert.deepEqual(await p.evaluate(n => BADGES.filter(b => n.includes(b[1])).map(b => [b[1], b[3]()]), [...NAMES, ...TROPHIES]), NAMES.map(n => [n, false]), 'the badges are there to win, not won');
+  await p.evaluate(() => { globalThis.BCT = 0; badgeCheck(); });
+  assert.deepEqual(await badges(p), [], 'and checking the badges does not hand them out');
   assert.equal(await p.evaluate(() => [8, 9, 10].filter(i => PCAR.trophy(i)).length), 0);
   await table(p, 6, 0);
   for (let n = 0; n < 4; n++) await deal(p, true);
@@ -423,10 +425,12 @@ test('secret badges and trophies reward how a casino is beaten, and stay hidden 
   if (SHOTS) await p.screenshot({path: `${SHOTS}/secret-pop.png`});
   await reload(p);
   assert.deepEqual(await badges(p), NAMES, 'kept after a reload');
+  assert.match(await p.evaluate(() => BADGES.find(b => b[1] === 'Quick exit')[2]), /before the tenth hand/, 'once won, it says what for');
   assert.deepEqual(await p.evaluate(() => [8, 9, 10].map(i => PCAR.trophy(i)[0])), TROPHIES);
   assert.ok(!await p.evaluate(n => BADGES.some(b => n.includes(b[1])), TROPHIES), 'a trophy is not a badge too');
   await p.evaluate(() => document.querySelector('[data-k=prof]').click());
   assert.equal(await p.locator('.tsh i').count(), 10);
+  assert.equal(await p.locator('.tsh span').count(), 1, 'the job is still to finish');
   assert.deepEqual(errs, []);
   await ctx.close();
 
