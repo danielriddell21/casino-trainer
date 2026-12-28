@@ -3,13 +3,15 @@ import { SET, fire } from './core.ts';
 
 let AC: AudioContext | null = null;
 
+/* playback: heard with the phone on silent. After a long time away iPhone can forget that, while Safari thinks it is still set and doesn't send it again
+   (WebKit's RemoteAudioSession::setCategory). So it is set to something else first */
 export function ac() {
   if (!AC) {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
     try {
       if (navigator.audioSession) {
-        navigator.audioSession.type = 'playback';
+        for (const type of ['ambient', 'playback']) navigator.audioSession.type = type;
       }
     } catch (e) {
       /* older iPhone: obeys the ringer switch */
