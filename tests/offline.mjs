@@ -156,3 +156,22 @@ test('an app that asks while the connection is away asks again, and hears of the
   await p.waitForFunction(() => update.ready);
   other = {};
 });
+
+test('the check page says what the worker, the phone and the site each have', async () => {
+  other = {};
+  await p.reload();
+  await until(async f => (await (await (await caches.open('casino-trainer')).match('./')).text()).includes(f), /assets\/base-style-[\w-]+\.css/.exec(await text(''))[0]);
+  await p.reload();
+  await p.waitForFunction(() => navigator.serviceWorker.controller && typeof probeRun === 'function');
+  const report = () => p.evaluate(async () => { await probeRun(); return probe.report; });
+  const same = await report();
+  assert.match(same, /Worker \(active \/ waiting \/ installing\): activated \/ - \/ -, in charge: activated/);
+  assert.match(same, /Newest, from the worker: \d+ files, 0 new/);
+  assert.match(same, /Page kept on the phone: \d+ files, 0 new/);
+  const page = await text(''), old = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = old.replace('style-', 'style-Checked');
+  other = {'/': page.replaceAll(old, next), ['/' + next]: await text(old)};
+  assert.match(await report(), /Newest, from the worker: \d+ files, 1 new/);
+  await p.evaluate(() => { update.ready = true; NAV.v = 'play'; });
+  assert.match(await report(), /New version noticed: true, pill: /);
+  other = {};
+});

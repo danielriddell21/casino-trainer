@@ -127,8 +127,10 @@ export function updateNow() {
 }
 
 export function init() {
-  /* coming back: a touch says so too, in case the phone doesn't */
-  document.addEventListener('visibilitychange', () => updateAsk(ASK_BACK));
+  /* coming back, not leaving: an answer that comes as the app goes away would make it rest when it is back. A touch says so too, in case the phone doesn't */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateAsk(ASK_BACK);
+  });
   document.addEventListener('pointerdown', () => updateAsk(ASK_BACK), { capture: true, passive: true });
   setTimeout(updateAsk, ASK_FIRST, ASK_BACK);
   setInterval(updateAsk, ASK_LOOK, ASK_REST);

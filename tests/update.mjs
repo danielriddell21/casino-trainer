@@ -154,6 +154,7 @@ test.describe('a new version', {concurrency: 2}, () => {
     }
     assert.equal(await asks(130, 129), 1);
     await a.ev(() => { Object.defineProperty(document, 'hidden', {value: true}); });
+    assert.equal(await asks(100, 99, 'visibilitychange'), 0, 'not on the way out');
     assert.equal(await asks(130, 129), 1, 'a phone that still says the app is hidden');
     await a.ev(() => { window.answer = {files: [...updateFiles()]}; });
     await asks(130, 129);
