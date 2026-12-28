@@ -9,6 +9,7 @@ Designs: [shop](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#page-shop).
 - Items and prices are in `SHOPI`.
 - Floor managers (v1.3.0) are under You: they unlock through lesson units, streaks and badges before they can be bought; see `floor-manager.md`. Locked managers never go on sale.
 - Flash sales: once a session has warmed up (15 Practice answers or Play hands and 5 minutes), a 35% chance of one unowned item 30%, 40% or 50% off for 1 to 3 hours (`saleMaybe`). Uncollected coins expire after 7 days (`coinExpire`).
+- What moves wears what you use: winning chips fly to the pot in your chip set and edge, and cleared cards and bets keep their look and size (v2.4.8, `tests/sweep.mjs`).
 - Coin rain falls over the whole screen; rain and celebrations have sounds (v1.2.0).
 
 - Background sound (v2.4.1): "Through the doors", the casino floor heard from the shop (a slow jazz band far off, people talking, chips, a glass, a machine paying out), in `apps/shop/background.ts`. It plays while the shop is open and stops when you leave it or put the app away. It is fetched the first time you come in, and Music in Settings turns it off.

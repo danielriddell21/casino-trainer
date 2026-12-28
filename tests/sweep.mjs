@@ -61,3 +61,36 @@ test('old cards, lost bets and losing chips are gathered up, once, without holdi
   assert.equal(await fast.locator('.offl').count(), 0, 'Fast halves it');
   for (const one of phones) assert.deepEqual(one.errs, []);
 });
+
+test('what is cleared away or flies to the pot looks like what was on the table', async t => {
+  const b = await pw.chromium.launch();
+  t.after(() => b.close());
+  await Promise.all([[393, 737], [852, 393]].map(async size => {
+    const one = await phone(b, {size, every: {ct_v2: 1, ct_intro: 1, ct_noask: 1, ct_w: 640, ct_set: {level: 'clean', explain: 'off'}}}), p = one.p;
+    await p.waitForTimeout(500);
+    const bad = await p.evaluate(async () => {
+      const C = (r, s) => ({ r, s }), out = [], LOOK = ['width', 'height', 'backgroundImage', 'backgroundColor', 'borderTopWidth', 'borderTopStyle', 'borderTopColor'];
+      G.dealer = [C('10', '♠'), C('8', '♥')]; G.seats.forEach(s => { s.hands[0].cards = [C('9', '♦'), C('6', '♥')]; }); you().hands[0].bet = G.bet = 135; G.phase = 'busy'; render(); await new Promise(r => setTimeout(r, 500));
+      const near = (a, b) => a === b || (/^[\d.]+px$/.test(a) && Math.abs(parseFloat(a) - parseFloat(b)) < 0.1); // the browser rounds
+      const box = document.createElement('div'); box.className = 'offl'; document.body.append(box);
+      const real = [...document.querySelectorAll('#tbl .card,#mine .stk')].filter(e => e.getBoundingClientRect().width);
+      if (!real.some(e => e.matches('.stk'))) out.push('no bet on the table');
+      for (const k of ['chips', 'ce', 'cb', 'cf']) for (const [v] of SHOPI[k].it) {
+        const was = SHOP.eq[k]; SHOP.eq[k] = v; shopApply();
+        for (const e of real) {
+          const c = offCopy(e); box.append(c);
+          const A = [e, ...e.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')];
+          A.forEach((x, i) => LOOK.forEach(q => { const a = getComputedStyle(x)[q], z = getComputedStyle(B[i])[q]; if (!near(a, z)) out.push(`${k} ${v} ${x.className} ${q}: ${a} became ${z}`); }));
+          c.remove();
+        }
+        const on = document.createElement('span'), fly = document.createElement('i'); on.className = 'chip c5'; fly.className = 'flyc c5'; document.body.append(on, fly);
+        ['backgroundImage', 'backgroundColor', 'borderTopStyle'].forEach(q => { const a = getComputedStyle(on)[q], z = getComputedStyle(fly)[q]; if (a !== z) out.push(`${k} ${v} flying chip ${q}: ${a} became ${z}`); });
+        on.remove(); fly.remove(); SHOP.eq[k] = was; shopApply();
+      }
+      box.remove();
+      return [...new Set(out)];
+    });
+    assert.deepEqual(bad, [], size.join('x'));
+    await one.done();
+  }));
+});

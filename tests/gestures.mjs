@@ -349,6 +349,32 @@ test('a pulled card stays under the finger all the way down and back', async () 
   }
 });
 
+// up to v2.4.7 the copy that moves had none of the small card's styles, so iPhone drew it as a plain dark button
+test('a small card keeps its look as it starts to move, with everything the Shop sells for it', async () => {
+  for (const size of [[393, 852], [852, 393], [568, 320]]) {
+    const {ev, done} = await finger({ct_v2: 1}, size);
+    const bad = await ev(() => {
+      const LOOK = ['backgroundImage', 'backgroundColor', 'color', 'width', 'height', 'padding', 'borderTopWidth', 'borderRadius', 'fontSize', 'fontFamily', 'fontWeight', 'lineHeight', 'textAlign', 'display', 'gap', 'opacity', 'maskImage', 'maskSize', 'maskPosition'], out = [];
+      const near = (a, b) => a === b || (/^[\d.]+px$/.test(a) && Math.abs(parseFloat(a) - parseFloat(b)) < 0.6); // the copy is in whole pixels
+      const same = (name, a, b, from) => LOOK.forEach(k => { if (!near(a[k], b[k]) && !(from && k === 'opacity')) out.push(`${name} ${k}: ${a[k]} became ${b[k]}`); });
+      const move = (id, card, tag) => {
+        const small = $(id); card.draw(0.99);
+        const copy = document.querySelector('.hface'), A = [small, ...small.querySelectorAll('*')], B = [copy, ...copy.querySelectorAll('*')];
+        if (A.length !== B.length) out.push(tag + ': something is missing');
+        A.forEach((e, i) => same(`${tag} ${e.className || e.nodeName}`, getComputedStyle(e), getComputedStyle(B[i]), !i));
+        same(tag + ' design', getComputedStyle(small, '::before'), getComputedStyle(copy, '::before'));
+        card.draw(1);
+      };
+      const wear = (k, v) => { SHOP.eq[k] = v; shopApply(); };
+      for (const [frame] of SHOPI.frame.it) for (const [art] of SHOPI.art.it) { wear('frame', frame); wear('art', art); move('wal', PSC, `${frame} ${art}`); }
+      for (const [look] of SHOPI.look.it) { wear('look', look); move('scard', CSC, look); }
+      return out;
+    });
+    assert.deepEqual(bad, [], size.join('x'));
+    await done();
+  }
+});
+
 // iPhone slides the whole page, top bar and all, unless every drag that scrolls nothing is stopped
 test('a long message wraps on a small phone, and stacked ones never overlap', async () => {
   const {p, ev, done} = await finger({ct_v2: 1});

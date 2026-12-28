@@ -54,7 +54,11 @@ function offCopy(e: HTMLElement): HTMLElement {
   if (e.nodeName !== 'circle') {
     const c = e.cloneNode(true) as HTMLElement;
     c.classList.remove('in', 'flip');
-    c.style.setProperty('--cw', getComputedStyle(e).getPropertyValue('--cw'));
+    /* its real size: --cw may be a share of the seat, which means something else up here */
+    const now = getComputedStyle(e);
+    c.style.setProperty('--cw', now.width);
+    c.style.width = now.width;
+    c.style.height = now.height;
     return c;
   }
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
