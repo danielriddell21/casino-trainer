@@ -520,6 +520,25 @@ test('a double tap never plays a move nobody chose', {timeout: 60000}, () => wit
   assert.deepEqual(errs, []);
 }));
 
+test('a count that is reached stays reached for the rest of the hand', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(0, {P: [[3, 0, 0, 0], ...new Array(6).fill([0, 0, 0, 0])]})});
+  await profile(p, '.cgc');
+  if (await view(p) === 'invite') await tap(p, '[data-a=accept]');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,1"]'); // 10 right moves in a row
+  await p.evaluate(() => { window.rnd = n => Math.trunc(n * 0.25); }); // every card is a 4: hit 8, then stand on 12
+  const count = () => text(p, '.goal span:last-child'), move = a => tap(p, `[data-a=mv1][data-v=${a}]`);
+  const hand = async (...moves) => { await tap(p, '[data-a=deal]'); for (const a of moves) await move(a); };
+  await hand('h', 'h'); assert.equal(await count(), '0/10', 'a wrong move before then starts again');
+  await move('s'); await p.clock.runFor(5000);
+  for (let n = 0; n < 4; n++) { await hand('h', 's'); await p.clock.runFor(5000); }
+  assert.equal(await count(), '9/10');
+  await hand('h'); assert.equal(await count(), '10/10');
+  await move('h'); assert.equal(await count(), '10/10', 'a wrong move after it changes nothing');
+  await move('s'); await p.clock.runFor(6000);
+  assert.match(await text(p, '#pop'), /Mission complete/);
+  assert.deepEqual(errs, []);
+}));
+
 test('three failed tries bring the strategy card: one star, until that table is won', {timeout: 90000}, () => withBrowser(async b => {
   const {p, errs} = await open(b, {store: upTo(0, {P: [[1, 1, 1, 0], ...new Array(6).fill([0, 0, 0, 0])], x: {nc: new Array(7).fill(0), cl: new Array(7).fill(0), cr: new Array(7).fill(''), n: 5, w: 'a'}})});
   await profile(p, '.cgc');

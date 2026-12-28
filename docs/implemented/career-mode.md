@@ -24,7 +24,7 @@ After a blackjack hand, a player with 90% right moves over 200 hands who is £5,
 
 You start each table with 20 minimum bets. Three missions open the boss table: 10 hands each against the dealer, bigger stack wins. Going broke restarts that table only. Stars follow right moves: 90% for two, every move for three. Each boss invites you to the next place by letter, signed with an initial, and stays a silhouette until their missions are done.
 
-A move is right if the strategy chart says so, or if it costs less than half a penny for each £1 bet with the exact cards held. A tap in the first 0.3 seconds after cards are dealt is ignored, so a double tap never plays a move nobody chose.
+A move is right if the strategy chart says so, or if it costs less than half a penny for each £1 bet with the exact cards held. A tap in the first 0.3 seconds after cards are dealt is ignored, so a double tap never plays a move nobody chose. On a mission for right moves in a row, a wrong move starts the count again, unless the count is already reached: then it stays for the rest of the hand.
 
 Swipe the map to go between UK and International, or slide the switch above it. A venue swipes down to close, or to the right in landscape. Until London is beaten there is only the UK, and a swipe doesn't give the rest away.
 

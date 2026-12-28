@@ -299,7 +299,9 @@ act.mv1 = a => {
   g.moves++;
   if (ok) g.right++;
   g.note = ok || SET.level !== 'coach' ? '' : `Coach: ${{ h: 'hit', s: 'stand', d: 'double', p: 'split' }[b.m]} was the move`;
-  if (!g.boss && g.v.ms[g.k][0] === 'right') g.prog = ok ? g.prog + 1 : 0;
+  const m = g.v.ms[g.k];
+  /* a wrong move starts the count again, unless it is already there: the mission is won when the hand ends */
+  if (!g.boss && m[0] === 'right' && (ok || g.prog < m[1])) g.prog = ok ? g.prog + 1 : 0;
   if (a !== 's') sfx('deal');
   if (a === 'p') {
     const c = h.c.pop() as Card;
