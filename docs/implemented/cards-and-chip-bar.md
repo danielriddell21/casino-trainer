@@ -2,9 +2,7 @@
 
 Shipped: v2.0.0.
 
-![The two cards that hang from the top right](../images/pull-down-cards.png)
-
-![Which swipe works where](../images/swipe-map.png)
+![Which swipe works where](../images/swipe-map.webp)
 
 - The 📖 icon, the Guide tab and the Profile page are gone. Two cards hang from the top right instead: tap one or pull it down, and the small card grows into the big one. Swipe up, tap outside or press Escape to put it back.
 - Closed, both cards hang from a big casino chip that drops in from the corner (`#hold`, v2.0.2). It hides their tops, so they never look stretched or cut off, whatever the height of the status bar. The player card hangs a little lower than the strategy card on purpose. The chip stays still, and tapping or pulling it moves the nearer card.

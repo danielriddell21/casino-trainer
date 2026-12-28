@@ -2,8 +2,6 @@
 
 Shipped: v0.7.0 as an emoji face; redrawn as eleven characters in v1.3.0. GitHub Pages only: the claude.ai copy keeps the original face.
 
-![All managers and moods](../images/floor-managers.png)
-
 - Twelve managers in `FMD`, drawn as inline SVG by `fm(mood, px, who)`. `who` defaults to the one equipped in the shop (`SHOP.eq.fm`, default `a`).
 - Nine moods for every manager: happy, sad, smug, wow, wink, doubt, wince, watch, proud. The last five are drawn but not placed anywhere yet.
 - The Pit boss (`a`) is the default and the app icon (his happy face on green felt).
@@ -29,9 +27,5 @@ Each manager must be unlocked before he can be bought in the shop, under You. Lo
 | The Legend | Season streak badge (100 days) | 5000 (v1.5.7) |
 
 When one unlocks, he introduces himself in a popup (`fmCheck`, seen list in `ct_fmu`): at most one a session, only after the day's warm-up and when no other popup is open.
-
-![The shop's Floor manager tab](../images/floor-manager-shop.png)
-
-The first design sheets: [A to D](../images/floor-manager-designs-1.png), [E to J](../images/floor-manager-designs-2.png).
 
 Placement ideas are in `docs/ideas/floor-manager-mascot.md`.

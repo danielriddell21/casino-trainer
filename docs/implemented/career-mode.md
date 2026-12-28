@@ -2,8 +2,6 @@
 
 Shipped: v1.8.0. Kinder cards and music: v2.3.0. A secret story. Code: `apps/career/index.ts`. Tests: `tests/career.mjs`.
 
-![The story from invitation to finale](../images/career-story.png)
-
 ## Getting in
 
 After a blackjack hand, a player with 90% right moves over 200 hands who is £5,000 net up at that moment gets a sealed letter over the table (£10,000 until v2.4.5). "Not tonight" keeps it on the player card, where a black and gold panel opens career mode from then on. Nothing mentions it before that.
@@ -22,12 +20,7 @@ After a blackjack hand, a player with 90% right moves over 200 hands who is £5,
 
 You start each table with 20 minimum bets. Three missions open the boss table: 10 hands each against the dealer, bigger stack wins. Going broke restarts that table only. Stars follow right moves: 90% for two, every move for three. Each boss invites you to the next place by letter, signed with an initial, and stays a silhouette until their missions are done.
 
-![UK map](../images/career-uk-map.png)
-![World map](../images/career-world-map.png)
-
 Swipe the map to go between UK and International, or slide the switch above it. A venue swipes down to close, or to the right in landscape. Until London is beaten there is only the UK, and a swipe doesn't give the rest away.
-
-![Which swipe works where in career mode](../images/career-swipes.png)
 
 ### Kinder cards
 
@@ -53,7 +46,7 @@ The Legend offers a job. Four timed shifts: draw to 16, stand on 17, settle thre
 
 ## Rewards
 
-Paid once; replays only earn stars. Each boss gives a badge, a trophy for the shelf on the player card, themselves as floor manager, a felt design, a card back or chips, and one existing shop item. See the [shop](../images/shop-items.png), [badges](../images/badges.png), [felt designs](../images/felt-designs.png) and [floor managers](../images/floor-managers.png).
+Paid once; replays only earn stars. Each boss gives a badge, a trophy for the shelf on the player card, themselves as floor manager, a felt design, a card back or chips, and one existing shop item. See the [shop](shop.md), [badges](badges.md) and [floor managers](floor-manager.md).
 
 ## Secret badges and trophies
 
@@ -69,8 +62,6 @@ Shipped: v2.1.6. A nod to the bonus challenges of GTA Online's heists: finishing
 | Gambler Mastermind (trophy: a golden boss in dark glasses) | All 28 tables in order, Blackpool to Las Vegas, with the coach off, the same floor manager and never going broke |
 
 The full run starts with a win at the first Blackpool table. Going broke at any table, or walking out with less than you came with, sends it back to the start. Losing to a boss doesn't, and neither does leaving while level or up, or replaying other tables. A win with the coach on or another floor manager doesn't move it on. Replays count, so a finished story can still earn all six. Progress is in `ct_career` as `x`, earned ones as `sec`.
-
-![Pinned badges and trophies, the trophy page and the popup](../images/secret-badges.png)
 
 ## Music
 

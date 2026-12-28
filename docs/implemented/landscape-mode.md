@@ -2,7 +2,7 @@
 
 Shipped: v1.5.0. GitHub Pages only; the claude.ai copy stays portrait.
 
-![Landscape layout of every page](../images/layout-landscape.png)
+![Landscape layout of every page](../images/layout-landscape.webp)
 
 - Any landscape screen (phone on its side, iPad, desktop) gets the "chip rail" layout. The chip bar moves into the header.
 - Play: the table fills the left side top to bottom, with bots seated either side of you. "On table" and the chips sit on a rail inside the felt along its bottom edge, only while betting. Stats are top right, buttons stacked bottom right with Deal and Spin last, matching between games.
