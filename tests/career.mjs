@@ -532,6 +532,62 @@ test('three failed tries bring the strategy card: one star, until that table is 
   assert.deepEqual(errs, []);
 }));
 
+test('the open strategy card says what you hold, follows a finger and opens sideways too', {timeout: 60000}, () => withBrowser(async b => {
+  const store = upTo(0, {P: [[1, 1, 1, 0], ...new Array(6).fill([0, 0, 0, 0])], got: [], card: [1, 0, 0, 0, 0, 0, 0]});
+  const {p, errs} = await open(b, {store, motion: 'no-preference'});
+  await p.evaluate(() => { SET.anim = 'on'; });
+  await profile(p, '.cgc'); await p.clock.runFor(1000);
+  if (await view(p) === 'invite') { await tap(p, '[data-a=accept]'); await p.clock.runFor(1000); }
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]'); await p.clock.runFor(1000);
+  // an ace and a six against a ten, then two sevens against a nine
+  const deal = async ranks => {
+    await p.evaluate(q => { let n = 0; window.OLD ??= window.rnd; window.rnd = m => { let c = n++; if (c === 6) { return m - 1; } return c % 2 || c > 5 ? 0 : Math.floor((q[c / 2] / 13 + .01) * m); }; }, ranks);
+    await tap(p, '[data-a=deal]');
+    await p.evaluate(() => { window.rnd = window.OLD; });
+    await p.clock.runFor(600);
+  };
+  const says = () => text(p, '#strategy h2'), side = () => text(p, '.sides [aria-pressed=true]');
+  await deal([0, 5, 9]);
+  await tap(p, '.scd'); await p.waitForTimeout(400);
+  assert.equal(await says(), 'You have soft 17, the dealer shows 10');
+  const middle = async sel => { const r = await p.locator(sel).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+  const drag = async (sel, dx, dy, look) => {
+    const [x, y] = await middle(sel);
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2); await p.mouse.move(x + dx, y + dy);
+    const seen = await look?.();
+    await p.mouse.up(); await p.clock.runFor(400);
+    return seen;
+  };
+  const top = () => p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('#strategy').style.translate);
+  assert.equal(await drag('#strategy', 0, -30, top), '0px -30px', 'it follows the finger');
+  assert.ok(await has(p, '#strategy'), 'too short a swipe leaves it');
+  await drag('#strategy', -30, 0); assert.equal(await side(), 'Hard');
+  await drag('#strategy', 90, 0); assert.equal(await side(), 'Hard', 'nothing before the first side');
+  await drag('#strategy', -90, 0); assert.equal(await side(), 'Soft');
+  await tap(p, '[data-a=mv1][data-v=s]');
+  assert.equal(await has(p, '#strategy'), false, 'a move puts it away');
+  await p.clock.runFor(5000);
+  await deal([6, 6, 8]);
+  await p.setViewportSize({width: 852, height: 393}); await p.clock.runFor(500);
+  await drag('.scd', -90, 0);
+  assert.equal(await says(), 'You have 14, the dealer shows 9', 'pulled to the left in landscape');
+  assert.deepEqual(errs, []);
+}));
+
+test('a boss who wins three times offers the strategy card for the rematch', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(0, {P: [[1, 1, 1, 0], ...new Array(6).fill([0, 0, 0, 0])], got: [], f: [[0, 0, 0, 2], ...new Array(6).fill([0, 0, 0, 0])]})});
+  await profile(p, '.cgc');
+  if (await view(p) === 'invite') await tap(p, '[data-a=accept]');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,3"]');
+  await p.evaluate(() => { window.rnd = n => Math.trunc(n * 0.72); }); // every card is a ten, so taking one always loses and the boss draws level
+  for (let n = 0; n < 10 && !await has(p, '#pop'); n++) { await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=h]'); await p.clock.runFor(4000); }
+  assert.match(await text(p, '#pop'), /Candyfloss Kit wins.*strategy card for the rematch.*1 star at most.*Take the card.*Rematch/);
+  await tap(p, '#pop [data-a=take]');
+  assert.ok(await has(p, '.scd.top'), 'by the name of the place, as there are no chips there');
+  assert.equal((await saved(p, 'ct_career')).card[0], 8);
+  assert.deepEqual(errs, []);
+}));
+
 test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
   const SIZES = [[375, 548], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1440, 900]];
   const bad = [];
