@@ -1,7 +1,7 @@
 /* A new version while the app is open. It asks now and then, and sw.js answers once every file of the newest version is on the phone. Then a pill says so between
    hands. A player who plays on instead finds a dot on the player card, and the button under Settings. Updating loads the page again, with the bets still down */
 import { flushSync } from 'svelte';
-import { app, hook, ls, parts } from '@casino/state';
+import { app, hook, ls, note, parts } from '@casino/state';
 import { WARM } from './daily.ts';
 import { NAV } from './nav.ts';
 import { frOn } from './settings.ts';
@@ -22,7 +22,7 @@ let updateAsked = 0;
 let updateAnswered = 0;
 
 /* the names of this version's files. The page's head lists them all */
-const updateFiles = () => new Set(document.head.innerHTML.match(/assets\/[\w.-]+\.(?:js|css)/g));
+export const updateFiles = () => new Set(document.head.innerHTML.match(/assets\/[\w.-]+\.(?:js|css)/g));
 
 /* only an answer counts: a phone that has just woken up often has no connection for a moment. document.hidden isn't asked, in case an iPhone leaves it at
    true after another app: the timers of an app that is away stop by themselves */
@@ -30,6 +30,7 @@ function updateAsk(rest: number) {
   const now = Date.now();
   if (update.ready || now - updateAsked < ASK_AGAIN || now - updateAnswered < rest) return;
   updateAsked = now;
+  note('asks for the newest');
   void updateFetch();
 }
 
@@ -38,8 +39,9 @@ async function updateFetch() {
     await navigator.serviceWorker.ready;
     const answer = await fetch('newest.json'); // sw.js makes it up. There is no such file
     if (answer.ok) updateHeard((await answer.json()).files);
-  } catch {
-    /* no connection, or no sw.js: it asks again */
+    else note(`answer: status ${answer.status}`);
+  } catch (e) {
+    note(`no answer: ${e}`); // no connection, or no sw.js: it asks again
   }
 }
 
@@ -47,19 +49,33 @@ function updateHeard(files: unknown) {
   if (update.ready || !Array.isArray(files) || !files.length) return;
   updateAnswered = Date.now();
   const mine = updateFiles();
-  if (files.every(f => mine.has(f))) return;
+  const fresh = files.filter(f => !mine.has(f)).length;
+  note(`answer: ${files.length} files, ${fresh} new`);
+  if (!fresh) return;
   update.ready = true;
   updateLook();
   setInterval(updateLook, 400);
 }
 
-const betweenHands = () => parts.blackjack.seatOpen() && !app.RSPIN;
+/* what keeps the pill away, if anything does */
+export function updateHeld() {
+  const why = {
+    'not noticed': !update.ready,
+    'a hand was played under it': updateIgnored,
+    'a hand or spin': !parts.blackjack.seatOpen() || app.RSPIN,
+    'not on Play': NAV.v !== 'play',
+    'warm-up or tour': WARM || WEL,
+    'a table with friends': frOn(),
+  };
+  return Object.entries(why).filter(([, held]) => held).map(([name]) => name).join(', ');
+}
 
 /* the pill shows on the table between hands, until one is played under it. Not at a table with friends, who would wait while it loads */
 function updateLook() {
-  const pill = !updateIgnored && betweenHands() && NAV.v === 'play' && !WARM && !WEL && !frOn();
+  const pill = !updateHeld();
   if (pill !== update.pill) {
     update.pill = pill;
+    note(pill ? 'pill shows' : `pill goes: ${updateHeld()}`);
     flushSync();
   }
 }

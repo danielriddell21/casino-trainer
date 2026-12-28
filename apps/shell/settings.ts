@@ -24,6 +24,7 @@ import {
 import { DAY, pushRow } from './daily.ts';
 import { PSC, shTitle } from './nav.ts';
 import { pcDraw } from './player-card.ts';
+import { probeClose } from './probe.svelte.ts';
 import { badgeNow, evToast } from './events.ts';
 import { home } from './HomeScreen.svelte';
 
@@ -177,6 +178,7 @@ export function setAsk(v?: string) {
 
 /* which side of the card is showing */
 export function setFace(back: boolean) {
+  probeClose();
   PBACK = back;
   app.SROW = '';
   SASK = '';

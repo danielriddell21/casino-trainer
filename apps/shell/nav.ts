@@ -33,6 +33,7 @@ import {
   WAITR,
   xclose,
 } from '@casino/state';
+import { probeTap } from './probe.svelte.ts';
 import { PBACK, SFLIP, frOn, meName, pxHome, pxLoad, pxOut, renderSet, setAsk, setFace, setFlip, setJump, setSpy, syncUI } from './settings.ts';
 import { WEL, welAid, welEnd, welStep } from './welcome.ts';
 
@@ -1042,6 +1043,9 @@ export function init() {
         break;
       case 'setback':
         setFlip(false);
+        break;
+      case 'probe':
+        probeTap();
         break;
       case 'setrow':
         app.SROW = app.SROW === v ? '' : v;

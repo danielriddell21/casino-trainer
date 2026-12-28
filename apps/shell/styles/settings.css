@@ -13,6 +13,8 @@ body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=
 #psheet.back #cbupd{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:9px;padding:0 14px;border:0;border-radius:12px;background:#e0bf63;color:#1b1405;font-size:15px;font-weight:800}
 #cbsig i{font:italic 17px/1 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;color:#1f2f6b}
 #profbody.nset{padding-top:10px}
+/* the check page (Probe.svelte) */
+.probe .row2{display:flex;gap:8px}.probe pre{margin:10px 0;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .nset .gh{margin:20px 4px 8px;font-size:17px;font-weight:900;color:var(--tink);text-transform:none;letter-spacing:0}.nset>.gh:first-child{margin-top:0}.nset .grp.exp{margin-top:12px}.exp .l b{display:inline;margin-right:7px}.pill{display:inline-block;font:700 10.5px/16px system-ui,sans-serif;padding:0 7px;border:1px solid currentColor;border-radius:99px;opacity:.8;vertical-align:1px;white-space:nowrap}
 .nset .grp>*+*{border-top:1px solid var(--line)}
 .nset .srw{min-height:48px;padding:6px 12px}.nset .srw .l b{font-size:15px;font-weight:700}.nset .srw .l small{font-size:12.5px;margin-top:1px}

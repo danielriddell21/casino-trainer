@@ -10,6 +10,7 @@ export {
   xq, XQ,
 } from './core.ts';
 export { fm, fmBosses, fmCheck, FMD, fmEq, fmFace, FMHAT, fmOpen, fmSide, init as initFloorManagers } from './floor-managers.ts';
+export { note, noted } from './log.ts';
 export { join, parts } from './parts.ts';
 export { popup, popupNow } from './popup.svelte.ts';
 export { Screen } from './screen.svelte.ts';

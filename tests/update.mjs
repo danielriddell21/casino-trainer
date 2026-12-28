@@ -163,4 +163,43 @@ test.describe('a new version', {concurrency: 2}, () => {
     assert.equal(await a.ev(() => update.ready), true);
     await a.done();
   });
+
+  test('five taps on Settings show what the app knows of its updates, and turning the card over puts the list back', async () => {
+    const a = await app.open(OFF, {context: {permissions: ['clipboard-read', 'clipboard-write']}});
+    const says = () => a.p.locator('.probe pre').innerText();
+    await a.ev(() => { $('wal').click(); setFlip(true); });
+    const title = a.p.locator('#cbhead b');
+    for (let i = 0; i < 4; i++) await title.click();
+    assert.equal(await a.p.locator('.probe').count(), 0);
+    await a.p.waitForTimeout(700);
+    await title.click();
+    assert.equal(await a.p.locator('.probe').count(), 0, 'a slow fifth starts over');
+    for (let i = 0; i < 4; i++) await title.click();
+    await a.until(() => /Page on the site: status 200/.test(document.querySelector('.probe pre')?.textContent));
+    for (const line of [/^v[\d.]+ build \d+, now /, /New version noticed: false, pill: not noticed/, /Newest, from the worker: status 404/, /Page kept on the phone: none/, /in charge: none/, /--- opened v[\d.]+ build \d+, navigate/]) assert.match(await says(), line);
+    assert.equal(await a.ev(() => { const b = $('profbody'); return b.scrollWidth <= b.clientWidth; }), true, 'nothing sticks out');
+    await a.p.getByText('Copy', {exact: true}).click();
+    await a.p.getByText('Copied', {exact: true}).waitFor();
+    assert.equal(await a.ev(() => navigator.clipboard.readText()), await a.ev(() => probe.report));
+    await a.ev(() => { update.ready = true; updateIgnored = true; window.fetch = () => Promise.reject(new Error('no connection')); window.dispatchEvent(new Event('pagehide')); });
+    await a.p.getByText('Check again', {exact: true}).click();
+    await a.until(() => /Page on the site: failed: Error: no connection/.test(probe.report));
+    assert.match(await says(), /pill: a hand was played under it/);
+    assert.match(await says(), /pagehide/);
+    await a.p.getByText('Close', {exact: true}).click();
+    await a.p.locator('.nset .grp').first().waitFor();
+    await a.ev(() => { probe.on = true; setFlip(false); });
+    assert.equal(await a.ev(() => probe.on), false);
+    await a.p.reload();
+    await loaded(a);
+    assert.ok(await a.ev(() => noted.filter(l => l.includes('--- opened')).length >= 2), 'the last opening is still there');
+    await a.done();
+  });
+
+  test('the notes stop at 100 lines, and a full or blocked phone changes nothing', async () => {
+    const a = await app.open(OFF);
+    assert.equal(await a.ev(() => { for (let i = 0; i < 150; i++) note(`n${i}`); return `${noted.length} ${noted.at(-1).slice(9)}`; }), '100 n149');
+    assert.deepEqual(await a.ev(() => { Storage.prototype.setItem = Storage.prototype.getItem = () => { throw new Error('blocked'); }; note('last'); return [noted.at(-1).slice(9), notedBefore()]; }), ['last', []]);
+    await a.done();
+  });
 });
