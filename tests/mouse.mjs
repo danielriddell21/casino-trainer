@@ -7,8 +7,8 @@ import {start} from './app.mjs';
 const {open, stop} = await start();
 test.after(stop);
 
-async function desk(store) {
-  const a = await open({ct_set: {anim: 'off', snd: 'off'}, ...store}, {size: [1440, 900], context: {hasTouch: false, isMobile: false}});
+async function desk(store, size = [1440, 900]) {
+  const a = await open({ct_set: {anim: 'off', snd: 'off'}, ...store}, {size, context: {hasTouch: false, isMobile: false}});
   const drag = async (from, to) => {
     await a.p.mouse.move(...from); await a.p.mouse.down();
     for (let i = 1; i <= 12; i++) await a.p.mouse.move(from[0] + (to[0] - from[0]) * i / 12, from[1] + (to[1] - from[1]) * i / 12);
@@ -52,6 +52,24 @@ test('a shop shelf moves with the arrows at its ends', async () => {
   await p.click('#far .shgo:not(.next)'); await p.waitForTimeout(150);
   assert.ok(await ev(() => document.querySelector('#far .shst').scrollLeft) < far, 'and back');
   await done();
+});
+
+test('the tour’s bubble goes where there is room for it, beside the table in the Shop too', async () => {
+  for (const size of [[1920, 950], [1280, 720]]) {
+    const a = await desk({}, size);
+    await a.ev(() => { NAV.v = 'hist'; show(); shOpen(); });
+    await a.p.waitForTimeout(400);
+    await a.ev(() => welStep(14));
+    await a.p.waitForTimeout(300);
+    const at = await a.ev(() => {
+      const box = s => document.querySelector(s).getBoundingClientRect();
+      const [say, table, words, go] = ['#wsay', '#wring', '#wsay .fmb', '#wsay .go'].map(box);
+      return {wide: words.width / (+getComputedStyle($('wsay')).zoom || 1), clear: say.right <= table.left || say.left >= table.right, inside: go.right <= words.right, on: say.left >= 0 && say.right <= innerWidth};
+    });
+    assert.ok(at.wide > 280, `${size}: ${at.wide} wide`);
+    assert.deepEqual([at.clear, at.inside, at.on], [true, true, true], `${size}: beside the table, with Next inside it`);
+    await a.done();
+  }
 });
 
 test('buttons show their keys, the keys press them, and a phone shows none', async () => {

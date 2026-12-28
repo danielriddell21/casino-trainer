@@ -411,9 +411,11 @@ export function welStep(i: number, ask?: boolean) {
     }
     const z = +getComputedStyle(S).zoom || 1;
     const G = innerWidth - X;
-    if ((B || s.side) && innerWidth > innerHeight && (x > 200 || G > 200)) {
-      S.style.left = `${(x > 200 ? x / 2 : X + G / 2) / z}px`;
-      S.style.width = `min(350px,${((x > 200 ? x : G) - 16) / z}px)`;
+    const left = x >= Math.min(G, 366 * z); // beside it: on the left if all of the bubble fits there, or else where there is more room
+    const room = left ? x : G;
+    if ((B || s.side) && innerWidth > innerHeight && room > 200) {
+      S.style.left = `${(left ? x / 2 : X + G / 2) / z}px`;
+      S.style.width = `min(350px,${(room - 16) / z}px)`;
       S.style.top = '50%';
       S.style.transform = 'translate(-50%,-50%)';
     } else if (y > S.offsetHeight * z + 26) {
