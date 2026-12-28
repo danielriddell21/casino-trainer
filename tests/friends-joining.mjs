@@ -105,6 +105,25 @@ test('sharing the code: the share sheet, the clipboard, or just the code', async
   await a.done();
 });
 
+test('the check page tells whether the table server answers, opens no table and never says your code', async () => {
+  const net = cloud(), a = await player(net);
+  const report = () => a.ev(() => window.Friends.report());
+  assert.equal(await report(), 'server answers, seat none, its line down, tries 0');
+  assert.equal(net.tables.size, 0);
+  await a.host();
+  assert.equal(await report(), 'server answers, seat taken, its line up, tries 0');
+  // somebody has that very table
+  await net.make('ZZZZZ');
+  assert.match(await report(), /^server answers/);
+  const socket = f => a.ev(f => { window.Real ??= WebSocket; window.WebSocket = class { constructor() { if (f) setTimeout(() => this.onclose({code: f})); } send() {} close() {} }; }, f);
+  await socket(1006);
+  assert.match(await report(), /^server hung up, 1006/);
+  await socket(0);
+  assert.match(await report(), /^server silent/);
+  await a.ev(() => { window.WebSocket = window.Real; });
+  await a.done();
+});
+
 test('when a table cannot be opened, it says why', async () => {
   times(); const net = cloud();
   for (const [answer, says] of [[{status: 429, body: ''}, /That is a lot of tables/], [{status: 500, body: ''}, /Couldn't open a table/], [null, /Couldn't open a table/]]) {

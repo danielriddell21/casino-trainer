@@ -3,6 +3,7 @@ import type { Snippet } from 'svelte';
 import { Screen } from './screen.svelte.ts';
 import { popupShow } from './popup.svelte.ts';
 import { app } from './state.svelte.ts';
+import { wentWrong } from './log.ts';
 import { sfx, soundRenew } from './sound.ts';
 import { bestAct, Engine, HOUSE_RULES, P0, probs, SU } from '@casino/rules';
 import { parts } from './parts.ts';
@@ -267,7 +268,7 @@ export function takeCoin(id: string, el: Element) {
   }, 100);
 }
 export const APPV = '2.4.7';
-export const BUILD = 13;
+export const BUILD = 14;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
@@ -498,8 +499,13 @@ export let $ = (id: string) => document.getElementById(id) as HTMLElement;
 export async function fetched<T>(name: string, load: () => Promise<T>) {
   const named = document.head.innerHTML.matchAll(new RegExp(String.raw`assets/${name}-[\w-]+\.(?:js|css)`, 'g'));
   const files = new Set(Array.from(named, m => m[0]));
-  await Promise.all([...files].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); })));
-  return load();
+  try {
+    await Promise.all([...files].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); })));
+    return await load();
+  } catch (e) {
+    wentWrong(`${name} not loaded: ${e}`);
+    throw e;
+  }
 }
 
 /* what is saved under a ct_ key, or null. With v it saves that instead. What a save holds is up to the area that owns the key */
@@ -511,9 +517,12 @@ export function ls(k: string, v?: unknown): any {
       return x;
     }
     localStorage.setItem(k, JSON.stringify(v));
-  } catch {
+  } catch (e) {
     /* storage blocked or bad JSON: treat as unset */
-    if (v !== undefined) fire('unsaved');
+    if (v !== undefined) {
+      wentWrong(`${k} not saved: ${(e as Error).name}`);
+      fire('unsaved');
+    }
     return null;
   }
 }

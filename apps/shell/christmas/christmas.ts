@@ -7,6 +7,7 @@ import {
   $,
   app,
   curPanel,
+  frame,
   haptic,
   hook,
   ls,
@@ -1706,6 +1707,7 @@ let XCP = 0;
     requestAnimationFrame(loop);
     if (document.hidden || n - XL < 12) return;
     const dt = Math.min(0.1, (n - XL) / 1000);
+    frame(n - XL, XRES);
     XL = n;
     xAir(dt);
     if (!$('shop').hidden || xCover()) return;

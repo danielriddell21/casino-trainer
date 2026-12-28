@@ -21,6 +21,7 @@ const phone = o => {
   const real = window.fetch;
   window.fetch = async (u, x) => {
     if (!String(u).includes('casino-trainer-push')) return real(u, x);
+    if (!x) return new Response('Casino Trainer notifications');
     window.PU.sent.push([new URL(u).pathname, JSON.parse(x.body)]);
     return new Response(JSON.stringify({sale: window.PU.sale}), {status: window.PU.down ? 500 : 200});
   };
@@ -107,6 +108,14 @@ test.describe('reminders', {concurrency: 2}, () => {
     await a.ev(() => document.querySelector('.nset [data-k=pkoff]').click());
     await a.p.locator('.nset [data-k=pkon]').waitFor();
     assert.deepEqual(await a.ev(() => [PU.sub, PU.sent.at(-1)[0]]), [null, '/unsubscribe']);
+    await a.done();
+  });
+
+  test('the check page says how they are, without the address they go to', async () => {
+    const a = await app.open({}, {before: phone, arg: {perm: 'granted', asked: true, on: true}});
+    await a.until(() => PU.sent.length);
+    await a.until(() => PLAST);
+    assert.equal(await a.ev(() => pushReport()), 'can have them: true, allowed: granted, signed up: true, told the server this visit: true, server status 200');
     await a.done();
   });
 

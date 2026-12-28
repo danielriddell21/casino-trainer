@@ -1,6 +1,9 @@
-/* The check page: what the app knows about its updates and its sound, for finding out what goes wrong on one phone. Five taps on the word Settings open it in
-   place of the list, so the app that has the fault is the one that answers. Players are never told about it */
-import { APPV, BUILD, note, noted, soundBeeps, soundReport } from '@casino/state';
+/* The check page: what the app knows about its updates, its sound and the phone it is on, for finding out what goes wrong on one phone. Five taps on the word Settings open it in
+   place of the list, so the app that has the fault is the one that answers. Players are never told about it.
+   What it says is copied and sent on, so no names, table codes or notification addresses */
+import { app, APPV, BUILD, note, noted, soundBeeps, soundReport, wrongs } from '@casino/state';
+import { pushReport } from './daily.ts';
+import { phoneDrawn, phoneReport, phoneSnow, phoneStorage } from './probe-phone.ts';
 import { update, updateFiles, updateHeld } from './update.svelte.ts';
 
 const TAPS = 5;
@@ -11,6 +14,7 @@ const KEPT_IN = 'casino-trainer'; // as in sw.js
 export const probe = $state({ on: false, report: '' });
 let probeTaps = 0;
 let probeAt = 0;
+let probeReady = 0; // how long this opening took
 
 export function probeTap() {
   probeTaps = Date.now() - probeAt < QUICK ? probeTaps + 1 : 1;
@@ -61,6 +65,12 @@ async function probeSite() {
   return `status ${page.status}, ${page.headers.get('last-modified')}, ${probePage(await page.text())}`;
 }
 
+function probeWrongs() {
+  if (!wrongs.length) return ['Went wrong: nothing noted'];
+  const lines = wrongs.map(w => `${new Date(w.at).toString().slice(4, 24)} ${w.text}${w.times > 1 ? ` (${w.times} times)` : ''}`);
+  return ['Went wrong, newest first:', ...lines.toReversed()];
+}
+
 export async function probeRun() {
   probe.report = 'Checking…';
   const asked = await Promise.all([
@@ -69,13 +79,21 @@ export async function probeRun() {
     probeAsk('Page kept on the phone', probeKept),
     probeAsk('Page on the site', probeSite),
     probeAsk('Sound', async () => (await soundReport()).join('; ')),
+    probeAsk('Storage', phoneStorage),
+    probeAsk('Drawing now', phoneDrawn),
+    probeAsk('Reminders', pushReport),
+    probeAsk('Friends tables', async () => app.Friends?.report() ?? 'not loaded'),
   ]);
   probe.report = [
     `v${APPV} build ${BUILD}, now ${new Date().toString().slice(0, 24)}`,
     `Opened ${new Date(performance.timeOrigin).toTimeString().slice(0, 8)}, hidden: ${document.hidden}`,
-    `Home Screen: ${matchMedia('(display-mode: standalone)').matches}, ${navigator.userAgent}`,
+    ...phoneReport(),
+    `This opening: ready in ${probeReady} ms`,
+    phoneSnow(),
     `New version noticed: ${update.ready}, pill: ${update.pill ? 'showing' : updateHeld() || 'free to show'}`,
     ...asked,
+    '',
+    ...probeWrongs(),
     '',
     ...noted.toReversed(),
   ].join('\n');
@@ -85,6 +103,12 @@ export async function probeRun() {
 export function probeBeep({ name, play }: (typeof soundBeeps)[number]) {
   note(`beep ${name}`);
   void play();
+}
+
+/* the table is there and can be tapped */
+export function probeOpened() {
+  probeReady = Math.round(performance.now());
+  note(`ready in ${probeReady} ms`);
 }
 
 export function init() {

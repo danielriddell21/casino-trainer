@@ -15,7 +15,7 @@ import { init as welcome } from './welcome.ts';
 import { init as settings } from './settings.ts';
 import { init as nav } from './nav.ts';
 import { init as homeScreen } from './home-screen.ts';
-import { init as probe } from './probe.svelte.ts';
+import { init as probe, probeOpened } from './probe.svelte.ts';
 import { init as update } from './update.svelte.ts';
 import { start } from './start.ts';
 
@@ -43,3 +43,4 @@ flushSync();
   update,
 ].forEach(init => init());
 start();
+probeOpened();

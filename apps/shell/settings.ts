@@ -20,6 +20,7 @@ import {
   SET,
   shakeOn,
   spd,
+  wentWrong,
 } from '@casino/state';
 import { DAY, pushRow } from './daily.ts';
 import { PSC, shTitle } from './nav.ts';
@@ -426,8 +427,9 @@ export function frOn() {
 }
 
 export function frLoad() {
-  import('./friends/friends.ts').catch(() => {
+  import('./friends/friends.ts').catch(e => {
     /* no connection: the app plays on without friends */
+    wentWrong(`friends not loaded: ${e}`);
   });
 }
 

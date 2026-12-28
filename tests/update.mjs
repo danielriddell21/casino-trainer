@@ -15,6 +15,8 @@ const chip = (a, text) => a.p.getByText(text, {exact: true}).locator('visible=tr
 const bets = a => a.ev(() => ({bj: G.bet, side: SIDE, rl: RB, pot: WALLET}));
 const loaded = a => a.until(() => typeof G === 'object' && document.readyState === 'complete' && !window.old);
 const OFF = {ct_set: {level: 'score', snd: 'off', anim: 'off', explain: 'off', bots: ['', '', '', '']}};
+/* the check page asks our own servers too: none of these tests should reach them. What the table server says is in friends-joining.mjs */
+const alone = async a => { await a.p.route('**/*.workers.dev/**', r => r.abort()); await a.until(() => window.Friends); await a.ev(() => { Friends.report = async () => 'server answers'; }); };
 const SIZES = [[393, 737], [852, 393], [667, 375], [1280, 800], [820, 1180]];
 
 test.describe('a new version', {concurrency: 2}, () => {
@@ -168,6 +170,7 @@ test.describe('a new version', {concurrency: 2}, () => {
   test('five taps on Settings show what the app knows of its updates, and turning the card over puts the list back', async () => {
     const a = await app.open(OFF, {context: {permissions: ['clipboard-read', 'clipboard-write']}});
     const says = () => a.p.locator('.probe pre').innerText();
+    await alone(a);
     await a.ev(() => { $('wal').click(); setFlip(true); });
     const title = a.p.locator('#cbhead b');
     for (let i = 0; i < 4; i++) await title.click();
@@ -198,6 +201,70 @@ test.describe('a new version', {concurrency: 2}, () => {
     await a.p.reload();
     await loaded(a);
     assert.ok(await a.ev(() => noted.filter(l => l.includes('--- opened')).length >= 2), 'the last opening is still there');
+    await a.done();
+  });
+
+  test('the check page tells which phone it is, and how its storage, speed, reminders and table server are', async () => {
+    for (const size of [[393, 737], [852, 393]]) {
+      const a = await app.open(OFF, {size});
+      const says = () => a.ev(() => probe.report);
+      await alone(a);
+      await a.ev(() => { $('wal').click(); setFlip(true); probe.on = true; return probeRun(); });
+      for (const line of [
+        /Phone: not an iPhone, opened from a browser tab, online: true/, /at \d.*, app \d+x\d+, edges 0 0 0 0/, /Animations off, Reduce Motion: false, text normal/,
+        /This opening: ready in \d+ ms/, /Snow: not running/, /Storage: [\d.]+ MB used of \d+, your save [\d.]+ KB, safe from being cleared: (yes|no), takes a save: yes/,
+        /Drawing now: \d+ frames a second/, /Reminders: can have them: false, allowed: \w+, signed up: false, told the server this visit: false, server failed: /, /Friends tables: server answers/, /Went wrong: nothing noted/,
+      ]) assert.match(await says(), line);
+      assert.equal(await a.ev(() => { const b = $('profbody'); return b.scrollWidth <= b.clientWidth; }), true, 'nothing sticks out');
+      await a.done();
+    }
+  });
+
+  test('the check page names the iPhone, even once Safari stops saying which iOS it has', async () => {
+    const a = await app.open(OFF);
+    const named = (os, safari, anchors) => a.ev(([os, safari, anchors]) => {
+      Object.defineProperty(navigator, 'userAgent', {configurable: true, value: `Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X) AppleWebKit/605.1.15 ${safari} Mobile/15E148`});
+      CSS.supports = () => anchors;
+      return phoneSystem();
+    }, [os, safari, anchors]);
+    assert.equal(await named('17_4', '', false), 'iOS 17.4');
+    assert.equal(await named('18_6', 'Version/18.6', false), 'iOS 18.6');
+    assert.equal(await named('18_6', 'Version/26.1', true), 'iOS 26.1');
+    assert.equal(await named('18_6', '', true), 'iOS 26 or later');
+    await a.done();
+  });
+
+  test('what goes wrong is kept with its time, without what a player typed, and counts itself when it comes again', async () => {
+    const a = await app.open(OFF);
+    await a.ev(() => {
+      window.dispatchEvent(new ErrorEvent('error', {error: new TypeError('no such thing')}));
+      for (let i = 0; i < 3; i++) window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', {promise: Promise.resolve(), reason: new SyntaxError('Unexpected identifier "Dana" at /t/K7PQM')}));
+      const file = document.createElement('img');
+      file.src = 'data:image/png,no';
+      document.body.append(file);
+    });
+    await a.until(() => wrongs.length === 3);
+    const texts = await a.ev(() => wrongs.map(w => w.text));
+    assert.match(texts[0], /^TypeError: no such thing/);
+    assert.match(texts[1], /^SyntaxError: Unexpected identifier "…" at \/t\/…/);
+    assert.match(texts[2], /^not loaded: data:image/);
+    await alone(a);
+    await a.ev(() => { Friends = null; return probeRun(); });
+    assert.match(await a.ev(() => probe.report), /Friends tables: not loaded/);
+    assert.match(await a.ev(() => probe.report), /Went wrong, newest first:\n\w{3} \d\d \d{4} [\d:]+ not loaded.*\n.*\(3 times\)\n.*no such thing/);
+    assert.equal(await a.ev(() => wrongBefore().length), 3, 'still there at the next opening');
+    assert.equal(await a.ev(() => { for (let i = 0; i < 20; i++) wentWrong(`n${i}`); return `${wrongs.length} ${wrongs.at(-1).text}`; }), '10 n19');
+    await assert.rejects(a.ev(() => fetched('friends', () => Promise.reject(new Error('cut off')))));
+    assert.match(await a.ev(() => wrongs.at(-1).text), /^friends not loaded: Error: cut off/);
+    await a.ev(() => localStorage.setItem('casino_wrong', '{}'));
+    assert.deepEqual(await a.ev(() => wrongBefore()), []);
+    assert.match(await a.ev(() => { Storage.prototype.setItem = Storage.prototype.getItem = () => { throw new Error('blocked'); }; wentWrong('last'); return `${wrongs.at(-1).text} ${wrongBefore().length} ${phoneSaves()}`; }), /^last 0 no, Error$/);
+    await a.done();
+  });
+
+  test('the snow line counts slow frames, but not the time the app was away', async () => {
+    const a = await app.open(OFF);
+    assert.equal(await a.ev(() => { for (const ms of [20, 20, 100, 5000]) frame(ms, 1.5); return phoneSnow(); }), 'Snow: 21 frames a second over 0 s, 1 of 3 slow, longest 100 ms, sharpness 1.5');
     await a.done();
   });
 

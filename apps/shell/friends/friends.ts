@@ -11,7 +11,7 @@ import Clock from './Clock.svelte';
 import { table } from './Sheet.svelte';
 import { flushSync, mount, unmount } from 'svelte';
 import { bestAct, HOUSE_RULES, info, isCode, retFor, rv, SEATS, sideRes } from '@casino/rules';
-import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, sfx, sideBetsClear, VERB, wait, xclose, xmod } from '@casino/state';
+import { $, app, c2Put, gbp, haptic, ls, parts, saveW, Screen, SET, sfx, sideBetsClear, VERB, wait, wentWrong, xclose, xmod } from '@casino/state';
 import { evToast } from '../events.ts';
 import { c2Deal, c2Mine, me, rulesChanged, syncUI } from '../settings.ts';
 import { pinAll } from '../player-card.ts';
@@ -511,6 +511,7 @@ async function run() {
       await play(v);
     } catch (e) {
       console.error(e);
+      wentWrong(e);
     }
   }
   busy = false;
@@ -1357,7 +1358,31 @@ function tap(k: string, v: string) {
   return false;
 }
 
+/* for the check page: whether the table server answers. It asks for a table nobody has opened, so the server says there is none, and nothing is made.
+   The code of your own table is never in what it says */
+const NO_TABLE = 'ZZZZZ';
+const NO_ANSWER = 7000;
+function report() {
+  let seat = S ? 'kept' : 'none';
+  if (on) seat = 'taken';
+  const from = `seat ${seat}, its line ${up ? 'up' : 'down'}, tries ${tries}`;
+  return new Promise<string>(done => {
+    const w = new WebSocket(SRV + NO_TABLE);
+    const end = (said: string) => {
+      clearTimeout(slow);
+      w.onclose = null;
+      w.close();
+      done(`server ${said}, ${from}`);
+    };
+    const slow = setTimeout(end, NO_ANSWER, 'silent');
+    w.onopen = () => w.send('ping');
+    w.onmessage = () => end('answers');
+    w.onclose = e => end(e.code === 4004 ? 'answers' : `hung up, ${e.code}`);
+  });
+}
+
 app.Friends = {
+  report,
   away: 90000,
   get on() {
     return on;

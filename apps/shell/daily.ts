@@ -410,6 +410,14 @@ export function pushRow() {
   return PSUB ? 'on' : 'off';
 }
 
+/* for the check page. The phone's own address for its notifications stays out of it */
+export async function pushReport() {
+  const allowed = 'Notification' in window ? Notification.permission : 'not on this phone';
+  const sub = await pushState();
+  const server = await fetch(PUSHCFG.url).then(r => `status ${r.status}`, e => `failed: ${e}`);
+  return `can have them: ${pushOK()}, allowed: ${allowed}, signed up: ${!!sub}, told the server this visit: ${!!PLAST}, server ${server}`;
+}
+
 /* notification taps open ./?n=<type> */
 function pushHint() {
   let n = null;

@@ -163,6 +163,8 @@ test('the check page says what the worker, the phone and the site each have', as
   await until(async f => (await (await (await caches.open('casino-trainer')).match('./')).text()).includes(f), /assets\/base-style-[\w-]+\.css/.exec(await text(''))[0]);
   await p.reload();
   await p.waitForFunction(() => navigator.serviceWorker.controller && typeof probeRun === 'function');
+  await p.route('**/*.workers.dev/**', r => r.abort()); // our own servers aren't asked from a test
+  await p.evaluate(() => { if (window.Friends) Friends.report = async () => ''; });
   const report = () => p.evaluate(async () => { await probeRun(); return probe.report; });
   const same = await report();
   assert.match(same, /Worker \(active \/ waiting \/ installing\): activated \/ - \/ -, in charge: activated/);

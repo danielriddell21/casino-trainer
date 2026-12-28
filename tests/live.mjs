@@ -34,6 +34,22 @@ test('what goes live works', async t => {
       assert.deepEqual(await p.evaluate(() => ['WALLET', 'app', 'render', 'NAV'].filter(k => k in window)), []);
       await ctx.close();
     });
+    await t.test('the hidden check page opens and fills in', async () => {
+      const {p, errs, ctx} = await open(browser, SUMMER);
+      await popups(p);
+      await p.route('**/*.workers.dev/**', r => r.abort());
+      await p.evaluate(() => { window.WebSocket = class { constructor() { setTimeout(() => this.onclose({code: 4004})); } close() { /* nothing to close */ } }; });
+      await p.locator('#wal').click();
+      await p.evaluate(() => document.querySelector('#psheet [data-k=open]').click());
+      await p.waitForTimeout(900);
+      for (let i = 0; i < 5; i++) await p.locator('#cbhead b').click();
+      const says = p.locator('.probe pre');
+      await p.waitForFunction(() => /Friends tables/.test(document.querySelector('.probe pre')?.textContent));
+      const text = await says.innerText();
+      for (const line of [/Screen \d+x\d+ at/, /takes a save: yes/, /Drawing now: \d+ frames/, /Friends tables: server answers/, /Went wrong: nothing noted/]) assert.match(text, line);
+      assert.deepEqual(errs, []);
+      await ctx.close();
+    });
     await t.test('both games, Practice, History, the strategy card, the player card, Settings and the shop', async () => {
       const {p, errs, ctx} = await open(browser, SUMMER);
       await popups(p);
