@@ -408,7 +408,9 @@ test.describe('player', {concurrency: 2}, () => {
     await a.ev(() => { plays.length = 0; rollStart(3); });
     await a.until(() => rollPlayer().currentTime > 0 && plays.some(p => p.on === rollPlayer()));
     assert.deepEqual(await a.ev(() => { rollStop(); return [rollPlayer().paused, rollPlayer().hasAttribute('src')]; }), [true, false]);
-    assert.equal(await a.ev(async () => { plays.length = 0; const was = rollLast; rollStart(3); rollStop(); while (rollLast === was) await new Promise(r => setTimeout(r, 5)); return plays.length; }), 0, 'it landed before the file was ready');
+    await a.ev(() => { plays.length = 0; window.was = rollLast; rollStart(3); rollStop(); });
+    await a.until(() => rollLast !== was);
+    assert.equal(await a.ev(() => plays.length), 0, 'it landed before the file was ready');
     await a.done();
   });
 
