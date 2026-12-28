@@ -1,5 +1,5 @@
 /* How far career mode has come (ct_career), what it has given out, and the secret rewards */
-import { app, fmBosses, FMD, fmEq, ls, parts, saveW, SET } from '@casino/state';
+import { app, fmBosses, FMD, fmEq, ls, parts, saveW } from '@casino/state';
 import { BD, CB, CHP, FDB, LINES2 } from './art.ts';
 import type { Game } from './table.ts';
 import { V } from './venues.ts';
@@ -143,7 +143,7 @@ const shopItem = (i: number, [c, id, n]: Gift): [string, string, number, string,
   V[Math.min(i, 6)].c,
 ];
 
-/* progress on the secret rewards. nc: tables won with the coach off (bits). cl: tables cleared in a row in each casino. cr: who ran the floor at each boss.
+/* progress on the secret rewards. nc: tables won without the strategy card (bits). cl: tables cleared in a row in each casino. cr: who ran the floor at each boss.
    n and w: how far the full run is, and with whom */
 interface Secrets {
   nc: number[];
@@ -153,7 +153,7 @@ interface Secrets {
   w: string;
 }
 /* what is saved. on: unlocked. P: stars at the four tables of each casino. job: the Legend's job is taken. sh: stars for each shift. got: bosses' prizes.
-   sec: secret rewards. let: the last letter read. seen: the newest casino seen on the map */
+   sec: secret rewards. f: failed tries since each table was last won. card: tables with the strategy card out (bits). let: the last letter read. seen: the newest casino seen on the map */
 interface Story {
   on: boolean;
   P: number[][] | null;
@@ -162,10 +162,13 @@ interface Story {
   got: number[];
   sec: number[];
   x: Secrets;
+  f: number[][];
+  card: number[];
   let?: number;
   seen?: number;
 }
-export const ST: Story = { on: false, P: null, job: false, sh: [0, 0, 0, 0], got: [], sec: [], ...ls('ct_career') };
+const none = () => Array.from({ length: 7 }, () => [0, 0, 0, 0]);
+export const ST: Story = { on: false, P: null, job: false, sh: [0, 0, 0, 0], got: [], sec: [], f: none(), card: [0, 0, 0, 0, 0, 0, 0], ...ls('ct_career') };
 ST.x = { nc: [0, 0, 0, 0, 0, 0, 0], cl: [0, 0, 0, 0, 0, 0, 0], cr: ['', '', '', '', '', '', ''], n: 0, w: '', ...(ST.x as object) } as Story['x'];
 
 if (ST.P?.length === 6) {
@@ -182,7 +185,7 @@ export const save = () => {
 
 /* £10k for 10,000 */
 export const kk = (n: number) => (n >= 1000 ? `£${(n / 1000).toString().replace(/\.0$/, '')}k` : `£${n}`);
-export const P: number[][] = ST.P || Array.from({ length: 7 }, () => [0, 0, 0, 0]);
+export const P: number[][] = ST.P || none();
 export const starsN = () => [...P.flat(), ...ST.sh].reduce((a, b) => a + b, 0);
 
 /* the casino being played: 7 when they are all beaten */
@@ -263,9 +266,8 @@ export function secWon(g: Game) {
   const { i, k } = g;
   const x = ST.x;
   const w = fmEq();
-  const off = SET.level !== 'coach';
   const at = i * 4 + k;
-  if (off) {
+  if (!g.card) {
     x.nc[i] |= 1 << k;
     if (!at && (!x.n || x.w !== w)) {
       x.n = 1;
@@ -298,6 +300,30 @@ export function slip(i: number, down?: boolean) {
   ST.x.cl[i] = 0;
   if (down) ST.x.n = 0;
   save();
+}
+
+/* the strategy card: offered from the third failed try at one table, and kept until that table is won */
+export const TRIES = 3;
+export const hasCard = (i: number, k: number) => !!(ST.card[i] & (1 << k));
+
+/* one more failed try. Answers with how many there have been */
+export function failed(i: number, k: number) {
+  ST.f[i][k]++;
+  save();
+  return ST.f[i][k];
+}
+
+/* taking the card ends the full run */
+export function takeCard(i: number, k: number) {
+  ST.card[i] |= 1 << k;
+  ST.x.n = 0;
+  save();
+}
+
+/* a won table starts over: no failed tries, and the card goes back */
+export function cardBack(i: number, k: number) {
+  ST.f[i][k] = 0;
+  ST.card[i] &= ~(1 << k);
 }
 
 function own(i: number) {

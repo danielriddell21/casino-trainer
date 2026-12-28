@@ -26,6 +26,16 @@ You start each table with 20 minimum bets. Three missions open the boss table: 1
 
 Swipe the map to go between UK and International, or slide the switch above it. A venue swipes down to close, or to the right in landscape. Until London is beaten there is only the UK, and a swipe doesn't give the rest away.
 
+### The strategy card
+
+Shipped: v2.4.8. After three failed tries at one table (out of chips, beaten by the boss, or walking out while down), the player is offered a strategy card for it. Code: `apps/career/strategy.ts`. Designs: [the offer and three cards](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#artboard-StrategyOffer).
+
+- It is only an offer. The out of chips and boss popups carry it from the third try on; after walking out it asks every third time.
+- It costs something, and the offer says so: a win with it earns 1 star at most and doesn't count for No earpiece, and taking it ends a Gambler Mastermind run. A better score from before stays.
+- It is kept, through closing the app, until that table is won. A replay is without it and can earn three stars.
+- A small card by the chips. Tap it or pull it down (to the left in landscape) for the whole chart: Hard, Soft and Pairs. It says what you hold but lights no square: finding it is up to the player.
+- Failed tries are in `ct_career` as `f`, and the tables with the card out as `card`.
+
 ### Kinder cards
 
 Career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first card are helped (`opening` in `apps/career/index.ts`):

@@ -381,7 +381,7 @@ test('secret badges and trophies reward how a casino is beaten, and give a clue 
     await p.evaluate(() => { window.rnd = window.RND; });
   };
 
-  // a table won with the coach off moves the full run on
+  // a table won without the strategy card moves the full run on
   let {ctx, p, errs} = await start({x: {...x, n: 24, w: 'a', cl: [0, 0, 0, 0, 0, 0, 0]}});
   await profile(p, '.cgc');
   assert.deepEqual(await badges(p), []);
@@ -401,12 +401,13 @@ test('secret badges and trophies reward how a casino is beaten, and give a clue 
   assert.deepEqual(errs, []);
   await ctx.close();
 
-  // the coach on, or another floor manager, moves nothing on
-  for (const [set, w] of [[{level: 'coach'}, 'a'], [{}, 'b']]) {
-    ({ctx, p} = await start({x: {...x, n: 24, w}}, set));
+  // the strategy card, or another floor manager, moves nothing on. The coach makes no difference
+  for (const [card, w, n24] of [[1, 'a', 24], [0, 'b', 24], [0, 'a', 25]]) {
+    ({ctx, p} = await start({x: {...x, n: 24, w}, card: [0, 0, 0, 0, 0, 0, card]}, {level: 'coach'}));
     await profile(p, '.cgc'); await table(p, 6, 0);
     for (let n = 0; n < 4; n++) await deal(p, true);
-    assert.equal((await saved(p, 'ct_career')).x.n, 24);
+    const {n: at, nc} = (await saved(p, 'ct_career')).x;
+    assert.deepEqual([at, nc[6]], [n24, card ? 0 : 1]);
     await ctx.close();
   }
 
@@ -441,18 +442,110 @@ test('secret badges and trophies reward how a casino is beaten, and give a clue 
   await ctx.close();
 }));
 
+// goes to table 0 of Blackpool, loses one hand and walks out
+const walkOut = async p => {
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]');
+  await p.evaluate(() => { window.OLD ??= window.rnd; window.rnd = n => Math.trunc(n * 0.72); }); // every card is a ten, so taking one always loses
+  await tap(p, '[data-a=deal]'); await tap(p, '[data-a=mv1][data-v=h]'); await p.clock.runFor(3000);
+  await p.evaluate(() => { window.rnd = window.OLD; });
+  await tap(p, '[data-a=leave]');
+};
+const text = (p, sel) => p.evaluate(s => document.getElementById('career').shadowRoot.querySelector(s)?.textContent ?? '', sel);
+
+test('the strategy card says what the coach would, for every two cards', {timeout: 60000}, () => withBrowser(async b => {
+  const {p} = await open(b, {store: upTo(1)});
+  const wrong = await p.evaluate(() => {
+    const ranks = [...'A23456789T'], val = r => { if (r === 'A') return 1; return r === 'T' ? 10 : +r; }, bad = [];
+    const side = {H: Career.strategyChart('H'), S: Career.strategyChart('S'), P: Career.strategyChart('P')};
+    for (const a of ranks) for (const c of ranks) for (const [i, up] of [...'23456789TA'].entries()) {
+      const t = val(a) + val(c), hand = [{r: a, s: '♠'}, {r: c, s: '♥'}];
+      if ((a === 'A') !== (c === 'A') && t === 11) continue; // blackjack
+      let tab = 'H', row = String(t);
+      if (t <= 8) row = '5-8';
+      if (t >= 17) row = '17+';
+      if (a === 'A' || c === 'A') { tab = 'S'; row = `A,${t - 1}`; }
+      if (a === c) { tab = 'P'; row = a === 'A' ? 'A,A' : `${val(a)},${val(a)}`; }
+      const says = side[tab].find(r => r.name === row).cells[i];
+      const move = {Sp: 'p', Ds: 'd'}[says] ?? says.toLowerCase();
+      if (!Career.best(hand, {r: up, s: '♠'}, {d: true, p: a === c}).ok(move)) bad.push(`${a}${c} v ${up}: ${says}`);
+    }
+    return bad;
+  });
+  assert.deepEqual(wrong, []);
+}));
+
+test('three failed tries bring the strategy card: one star, until that table is won', {timeout: 90000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(0, {P: [[1, 1, 1, 0], ...new Array(6).fill([0, 0, 0, 0])], x: {nc: new Array(7).fill(0), cl: new Array(7).fill(0), cr: new Array(7).fill(''), n: 5, w: 'a'}})});
+  await profile(p, '.cgc');
+  if (await view(p) === 'invite') await tap(p, '[data-a=accept]');
+  await walkOut(p); await walkOut(p);
+  assert.equal(await has(p, '#pop'), false, 'two tries are not enough');
+  await walkOut(p);
+  assert.match(await text(p, '#pop'), /strategy card for mission 1 in Blackpool.*1 star at most/);
+  await tap(p, '#pop [data-a=closepop]');
+  assert.deepEqual((await saved(p, 'ct_career')).card, new Array(7).fill(0), 'no thanks costs nothing');
+  await walkOut(p);
+  assert.equal(await has(p, '#pop'), false, 'and it does not ask again at once');
+  await walkOut(p); await walkOut(p);
+  await tap(p, '#pop [data-a=take]');
+  assert.equal(await view(p), 'table');
+  let s = await saved(p, 'ct_career');
+  assert.deepEqual([s.card[0], s.x.n], [1, 0], 'it is kept, and ends the full run');
+
+  // it is still there after closing the app
+  await reload(p); await profile(p, '.cgc');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,1"]');
+  assert.equal(await has(p, '.scd'), false, 'only for that table');
+  await tap(p, '[data-a=leave]'); await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]');
+
+  // it opens, turns to each side and goes away again
+  assert.equal(await has(p, '#strategy'), false);
+  await tap(p, '.scd');
+  assert.match(await text(p, '#strategy h2'), /^Strategy card$/);
+  await tap(p, '[data-a=side][data-v=P]');
+  assert.match(await text(p, '#strategy table'), /A,A/);
+  await tap(p, '.felt');
+  assert.equal(await has(p, '#strategy'), false, 'a tap on the table puts it away');
+  const small = p.locator('.scd'), big = p.locator('#strategy');
+  const drag = async (at, dx, dy) => {
+    const r = await at.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2); await p.mouse.move(x + dx, y + dy); await p.mouse.up();
+    await p.clock.runFor(500);
+  };
+  await drag(small, 0, 90);
+  assert.equal(await has(p, '#strategy'), true, 'pulled down');
+  await drag(big, 90, 0);
+  assert.equal(await p.evaluate(() => document.getElementById('career').shadowRoot.querySelector('.sides [aria-pressed=true]').textContent), 'Soft');
+  await drag(big, 0, -90);
+  assert.equal(await has(p, '#strategy'), false, 'swiped up');
+
+  // the bot plays every move right, and still earns one star
+  assert.match(await play(p), /Mission complete|The boss/);
+  assert.match(await text(p, '#pop'), /100% right moves, with the strategy card.*Replay without the card/);
+  s = await saved(p, 'ct_career');
+  assert.deepEqual([s.P[0][0], s.card[0], s.f[0][0], s.x.nc[0]], [1, 0, 0, 0], 'one star, the card goes back, and it does not count for No earpiece');
+  await tap(p, '#pop [data-a=play]');
+  assert.equal(await has(p, '.scd'), false);
+  await play(p);
+  s = await saved(p, 'ct_career');
+  assert.deepEqual([s.P[0][0], s.x.nc[0]], [3, 1], 'a replay without it earns three');
+  assert.deepEqual(errs, []);
+}));
+
 test('every screen fits', {timeout: 120000}, () => withBrowser(async b => {
   const SIZES = [[375, 548], [393, 737], [430, 932], [667, 375], [852, 393], [1180, 820], [1440, 900]];
   const bad = [];
   const done = n => Array.from({length: 7}, (_, i) => { if (i < n) return [3, 2, 3, 3]; return i === n ? [1, 1, 1, 0] : [0, 0, 0, 0]; });
   await Promise.all(SIZES.map(async size => {
-    for (const [name, c, steps] of [
+    for (const [name, c, steps, more] of [
       ['uk', 3, [['map'], ['sheet', '.dock [data-a=venue]'], ['boss', '[data-a=play][data-v="3,3"]'], ['boss dealt', '[data-a=deal]']]],
       ['mission', 0, [['map'], ['sheet', '.dock [data-a=venue]'], ['table', '[data-a=play][data-v="0,0"]'], ['dealt', '[data-a=deal]']]],
+      ['card', 3, [['map'], ['sheet', '.dock [data-a=venue]'], ['mission', '[data-a=play][data-v="3,1"]'], ['open', '.scd'], ['dealt', '[data-a=deal]']], {card: [0, 0, 0, 10, 0, 0, 0]}],
+      ['boss card', 3, [['map'], ['sheet', '.dock [data-a=venue]'], ['boss', '[data-a=play][data-v="3,3"]'], ['open', '.scd'], ['dealt', '[data-a=deal]']], {card: [0, 0, 0, 10, 0, 0, 0]}],
       ['world', 6, [['map'], ['sheet', '.dock [data-a=venue]']]],
       ['offer', 7, [['map'], ['offer', '[data-a=offer]'], ['line 2', '.sc [data-a=offer]'], ['line 3', '.sc [data-a=offer]'], ['job', '.sc [data-a=offer]'], ['brief', '[data-a=takejob]'], ['shift', '[data-a=clock]']]],
     ]) {
-      const {ctx, p, errs} = await open(b, {size, store: {ct_career: {on: true, P: done(c), let: c, seen: c, job: false, sh: [0, 0, 0, 0], got: []}}});
+      const {ctx, p, errs} = await open(b, {size, store: {ct_career: {on: true, P: done(c), let: c, seen: c, job: false, sh: [0, 0, 0, 0], got: [], ...more}}});
       await profile(p, '.cgc');
       for (const [step, sel] of steps) {
         if (sel) await tap(p, sel);
@@ -614,6 +707,7 @@ test('out of chips ends the mission, and it can be started again', {timeout: 900
   await tap(p, '#pop [data-a=play]');
   assert.equal(await has(p, '#pop'), false);
   assert.equal((await saved(p, 'ct_career')).P[0][0], 3, 'the stars stay');
+  assert.equal((await saved(p, 'ct_career')).f[0][0], 1, 'and it was one failed try');
   assert.deepEqual(errs, []);
 }));
 

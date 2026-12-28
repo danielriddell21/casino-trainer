@@ -25,6 +25,8 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Career map | Swipe sideways | Slides between UK and International (`slide`, `glide`), once both are open; before that it only gives a little, and shows nothing. Not in the 22px at the screen edges |
 | UK / International above it | Drag sideways | Slides the switch (`csSlide`); works with swiping off |
 | A career venue or the shifts, open | Swipe down; to the right in landscape, where it sits at the side | Closes it. A long one scrolls back to its top first |
+| Small strategy card at a career table, once taken | Pull down; to the left in landscape | Opens it |
+| The strategy card open there | Swipe up; sideways | Puts it away; changes side |
 | Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 

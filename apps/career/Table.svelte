@@ -2,6 +2,8 @@
 <script lang="ts">
   import { Manager } from '@casino/ui';
   import Cards from './Cards.svelte';
+  import MiniCard from './MiniCard.svelte';
+  import StrategyCard from './StrategyCard.svelte';
   import { felt, feltNow } from './table.ts';
   import { FDB, pat } from './art.ts';
 </script>
@@ -21,11 +23,12 @@
   {const on = feltNow()}
   {#if on}
     {const waiting = !on.dealer.cards.length}
-    <div class="th">
+    <div class={['th', on.card && 'carded']}>
       <button class="ico" data-a="leave" aria-label="Back to map">‹</button>
       <div><b>{on.venue}</b><span class="sm mut">{on.what}</span></div>
       {#if !on.boss}<span class="tst">{on.pot}</span>{/if}
     </div>
+    {#if on.card}<button class={['scd', on.boss && 'top']} data-a="strategy" aria-label="Strategy card"><MiniCard /></button>{/if}
     {#if on.boss}
       <div class="vs">
         <div>{on.boss[1]}<strong>{on.him}</strong></div>
@@ -75,3 +78,4 @@
     {/if}
   {/if}
 {/key}
+<StrategyCard />

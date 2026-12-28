@@ -1,10 +1,11 @@
 /* The blackjack tables: three missions in every casino, then the boss. Cards are counted and paid by rules.js, the same as in Play */
 import * as Rules from '@casino/rules';
 import { gbp, haptic, pace, parts, rnd, Screen, SET, sfx } from '@casino/state';
-import { cur, kk, nextM, P, prize, save, type SEC, secWon, slip } from './progress.ts';
+import { cardBack, cur, failed, hasCard, kk, nextM, P, prize, save, type SEC, secWon, slip, takeCard, TRIES } from './progress.ts';
 import { map } from './map.ts';
 import { act, later, ph, play, pop, scene, tune } from './stage.ts';
-import { bossWins, brokePop, secretPop, wonPop } from './Popups.svelte';
+import { bossWins, brokePop, downPop, secretPop, wonPop } from './Popups.svelte';
+import { strategy, strategyShut } from './strategy.ts';
 import { BT, PRIZE, V, type Venue } from './venues.ts';
 import Table from './Table.svelte';
 
@@ -22,7 +23,7 @@ interface Hand {
 }
 /* a table being played. i and k: which casino and table. pot, him: your money and the boss's. n: hands dealt. prog: how far the mission is. right, moves: for the
    stars. ph: bet, play or wait. hs: your hands, and at the one being played. de, bs: the dealer's and the boss's cards. hb: the boss's bet, and hl what they lost
-   last. bd: the boss has played. seen: how many cards were already down */
+   last. card: the strategy card is out. bd: the boss has played. seen: how many cards were already down */
 export interface Game {
   i: number;
   k: number;
@@ -44,6 +45,7 @@ export interface Game {
   note?: string;
   hb: number;
   hl: number;
+  card: boolean;
   bd?: boolean;
   seen?: { me: number[]; de: number; bs: number } | null;
 }
@@ -137,7 +139,9 @@ function table(i: number, k: number) {
     msg: '',
     hb: 0,
     hl: 0,
+    card: hasCard(i, k),
   };
+  strategyShut();
   drawT();
   tune((boss ? 'boss' : 'venue') + i);
 }
@@ -175,6 +179,7 @@ function look(g: Game) {
     goal: g.boss
       ? null
       : { text: m[2], part: Math.min(100, (up / m[1]) * 100), far: m[0] === 'up' ? gbp(up * min) : `${Math.min(up, m[1])}/${m[1]}` },
+    card: g.card,
     small: ph.clientHeight < 600,
     dealer: { cards: g.de, old: o.de, label: g.de.length ? label(g.de) : '' },
     rival: { cards: g.bs, old: o.bs, label: g.bs.length ? label(g.bs) : 'Waiting', bet: g.hb ? gbp(g.hb) : 'No bet' },
@@ -210,16 +215,30 @@ function drawT() {
   const g = game();
   SHOWS = look(g);
   felt.redraw();
+  strategy.redraw();
   g.seen = { me: g.hs.map(h => h.c.length), de: g.de.length, bs: g.bs.length };
 }
 
 act.leave = () => {
   const g = play.table;
+  let tries = 0;
   if (g?.n) {
     const down = g.pot < g.v.min * 20;
-    if (down || (g.boss && g.pot < g.him)) slip(g.i, down);
+    if (down || (g.boss && g.pot < g.him)) {
+      slip(g.i, down);
+      tries = failed(g.i, g.k);
+    }
   }
   map();
+  /* the other two popups are there anyway. This one only comes for the offer, so it asks every third time */
+  if (g && tries && tries % TRIES === 0 && !g.card) pop(downPop, { i: g.i, k: g.k });
+};
+
+act.take = v => {
+  const [i, k] = v.split(',').map(Number);
+  takeCard(i, k);
+  sfx('deal');
+  table(i, k);
 };
 
 act.chip = v => {
@@ -237,6 +256,7 @@ const cando = (g: Game) => {
 act.deal = () => {
   const g = game();
   if (g.ph !== 'bet' || g.bet > g.pot) return;
+  strategyShut();
   sfx('deal');
   g.n++;
   g.seen = null;
@@ -265,6 +285,7 @@ act.mv1 = a => {
   if ((a === 'd' && !can.d) || (a === 'p' && !can.p)) return;
   const b = best(h.c, g.de[0], can);
   const ok = b.ok(a);
+  strategyShut();
   g.moves++;
   if (ok) g.right++;
   g.note = ok || SET.level !== 'coach' ? '' : `Coach: ${{ h: 'hit', s: 'stand', d: 'double', p: 'split' }[b.m]} was the move`;
@@ -354,11 +375,13 @@ function won1() {
   const g = game();
   const p = g.moves ? g.right / g.moves : 1;
   const close = p >= 0.9 ? 2 : 1;
-  const s = p === 1 ? 3 : close;
+  const earned = p === 1 ? 3 : close;
+  const s = g.card ? 1 : earned;
   const first = !P[g.i][g.k];
   const i = g.i;
   P[i][g.k] = Math.max(P[i][g.k], s);
   SB = secWon(g);
+  cardBack(i, g.k);
   save();
   if (g.boss) prize(i, PRIZE[i]);
   haptic('big');
@@ -372,6 +395,7 @@ function won1() {
     stars: s,
     part: Math.round(p * 100),
     first,
+    card: g.card,
     more: SB.length > 0,
   });
 }
@@ -379,13 +403,15 @@ function won1() {
 function lost() {
   const g = game();
   slip(g.i);
-  pop(bossWins, { i: g.i, boss: g.v.boss, him: gbp(g.him), me: gbp(g.pot) });
+  const offer = failed(g.i, 3) >= TRIES && !g.card;
+  pop(bossWins, { i: g.i, boss: g.v.boss, him: gbp(g.him), me: gbp(g.pot), offer });
 }
 
 function broke() {
   const g = game();
   slip(g.i, true);
-  pop(brokePop, { i: g.i, k: g.k, city: g.v.c, start: gbp(g.v.min * 20) });
+  const offer = failed(g.i, g.k) >= TRIES && !g.card;
+  pop(brokePop, { i: g.i, k: g.k, city: g.v.c, start: gbp(g.v.min * 20), offer });
 }
 
 function secret() {

@@ -193,5 +193,18 @@ h1,h2,p{margin:0}
 @media(orientation:landscape) and (max-height:400px){#table>.four{gap:6px}.four .btn{min-height:44px}}
 @media(orientation:landscape) and (min-height:600px){.duel .two .cards{--cw:44px}}
 @media(orientation:landscape) and (max-height:480px){#sheet .art{height:56px}#sheet .sb{padding:8px 12px;gap:5px}#sheet .sb h2{font-size:18px}#sheet .mut{font-size:12px}#sheet .ms{min-height:40px;padding:2px 10px;line-height:1.15}#sheet .btn{min-height:40px;padding:4px}#sheet .sil .fm,#sheet .sb .fm{height:40px!important;width:40px!important}}
+/* the strategy card: small by the chips, on the offer, and open over the table */
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:64px;height:86px;padding:8px;border-radius:9px;background:var(--paper);box-shadow:0 3px 8px #0008;transform:rotate(4deg)}.mini i{border-radius:1px}
+.pH{background:#d6eed8;color:#0f4f2c}.pS{background:#f4b5ab;color:#6d130b}.pD,.pDs{background:#fbe5a4;color:#5c4300}.pSp{background:#b9d6f7;color:#123a73}
+.scd{position:absolute;top:10px;right:8px;width:44px;height:52px;border:0;padding:2px 4px;background:none;z-index:1;touch-action:none}.scd .mini{width:36px;height:48px;padding:5px;gap:1.5px;border-radius:6px}.th.carded{margin-right:46px}
+#strategy{position:absolute;z-index:8;top:0;left:12px;right:12px;max-width:371px;margin-inline:auto;padding:14px 14px 0;border-radius:0 0 20px 20px;background:var(--paper);color:#1b1b20;box-shadow:0 14px 34px #000b;touch-action:none;animation:pull .26s cubic-bezier(.2,.8,.3,1)}@keyframes pull{from{transform:translateY(-100%)}}
+#strategy h2{font-size:18px;line-height:24px}.sides{display:flex;margin:10px 0 6px;padding:2px;border-radius:12px;background:#ece6d8}.sides button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:#5b5546;font-size:13px;font-weight:700}.sides [aria-pressed=true]{background:#1b1b20;color:#fff}
+#strategy table{width:100%;border-spacing:1px;table-layout:fixed;font-size:13px}#strategy th{padding:0;color:#3d392e;height:26px}#strategy tr>:first-child{width:42px;text-align:left}#strategy td{height:30px;padding:0;text-align:center;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px}.key i{display:inline-block;min-width:24px;margin-right:5px;border-radius:5px;font-style:normal;font-weight:700;line-height:20px;text-align:center}
+.away{display:block;width:100%;height:28px;border:0;background:none}.away::before{content:'';display:block;width:52px;height:5px;margin:auto;border-radius:9px;background:#c9c0a8}
+#pop .cost{font-weight:700;color:var(--gold)}
+@media(orientation:landscape){#strategy{left:auto;width:371px}.th.carded{margin-right:0}#table>.scd{position:relative;top:auto;right:auto;grid-row:3;justify-self:end;align-self:center}#table>.scd.top{grid-row:1}}
+@media(orientation:landscape) and (max-height:480px){#table>.scd:not(.top){grid-row:2;height:40px}#table>.scd:not(.top) .mini{width:28px;height:36px;padding:4px}#table:has(>.scd)>.goal{margin-right:48px}}
+@media(max-height:480px){#strategy{padding:8px 12px 0;width:330px}#strategy h2{font-size:15px;line-height:18px}.sides{margin:4px 0 2px}.sides button{min-height:32px}#strategy td{height:21px}#strategy th{height:20px}#strategy table{font-size:12px}.key{margin-top:4px;gap:2px 10px;font-size:11px}.key i{line-height:16px}.away{height:18px}#pop .mini{width:36px;height:48px;padding:5px;gap:1.5px}}
 /* the Animations setting */
 :host(.noanim),:host(.noanim) *,:host(.noanim) *::before,:host(.noanim) *::after{animation:none!important;transition:none!important}:host(.fast) .card{animation-duration:.14s}

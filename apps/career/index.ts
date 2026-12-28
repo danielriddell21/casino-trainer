@@ -7,6 +7,7 @@ import { SEC, ST, cur, extras, nextM, save, secretFar, secretsLeft, starsN, unlo
 import { act, inPage, later, leave, play, pop, popShut, scene, sheet, sheetShut } from './stage.ts';
 import { best, hisBet, opening, pay } from './table.ts';
 import { SH } from './shift.ts';
+import { strategyChart } from './strategy.ts';
 import { inYourProfile } from './Popups.svelte';
 import { onCard, trophies } from './PlayerCard.svelte';
 import { V } from './venues.ts';
@@ -120,7 +121,7 @@ app.PCAR = {
 };
 if (parts.shell.PSC.y < 1 && !parts.shell.PBACK) parts.shell.pcDraw();
 
-/* the app calls ask() once the unlock is earned; best, pay and hisBet are here for the tests */
+/* the app calls ask() once the unlock is earned; the others are here for the tests */
 app.Career = {
   ask() {
     if (!ST.on) {
@@ -132,4 +133,5 @@ app.Career = {
   pay,
   hisBet,
   opening,
+  strategyChart,
 };

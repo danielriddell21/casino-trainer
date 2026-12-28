@@ -2,12 +2,13 @@
 <script module lang="ts">
   import { Manager } from '@casino/ui';
   import Loot from './Loot.svelte';
+  import MiniCard from './MiniCard.svelte';
   import Stars from './Stars.svelte';
   import { P, SEC, waits } from './progress.ts';
   import { PRIZE, V } from './venues.ts';
   import { art, kp, seal } from './art.ts';
 
-  /* a table won. part: how many moves in a hundred were right. more: a secret reward follows */
+  /* a table won. part: how many moves in a hundred were right. card: with the strategy card. more: a secret reward follows */
   interface Won {
     i: number;
     k: number;
@@ -16,6 +17,7 @@
     stars: number;
     part: number;
     first: boolean;
+    card: boolean;
     more: boolean;
   }
   /* somebody making trouble during a shift */
@@ -42,7 +44,7 @@
     return stars < 2 ? ' Play 90% right for 2 stars.' : ' Make every move right for 3 stars.';
   }
 
-  export { bossWins, brokePop, finalePop, fussPop, inYourProfile, reportPop, secretPop, startPop, wonPop };
+  export { bossWins, brokePop, downPop, finalePop, fussPop, inYourProfile, reportPop, secretPop, startPop, wonPop };
 </script>
 
 {#snippet inYourProfile()}
@@ -52,7 +54,7 @@
   <div class="row"><button class="btn pri" data-a="exit">Show me</button></div>
 {/snippet}
 
-{#snippet wonPop({ i, k, boss, title, stars, part, first, more }: Won)}
+{#snippet wonPop({ i, k, boss, title, stars, part, first, card, more }: Won)}
   {#if boss}
     <Manager mood="wince" px={100} who={boss[0]} />
   {:else}
@@ -66,7 +68,12 @@
   {/if}
   <h2>{title}</h2>
   <Stars n={stars} />
-  <p>{part}% right moves.{advice(stars)}</p>
+  {#if card}
+    <p>{part}% right moves, with the strategy card.</p>
+    <p class="sm mut">Replay without the card for up to 3 stars.</p>
+  {:else}
+    <p>{part}% right moves.{advice(stars)}</p>
+  {/if}
   {#if boss}
     {#if first}<Loot {i} n={PRIZE[i]} />{:else}<p class="sm mut">Prize already paid. Replays earn stars.</p>{/if}
   {/if}
@@ -91,17 +98,43 @@
   <div class="row"><button class="btn pri" data-a="map">{waits() ? 'A letter for you' : 'Map'}</button></div>
 {/snippet}
 
-{#snippet bossWins({ i, boss, him, me }: { i: number; boss: string[]; him: string; me: string })}
-  <Manager mood="smug" px={100} who={boss[0]} />
-  <h2>{boss[1]} wins</h2>
-  <p>{him} against your {me}.</p>
-  <div class="row"><button class="btn" data-a="map">Map</button><button class="btn pri" data-a="play" data-v="{i},3">Rematch</button></div>
+{#snippet cost(run: boolean)}
+  <p class="cost">A win with it earns 1 star at most.</p>
+  <p class="sm mut">It won’t count for No earpiece{run ? ', and it ends a Gambler Mastermind run' : ''}. Replay without it for up to 3 stars.</p>
 {/snippet}
 
-{#snippet brokePop({ i, k, city, start }: { i: number; k: number; city: string; start: string })}
-  <h2>Out of chips</h2>
-  <p>You keep your place on the map. {city} starts you again with {start}.</p>
-  <div class="row"><button class="btn" data-a="map">Map</button><button class="btn pri" data-a="play" data-v="{i},{k}">Start again</button></div>
+{#snippet choices(i: number, k: number, again: string, offer: boolean)}
+  {#if offer}<div class="row"><button class="btn pri" data-a="take" data-v="{i},{k}">Take the card</button></div>{/if}
+  <div class="row"><button class="btn" data-a="map">Map</button><button class={['btn', !offer && 'pri']} data-a="play" data-v="{i},{k}">{again}</button></div>
+{/snippet}
+
+{#snippet bossWins({ i, boss, him, me, offer }: { i: number; boss: string[]; him: string; me: string; offer: boolean })}
+  {#if offer}<MiniCard />{:else}<Manager mood="smug" px={100} who={boss[0]} />{/if}
+  <h2>{boss[1]} wins</h2>
+  <p>{him} against your {me}.{offer ? ' Want a strategy card for the rematch? It shows the right move for every hand.' : ''}</p>
+  {#if offer}{@render cost(true)}{/if}
+  {@render choices(i, 3, 'Rematch', offer)}
+{/snippet}
+
+{#snippet brokePop({ i, k, city, start, offer }: { i: number; k: number; city: string; start: string; offer: boolean })}
+  {#if offer}
+    <MiniCard />
+    <h2>Out of chips again</h2>
+    <p>Want a strategy card for this table? It shows the right move for every hand.</p>
+    {@render cost(false)}
+  {:else}
+    <h2>Out of chips</h2>
+    <p>You keep your place on the map. {city} starts you again with {start}.</p>
+  {/if}
+  {@render choices(i, k, 'Start again', offer)}
+{/snippet}
+
+{#snippet downPop({ i, k }: { i: number; k: number })}
+  <MiniCard />
+  <h2>Tough table?</h2>
+  <p>Want a strategy card for {k < 3 ? `mission ${k + 1}` : 'the boss'} in {V[i].c}? It shows the right move for every hand.</p>
+  {@render cost(true)}
+  <div class="row"><button class="btn" data-a="closepop">No thanks</button><button class="btn pri" data-a="take" data-v="{i},{k}">Take the card</button></div>
 {/snippet}
 
 {#snippet startPop({ k, shift }: { k: number; shift: { n: string; d: string; pass: number } })}
