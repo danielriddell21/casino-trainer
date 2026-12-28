@@ -291,12 +291,13 @@ test.describe('player', {concurrency: 2}, () => {
   test('each new sound asks an iPhone again to play on silent, by asking for something else first', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => {
       window.asked = [];
-      Object.defineProperty(navigator, 'audioSession', {value: {set type(t) { asked.push(t); }}});
+      Object.defineProperty(navigator, 'audioSession', {value: {state: 'interrupted', set type(t) { asked.push(t); }}});
     }});
     await a.p.click('#g_rl');
     await a.ev(() => { asked.length = 0; document.dispatchEvent(new Event('visibilitychange')); });
     await a.p.click('#g_bj');
     assert.deepEqual(await a.ev(() => asked), ['ambient', 'playback']);
+    assert.match(await a.ev(() => { navigator.audioSession.onstatechange(); return noted.at(-1); }), /session interrupted$/);
     await a.done();
   });
 

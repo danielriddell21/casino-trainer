@@ -16,6 +16,14 @@ function playOnSilent() {
   }
 }
 
+function goOn(audio: AudioContext) {
+  if (audio.state !== 'running') {
+    audio.resume().catch(() => {
+      /* closed, or not allowed before a tap */
+    });
+  }
+}
+
 let soundCount = 0; // how many sounds this page has made, for the log
 
 export function ac() {
@@ -29,11 +37,7 @@ export function ac() {
     note(`${name} made`);
     AC = fresh;
   }
-  if (AC.state !== 'running') {
-    AC.resume().catch(() => {
-      /* closed, or not allowed before a tap */
-    });
-  }
+  goOn(AC);
   return AC;
 }
 
@@ -276,7 +280,7 @@ const BEEP_HZ = 660;
 const BEEP_LOUD = 0.3;
 
 function beepOn(audio: AudioContext) {
-  void audio.resume().catch(() => { /* the log says what it does instead */ });
+  goOn(audio);
   const o = audio.createOscillator();
   const v = audio.createGain();
   o.frequency.value = BEEP_HZ;
@@ -315,6 +319,8 @@ function beepFile() {
   return URL.createObjectURL(new Blob([file.buffer], { type: 'audio/wav' }));
 }
 
+let beepUrl = '';
+
 /* play is called straight from a tap. In this order, as D changes the sound the app uses */
 export const soundBeeps: { name: string; play: () => void | Promise<void> }[] = [
   { name: 'A', play: () => { const audio = ac(); if (audio) beepOn(audio); } },
@@ -334,14 +340,13 @@ export const soundBeeps: { name: string; play: () => void | Promise<void> }[] = 
   {
     name: 'E',
     play: async () => {
-      const url = beepFile();
+      beepUrl ||= beepFile();
       try {
-        await new Audio(url).play();
+        await new Audio(beepUrl).play();
         note('file plays');
       } catch (e) {
         note(`file refused: ${(e as Error).name}`);
       }
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
     },
   },
 ];
@@ -351,6 +356,8 @@ export function init() {
   document.addEventListener('visibilitychange', leftOrBack);
   window.addEventListener('pageshow', leftOrBack);
   setInterval(beat, BEAT);
+  const session = navigator.audioSession;
+  if (session) session.onstatechange = () => note(`session ${session.state}`);
   /* a finger's touch only counts as leave to play once it lifts */
   document.addEventListener(
     'pointerup',
