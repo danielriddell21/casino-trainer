@@ -185,6 +185,21 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('a phone that cannot read the card recordings plays every other sound', async () => {
+    const a = await app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => { BaseAudioContext.prototype.decodeAudioData = () => Promise.reject(new Error('no')); }});
+    await a.p.click('#g_rl');
+    const heard = await a.ev(async () => {
+      await clipsReady();
+      const start = AudioBufferSourceNode.prototype.start, played = [];
+      let now;
+      AudioBufferSourceNode.prototype.start = function (...at) { played.push(now); return start.apply(this, at); };
+      for (now of ['deal', 'turn', 'tick']) sfx(now);
+      return played;
+    });
+    assert.deepEqual(heard, ['tick']);
+    await a.done();
+  });
+
   test('the game switch ticks once, for a tap or a drag', async () => {
     const a = await app.open({ct_set: {level: 'score', snd: 'on'}});
     await a.ev(() => { window.heard = []; const real = sfx; window.sfx = k => { heard.push(k); real(k); }; });
