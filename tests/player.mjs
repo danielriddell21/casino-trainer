@@ -237,46 +237,52 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
-  /* a phone that takes the sound away when the app is left: what it says about it, and what it needs to start again */
+  /* a phone that takes the sound away when the app is left may say all is well with it. So what the old one says doesn't matter: a new one takes over */
+  const heard = () => app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => {
+    const Real = window.AudioContext;
+    window.made = [];
+    window.AudioContext = class extends Real {
+      constructor() { super(); made.push(this); }
+    };
+  }});
+  const count = a => a.ev(() => { window.renewed = 0; hook('soundNew', () => { window.renewed++; }); });
   const leaves = {
-    interrupted: 'resume',
-    'running, but stopped': 'restart',
-    gone: 'never',
-    refused: 'refuses',
+    'the phone says so': () => document.dispatchEvent(new Event('visibilitychange')),
+    'the page is shown again': () => window.dispatchEvent(new Event('pageshow')),
+    'the phone never says so': () => { const now = Date.now; Date.now = () => now() + 60000; },
+    'the page still says it is hidden': () => {
+      Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    },
   };
-  for (const [says, needs] of Object.entries(leaves)) {
-    test('sound comes back after leaving the app: ' + says, async () => {
-      const a = await app.open({ct_set: {level: 'score', snd: 'on'}}, {before: () => {
-        const Real = window.AudioContext;
-        window.made = [];
-        window.AudioContext = class extends Real {
-          constructor() { super(); made.push(this); }
-          get state() { return this.lost ? this.lost.says : super.state; }
-          get currentTime() { return this.lost ? 1 : super.currentTime; }
-          resume() {
-            if (this.lost?.needs === 'never') return new Promise(() => {});
-            if (this.lost?.needs === 'refuses') return Promise.reject(new Error('refused'));
-            if (this.lost && (this.lost.needs === 'resume' || this.lost.stopped)) this.lost = null;
-            return super.resume();
-          }
-          suspend() {
-            if (this.lost) this.lost.stopped = true;
-            return super.suspend();
-          }
-        };
-      }});
+  for (const [how, leave] of Object.entries(leaves)) {
+    test('a new sound at the first tap after leaving the app: ' + how, async () => {
+      const a = await heard();
       await a.p.click('#g_rl');
-      await a.ev(() => { window.renewed = 0; hook('soundNew', () => { window.renewed++; }); });
-      assert.equal(await a.ev(() => made.length), 1);
-      await a.ev(([says, needs]) => { made[0].lost = {says: ['interrupted', 'refused'].includes(says) ? 'interrupted' : 'running', needs}; document.dispatchEvent(new Event('visibilitychange')); }, [says, needs]);
-      await a.p.waitForTimeout(1800);
+      await a.ev(() => { made.forEach(m => { m.old = true; }); });
+      await count(a);
+      await a.ev(leave);
       await a.p.click('#g_bj');
-      assert.deepEqual(await a.ev(() => [made.length, renewed]), ['never', 'refuses'].includes(needs) ? [2, 1] : [1, 0]);
-      assert.equal(await a.ev(() => !!made.at(-1).lost), false, 'the sound in use works');
-      await a.until(() => made.at(-1).state === 'running');
+      assert.deepEqual(await a.ev(() => [AC.old, renewed, soundAway()]), [undefined, 1, false]);
+      await a.until(() => AC.state === 'running' && made.filter(m => m.old).every(m => m.state === 'closed'));
+      await a.p.click('#g_rl');
+      assert.equal(await a.ev(() => renewed), 1, 'once is enough');
       await a.done();
     });
   }
+
+  test('switching Sounds off and on makes a new sound, and none is made while it is off', async () => {
+    const a = await heard();
+    await a.p.click('#g_rl');
+    await count(a);
+    await a.ev(() => { made.forEach(m => { m.old = true; }); setSel('s_snd', 'off'); document.dispatchEvent(new Event('visibilitychange')); });
+    await a.p.click('#g_bj');
+    assert.equal(await a.ev(() => renewed), 0);
+    await a.ev(() => setSel('s_snd', 'on'));
+    assert.deepEqual(await a.ev(() => [AC.old, renewed]), [undefined, 1]);
+    await a.until(() => AC.state === 'running');
+    await a.done();
+  });
 
   test('every celebration plays and clears itself up', async () => {
     const a = await app.open();

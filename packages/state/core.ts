@@ -3,7 +3,7 @@ import type { Snippet } from 'svelte';
 import { Screen } from './screen.svelte.ts';
 import { popupShow } from './popup.svelte.ts';
 import { app } from './state.svelte.ts';
-import { sfx } from './sound.ts';
+import { sfx, soundRenew } from './sound.ts';
 import { bestAct, Engine, HOUSE_RULES, P0, probs, SU } from '@casino/rules';
 import { parts } from './parts.ts';
 
@@ -12,7 +12,7 @@ import { parts } from './parts.ts';
    dealing: a hand or spin of your own starts     wheelTurns     bigWin: 'blackjack', or 'number' for a number that came up     celebrated: with the win effect
    swept: cards or chips go off the table, with their path, seconds and size     dragged, letGo, leaving, arrived: a page or card under a finger    
    shakeWanted: its switch went on
-   soundNew: iPhone lost the sound and there is a new one     unsaved: the phone wouldn't save something */
+   soundNew: there is a new sound to play on, see sound.ts     unsaved: the phone wouldn't save something */
 type Hook = (...about: any[]) => void;
 const HOOKS: Record<string, Hook[]> = {};
 export function hook(name: string, run: Hook) {
@@ -320,6 +320,7 @@ export function setSel(id: string, v: string) {
     }, 50);
   }
   if (id === 's_snd' && v !== 'off') {
+    soundRenew();
     setTimeout(() => {
       sfx('land', true);
     }, 50);

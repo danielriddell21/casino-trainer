@@ -203,65 +203,59 @@ export function rollStop() {
   ROLL = null;
 }
 
-/* iPhone takes the sound away when the app is left, and may hand it back 'interrupted', or 'running' with its clock stopped, and then nothing is heard.
-   So coming back is checked by the clock: ask it to go on, then stop and start it, and if it still stands, make a new one at the next tap */
-let checking = false;
-let dead = false;
-const CHECK = 300;
-const moment = (ms: number) => new Promise<void>(done => { setTimeout(done, ms); });
+/* iPhone takes the sound away when the app is left. What comes back may say it runs, even with its clock moving, and still play nothing, so it can't be
+   checked. The first tap after coming back makes a new one instead, and so does switching Sounds on.
+   iPhone doesn't always say the app was left either: a beat that stopped for a while tells too, and a touch means the app is on screen, whatever the page says */
+const BEAT = 1000;
+const MISSED = 3000;
+let soundLeft = false; // the app was left since this sound was made
+let away = false;
+let beatAt = Date.now();
 
-async function clockMoves(audio: AudioContext) {
-  const from = audio.currentTime;
-  await moment(CHECK);
-  return audio.currentTime > from;
+export const soundAway = () => away;
+
+function beat() {
+  const now = Date.now();
+  if (now - beatAt > MISSED) soundLeft = true;
+  beatAt = now;
 }
 
-/* a lost sound may never answer, so nothing here waits for it longer than a moment */
-async function ask(answer: Promise<void>) {
-  await Promise.race([answer.catch(() => { /* the clock tells */ }), moment(CHECK)]);
+function leftOrBack() {
+  soundLeft = true;
+  away = document.hidden;
 }
 
-async function wake() {
-  if (!AC || checking || document.hidden) return;
-  checking = true;
-  const audio = AC;
-  if (audio.state !== 'running') await ask(audio.resume());
-  let alive = await clockMoves(audio);
-  if (!alive) {
-    await ask(audio.suspend());
-    await ask(audio.resume());
-    alive = await clockMoves(audio);
-  }
-  checking = false;
-  dead = !alive && !document.hidden;
-}
-
-/* fire('soundNew'): whoever keeps something playing starts it again on the new one */
-function renew() {
-  if (!dead) return;
-  dead = false;
-  const old = AC as AudioContext;
+/* only from a tap: a phone lets no other new sound play. fire('soundNew'): whoever keeps something playing starts it again on the new one */
+export function soundRenew() {
+  soundLeft = false;
+  const old = AC;
+  if (!old) return;
   AC = null;
   ROLL = null;
   ac();
   fire('soundNew');
-  void ask(old.close());
+  old.close().catch(() => { /* already gone */ });
 }
 
 /* what this area listens for, once the page is there */
 export function init() {
-  document.addEventListener('visibilitychange', () => {
-    void wake();
-  });
-  window.addEventListener('pageshow', () => {
-    void wake();
-  });
+  document.addEventListener('visibilitychange', leftOrBack);
+  window.addEventListener('pageshow', leftOrBack);
+  setInterval(beat, BEAT);
   /* a finger's touch only counts as leave to play once it lifts */
-  document.addEventListener('pointerup', renew, { capture: true });
+  document.addEventListener(
+    'pointerup',
+    () => {
+      beat();
+      if (soundLeft && sndOn()) soundRenew();
+    },
+    { capture: true },
+  );
   document.addEventListener(
     'pointerdown',
     () => {
-      if ((SET.snd || 'on') !== 'off') ac();
+      away = false;
+      if (sndOn()) ac();
     },
     { capture: true },
   );

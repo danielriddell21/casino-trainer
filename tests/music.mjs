@@ -144,7 +144,7 @@ test('it stops while the app is out of sight, and comes back', {timeout: 60000},
   await plays(p, '');
   await hide(false);
   await plays(p, 'uk');
-  // iPhone came back with the sound gone: the same tune starts on the new one
+  // the first tap makes a new sound, and the same tune starts on it
   await p.evaluate(() => {
     window.lost = AC;
     const start = AudioBufferSourceNode.prototype.start;
@@ -152,7 +152,6 @@ test('it stops while the app is out of sight, and comes back', {timeout: 60000},
       if (this.context === AC && AC !== lost) window.again = true;
       return start.apply(this, when);
     };
-    window.dead = true;
   });
   await p.mouse.click(5, 5);
   await p.waitForFunction(() => window.again);

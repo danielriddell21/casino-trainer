@@ -2,6 +2,7 @@
    apps/shop/background.ts.
    There are no audio files: a tune is written out as notes and chords, drawn once into a loop when it is first needed, and played from memory.
    Fetched when the first tune is asked for: tune() in tune.ts. */
+import { soundAway } from './sound.ts';
 import { app } from './state.svelte.ts';
 
 const RATE = 32000;
@@ -681,7 +682,7 @@ let sound: AudioContext;
 function play(name: string, ctx: AudioContext) {
   wanted = name;
   sound = ctx;
-  if ((now?.name === name && now.ctx === ctx) || document.hidden) return;
+  if ((now?.name === name && now.ctx === ctx) || soundAway()) return;
   hush(0.8);
   void start(ctx);
 }
