@@ -140,3 +140,16 @@ test('an open app hears of a new version once all of it is here, and keeps its o
   await until(async f => !(await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), old);
   assert.equal(await p.evaluate(() => update.ready), false);
 });
+
+test('an app that asks while the connection is away asks again, and hears of the new version once it is back', async () => {
+  const page = await text(''), old = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = old.replace('style-', 'style-Later');
+  other = {'/': page.replaceAll(old, next), ['/' + next]: await text(old)};
+  down = true;
+  await p.evaluate(() => { globalThis.updateAsked = 0; globalThis.updateAnswered = 0; document.dispatchEvent(new Event('visibilitychange')); });
+  await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => update.ready), false);
+  down = false;
+  await p.evaluate(() => { globalThis.updateAsked -= ASK_AGAIN; updateAsk(ASK_REST); });
+  await p.waitForFunction(() => update.ready);
+  other = {};
+});

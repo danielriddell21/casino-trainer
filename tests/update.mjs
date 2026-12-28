@@ -43,8 +43,9 @@ test.describe('a new version', {concurrency: 2}, () => {
 
   test('the pill waits for the hand to end, and gives way to the dot once a hand is played under it', async () => {
     const a = await app.open(OFF);
+    await a.ev(() => { globalThis.newShoe = () => { globalThis.SHOE = hDeck('5♣'.repeat(60)).concat(hDeck('T♠T♦6♥2♣').reverse()); globalThis.CUT = 5; globalThis.SHOEDK = RULES.decks; }; }); // 16 against a ten, so the hand can't end by itself
     await a.ev(() => { G.bet = 10; render(); void round(); });
-    await a.until(() => !seatOpen());
+    await a.until(() => G.phase === 'act');
     await newer(a);
     assert.deepEqual([await pill(a), await dot(a)], [0, 1], 'not during a hand');
     await a.ev(() => { G.phase = 'done'; render(); });
@@ -126,13 +127,27 @@ test.describe('a new version', {concurrency: 2}, () => {
     await a.done();
   });
 
-  test('it asks soon after opening, and when the player comes back after a while, not before', async () => {
-    const a = await app.open(OFF, {before: () => { window.sent = []; Object.defineProperty(navigator.serviceWorker, 'controller', {value: {postMessage: m => { window.sent.push(m); }}}); }});
-    await a.until(() => window.sent.length);
-    await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); });
-    assert.deepEqual(await a.ev(() => window.sent.splice(0)), [{newest: true}]);
-    await a.ev(() => { globalThis.updateAsked = 0; document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('visibilitychange')); });
-    assert.deepEqual(await a.ev(() => window.sent), [{newest: true}]);
+  test('it asks soon after opening, again until it gets an answer, and then rests', async () => {
+    const a = await app.open(OFF, {before: () => { window.sent = 0; Object.defineProperty(navigator.serviceWorker, 'ready', {value: Promise.resolve({active: {postMessage: m => { if (m.newest) window.sent++; }}})}); }});
+    await a.until(() => window.sent === 1);
+    // how many times it asks, this long (seconds) after the last time it asked and was answered
+    const asks = (asked, answered, back) => a.ev(async ([asked, answered, back]) => {
+      window.sent = 0;
+      globalThis.updateAsked = Date.now() - asked * 1000;
+      globalThis.updateAnswered = Date.now() - answered * 1000;
+      if (back) document.dispatchEvent(new Event('visibilitychange'));
+      else updateAsk(ASK_REST);
+      await Promise.resolve();
+      return window.sent;
+    }, [asked, answered, back]);
+    assert.equal(await asks(5, 9999), 0, 'the answer may still come');
+    assert.equal(await asks(30, 9999), 1, 'no answer: it asks again');
+    assert.equal(await asks(300, 299), 0, 'answered: it rests');
+    assert.equal(await asks(300, 299, true), 1, 'but not when the player comes back');
+    assert.equal(await asks(30, 29, true), 0, 'unless that was a moment ago');
+    assert.equal(await asks(700, 699), 1);
+    await a.ev(() => { globalThis.updateAnswered = 0; navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data: {files: [...updateFiles()]}})); });
+    assert.ok(await a.ev(() => updateAnswered > 0), 'the same version is an answer too');
     await a.done();
   });
 });
