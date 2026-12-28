@@ -26,14 +26,14 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run check
       # parts that haven't changed keep the file they had, so only what changed is built and only that is fetched by the phones
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .parts/live
           key: parts-${{ github.sha }}
