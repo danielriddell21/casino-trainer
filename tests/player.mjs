@@ -271,6 +271,23 @@ test.describe('player', {concurrency: 2}, () => {
     });
   }
 
+  test('a sound the phone refuses to start or close still gives way to a new one', async () => {
+    const a = await heard();
+    await a.p.click('#g_rl');
+    await count(a);
+    await a.ev(() => {
+      window.refusals = [];
+      AC.old = true;
+      Object.defineProperty(AC, 'state', {get: () => 'interrupted'});
+      ['resume', 'close'].forEach(what => { AC[what] = () => { refusals.push(what); return Promise.reject(new Error('refused')); }; });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await a.p.click('#g_bj');
+    assert.deepEqual(await a.ev(() => [AC.old, renewed, [...new Set(refusals)]]), [undefined, 1, ['resume', 'close']]);
+    await a.until(() => AC.state === 'running');
+    await a.done();
+  });
+
   test('switching Sounds off and on makes a new sound, and none is made while it is off', async () => {
     const a = await heard();
     await a.p.click('#g_rl');
