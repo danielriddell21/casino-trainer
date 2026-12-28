@@ -5,7 +5,7 @@ import { cardBack, cur, failed, hasCard, kk, nextM, P, prize, save, type SEC, se
 import { map } from './map.ts';
 import { act, later, ph, play, pop, scene, tune } from './stage.ts';
 import { bossWins, brokePop, downPop, secretPop, wonPop } from './Popups.svelte';
-import { strategy, strategyShut } from './strategy.ts';
+import { strategy, strategyMove, strategyShut } from './strategy.ts';
 import { BT, PRIZE, V, type Venue } from './venues.ts';
 import Table from './Table.svelte';
 
@@ -23,7 +23,7 @@ interface Hand {
 }
 /* a table being played. i and k: which casino and table. pot, him: your money and the boss's. n: hands dealt. prog: how far the mission is. right, moves: for the
    stars. ph: bet, play or wait. hs: your hands, and at the one being played. de, bs: the dealer's and the boss's cards. hb: the boss's bet, and hl what they lost
-   last. card: the strategy card is out. bd: the boss has played. seen: how many cards were already down */
+   last. dealt: when the last cards went down. card: the strategy card is out. bd: the boss has played. seen: how many cards were already down */
 export interface Game {
   i: number;
   k: number;
@@ -45,6 +45,7 @@ export interface Game {
   note?: string;
   hb: number;
   hl: number;
+  dealt: number;
   card: boolean;
   bd?: boolean;
   seen?: { me: number[]; de: number; bs: number } | null;
@@ -66,11 +67,13 @@ export const label = (h: Card[], sp?: boolean) => {
   return (x.soft && x.t < 21 ? 'Soft ' : '') + x.t;
 };
 
-/* the app's own engine, on its default rules, so career mode and the coach never disagree */
+/* the app's own engine, on its default rules, so career mode and the coach never disagree. It weighs the exact cards, and so stands on some 16s of three cards or
+   more against a 10. The chart hits them all, and a move the chart calls right is right */
 export function best(h: Card[], up: Card, can?: { d?: boolean; p?: boolean }) {
   const o = Rules.legalMoves(h, val(up), Rules.HOUSE_RULES, { dbl: !!can?.d, split: !!can?.p });
   const m = Rules.bestAct(o);
-  return { m: m.toLowerCase(), v: o[m], ok: (a: string) => o[m] - o[a.toUpperCase()] < 0.005 };
+  const chart = strategyMove(h, val(up), can || {});
+  return { m: m.toLowerCase(), v: o[m], ok: (a: string) => a === chart || o[m] - o[a.toUpperCase()] < 0.005 };
 }
 
 /* career tables deal a little kinder than a real casino, and the felt says so. Only your first two cards and the dealer's first are helped:
@@ -139,6 +142,7 @@ function table(i: number, k: number) {
     msg: '',
     hb: 0,
     hl: 0,
+    dealt: 0,
     card: hasCard(i, k),
   };
   strategyShut();
@@ -253,6 +257,10 @@ const cando = (g: Game) => {
   return { d: two && !h.ace, p: two && g.hs.length < 2 && val(h.c[0]) === val(h.c[1]) };
 };
 
+/* the move buttons come up where Deal was, and the next choice where the last one was, so a double tap would play a move nobody chose. A tap before the new card
+   has landed (.28s, career.css) is not a move */
+const LANDED = 300;
+
 act.deal = () => {
   const g = game();
   if (g.ph !== 'bet' || g.bet > g.pot) return;
@@ -272,6 +280,7 @@ act.deal = () => {
     g.bs = [draw(), draw()];
   } else g.bs = [];
   g.ph = 'play';
+  g.dealt = Date.now();
   if (nat(g.hs[0].c)) g.ph = 'wait';
   drawT();
   if (g.ph === 'wait') later(finish, pace(700));
@@ -279,13 +288,14 @@ act.deal = () => {
 
 act.mv1 = a => {
   const g = game();
-  if (g.ph !== 'play') return;
+  if (g.ph !== 'play' || Date.now() - g.dealt < LANDED) return;
   const h = g.hs[g.at];
   const can = cando(g);
   if ((a === 'd' && !can.d) || (a === 'p' && !can.p)) return;
   const b = best(h.c, g.de[0], can);
   const ok = b.ok(a);
   strategyShut();
+  g.dealt = Date.now();
   g.moves++;
   if (ok) g.right++;
   g.note = ok || SET.level !== 'coach' ? '' : `Coach: ${{ h: 'hit', s: 'stand', d: 'double', p: 'split' }[b.m]} was the move`;

@@ -38,6 +38,29 @@ export function strategyChart(tab: string) {
   return CHARTS[tab];
 }
 
+/* what the chart says to do with this hand, in table.ts's letters. Two aces that can't be split aren't on it */
+export function strategyMove(cards: { r: string }[], up: number, can: { d?: boolean; p?: boolean }) {
+  const { t, soft } = Rules.info(cards);
+  let tab = 'H';
+  let name = String(t);
+  if (t <= 8) name = '5-8';
+  if (t >= 17) name = '17+';
+  if (soft) {
+    tab = 'S';
+    name = `A,${t - 11}`;
+  }
+  if (can.p) {
+    const v = Rules.rv(cards[0].r);
+    tab = 'P';
+    name = v === 1 ? 'A,A' : `${v},${v}`;
+  }
+  const says = strategyChart(tab).find(r => r.name === name)?.cells[Rules.UPS.indexOf(up)];
+  if (says === 'Sp') return 'p';
+  if (says === 'Ds') return can.d ? 'd' : 's';
+  if (says === 'D') return can.d ? 'd' : 'h';
+  return says?.toLowerCase();
+}
+
 /* the card as it hangs: null while it is tucked away */
 export function strategyNow() {
   const g = play.table;

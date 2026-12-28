@@ -70,9 +70,12 @@ const BOT = () => {
   }
   return $('.sc')?.id;
 };
-const tap = (p, sel) => p.evaluate(s => { const b = document.getElementById('career').shadowRoot.querySelector(s); if (!b) throw new Error('missing ' + s);
+const tap = async (p, sel) => {
+  if (sel.includes('mv1')) await p.clock.runFor(300); // a move counts once the cards have landed
+  await p.evaluate(s => { const b = document.getElementById('career').shadowRoot.querySelector(s); if (!b) throw new Error('missing ' + s);
   if (b.disabled) throw new Error('disabled ' + s);
   b.click(); }, sel);
+};
 const has = (p, sel) => p.evaluate(s => !!document.getElementById('career').shadowRoot.querySelector(s), sel);
 // opens the profile and taps something in it (clicked in the page, since daily popups may be on top)
 const profile = (p, sel) => p.evaluate(s => { document.querySelector('[data-k=prof]').click(); document.querySelector('#psheet ' + s).click(); }, sel);
@@ -472,6 +475,49 @@ test('the strategy card says what the coach would, for every two cards', {timeou
     return bad;
   });
   assert.deepEqual(wrong, []);
+}));
+
+test('a move the strategy chart calls right is right, whatever the hand is made of', {timeout: 60000}, () => withBrowser(async b => {
+  const {p} = await open(b, {store: upTo(1)});
+  const r = await p.evaluate(() => {
+    const H = s => [...s].map(r => ({r, s: '♠'})), ok = (h, up, a, can = {}) => Career.best(H(h), H(up)[0], can).ok(a), wrong = [];
+    // every 16 of three cards or more against a 10, without aces
+    const grow = (h, t) => {
+      if (t === 16 && h.length > 2 && !ok(h, 'T', 'h')) wrong.push(h);
+      for (let c = +(h.at(-1) || 2); c <= 9 && t + c <= 16; c++) grow(h + c, t + c);
+    };
+    grow('', 0);
+    return {
+      wrong,
+      still: [ok('4444', 'T', 's'), ok('T6', '6', 'h'), ok('A7', '7', 'h'), ok('A7', '7', 's'), ok('A7', '9', 'h')],
+      noDouble: [ok('A7', '5', 's'), ok('65', '6', 'h'), ok('A7', '5', 'd', {d: true}), ok('65', '6', 'd', {d: true})],
+      pairs: [ok('88', '6', 'p', {d: true, p: true}), ok('88', '6', 's'), ok('AA', '6', 'p', {d: true, p: true}), ok('AA', '6', 'h')],
+    };
+  });
+  assert.deepEqual(r.wrong, []);
+  assert.deepEqual(r.still, [true, false, false, true, true]);
+  assert.deepEqual(r.noDouble, [true, true, true, true]);
+  assert.deepEqual(r.pairs, [true, true, true, true]);
+}));
+
+test('a double tap never plays a move nobody chose', {timeout: 60000}, () => withBrowser(async b => {
+  const {p, errs} = await open(b, {store: upTo(0, {P: [[3, 0, 0, 0], ...new Array(6).fill([0, 0, 0, 0])]})});
+  await profile(p, '.cgc');
+  if (await view(p) === 'invite') await tap(p, '[data-a=accept]');
+  await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,1"]'); // 10 right moves in a row
+  await p.evaluate(() => { window.rnd = n => Math.trunc(n * 0.25); }); // every card is a 4
+  await p.clock.runFor(500);
+  const twice = async (sel, dx = 0) => { const r = await p.locator(sel).boundingBox(); await p.mouse.dblclick(r.x + r.width / 2 + dx, r.y + r.height / 2); };
+  const you = () => text(p, '.hd .tot'), count = () => text(p, '.goal span:last-child');
+  await twice('[data-a=deal]', -20); // Double comes up under this finger
+  assert.deepEqual([await you(), await count()], ['8', '0/10'], 'only dealt');
+  await p.clock.runFor(300);
+  await twice('[data-a=mv1][data-v=h]');
+  assert.deepEqual([await you(), await count()], ['12', '1/10'], 'one card, one move');
+  await p.clock.runFor(300);
+  await twice('[data-a=mv1][data-v=s]');
+  assert.deepEqual([await you(), await count()], ['12', '2/10'], 'and the next tap is a move again');
+  assert.deepEqual(errs, []);
 }));
 
 test('three failed tries bring the strategy card: one star, until that table is won', {timeout: 90000}, () => withBrowser(async b => {
