@@ -532,7 +532,7 @@ let WANG = 0;
 let RSP: ((value?: unknown) => void) | null = null;
 app.RHIST = ls('ct_rh') || [];
 /* your roulette so far. st: staked. ex: what it cost on average. exst, sm: for the value bets figure. bull: single numbers hit */
-export const RS: Record<string, number> = { spins: 0, net: 0, ...(ls('ct_rs') || {}) };
+export const RS: Record<string, number> = { spins: 0, net: 0, ...ls('ct_rs') };
 let RSS = 0;
 /* the last spin */
 let RLR: { tot: number; net: number } | null = null;

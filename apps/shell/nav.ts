@@ -78,7 +78,7 @@ export function dhSave() {
 }
 
 // ---------- navigation & clicks
-export const NAV = { g: 'bj', v: 'play', ...(ls('ct_nav') || {}) };
+export const NAV = { g: 'bj', v: 'play', ...ls('ct_nav') };
 
 /* ---- chip bar: one position P (0 Play, 1 Practice, 2 History, fractions while moving) draws everything ---- */
 const PGS = ['play', 'prac', 'hist'];

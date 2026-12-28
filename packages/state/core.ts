@@ -267,7 +267,7 @@ export function takeCoin(id: string, el: Element) {
   }, 100);
 }
 export const APPV = '2.4.7';
-export const BUILD = 4;
+export const BUILD = 5;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
@@ -463,27 +463,26 @@ export function houseEdge(R: TableRules) {
   return house ? HOUSE_EDGE : edgeOf(R);
 }
 
+/* what a hand of c1 and c2 is worth against the dealer's u with perfect play, for each £1 bet */
+function handWorth(R: TableRules, u: number, c1: number, c2: number) {
+  const q = probs(R, [c1, c2]);
+  let pb = 0; // the chance of a dealer's blackjack
+  if (u === 1) pb = q[10];
+  else if (u === 10) pb = q[1];
+  if ((c1 === 1 && c2 === 10) || (c1 === 10 && c2 === 1)) return (1 - pb) * 1.5;
+  const o = Engine(u, R, R.peek, [c1, c2]).options([c1, c2]);
+  const b = o[bestAct(o)];
+  return R.peek ? -pb + (1 - pb) * b : b;
+}
+
 // overall player return with perfect play (fraction of initial bet)
 export function edgeOf(R: TableRules) {
   let tot = 0;
   for (let u = 1; u <= 10; u++) {
     for (let c1 = 1; c1 <= 10; c1++) {
       for (let c2 = 1; c2 <= c1; c2++) { // the same two cards the other way round are worth the same
-        const q = probs(R, [c1, c2]);
-        let pb = 0; // the chance of a dealer's blackjack
-        if (u === 1) pb = q[10];
-        else if (u === 10) pb = q[1];
-        const E = Engine(u, R, R.peek, [c1, c2]);
         const pr = P0[u] * P0[c1] * P0[c2] * (c1 === c2 ? 1 : 2);
-        let ev: number;
-        const nat = (c1 === 1 && c2 === 10) || (c1 === 10 && c2 === 1);
-        if (nat) ev = (1 - pb) * 1.5;
-        else {
-          const o = E.options([c1, c2]);
-          const b = o[bestAct(o)];
-          ev = R.peek ? -pb + (1 - pb) * b : b;
-        }
-        tot += pr * ev;
+        tot += pr * handWorth(R, u, c1, c2);
       }
     }
   }
@@ -592,7 +591,7 @@ const DEF = {
   xmas: 'on',
 };
 
-export const SET = { ...DEF, ...(ls('ct_set') || {}) };
+export const SET = { ...DEF, ...ls('ct_set') };
 
 /* the table's four seats by number: a kind of player (BOTT), or '' for an empty one. From left to right they are 3, 1, 2, 4 (SEATS in rules.js), so the first
    two players sit in the middle.

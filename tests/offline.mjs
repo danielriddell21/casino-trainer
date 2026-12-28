@@ -34,7 +34,8 @@ after(async () => { await b.close(); server.close(); server.closeAllConnections(
 const files = () => p.evaluate(async () => (await (await caches.open('casino-trainer')).keys()).map(r => r.url.replace(location.origin, '')));
 const works = () => p.evaluate(() => typeof show === 'function' && getComputedStyle(document.querySelector('.nav')).position);
 // asks the page until it says yes: waitForFunction doesn't wait for an answer that comes later
-const until = async (ask, arg) => { for (let i = 0; i < 100; i++) { if (await p.evaluate(ask, arg)) return; await p.waitForTimeout(50); } assert.fail(`never: ${ask}`); };
+const until = async (ask, arg) => { for (let i = 0; i < 100; i++) { if (await p.evaluate(ask, arg)) return;
+  await p.waitForTimeout(50); } assert.fail(`never: ${ask}`); };
 const newer = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--newer'));
 const text = async f => (await fetch(app + f)).text();
 

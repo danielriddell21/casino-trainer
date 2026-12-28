@@ -64,7 +64,7 @@ test.describe('a new version', {concurrency: 2}, () => {
 
   test('a tap on the pill loads the new version, with every bet still down in both games', async () => {
     const a = await app.open(OFF);
-    await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; RCHIP = 10; show(); });
+    await a.ev(() => { NAV.g = 'rl'; NAV.v = 'play'; globalThis.RCHIP = 10; show(); });
     await chip(a, 'RED');
     await a.ev(() => { NAV.g = 'bj'; show(); });
     await chip(a, 'Bet');
@@ -131,7 +131,7 @@ test.describe('a new version', {concurrency: 2}, () => {
     await a.until(() => window.sent.length);
     await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); });
     assert.deepEqual(await a.ev(() => window.sent.splice(0)), [{newest: true}]);
-    await a.ev(() => { updateAsked = 0; document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('visibilitychange')); });
+    await a.ev(() => { globalThis.updateAsked = 0; document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('visibilitychange')); });
     assert.deepEqual(await a.ev(() => window.sent), [{newest: true}]);
     await a.done();
   });

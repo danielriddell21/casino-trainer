@@ -1401,7 +1401,7 @@ export function drAnswer(a: string) {
 }
 
 // ---------- roulette practice (quiz)
-export const RQ: Score & { bs: number } = { c: 0, n: 0, st: 0, bs: 0, ...(ls('ct_rq') || {}) };
+export const RQ: Score & { bs: number } = { c: 0, n: 0, st: 0, bs: 0, ...ls('ct_rq') };
 export let Q: Question | null = null;
 /* asked and right, by kind of question. Then asked, wrong and right in a row, by question */
 const RQT: Record<string, number[]> = ls('ct_rqt') || {};

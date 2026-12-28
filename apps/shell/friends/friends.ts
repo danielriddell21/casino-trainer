@@ -477,7 +477,7 @@ function stop(why: string) {
     app.RSPIN = false;
     parts.roulette.rbSync(true);
     parts.roulette.renderR();
-    app.RULES = { ...TABLE, ...(ls('ct_r') || {}) };
+    app.RULES = { ...TABLE, ...ls('ct_r') };
     parts.blackjack.G.out = false;
     parts.blackjack.bjKeep();
     rulesChanged();

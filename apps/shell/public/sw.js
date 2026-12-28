@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
 
 // Everything skips the HTTP cache: GitHub Pages lets it hold on to a file for 10 minutes. The page stays out of it altogether (no-store), or a request
 // that hangs would hold up the next ones for the same address.
-const freshPage = () => fetch(HOME, { cache: 'no-store' });
+const freshPage = () => fetch('./', { cache: 'no-store' });
 const filesOf = html => (html.match(FILES) || []).map(a => new URL(a, HOME).href);
 
 // ?n= links are the same page
@@ -61,7 +61,7 @@ async function wholePage() {
 
 // An open app asks whether there is a newer version (update.svelte.ts). The answer comes once all of it is here, and names its files.
 self.addEventListener('message', e => {
-  if (e.data?.newest) e.waitUntil(newest(e.source).catch(() => {}));
+  if (e.origin === location.origin && e.data?.newest) e.waitUntil(newest(e.source).catch(() => {}));
 });
 
 async function newest(app) {

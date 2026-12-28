@@ -315,11 +315,12 @@ const archway = (x: number) => `<path d="M${x} 106V86Q${x + 7} 76 ${x + 14} 86V1
 /* what a celebration looks like in the list of prizes: fireworks, gold sparks or golden rain */
 const SPARKS = [
   () =>
-    [...new Array(12)].map(
+    Array.from(
+      { length: 12 },
       (_, i) =>
         `<path d="M32 28V6" transform="rotate(${i * 30} 32 28)" stroke="#7ab0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 4"/>`,
     ),
-  () => [...new Array(16)].map((_, i) => `<circle cx="${6 + ((i * 23) % 54)}" cy="${5 + ((i * 17) % 46)}" r="${2 + (i % 3)}" fill="#ffd76a"/>`),
+  () => Array.from({ length: 16 }, (_, i) => `<circle cx="${6 + ((i * 23) % 54)}" cy="${5 + ((i * 17) % 46)}" r="${2 + (i % 3)}" fill="#ffd76a"/>`),
   () =>
     ['8 6', '22 2', '36 8', '52 4', '14 20', '30 20', '46 20', '8 34', '24 36', '40 34', '56 36'].map(
       at => `<path d="M${at}v9" stroke="#ffd76a" stroke-width="3.500" stroke-linecap="round"/>`,

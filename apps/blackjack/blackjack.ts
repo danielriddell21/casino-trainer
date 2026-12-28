@@ -81,7 +81,7 @@ export function draw() {
 // ---------- blackjack game
 export const BOTT: Record<string, string> = { pro: 'Pro', avg: 'Casual', bad: 'Hunch player' };
 
-export const GS = { hands: 0, net: 0, dec: 0, ok: 0, cost: 0, ...(ls('ct_gs') || {}) };
+export const GS = { hands: 0, net: 0, dec: 0, ok: 0, cost: 0, ...ls('ct_gs') };
 
 export function saveGS() {
   ls('ct_gs', GS);

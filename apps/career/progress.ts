@@ -165,7 +165,7 @@ interface Story {
   let?: number;
   seen?: number;
 }
-export const ST: Story = { on: false, P: null, job: false, sh: [0, 0, 0, 0], got: [], sec: [], ...(ls('ct_career') || {}) };
+export const ST: Story = { on: false, P: null, job: false, sh: [0, 0, 0, 0], got: [], sec: [], ...ls('ct_career') };
 ST.x = { nc: [0, 0, 0, 0, 0, 0, 0], cl: [0, 0, 0, 0, 0, 0, 0], cr: ['', '', '', '', '', '', ''], n: 0, w: '', ...(ST.x as object) } as Story['x'];
 
 if (ST.P?.length === 6) {
