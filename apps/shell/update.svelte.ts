@@ -26,10 +26,14 @@ const updateFiles = () => new Set(document.head.innerHTML.match(/assets\/[\w.-]+
 
 /* only an answer counts: a phone that has just woken up often has no connection for a moment. document.hidden isn't asked, in case an iPhone leaves it at
    true after another app: the timers of an app that is away stop by themselves */
-async function updateAsk(rest: number) {
+function updateAsk(rest: number) {
   const now = Date.now();
   if (update.ready || now - updateAsked < ASK_AGAIN || now - updateAnswered < rest) return;
   updateAsked = now;
+  void updateFetch();
+}
+
+async function updateFetch() {
   try {
     await navigator.serviceWorker.ready;
     const answer = await fetch('newest.json'); // sw.js makes it up. There is no such file
