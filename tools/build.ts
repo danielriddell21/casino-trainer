@@ -93,6 +93,7 @@ const policy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src data:",
+  'media-src blob:', // the sound check's beep, made on the phone
   `connect-src 'self' ${SERVERS.join(' ')}`,
   "manifest-src 'self'",
   "worker-src 'self'",

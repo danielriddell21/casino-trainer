@@ -1,6 +1,6 @@
-/* The check page: what the app knows about its updates, for finding out what goes wrong on one phone. Five taps on the word Settings open it in place of the
-   list, so the app that has the fault is the one that answers. Players are never told about it */
-import { APPV, BUILD, note, noted } from '@casino/state';
+/* The check page: what the app knows about its updates and its sound, for finding out what goes wrong on one phone. Five taps on the word Settings open it in
+   place of the list, so the app that has the fault is the one that answers. Players are never told about it */
+import { APPV, BUILD, note, noted, soundBeeps, soundReport } from '@casino/state';
 import { update, updateFiles, updateHeld } from './update.svelte.ts';
 
 const TAPS = 5;
@@ -68,6 +68,7 @@ export async function probeRun() {
     probeAsk('Newest, from the worker', probeAnswer),
     probeAsk('Page kept on the phone', probeKept),
     probeAsk('Page on the site', probeSite),
+    probeAsk('Sound', async () => (await soundReport()).join('; ')),
   ]);
   probe.report = [
     `v${APPV} build ${BUILD}, now ${new Date().toString().slice(0, 24)}`,
@@ -78,6 +79,12 @@ export async function probeRun() {
     '',
     ...noted.toReversed(),
   ].join('\n');
+}
+
+/* one of the five ways to start a sound, straight from the tap: listen for which are heard */
+export function probeBeep({ name, play }: (typeof soundBeeps)[number]) {
+  note(`beep ${name}`);
+  void play();
 }
 
 export function init() {

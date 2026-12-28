@@ -15,7 +15,7 @@ interface CSSStyleDeclaration {
 // Only on iPhone
 interface Navigator {
   standalone?: boolean;
-  audioSession?: {type: string};
+  audioSession?: {type: string; readonly state?: string};
 }
 interface Window {
   DeviceMotionEvent: any;

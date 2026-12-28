@@ -1,22 +1,33 @@
 /* Sound effects, all made on the phone: the audio itself, when it may play, and every sound by name (sfx). */
 import { SET, fire } from './core.ts';
+import { note } from './log.ts';
 
 let AC: AudioContext | null = null;
 
 /* playback: heard with the phone on silent. After a long time away iPhone can forget that, while Safari thinks it is still set and doesn't send it again
    (WebKit's RemoteAudioSession::setCategory). So it is set to something else first */
+function playOnSilent() {
+  try {
+    if (navigator.audioSession) {
+      for (const type of ['ambient', 'playback']) navigator.audioSession.type = type;
+    }
+  } catch (e) {
+    /* older iPhone: obeys the ringer switch */
+  }
+}
+
+let soundCount = 0; // how many sounds this page has made, for the log
+
 export function ac() {
   if (!AC) {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
-    try {
-      if (navigator.audioSession) {
-        for (const type of ['ambient', 'playback']) navigator.audioSession.type = type;
-      }
-    } catch (e) {
-      /* older iPhone: obeys the ringer switch */
-    }
-    AC = new C();
+    playOnSilent();
+    const fresh = new C();
+    const name = `sound ${++soundCount}`;
+    fresh.addEventListener('statechange', () => note(`${name} ${fresh.state}`));
+    note(`${name} made`);
+    AC = fresh;
   }
   if (AC.state !== 'running') {
     AC.resume().catch(() => {
@@ -218,7 +229,10 @@ export const soundAway = () => away;
 
 function beat() {
   const now = Date.now();
-  if (now - beatAt > MISSED) soundLeft = true;
+  if (now - beatAt > MISSED) {
+    soundLeft = true;
+    note(`no beat for ${Math.round((now - beatAt) / 1000)} s`);
+  }
   beatAt = now;
 }
 
@@ -232,12 +246,105 @@ export function soundRenew() {
   soundLeft = false;
   const old = AC;
   if (!old) return;
+  note('sound renewed');
   AC = null;
   ROLL = null;
   ac();
   fire('soundNew');
   old.close().catch(() => { /* already gone */ });
 }
+
+/* ---- for the check on the back of the player card: what the sound says about itself, and five ways to start one, to find which an iPhone still plays */
+const LOOK = 300;
+
+export async function soundReport() {
+  const session = navigator.audioSession;
+  const lines = [
+    `sound setting ${SET.snd || 'on'}, sounds made ${soundCount}`,
+    `left ${soundLeft}, away ${away}, hidden ${document.hidden}`,
+    session ? `session ${session.type}, ${session.state}` : 'no session',
+  ];
+  const audio = AC;
+  if (!audio) return [...lines, 'no sound yet'];
+  const from = audio.currentTime;
+  await new Promise(done => { setTimeout(done, LOOK); });
+  return [...lines, `sound ${audio.state}, ${audio.sampleRate} Hz, clock ${from.toFixed(2)} then ${audio.currentTime.toFixed(2)}`];
+}
+
+const BEEP = 1; // seconds
+const BEEP_HZ = 660;
+const BEEP_LOUD = 0.3;
+
+function beepOn(audio: AudioContext) {
+  void audio.resume().catch(() => { /* the log says what it does instead */ });
+  const o = audio.createOscillator();
+  const v = audio.createGain();
+  o.frequency.value = BEEP_HZ;
+  v.gain.value = BEEP_LOUD;
+  o.connect(v).connect(audio.destination);
+  o.start();
+  o.stop(audio.currentTime + BEEP);
+  return o;
+}
+
+/* on a sound of its own, gone once it has beeped */
+function beepAlone() {
+  const audio = new AudioContext();
+  beepOn(audio).onended = () => { void audio.close(); };
+}
+
+/* the same beep as a sound file, which Safari plays another way */
+function beepFile() {
+  const rate = 8000;
+  const samples = rate * BEEP;
+  const file = new DataView(new ArrayBuffer(44 + samples * 2));
+  const text = (at: number, word: string) => { [...word].forEach((c, i) => file.setUint8(at + i, c.charCodeAt(0))); };
+  text(0, 'RIFF');
+  file.setUint32(4, 36 + samples * 2, true);
+  text(8, 'WAVEfmt ');
+  file.setUint32(16, 16, true);
+  file.setUint16(20, 1, true);
+  file.setUint16(22, 1, true);
+  file.setUint32(24, rate, true);
+  file.setUint32(28, rate * 2, true);
+  file.setUint16(32, 2, true);
+  file.setUint16(34, 16, true);
+  text(36, 'data');
+  file.setUint32(40, samples * 2, true);
+  for (let i = 0; i < samples; i++) file.setInt16(44 + i * 2, Math.sin(2 * Math.PI * BEEP_HZ * i / rate) * BEEP_LOUD * 32767, true);
+  return URL.createObjectURL(new Blob([file.buffer], { type: 'audio/wav' }));
+}
+
+/* play is called straight from a tap. In this order, as D changes the sound the app uses */
+export const soundBeeps: { name: string; play: () => void | Promise<void> }[] = [
+  { name: 'A', play: () => { const audio = ac(); if (audio) beepOn(audio); } },
+  { name: 'B', play: beepAlone },
+  { name: 'C', play: () => { playOnSilent(); beepAlone(); } },
+  {
+    name: 'D',
+    play: async () => {
+      const old = AC;
+      AC = null;
+      ROLL = null;
+      if (old) await Promise.race([old.close(), new Promise(done => { setTimeout(done, LOOK); })]);
+      const audio = ac();
+      if (audio) beepOn(audio);
+    },
+  },
+  {
+    name: 'E',
+    play: async () => {
+      const url = beepFile();
+      try {
+        await new Audio(url).play();
+        note('file plays');
+      } catch (e) {
+        note(`file refused: ${(e as Error).name}`);
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    },
+  },
+];
 
 /* what this area listens for, once the page is there */
 export function init() {
@@ -247,8 +354,9 @@ export function init() {
   /* a finger's touch only counts as leave to play once it lifts */
   document.addEventListener(
     'pointerup',
-    () => {
+    e => {
       beat();
+      if ((e.target as Element).closest?.('.probe')) return; // the check page tries the sound as it came back
       if (soundLeft && sndOn()) soundRenew();
     },
     { capture: true },

@@ -300,6 +300,31 @@ test.describe('player', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('the sound check says how the sound is, and each of its beeps starts a sound', async () => {
+    const a = await heard();
+    assert.match((await a.ev(() => soundReport())).at(-1), /no sound yet/);
+    await a.p.click('#g_rl');
+    await a.until(() => AC.state === 'running');
+    assert.match((await a.ev(() => soundReport())).at(-1), /^sound running, \d+ Hz, clock/);
+    await a.ev(() => {
+      window.started = [];
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...when) { started.push(this.context); return start.apply(this, when); };
+      window.first = AC;
+    });
+    const beep = i => a.ev(n => soundBeeps[n].play(), i);
+    for (const i of [0, 1, 2]) await beep(i);
+    assert.deepEqual(await a.ev(() => [started.length, started.filter(s => s === AC).length, AC === first]), [3, 1, true]);
+    await a.until(() => started.slice(1).every(s => s.state === 'closed'));
+    await beep(3);
+    assert.deepEqual(await a.ev(() => [first.state, AC !== first, started.at(-1) === AC]), ['closed', true, true]);
+    const file = () => a.ev(() => { const play = Audio.prototype.play; window.src = ''; Audio.prototype.play = function () { src = this.src; return window.refuse ? Promise.reject(new Error('no')) : play.call(this); }; return soundBeeps[4].play().then(() => src); });
+    assert.match(await file(), /^blob:/);
+    await a.ev(() => { window.refuse = true; });
+    await file();
+    await a.done();
+  });
+
   test('switching Sounds off and on makes a new sound, and none is made while it is off', async () => {
     const a = await heard();
     await a.p.click('#g_rl');
