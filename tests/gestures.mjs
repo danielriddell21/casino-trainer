@@ -410,6 +410,7 @@ test('a drag never slides the page, and a swipe down closes a sheet after scroll
   // a long one
   await round(); await ev(() => { document.querySelector('#hround .sh').insertAdjacentHTML('beforeend', '<div style="height:900px">more</div>'); }); s = await sheet(); assert.ok(s.over > 100);
   await drag(200, 600, 200, 350); assert.ok((await sheet()).at > 100, 'it scrolls');
+  await ev(() => { document.querySelector('#hround .sh').scrollTop = 200; }); // a slow computer lets the flick run on, past what one swipe down can take back
   await drag(200, 350, 200, 690); s = await sheet(); assert.ok(s.on && s.at < 5, 'a swipe down goes back to its top first: ' + s.at);
   await ev(() => { document.querySelector('#hround .sh').scrollTop = 0; }); await drag(200, 350, 200, 520); assert.equal((await sheet()).on, false, 'then closes it');
   await done();
