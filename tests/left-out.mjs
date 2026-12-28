@@ -10,6 +10,7 @@ export const LEFT_OUT = [
   ['apps/blackjack/blackjack.ts', ': `${x.res[0]} +£${won}`', '`${x.res[0]} +£${won}`', 'the same'],
   ['apps/career/progress.ts', "sn = ls('ct_shu') || []", '|| []', 'a safety net: the shop writes ct_shu when the app opens'],
   ['apps/shell/friends/friends.ts', 'if (tries === 5 && on', 'return;\n  }', 'loads the page again, and with it goes the note of what ran'],
+  ['apps/shell/update.svelte.ts', 'export function updateNow', 'location.reload();\n}', 'the same: update.mjs taps it, and checks what comes back'],
 ];
 
 // Code that handles money or saves: every part of it runs
@@ -20,6 +21,7 @@ export const MONEY = {
   'apps/shell/daily.ts': ['saveDay'],
   'apps/shell/settings.ts': ['pxClean', 'pxPut', 'pxSwap', 'pxLoad'],
   'apps/shell/events.ts': ['streakRepair'],
+  'apps/shell/update.svelte.ts': ['betsKeep', 'betsBack'],
   'apps/practice/practice.ts': ['savePath', 'saveSets'],
   'apps/roulette/roulette.ts': ['placeR', 'rTotal', 'rlBook', 'rOk', 'spinR'],
   'apps/shop/shop.ts': ['shBuy', 'shUndo'],

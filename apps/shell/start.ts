@@ -8,6 +8,7 @@ import { NAV, PSC, show } from './nav.ts';
 import { introShow, pnAsk, welShow } from './welcome.ts';
 import { unsaved } from './Popups.svelte';
 import { EVP, coinExpire, milestone, streakLost } from './events.ts';
+import { betsBack } from './update.svelte.ts';
 import { c2Mine, frLoad, rulesChanged, syncUI } from './settings.ts';
 
 /* career mode: its file loads only once the player has earned the invitation */
@@ -235,6 +236,9 @@ export function start() {
   syncUI();
   if (!HELD) {
     parts.blackjack.G.bet = 0;
+  }
+  betsBack(!!HELD);
+  if (!HELD) {
     parts.blackjack.previewSeats();
     if (app.WALLET < 10) {
       parts.blackjack.G.phase = 'broke';

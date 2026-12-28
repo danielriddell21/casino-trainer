@@ -9,6 +9,7 @@ Pick the lightest one that does the job.
 | Panel | Card at the bottom of the table with two buttons | A choice mid-play: mistake check ("Keep stand / Use hit"), big bet, tipping the dealer | When a button is tapped or the next hand or spin starts |
 | Sheet | Card that slides up from the bottom, with a pill at its top (`Sheet` in `packages/ui`) | Looking closer at one thing: a round, a seat, a career venue | On its button, a tap beside it or a swipe down |
 | Toast | Small gold pill under the header | Rewards and short status: coins, sale started | After about 3 seconds |
+| Update pill | A toast that can be tapped (`UpdatePill.svelte`) | Only that a new version is ready, between hands on the Play page | On tap, or when a hand or spin is played; then a dot on the player card and the button under Settings stay |
 | Banner | Amber bar across the top, tappable (`riskBanner`) | Only the evening warning that a streak ends at midnight | On tap or after 7 seconds |
 | Push notification | The phone's own notification, title signed 🎩 | Reaching a player while the app is closed, when there is something for them to come back to: a streak at risk or just lost, a prize tomorrow, coins about to expire, a flash sale, the day's warm-up, a few days away, Christmas Day | When tapped, which opens the page it is about, or cleared |
 

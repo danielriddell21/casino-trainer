@@ -19,5 +19,5 @@ The app is in `apps/`, a folder for each part, and what they share is in `packag
 - **A push moves code or changes what it does,** one or the other, so a move can be checked by nothing having changed.
 - **Unused code goes** in the push that stops using it. Git keeps it.
 - **Types are checked** by `npm run check`, warnings included. The check is strict, so code says the types it can't work out. No line is over 200 characters, in the app or the Workers (`tests/conventions.mjs`).
-- **Files carry a fingerprint** in their names, put there by the build. A phone keeps a file for as long as its name stays the same, and `public/sw.js` replaces the version it has only once all of the new one has arrived.
+- **Files carry a fingerprint** in their names, put there by the build. A phone keeps a file for as long as its name stays the same, and `public/sw.js` replaces the version it has only once all of the new one has arrived, and clears the old one's files when the app is next opened.
 - **What goes live is not what the tests open:** `tests/live.mjs` opens the real build, where a name one file changes in another shows up as an error.

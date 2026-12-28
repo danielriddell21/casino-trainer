@@ -84,3 +84,25 @@ test('a file that is missing for a moment is not kept', async () => {
   await p.waitForTimeout(300);
   assert.ok(!(await files()).includes('/assets/music-missing.js'));
 });
+
+test('an open app hears of a new version once all of it is here, and keeps its own files until it is opened again', async () => {
+  other = {};
+  await p.reload();
+  await p.waitForFunction(async f => (await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), chunk('music'));
+  const page = await text(''), old = page.match(/assets\/base-style-[\w-]+\.css/)[0], next = old.replace('style-', 'style-Newer');
+  const ask = () => p.evaluate(() => { window.told = null; navigator.serviceWorker.addEventListener('message', e => { window.told = e.data.files; }, {once: true}); navigator.serviceWorker.controller.postMessage({newest: true}); });
+  other = {'/': page.replaceAll(old, next), ['/' + next]: null};
+  await ask();
+  await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => window.told), null, 'a file is missing, so it says nothing');
+  assert.equal(await p.evaluate(() => update.ready), false);
+  other['/' + next] = await text(old);
+  await ask();
+  await p.waitForFunction(() => window.told);
+  assert.equal(await p.evaluate(() => update.ready), true);
+  const kept = await files();
+  assert.ok(kept.includes('/' + next) && kept.includes('/' + old), 'both are here while the old version is open');
+  await p.reload();
+  await p.waitForFunction(async f => !(await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), old);
+  assert.equal(await p.evaluate(() => update.ready), false);
+});

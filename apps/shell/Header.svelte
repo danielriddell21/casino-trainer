@@ -2,6 +2,7 @@
   #hold is the big chip both cards hang behind -->
 <script lang="ts">
   import { club, shTitle } from './nav.ts';
+  import { update } from './update.svelte.ts';
   /* the pale stripes round the big chip's edge */
   const EDGE = [
     'M117.8 16.6A119 119 0 0 1 110.5 44.1L95.7 38.2A103 103 0 0 0 102.0 14.3Z',
@@ -12,6 +13,7 @@
     'M-110.3 44.6A119 119 0 0 1 -117.8 17.1L-101.9 14.8A103 103 0 0 0 -95.5 38.6Z',
   ].join('');
   const title = $derived((club.now, shTitle()));
+  const dot = $derived(update.ready && !update.pill);
 </script>
 
 <div class="top">
@@ -19,7 +21,8 @@
     <button id="g_bj" data-k="game" data-v="bj" aria-pressed="true">♠ Blackjack</button>
     <button id="g_rl" data-k="game" data-v="rl" aria-pressed="false">◎ Roulette</button>
   </div>
-  <button class="wal" id="wal" data-k="prof" aria-label="Your player card"><small id="walt">♠ {title}</small><b id="walv">£200</b></button>
+  <button class="wal" id="wal" data-k="prof" aria-label="Your player card{dot ? ', new version ready' : ''}"><small id="walt">♠ {title}</small><b id="walv">£200</b>
+    {#if dot}<i class="updot"></i>{/if}</button>
   <button id="scard" data-k="scard" aria-label="Strategy card">
     <span class="mini">{#each 'HHSDHSSDHDSSHHD' as k}<i class="k{k}"></i>{/each}</span>?</button>
   <svg id="hold" viewBox="-120 -120 240 240" aria-hidden="true">

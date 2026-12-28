@@ -7,6 +7,7 @@
   import Trophies from './card/Trophies.svelte';
   import Settings from './settings/Settings.svelte';
   import { front, frontNow } from './player-card.ts';
+  import { update, updateNow } from './update.svelte.ts';
   import { SSECS, settings, settingsNow } from './settings.ts';
   const SIDES: Record<string, typeof Front> = { '': Front, s: Streak, p: Badges, t: Trophies };
   const on = $derived((front.now, frontNow())), back = $derived((settings.now, settingsNow()));
@@ -25,6 +26,10 @@
     {/if}
   </div>
   <div id="profbody">{#if back}<Settings on={back} />{/if}</div>
-  <div id="cbsig"><i id="cbname">{back?.title}</i><span id="cbver">{#if back}Casino Trainer v{APPV} · build {BUILD}{/if}</span></div>
+  {#if update.ready}
+    <button id="cbupd" onclick={updateNow}><span>New version ready</span>Update</button>
+  {:else}
+    <div id="cbsig"><i id="cbname">{back?.title}</i><span id="cbver">{#if back}Casino Trainer v{APPV} · build {BUILD}{/if}</span></div>
+  {/if}
   <div class="cpull"></div>
 </div>

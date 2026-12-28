@@ -8,6 +8,7 @@
   import PlayerCard from './PlayerCard.svelte';
   import StrategyCard from './StrategyCard.svelte';
   import Tour from './Tour.svelte';
+  import UpdatePill from './UpdatePill.svelte';
   import Values from './settings/Values.svelte';
 </script>
 
@@ -31,4 +32,5 @@
 <parts.blackjack.Tips />
 <parts.roulette.Ring />
 <Tour />
+<UpdatePill />
 <Toasts />

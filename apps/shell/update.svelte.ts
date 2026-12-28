@@ -1,0 +1,103 @@
+/* A new version while the app is open. It asks now and then, and sw.js answers once every file of the newest version is on the phone. Then a pill says so between
+   hands. A player who plays on instead finds a dot on the player card, and the button under Settings. Updating loads the page again, with the bets still down */
+import { flushSync } from 'svelte';
+import { app, hook, ls, parts } from '@casino/state';
+import { WARM } from './daily.ts';
+import { NAV } from './nav.ts';
+import { frOn } from './settings.ts';
+import { WEL } from './welcome.ts';
+
+const ASK_EVERY = 30 * 60e3; // how often it asks while the app stays open
+const ASK_REST = 10 * 60e3; // coming back to the app asks too, but not more often than this
+
+export const update = $state({
+  ready: false, // a new version is on the phone
+  pill: false, // the pill is on the page
+});
+let updateIgnored = false; // the player played on under the pill: it doesn't come back
+let updateAsked = Date.now(); // the page has just come from the network, so there is nothing to ask yet
+
+/* the names of this version's files. The page's head lists them all */
+const updateFiles = () => new Set(document.head.innerHTML.match(/assets\/[\w.-]+\.(?:js|css)/g));
+
+function updateAsk() {
+  if (update.ready || document.hidden || Date.now() - updateAsked < ASK_REST) return;
+  updateAsked = Date.now();
+  navigator.serviceWorker?.controller?.postMessage({ newest: true });
+}
+
+function updateHeard(files: unknown) {
+  if (update.ready || !Array.isArray(files) || !files.length) return;
+  const mine = updateFiles();
+  if (files.every(f => mine.has(f))) return;
+  update.ready = true;
+  updateLook();
+  setInterval(updateLook, 400);
+}
+
+const betweenHands = () => parts.blackjack.seatOpen() && !app.RSPIN;
+
+/* the pill shows on the table between hands, until one is played under it. Not at a table with friends, who would wait while it loads */
+function updateLook() {
+  const pill = !updateIgnored && betweenHands() && NAV.v === 'play' && !WARM && !WEL && !frOn();
+  if (pill !== update.pill) {
+    update.pill = pill;
+    flushSync();
+  }
+}
+
+/* ---- the bets that are down but not played yet. They are kept for this one reload only, so they never travel with a progress code */
+const BETS_KEPT = 'ct_bets';
+
+function betsKeep() {
+  if (frOn()) return; // the server has those
+  const G = parts.blackjack.G;
+  if (G.phase === 'done') parts.blackjack.bjKeep();
+  const bets = {
+    bj: G.phase === 'bet' && { bet: G.bet, side: app.SIDE, behind: app.BEHIND, behside: app.BEHSIDE, undo: app.BSTK },
+    rl: !app.RSPIN && { bets: app.RB, called: app.RCALL, undo: app.RSTK },
+  };
+  sessionStorage.setItem(BETS_KEPT, JSON.stringify(bets));
+}
+
+/* on opening, before the tables are drawn. hand: a saved hand is going back on the blackjack table, with its own bets */
+export function betsBack(hand: boolean) {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(BETS_KEPT) || 'null');
+    sessionStorage.removeItem(BETS_KEPT);
+    if (kept?.rl) {
+      app.RB = kept.rl.bets;
+      app.RCALL = kept.rl.called;
+      app.RSTK = kept.rl.undo;
+    }
+    if (kept?.bj && !hand) {
+      parts.blackjack.G.bet = kept.bj.bet;
+      app.SIDE = kept.bj.side;
+      app.BEHIND = kept.bj.behind;
+      app.BEHSIDE = kept.bj.behside;
+      app.BSTK = kept.bj.undo;
+    }
+  } catch {
+    /* storage blocked: the tables open empty, and the money was never taken */
+  }
+}
+
+export function updateNow() {
+  try {
+    betsKeep();
+  } catch {
+    /* storage blocked: the bets go back to the pot */
+  }
+  ls('ct_noask', 1);
+  location.reload();
+}
+
+export function init() {
+  navigator.serviceWorker?.addEventListener('message', e => updateHeard(e.data?.files));
+  document.addEventListener('visibilitychange', updateAsk);
+  setInterval(updateAsk, ASK_EVERY);
+  hook('dealing', () => {
+    if (update.pill) updateIgnored = true;
+    if (update.ready) updateLook();
+  });
+}

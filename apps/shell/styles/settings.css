@@ -2,13 +2,15 @@
 /* Settings: the back of the player card. One list, with the section names printed above it */
 #hang{perspective:1500px}
 body{--ton:#1b1d1c}body:is([data-sframe=silver],[data-sframe=gold],[data-sframe=diamond],[data-sframe=platinum]){--ton:#fff}
-#cbhead,#cbtabs,#cbsig,#psheet.back #pfront,#psheet:not(.back) #profbody{display:none}
+#cbhead,#cbtabs,#cbsig,#cbupd,#psheet.back #pfront,#psheet:not(.back) #profbody{display:none}
 #psheet.back #cbhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
 #cbhead b{font-size:22px;font-weight:900}#cbhead button{white-space:nowrap;border:1px solid currentColor;border-radius:12px;height:44px;padding:0 16px;background:none;color:inherit;font-weight:800;font-size:15px}
 #psheet.back #cbtabs{display:flex;margin:0 0 8px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--tink) 30%,transparent)}
 #cbtabs button{flex:1;height:44px;padding:0;border:0;background:none;color:var(--tink);opacity:.75;font-weight:700;font-size:15px;position:relative}
 #cbtabs button.on{opacity:1;font-weight:900}#cbtabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--tink)}
 #psheet.back #cbsig{display:flex;align-items:center;justify-content:space-between;height:32px;margin-top:9px;padding:0 10px;border-radius:4px;color:#3b3b36;font-size:12px;font-weight:700;background:repeating-linear-gradient(-45deg,#f4f1e6 0 6px,#e9e4d2 6px 12px)}
+/* in its place while a new version is ready */
+#psheet.back #cbupd{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:9px;padding:0 14px;border:0;border-radius:12px;background:#e0bf63;color:#1b1405;font-size:15px;font-weight:800}
 #cbsig i{font:italic 17px/1 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;color:#1f2f6b}
 #profbody.nset{padding-top:10px}
 .nset .gh{margin:20px 4px 8px;font-size:17px;font-weight:900;color:var(--tink);text-transform:none;letter-spacing:0}.nset>.gh:first-child{margin-top:0}.nset .grp.exp{margin-top:12px}.exp .l b{display:inline;margin-right:7px}.pill{display:inline-block;font:700 10.5px/16px system-ui,sans-serif;padding:0 7px;border:1px solid currentColor;border-radius:99px;opacity:.8;vertical-align:1px;white-space:nowrap}

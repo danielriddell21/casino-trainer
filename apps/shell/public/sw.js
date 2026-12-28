@@ -30,15 +30,28 @@ self.addEventListener('fetch', e => {
 async function openPage(e) {
   try {
     const page = await fetch(e.request, { cache: 'no-cache' });
-    if (page.ok) e.waitUntil(keepPage(page.clone()).catch(() => {}));
+    if (page.ok) e.waitUntil(keepPage(page.clone(), true).catch(() => {}));
     return page;
   } catch {
     return caches.match(HOME);
   }
 }
 
-// The kept page is replaced only once every file it asks for is here, career mode and the season included. Then the files it no longer asks for go.
-async function keepPage(page) {
+// An open app asks whether there is a newer version (update.svelte.ts). The answer comes once all of it is here, and names its files.
+self.addEventListener('message', e => {
+  if (e.data?.newest) e.waitUntil(newest(e.source).catch(() => {}));
+});
+
+async function newest(app) {
+  const page = await fetch(HOME, { cache: 'no-cache' });
+  const html = await page.clone().text();
+  await keepPage(page);
+  app.postMessage({ files: html.match(FILES) });
+}
+
+// The kept page is replaced only once every file it asks for is here, career mode and the season included. The files it no longer asks for go when a page
+// opens (tidy): until then an open app may still want one of its own, such as career mode.
+async function keepPage(page, tidy) {
   if (!page.ok) throw new Error(`page ${page.status}`);
   const c = await caches.open(CACHE);
   const html = await page.clone().text();
@@ -48,6 +61,7 @@ async function keepPage(page) {
     if (!await c.match(href)) throw new Error(`missing ${href}`);
   }));
   await c.put(HOME, page);
+  if (!tidy) return;
   const old = (await c.keys()).filter(r => (built(r.url) || new URL(r.url).searchParams.has('v')) && !wanted.has(r.url)); // ?v= is how files were kept before there was a build
   await Promise.all(old.map(r => c.delete(r)));
 }

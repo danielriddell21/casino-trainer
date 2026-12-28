@@ -1,0 +1,13 @@
+# "New version's in"
+
+Shipped: v2.4.7.
+
+An open app stays on its version until it is loaded again. This tells the player a new one is out, so they get it sooner.
+
+- The app asks for the newest version when the player comes back to it, at most every 10 minutes, and every 30 minutes while it stays open. The service worker answers only once every file of it is on the phone (`newest` in `apps/shell/public/sw.js`), so the update opens at once, even without a connection.
+- A gold pill under the header says so on the Play page, between hands and spins only. It covers no bet and no button, tips and cards go over it, and it isn't shown at a table with friends. A tap loads the new version.
+- Once a hand or spin is played under it, the pill doesn't come back. A gold dot stays on the player card and its ⚙ instead, and the strip under Settings is an Update button.
+- The bets that are down in both games are still there after the update, with their Undo (`betsKeep`, `betsBack` in `apps/shell/update.svelte.ts`). A hand under way carries on, as it does after closing the app. No popup asks anything on that opening.
+- The files of the version that is open stay on the phone until the app is opened again, so career mode or the music can still load.
+
+Tests: `tests/update.mjs`, and the last one in `tests/offline.mjs`.
