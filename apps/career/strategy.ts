@@ -44,7 +44,7 @@ export function strategyNow() {
   if (!OPEN || !g?.card) return null;
   const h = g.hs[g.at] || g.hs[0];
   const you = h && Rules.info(h.c);
-  const hand = g.ph === 'play' && you ? { you: (you.soft ? 'soft ' : '') + you.t, dealer: g.de[0].r === 'T' ? '10' : g.de[0].r } : null;
+  const hand = g.ph === 'play' && you ? { you: (you.soft ? 'soft ' : '') + you.t, dealer: 'TJQK'.includes(g.de[0].r) ? '10' : g.de[0].r } : null;
   return { tab: TAB, rows: strategyChart(TAB), hand };
 }
 

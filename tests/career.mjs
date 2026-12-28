@@ -539,7 +539,7 @@ test('the open strategy card says what you hold, follows a finger and opens side
   await profile(p, '.cgc'); await p.clock.runFor(1000);
   if (await view(p) === 'invite') { await tap(p, '[data-a=accept]'); await p.clock.runFor(1000); }
   await tap(p, '[data-a=venue][data-v="0"]'); await tap(p, '#sheet [data-a=play][data-v="0,0"]'); await p.clock.runFor(1000);
-  // an ace and a six against a ten, then two sevens against a nine
+  // an ace and a six against a queen, which is a 10 on the chart, then two sevens against a nine
   const deal = async ranks => {
     await p.evaluate(q => { let n = 0; window.OLD ??= window.rnd; window.rnd = m => { let c = n++; if (c === 6) { return m - 1; } return c % 2 || c > 5 ? 0 : Math.floor((q[c / 2] / 13 + .01) * m); }; }, ranks);
     await tap(p, '[data-a=deal]');
@@ -547,7 +547,7 @@ test('the open strategy card says what you hold, follows a finger and opens side
     await p.clock.runFor(600);
   };
   const says = () => text(p, '#strategy h2'), side = () => text(p, '.sides [aria-pressed=true]');
-  await deal([0, 5, 9]);
+  await deal([0, 5, 11]);
   await tap(p, '.scd'); await p.waitForTimeout(400);
   assert.equal(await says(), 'You have soft 17, the dealer shows 10');
   const middle = async sel => { const r = await p.locator(sel).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
