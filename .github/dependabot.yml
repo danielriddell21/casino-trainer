@@ -1,0 +1,35 @@
+# Once a month Dependabot opens pull requests for newer versions of what the app is built with. Security fixes come as soon as there is one.
+# Merging one puts it live like any push to trunk: raise BUILD with it when it changes the app.
+# It can't see the versions written inside a workflow's commands (Wrangler, Terraform): change those by hand.
+version: 2
+updates:
+  # small updates come together in one pull request, each big one on its own
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # goes with the Node version in the workflows
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: terraform
+    directory: /workers/setup
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
