@@ -1,7 +1,7 @@
 // Keeps the app on the phone, so it opens without a connection and never runs with files from two versions.
-// The page comes from the network first, so an update arrives straight away. Its styles and scripts have a fingerprint in their name, put there
-// by the build, so a file the phone already has is never fetched again, and a changed one has a new name. The page lists all of them, the ones
-// it only loads later included (tools/offline.ts).
+// The page on the phone opens first, so opening never waits for the network. The newest one is fetched behind it, and is the next to open.
+// Its styles and scripts have a fingerprint in their name, put there by the build, so a file the phone already has is never fetched again, and a
+// changed one has a new name. The page lists all of them, the ones it only loads later included (tools/build.ts).
 const CACHE = 'casino-trainer';
 const EXTRAS = ['manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const HOME = new URL('./', location.href).href;
@@ -9,7 +9,7 @@ const FILES = /assets\/[\w.-]+\.(?:js|css)/g;
 const built = href => new URL(href).pathname.includes('/assets/');
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(EXTRAS)).then(() => fetch(HOME, { cache: 'no-cache' })).then(keepPage).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(EXTRAS)).then(freshPage).then(page => keepPage(page)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,15 +26,37 @@ self.addEventListener('fetch', e => {
   else e.respondWith(fetch(e.request, { cache: 'no-cache' }).catch(() => caches.match(e.request)));
 });
 
-// ?n= links are the same page. Everything skips the HTTP cache: GitHub Pages lets it hold on to a file for 10 minutes.
+// Everything skips the HTTP cache: GitHub Pages lets it hold on to a file for 10 minutes. The page stays out of it altogether (no-store), or a request
+// that hangs would hold up the next ones for the same address.
+const freshPage = () => fetch(HOME, { cache: 'no-store' });
+const filesOf = html => (html.match(FILES) || []).map(a => new URL(a, HOME).href);
+
+// ?n= links are the same page
 async function openPage(e) {
+  const kept = await wholePage();
+  if (!kept) return firstPage(e);
+  const open = filesOf(await kept.clone().text());
+  e.waitUntil(freshPage().then(page => keepPage(page, open)).catch(() => {}));
+  return kept;
+}
+
+async function firstPage(e) {
   try {
     const page = await fetch(e.request, { cache: 'no-cache' });
-    if (page.ok) e.waitUntil(keepPage(page.clone(), true).catch(() => {}));
+    if (page.ok) e.waitUntil(keepPage(page.clone(), []).catch(() => {}));
     return page;
   } catch {
     return caches.match(HOME);
   }
+}
+
+// The kept page, if every file it asks for is still here. Otherwise the network has to give one
+async function wholePage() {
+  const c = await caches.open(CACHE);
+  const page = await c.match(HOME);
+  if (!page) return undefined;
+  const here = new Set((await c.keys()).map(r => r.url));
+  return filesOf(await page.clone().text()).every(f => here.has(f)) ? page : undefined;
 }
 
 // An open app asks whether there is a newer version (update.svelte.ts). The answer comes once all of it is here, and names its files.
@@ -43,26 +65,28 @@ self.addEventListener('message', e => {
 });
 
 async function newest(app) {
-  const page = await fetch(HOME, { cache: 'no-cache' });
+  const page = await freshPage();
   const html = await page.clone().text();
   await keepPage(page);
   app.postMessage({ files: html.match(FILES) });
 }
 
 // The kept page is replaced only once every file it asks for is here, career mode and the season included. The files it no longer asks for go when a page
-// opens (tidy): until then an open app may still want one of its own, such as career mode.
-async function keepPage(page, tidy) {
+// opens, all but those of the page that is opening (open): an open app may still want one of its own, such as career mode.
+async function keepPage(page, open) {
   if (!page.ok) throw new Error(`page ${page.status}`);
   const c = await caches.open(CACHE);
   const html = await page.clone().text();
-  const wanted = new Set((html.match(FILES) || []).map(a => new URL(a, HOME).href));
+  const wanted = new Set(filesOf(html));
+  if (!wanted.size) throw new Error('not the app');
   await Promise.all([...wanted].map(async href => {
     await file(href);
     if (!await c.match(href)) throw new Error(`missing ${href}`);
   }));
   await c.put(HOME, page);
-  if (!tidy) return;
-  const old = (await c.keys()).filter(r => (built(r.url) || new URL(r.url).searchParams.has('v')) && !wanted.has(r.url)); // ?v= is how files were kept before there was a build
+  if (!open) return;
+  const using = new Set([...wanted, ...open]);
+  const old = (await c.keys()).filter(r => (built(r.url) || new URL(r.url).searchParams.has('v')) && !using.has(r.url)); // ?v= is how files were kept before there was a build
   await Promise.all(old.map(r => c.delete(r)));
 }
 

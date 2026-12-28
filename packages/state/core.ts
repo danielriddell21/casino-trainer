@@ -267,7 +267,7 @@ export function takeCoin(id: string, el: Element) {
   }, 100);
 }
 export const APPV = '2.4.7';
-export const BUILD = 3;
+export const BUILD = 4;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
@@ -455,18 +455,26 @@ export function reward(amt: number, lab: string, from?: Element | null) {
 
 type TableRules = Parameters<typeof probs>[0];
 
-// overall player return with perfect play (fraction of initial bet)
+/* the house edge at HOUSE_RULES, as edgeOf works it out (tests/events.mjs checks it). Most players never change the rules, and working it out made every opening wait */
+const HOUSE_EDGE = 0.0055706;
+
 export function houseEdge(R: TableRules) {
+  const house = (Object.keys(HOUSE_RULES) as (keyof TableRules)[]).every(k => R[k] === HOUSE_RULES[k]);
+  return house ? HOUSE_EDGE : edgeOf(R);
+}
+
+// overall player return with perfect play (fraction of initial bet)
+export function edgeOf(R: TableRules) {
   let tot = 0;
   for (let u = 1; u <= 10; u++) {
     for (let c1 = 1; c1 <= 10; c1++) {
-      for (let c2 = 1; c2 <= 10; c2++) {
+      for (let c2 = 1; c2 <= c1; c2++) { // the same two cards the other way round are worth the same
         const q = probs(R, [c1, c2]);
         let pb = 0; // the chance of a dealer's blackjack
         if (u === 1) pb = q[10];
         else if (u === 10) pb = q[1];
         const E = Engine(u, R, R.peek, [c1, c2]);
-        const pr = P0[u] * P0[c1] * P0[c2];
+        const pr = P0[u] * P0[c1] * P0[c2] * (c1 === c2 ? 1 : 2);
         let ev: number;
         const nat = (c1 === 1 && c2 === 10) || (c1 === 10 && c2 === 1);
         if (nat) ev = (1 - pb) * 1.5;

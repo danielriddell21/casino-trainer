@@ -21,7 +21,7 @@ async function open(date, store = {}, size = undefined) {
       await p.addInitScript(() => { if (localStorage.getItem('ct_v2')) localStorage.setItem('ct_noask', '1'); });
     },
   });
-  await p.waitForTimeout(600);
+  await p.waitForTimeout(1500); // the season comes a moment after the table (start.ts)
   const title = async t => { await p.waitForFunction(t => !$('xmod').hidden && $('xmod').querySelector('.xh')?.textContent.includes(t), t); };
   const tapx = x => p.click(`#xmod [data-x=${x}]`);
   return {p, ev, title, tapx, asked, done};
@@ -317,7 +317,7 @@ test('fresh snow on a page left for a while, and the cards shed theirs when touc
 test('without a connection the season stays away, and is tried again later', async () => {
   const {p, ev, done} = await open('2026-12-10', GOT);
   const ran = []; p.on('request', r => { if (r.resourceType() === 'script' && r.url().includes('/christmas-')) ran.push(r.url()); });
-  await p.route('**/christmas-*.js', r => r.abort()); await p.reload(); await p.waitForTimeout(700);
+  await p.route('**/christmas-*.js', r => r.abort()); await p.reload(); await p.waitForTimeout(1500);
   assert.deepEqual(await ev(() => [typeof xApply === 'function', !!document.getElementById('season-christmas')]), [false, false]);
   assert.deepEqual(ran, [], 'not imported yet: an iPhone would never ask again');
   await p.unroute('**/christmas-*.js'); await ev(() => seasonApply()); await p.waitForFunction(() => typeof xApply === 'function');

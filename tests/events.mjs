@@ -50,6 +50,14 @@ test.describe('events', {concurrency: 2}, () => {
     await a.done();
   });
 
+  test('the house edge the app remembers is the one it would work out, and other rules are still worked out', async () => {
+    const a = await app.open();
+    const [known, worked, ...rest] = await a.ev(() => [houseEdge(HOUSE_RULES), edgeOf(HOUSE_RULES), ...[{h17: true}, {peek: true}, {decks: 6, dbl: '911', das: false}].map(r => houseEdge({...HOUSE_RULES, ...r}))]);
+    assert.ok(Math.abs(known - worked) < 1e-7, `${known} ${worked}`);
+    assert.deepEqual(rest.map(e => (e * 100).toFixed(3)), ['0.773', '0.438', '0.728']);
+    await a.done();
+  });
+
   test('scratch card: scratched or revealed, it pays once', async () => {
     const a = await app.open(FAST), was = await pot(a);
     await a.ev(() => evShow('scratch', 5, 'One from the house', 50, false));

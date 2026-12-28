@@ -128,6 +128,9 @@ function soundMoves() {
   }
 }
 
+/* the season builds its snow in one go, which would hold up the first taps: the table comes first, in ms */
+const SEASON_WAIT = 800;
+
 /* everything the app does as it opens, in order */
 export function start() {
   hook('unsaved', saveWarn);
@@ -280,7 +283,7 @@ export function start() {
     }
   })();
   frLoad();
-  seasonApply();
+  setTimeout(seasonApply, SEASON_WAIT);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       seasonApply();

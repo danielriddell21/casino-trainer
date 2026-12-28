@@ -6,12 +6,13 @@ import pw from './pw.mjs';
 import {chunk, page as app} from './serve.mjs';
 import {offSeason} from './season.mjs';
 
-// The app as a server that can lose its connection (`down`), or change or break one file (`other`, by path)
-let down = false, other = {}, asked = [];
+// The app as a server that can lose its connection (`down`), or change or break one file (`other`, by path), or be `slow` with the page (ms)
+let down = false, slow = 0, other = {}, asked = [];
 const server = http.createServer(async (q, r) => {
   if (down) { q.socket.destroy(); return; }
   const {pathname} = new URL(q.url, 'https://x');
   asked.push(pathname);
+  if (slow && pathname === '/') await new Promise(ok => { setTimeout(ok, slow); });
   const real = await fetch(new URL('.' + q.url, app)), body = other[pathname];
   let status = body ? 200 : real.status;
   if (body === null) status = 404;
@@ -32,6 +33,8 @@ after(async () => { await b.close(); server.close(); server.closeAllConnections(
 
 const files = () => p.evaluate(async () => (await (await caches.open('casino-trainer')).keys()).map(r => r.url.replace(location.origin, '')));
 const works = () => p.evaluate(() => typeof show === 'function' && getComputedStyle(document.querySelector('.nav')).position);
+// asks the page until it says yes: waitForFunction doesn't wait for an answer that comes later
+const until = async (ask, arg) => { for (let i = 0; i < 100; i++) { if (await p.evaluate(ask, arg)) return; await p.waitForTimeout(50); } assert.fail(`never: ${ask}`); };
 const newer = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--newer'));
 const text = async f => (await fetch(app + f)).text();
 
@@ -54,27 +57,57 @@ test('a file the phone has is not fetched again', async () => {
   assert.deepEqual(asked.filter(f => /\.(js|css)$/.test(f) && f !== '/sw.js'), []);
 });
 
-test('a new version is used at once, and kept only when all of it has arrived', async () => {
+test('it opens without waiting for the network', async () => {
+  slow = 4000;
+  const from = Date.now();
+  await p.reload({waitUntil: 'commit'});
+  await p.waitForFunction(() => document.querySelector('.nav'));
+  const took = Date.now() - from;
+  slow = 0;
+  assert.ok(took < 3000, `${took} ms`);
+});
+
+test('a new version opens the next time, and only when all of it has arrived', async () => {
   const page = await text(''), main = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = main.replace('style-', 'style-New'), was = await files(), career = chunk('career');
   const index = page.replaceAll(main, next).replaceAll(career, 'assets/career-missing.js');
   other = {'/': index, ['/' + next]: await text(main) + ':root{--newer:1}', '/assets/career-missing.js': null};
   await p.reload();
-  assert.equal(await newer(), '1');
   await p.waitForTimeout(500);
   const kept = new Set(await files());
   assert.deepEqual(was.filter(f => !kept.has(f)), [], 'career mode is missing, so nothing old has gone');
-  down = true;
   await p.reload();
-  assert.equal(await newer(), '', 'without a connection it is still the whole old version');
+  assert.equal(await newer(), '', 'and it is still the whole old version');
   assert.equal(await works(), 'fixed');
-  down = false;
   other['/'] = index.replaceAll('assets/career-missing.js', career);
   await p.reload();
-  await p.waitForFunction(async () => (await (await caches.open('casino-trainer')).keys()).filter(r => r.url.includes('/index-') && r.url.endsWith('.css')).length === 1);
+  assert.equal(await newer(), '', 'the one on the phone opens first');
+  await until(async f => (await (await (await caches.open('casino-trainer')).match('./')).text()).includes(f), next);
+  assert.ok((await files()).includes('/' + main), 'the open page keeps its own files');
   down = true;
   await p.reload();
   assert.equal(await newer(), '1');
   down = false;
+  await p.reload();
+  await until(async f => !(await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), main);
+});
+
+test('a kept page with a file gone is not opened: the network gives a whole one, and that is kept', async () => {
+  other = {};
+  const main = /assets\/base-style-[\w-]+\.css/.exec(await text(''))[0];
+  await p.evaluate(async () => { const c = await caches.open('casino-trainer'); for (const r of await c.keys()) if (r.url.includes('style-New')) await c.delete(r); });
+  await p.reload();
+  assert.equal(await newer(), '');
+  assert.equal(await works(), 'fixed');
+  await until(async f => !!await (await caches.open('casino-trainer')).match(f), main);
+});
+
+test('a page that is not the app is never kept', async () => {
+  other = {'/': '<h1>Sign in to the wifi</h1>'};
+  await p.reload();
+  await p.waitForTimeout(500);
+  await p.reload();
+  assert.equal(await works(), 'fixed');
+  other = {};
 });
 
 test('a file that is missing for a moment is not kept', async () => {
@@ -88,8 +121,8 @@ test('a file that is missing for a moment is not kept', async () => {
 test('an open app hears of a new version once all of it is here, and keeps its own files until it is opened again', async () => {
   other = {};
   await p.reload();
-  await p.waitForFunction(async f => (await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), chunk('music'));
-  const page = await text(''), old = page.match(/assets\/base-style-[\w-]+\.css/)[0], next = old.replace('style-', 'style-Newer');
+  await until(async f => (await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), chunk('music'));
+  const page = await text(''), old = /assets\/base-style-[\w-]+\.css/.exec(page)[0], next = old.replace('style-', 'style-Newer');
   const ask = () => p.evaluate(() => { window.told = null; navigator.serviceWorker.addEventListener('message', e => { window.told = e.data.files; }, {once: true}); navigator.serviceWorker.controller.postMessage({newest: true}); });
   other = {'/': page.replaceAll(old, next), ['/' + next]: null};
   await ask();
@@ -103,6 +136,6 @@ test('an open app hears of a new version once all of it is here, and keeps its o
   const kept = await files();
   assert.ok(kept.includes('/' + next) && kept.includes('/' + old), 'both are here while the old version is open');
   await p.reload();
-  await p.waitForFunction(async f => !(await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), old);
+  await until(async f => !(await (await caches.open('casino-trainer')).keys()).some(r => r.url.endsWith(f)), old);
   assert.equal(await p.evaluate(() => update.ready), false);
 });

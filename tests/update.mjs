@@ -126,10 +126,11 @@ test.describe('a new version', {concurrency: 2}, () => {
     await a.done();
   });
 
-  test('it asks when the player comes back after a while, and not before', async () => {
+  test('it asks soon after opening, and when the player comes back after a while, not before', async () => {
     const a = await app.open(OFF, {before: () => { window.sent = []; Object.defineProperty(navigator.serviceWorker, 'controller', {value: {postMessage: m => { window.sent.push(m); }}}); }});
+    await a.until(() => window.sent.length);
     await a.ev(() => { document.dispatchEvent(new Event('visibilitychange')); });
-    assert.deepEqual(await a.ev(() => window.sent), []);
+    assert.deepEqual(await a.ev(() => window.sent.splice(0)), [{newest: true}]);
     await a.ev(() => { updateAsked = 0; document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new Event('visibilitychange')); });
     assert.deepEqual(await a.ev(() => window.sent), [{newest: true}]);
     await a.done();

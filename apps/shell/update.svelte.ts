@@ -7,6 +7,7 @@ import { NAV } from './nav.ts';
 import { frOn } from './settings.ts';
 import { WEL } from './welcome.ts';
 
+const ASK_FIRST = 3000; // the page that opened is the one on the phone, so it asks soon after, once the opening is out of the way
 const ASK_EVERY = 30 * 60e3; // how often it asks while the app stays open
 const ASK_REST = 10 * 60e3; // coming back to the app asks too, but not more often than this
 
@@ -15,7 +16,7 @@ export const update = $state({
   pill: false, // the pill is on the page
 });
 let updateIgnored = false; // the player played on under the pill: it doesn't come back
-let updateAsked = Date.now(); // the page has just come from the network, so there is nothing to ask yet
+let updateAsked = 0;
 
 /* the names of this version's files. The page's head lists them all */
 const updateFiles = () => new Set(document.head.innerHTML.match(/assets\/[\w.-]+\.(?:js|css)/g));
@@ -95,6 +96,7 @@ export function updateNow() {
 export function init() {
   navigator.serviceWorker?.addEventListener('message', e => updateHeard(e.data?.files));
   document.addEventListener('visibilitychange', updateAsk);
+  setTimeout(updateAsk, ASK_FIRST);
   setInterval(updateAsk, ASK_EVERY);
   hook('dealing', () => {
     if (update.pill) updateIgnored = true;
