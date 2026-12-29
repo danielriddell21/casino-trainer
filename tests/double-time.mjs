@@ -113,7 +113,7 @@ function helpers() {
     const there = () => dtNext() && document.querySelector('.dtline').getBoundingClientRect().top - middle(dtNext()) < near;
     do await new Promise(requestAnimationFrame); while (!there());
   };
-  const PAYS = [[/^Six line|to/, '5:1'], [/^Corner|,/, '8:1'], [/^Split|and/, '17:1'], [/^Straight|^Just/, '35:1']];
+  const PAYS = [[/Six line|to/, '5:1'], [/Corner|,/, '8:1'], [/Split|and/, '17:1'], [/Straight|Just/, '35:1']];
   const MOVES = {H: 'Hit', S: 'Stand', D: 'Double', P: 'Split'};
   const worthOf = r => (r === 'A' ? 1 : Number(r) || 10);
   window.dtAnswers = g => {
@@ -177,7 +177,12 @@ describe('in the app', {concurrency: 3}, () => {
     const t = await app.open({ct_nav: ARCADE.ct_nav, ct_day: {...STORE.ct_day, cnt: 0}});
     const locked = () => t.ev(() => machinesNow().find(m => m.id === 'double-time'));
     assert.equal((await locked()).open, false);
-    await t.ev(() => { for (let i = 0; i < 9; i++) arcadeCount(true, true, false); arcadeCount(true, false, false); arcadeCount(true, true, false); arcadeCount(false, true, false); });
+    await t.ev(() => {
+      for (let i = 0; i < 9; i++) arcadeCount(true, true, false);
+      arcadeCount(true, false, false);
+      arcadeCount(true, true, false);
+      arcadeCount(false, true, false);
+    });
     assert.equal((await locked()).open, false, 'a slow or a wrong one starts the row again');
     for (let i = 0; i < 10; i++) await t.ev(() => arcadeCount(true, true, false));
     assert.equal((await locked()).open, true);
@@ -246,8 +251,9 @@ describe('in the app', {concurrency: 3}, () => {
         const box = document.querySelector('.argame').getBoundingClientRect(), bad = [];
         const inside = (r, by) => r.left >= by.left - 1 && r.right <= by.right + 1 && r.top >= by.top - 1 && r.bottom <= by.bottom + 1;
         const all = q => [...document.querySelectorAll(q)];
-        bad.push(...all('.dtkeys button, .dttop > *, .dtwhy').filter(e => !inside(e.getBoundingClientRect(), box)).map(e => e.className || e.textContent));
-        bad.push(...all('.dtkeys button').filter(e => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44).map(e => `button ${e.textContent}`));
+        const cut = all('.dtkeys button, .dttop > *, .dtwhy').filter(e => !inside(e.getBoundingClientRect(), box));
+        const small = all('.dtkeys button').filter(e => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44);
+        bad.push(...[...cut, ...small].map(e => e.textContent || e.className));
         const stage = document.querySelector('.dtstage').getBoundingClientRect(), line = document.querySelector('.dtline').getBoundingClientRect();
         if (line.left < stage.left || line.right > stage.right || line.bottom > stage.bottom) bad.push('line');
         return bad;
