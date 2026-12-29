@@ -105,6 +105,28 @@ test('the band never skips or repeats a beat, and doubles up in double time', ()
 });
 
 /* ---------- the machine */
+/* in the page: the question to answer next, a wait until it is this near the line in pixels, and its best and worst answers */
+function helpers() {
+  const middle = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+  window.dtNext = () => [...document.querySelectorAll('.dtq:not(.yes,.bad)')].at(-1);
+  window.dtAt = async near => {
+    const there = () => dtNext() && document.querySelector('.dtline').getBoundingClientRect().top - middle(dtNext()) < near;
+    do await new Promise(requestAnimationFrame); while (!there());
+  };
+  const PAYS = [[/^Six line|to/, '5:1'], [/^Corner|,/, '8:1'], [/^Split|and/, '17:1'], [/^Straight|^Just/, '35:1']];
+  const MOVES = {H: 'Hit', S: 'Stand', D: 'Double', P: 'Split'};
+  const worthOf = r => (r === 'A' ? 1 : Number(r) || 10);
+  window.dtAnswers = g => {
+    if (g === 'rl') {
+      const best = PAYS.find(([says]) => says.test(dtNext().textContent))[1];
+      return [best, PAYS.find(([, pays]) => pays !== best)[1]];
+    }
+    const [a, b, up] = [...dtNext().querySelectorAll('.arcs b')].map(e => worthOf(e.textContent));
+    const worth = Rules.Engine(up, app.RULES, app.RULES.peek, [a, b]).options([a, b]);
+    const moves = Object.keys(worth).sort((x, y) => worth[y] - worth[x]);
+    return [MOVES[moves[0]], MOVES[moves.at(-1)]];
+  };
+}
 describe('in the app', {concurrency: 3}, () => {
   let app;
   before(async () => { app = await launch(); });
@@ -112,32 +134,16 @@ describe('in the app', {concurrency: 3}, () => {
   const enter = async (g, set = {}, more = {}) => {
     const t = await app.open({...ARCADE, ct_set: {level: 'score', snd: 'off', ...set}, ...more.store}, more);
     await play(t, 'double-time', {g});
+    await t.ev(helpers);
     return {
       ...t,
       run: k => t.ev(k => app.Arcade.room.run[k], k),
       /* presses the button once the question on it is this near the line, in pixels. Right, or wrong */
       hit: (right, near = 14) => t.ev(async ([right, near, g]) => {
-        const mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
-        const now = () => [...document.querySelectorAll('.dtq:not(.yes,.bad)')].at(-1);
-        for (;;) {
-          await new Promise(requestAnimationFrame);
-          if (now() && document.querySelector('.dtline').getBoundingClientRect().top - mid(now()) < near) break;
-        }
-        const says = now().textContent;
-        const PAYS = {'Six line': '5:1', Corner: '8:1', Split: '17:1', Straight: '35:1'};
-        const hand = () => {
-          const v = [...now().querySelectorAll('.arcs b')].map(b => (b.textContent === 'A' ? 1 : Number(b.textContent) || 10));
-          const worth = Rules.Engine(v[2], app.RULES, app.RULES.peek, v.slice(0, 2)).options(v.slice(0, 2));
-          return Object.keys(worth).sort((a, b) => worth[b] - worth[a]);
-        };
-        let best = PAYS[says];
-        const moves = g === 'bj' ? hand().map(m => ({H: 'Hit', S: 'Stand', D: 'Double', P: 'Split'})[m]) : [];
-        if (g === 'bj') best = moves[0];
-        else if (!best) best = says.includes('to') ? '5:1' : says.includes('and') ? '17:1' : says.includes('Just') ? '35:1' : '8:1';
-        const keys = [...document.querySelectorAll('[data-k=dthit]:not(:disabled)')];
-        const wrong = g === 'bj' ? keys.find(b => b.textContent === moves.at(-1)) : keys.find(b => b.textContent !== best);
-        (right ? keys.find(b => b.textContent === best) : wrong).dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-        return says;
+        await dtAt(near);
+        const [best, worst] = dtAnswers(g);
+        const key = [...document.querySelectorAll('[data-k=dthit]')].find(b => b.textContent === (right ? best : worst));
+        key.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
       }, [right, near, g]),
     };
   };
@@ -201,7 +207,7 @@ describe('in the app', {concurrency: 3}, () => {
       await t.p.waitForFunction(() => heard.has(130));
       await t.p.waitForTimeout(700);
       assert.equal(await t.ev(() => heard.has(220)), mus === 'on', `Music ${mus}`);
-      await t.p.waitForFunction(() => { const q = [...document.querySelectorAll('.dtq')].at(-1).getBoundingClientRect(); return document.querySelector('.dtline').getBoundingClientRect().top - q.top - q.height / 2 < 14; });
+      await t.ev(() => dtAt(14));
       await t.p.keyboard.press('1');
       assert.equal(await t.p.locator('.dtq:is(.yes, .bad)').count(), 1);
       await t.done();
@@ -239,8 +245,9 @@ describe('in the app', {concurrency: 3}, () => {
       const out = await t.ev(() => {
         const box = document.querySelector('.argame').getBoundingClientRect(), bad = [];
         const inside = (r, by) => r.left >= by.left - 1 && r.right <= by.right + 1 && r.top >= by.top - 1 && r.bottom <= by.bottom + 1;
-        for (const e of document.querySelectorAll('.dtkeys button, .dttop > *, .dtwhy')) if (!inside(e.getBoundingClientRect(), box)) bad.push(e.className || e.textContent);
-        for (const e of document.querySelectorAll('.dtkeys button')) if (e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44) bad.push(`button ${e.textContent}`);
+        const all = q => [...document.querySelectorAll(q)];
+        bad.push(...all('.dtkeys button, .dttop > *, .dtwhy').filter(e => !inside(e.getBoundingClientRect(), box)).map(e => e.className || e.textContent));
+        bad.push(...all('.dtkeys button').filter(e => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44).map(e => `button ${e.textContent}`));
         const stage = document.querySelector('.dtstage').getBoundingClientRect(), line = document.querySelector('.dtline').getBoundingClientRect();
         if (line.left < stage.left || line.right > stage.right || line.bottom > stage.bottom) bad.push('line');
         return bad;
