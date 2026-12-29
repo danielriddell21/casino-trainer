@@ -16,6 +16,7 @@ export class Run {
   right = $state(0);
   paused = $state(false); // the room sets it, while a popup is open
   ended = $state(false);
+  last: Ask | null = null; // the question asked last
   /* what was got wrong, in the coach's words, for the card at the end */
   missed: string[] = [];
   #spilt = 0;
@@ -30,7 +31,8 @@ export class Run {
   }
 
   ask(want: Wants = {}) {
-    return askOf(this.g, this.rnd, want, this.#asked);
+    this.last = askOf(this.g, this.rnd, want, this.#asked);
+    return this.last;
   }
   /* the same hand with another card, once it was hit */
   hit(q: Ask) {

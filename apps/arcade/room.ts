@@ -68,9 +68,12 @@ function leave() {
   parts.shell.dayUI();
 }
 
+/* nothing is over the machines */
+export const free = () => !room.run && !!$('xmod').hidden;
+
 export function walk(by: number) {
   const to = room.at + by;
-  if (room.run || to < 0 || to >= room.machines.length) return;
+  if (to < 0 || to >= room.machines.length) return;
   room.at = to;
   haptic('tick');
 }
@@ -159,7 +162,5 @@ function tapped(e: Event) {
 export function keys(e: KeyboardEvent) {
   if (!room.open || !$('xmod').hidden) return false;
   if (e.key === 'Escape') ACTS.arcx('');
-  if (e.key === 'ArrowLeft') walk(-1);
-  if (e.key === 'ArrowRight') walk(1);
   return true;
 }
