@@ -12,8 +12,20 @@ function put(t: Toast, ms: number) {
   setTimeout(() => { all = all.filter(x => x !== t); flushSync() }, ms);
 }
 
+/* while a game runs, they wait for its end, where they cover nothing */
+let held: (() => void)[] | null = null;
+export function holdToasts(on: boolean) {
+  const waiting = held || [];
+  held = on ? waiting : null;
+  if (!on) waiting.forEach(say => say());
+}
+
 /* the floor manager says it, in the mood that suits the words, so an emoji at the front makes way for him */
 export function toast(text: string, { mood = popMood(text), ms = 2800, gold = true } = {}) {
+  if (held) {
+    held.push(() => toast(text, { mood, ms, gold }));
+    return;
+  }
   const says = popTitle(text);
   const long = gold && says.length > 44;
   put({ text: says, mood, gold, long }, long ? 5000 : ms);

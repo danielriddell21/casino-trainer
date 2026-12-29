@@ -45,7 +45,7 @@ export class Track {
     return this.gates.find(g => g.took === undefined);
   }
   go(lane: number) {
-    if (this.tripping <= 0 && !this.caught) this.lane = Math.max(0, Math.min(2, lane));
+    if (!this.caught) this.lane = Math.max(0, Math.min(2, lane));
   }
 
   #next() {
@@ -57,7 +57,8 @@ export class Track {
   }
 
   step(dt: number) {
-    this.x += (this.lane - this.x) * Math.min(1, dt * 14);
+    /* a lane can be picked from the floor, and he goes there once he is up */
+    if (this.tripping <= 0) this.x += (this.lane - this.x) * Math.min(1, dt * 14);
     if (this.caught) return;
     this.tripping -= dt;
     const on = (FAR / this.time) * (this.tripping > 0 ? 0.12 : 1) * dt;

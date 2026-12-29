@@ -21,7 +21,7 @@ export { init as initSound, rollStart, rollStop, sfx, soundBeeps, soundReport } 
 export { app } from './state.svelte.ts';
 export { addSwipe, curPanel, follow, RBETS, snapBack, swapAnim } from './swipes.ts';
 export { csAt, csDraw, csSlide } from './switch.ts';
-export { riskToast, toast, toasts } from './toasts.svelte.ts';
+export { holdToasts, riskToast, toast, toasts } from './toasts.svelte.ts';
 export { tune } from './tune.ts';
 export type { Studio, Tools, Tune } from './music.ts';
 export type { Boss, FloorManager } from './floor-managers.ts';
