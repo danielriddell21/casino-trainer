@@ -19,6 +19,7 @@ Pick the lightest one that does the job.
 
 - Popups queue (`xq`, `xauto`), one at a time, and wait for the tour and the day's warm-up.
 - When what a player typed is wrong, the same popup asks again: sad face, what went wrong as its title in red, and what they typed still there (`join` in `apps/shell/friends/Popups.svelte`).
+- Toasts wait while a machine in After hours is being played, and show when the run ends (`holdToasts`).
 - In panels the recommended action is the gold (primary) button, on the right.
 - The equipped floor manager voices every message type in the app; push notifications are signed 🎩 whoever is equipped. Popups, panels (`fmPan`) and the reset confirm put the text in a speech bubble beside their figure (`fmPop` drops the leading emoji); tips lead with their face (`fmTip`: wow for a win, sad for a loss or warning, happy otherwise); toasts (`fmToast`) and the streak-risk banner start with it. The intro cards keep their own icons.
 - Every message is made for a screen reader too. A popup holds the focus until it closes, then gives it back (`holdFocus` in `packages/ui/hold.ts`); its name is its title. Tips, panels, toasts and what a bonus paid are said as they come, from an element with `role="status"` that is there before the words are.

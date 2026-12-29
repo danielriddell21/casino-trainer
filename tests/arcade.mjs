@@ -70,7 +70,8 @@ describe('After hours', {concurrency: 4}, () => {
     await t.ev(() => { MACHINES.find(m => m.id === 'cut-the-deck').ready = true; PB.sudden = 15; runClear(); SETS.bj = null; pracUI(); });
     await t.p.locator('#xmod', {hasText: '2 machines are on'}).waitFor();
     assert.match(await t.popup(), /Pit Run, Cut the Deck/);
-    assert.match(await t.text(row), /2 of 2 open/);
+    const built = await t.ev(() => MACHINES.filter(m => m.ready).length);
+    assert.ok((await t.text(row)).includes(`2 of ${built} open`));
     await t.done();
   });
 

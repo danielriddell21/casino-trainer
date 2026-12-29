@@ -22,7 +22,7 @@ To move your progress between copies of the app, use **Profile (tap the wallet) 
 
 ## Development
 
-Svelte 5 and TypeScript, built with Vite. It needs Node 22.18 or newer. The app is a shell and six parts in `apps/`, on what they share in `packages/`: see [parts.md](docs/conventions/parts.md).
+Svelte 5 and TypeScript, built with Vite. It needs Node 22.18 or newer. The app is a shell and seven parts in `apps/`, on what they share in `packages/`: see [parts.md](docs/conventions/parts.md).
 
 ```
 npm ci
