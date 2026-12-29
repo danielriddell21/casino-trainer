@@ -29,14 +29,14 @@ export function cutName(bet: string) {
 }
 
 export class CutPlay {
-  run: Run;
-  cut: CutRun;
-  screen = new Screen();
+  readonly run: Run;
+  readonly cut: CutRun;
+  readonly screen = new Screen();
   halves: Halves[] = [];
   said: { ok: boolean; text: string } | null = null;
   #trail: (Point & { age: number })[] = [];
   #last: Point | null = null;
-  #asked = new Map<number, Ask>();
+  readonly #asked = new Map<number, Ask>();
 
   constructor(run: Run, w: number, h: number) {
     this.run = run;

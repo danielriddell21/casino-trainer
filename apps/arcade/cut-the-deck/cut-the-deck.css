@@ -62,3 +62,5 @@
 @keyframes cd-slash{0%,44%{clip-path:inset(-4px 100% -4px 0)}50%{clip-path:inset(-4px 0)}58%,to{clip-path:inset(-4px 0 -4px 100%);opacity:0}}
 .cd-still *{animation:none!important}
 .cd-still .cd-slash{display:none}
+/* the phone's own Reduce Motion counts as Animations off, so the game already lies still. This holds the rest */
+@media (prefers-reduced-motion:reduce){:is(.cd,.cd-show),:is(.cd,.cd-show) *{animation:none!important;transition:none!important}}

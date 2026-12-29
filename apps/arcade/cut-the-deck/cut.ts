@@ -125,8 +125,8 @@ function cutAskHands(run: CutRun, kinds: boolean[]): CutAsk {
     const kind = all.filter(x => x.slice === slice);
     const hard = kind.filter(x => !x.easy);
     const hand = cutPick(run, hard.length && run.rnd(4) ? hard : kind);
-    const cards = hand.values.map(v => run.card(v));
-    return cutFlyer(run, { cards: run.rnd(2) ? cards : cards.reverse(), slice });
+    const [a, b] = hand.values.map(v => run.card(v));
+    return cutFlyer(run, { cards: run.rnd(2) ? [a, b] : [b, a], slice });
   });
   return { up: run.card(value), left };
 }
