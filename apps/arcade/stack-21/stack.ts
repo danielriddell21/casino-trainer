@@ -60,8 +60,8 @@ function canFinish(left: number) {
 }
 
 function newWin(s: Stack): Win {
-  const on = s.columns.map(column => column.win?.name);
-  const free = BETS.filter(bet => !on.includes(bet[0]));
+  const on = new Set(s.columns.map(column => column.win?.name));
+  const free = BETS.filter(bet => !on.has(bet[0]));
   const from = free.length ? free : BETS;
   const [name, pays, stakes] = from[s.rnd(from.length)];
   return { name, pays, stake: stakes[s.rnd(stakes.length)] };

@@ -44,7 +44,7 @@ test('roulette: a win is built to the pound, then the column takes a new bet', (
 });
 test('five locked columns end the run', () => {
   const s = game('bj');
-  cards(s, Array(15).fill('K').join(' '));
+  cards(s, 'K '.repeat(15).trim());
   for (let c = 0; c < 5; c++) {
     assert.equal(S.openColumn(s, c), c);
     for (let i = 0; i < 3; i++) S.stackDrop(s, c);
@@ -154,7 +154,7 @@ test('a finished column pays, and a win built too high goes to Mistakes', {timeo
   const t = await open('rl', {anim: 'off'});
   for (let i = 0; i < 400 && !(await t.run()).ended; i++) {
     const chip = Number((await falling(t)).slice(1));
-    const left = await t.ev(() => [...document.querySelectorAll('.s21-col')].map(c => c.classList.contains('locked') ? -1 : c.querySelector('small').textContent.match(/\d+/) - c.querySelector('b').textContent.slice(1)));
+    const left = await t.ev(() => [...document.querySelectorAll('.s21-col')].map(c => c.classList.contains('locked') ? -1 : /\d+/.exec(c.querySelector('small').textContent) - c.querySelector('b').textContent.slice(1)));
     /* finish three, then go over on purpose */
     const good = (await t.run()).right < 3 && left.findIndex(l => l === chip || l - chip === 2 || l - chip >= 4);
     const at = good !== false && good >= 0 ? good : left.findIndex(l => l >= 0);
