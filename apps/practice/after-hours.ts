@@ -68,6 +68,7 @@ export const MACHINES: Machine[] = [
     go: 'weak',
     goText: 'Fix mistakes',
     done: () => ARC.fixed,
+    ready: true,
   },
   {
     id: 'cut-the-deck',

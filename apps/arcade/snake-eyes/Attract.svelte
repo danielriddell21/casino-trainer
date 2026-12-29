@@ -1,33 +1,33 @@
-<!-- What the Snake Eyes cabinet shows: the snake playing by itself, always towards the right number -->
+<!-- What the Snake Eyes cabinet shows: the snake playing by itself, always after the right thing to eat -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { motionOff, rnd } from '@casino/state';
+  import { untrack } from 'svelte';
+  import { rnd } from '@casino/state';
+  import { clock } from '../input.ts';
   import Felt from './Felt.svelte';
   import { snakeAuto, snakeEat, snakeStart, snakeStep } from './snake.ts';
   import { snakeLook } from './view.ts';
+  let { still, g }: { still: boolean; g: string } = $props();
 
-  const STEP = 260;
-  let snake = snakeStart('rl', rnd);
-  let look = $state.raw(snakeLook(snake, 1, false));
+  const STEP = 0.26; // seconds a square
+  const LONG = 14; // then it starts again
+  let look = $state.raw(untrack(() => snakeLook(snakeStart(g, rnd), 1, false)));
 
-  onMount(() => {
-    if (motionOff()) return undefined;
-    let last = performance.now();
-    let id = 0;
-    function frame(now: number) {
-      const part = (now - last) / STEP;
+  $effect(() => {
+    let snake = snakeStart(g, rnd);
+    let part = 1;
+    look = snakeLook(snake, 1, false);
+    if (still) return;
+    return clock(() => true, dt => {
+      part += dt / STEP;
       if (part >= 1) {
-        last = now;
+        part = 0;
         snakeAuto(snake);
         const food = snakeStep(snake);
         if (food) snakeEat(snake, food);
-        if (snake.over || snake.body.length > 14) snake = snakeStart('rl', rnd);
+        if (snake.over || snake.body.length > LONG) snake = snakeStart(g, rnd);
       }
-      look = snakeLook(snake, Math.min(1, (now - last) / STEP), false);
-      id = requestAnimationFrame(frame);
-    }
-    id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
+      look = snakeLook(snake, part, false);
+    });
   });
 </script>
 

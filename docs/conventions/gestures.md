@@ -28,6 +28,7 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Small strategy card at a career table, once taken | Pull down; to the left in landscape | Opens it |
 | The strategy card open there | Swipe up; sideways | Puts it away; changes side |
 | Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
+| Snake Eyes, in After hours | Swipe any way, again without lifting, or the arrow keys | Turns the snake; works with swiping off |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 
 With a mouse the same drags work and are held on to until the button is let go, wherever that is (`addSwipe` captures it, v2.4.4). A finger needs no such thing. Every gesture also needs something to click: `tests/mouse.mjs`.

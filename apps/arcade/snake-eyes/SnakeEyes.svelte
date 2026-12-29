@@ -1,16 +1,17 @@
 <!-- Snake Eyes, the game. Upright, the question is above the felt; sideways, beside it. With Animations off there is no felt to cross:
      the same things to eat are buttons, and the tail stands in a row under them -->
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { info } from '@casino/rules';
+  import type { TableCard } from '@casino/state';
   import Felt from './Felt.svelte';
-  import { snakeEat, snakePace, snakeStart, snakeStep, snakeTurn, type SnakeBite, type SnakeFood, type SnakeWay } from './snake.ts';
+  import { snakeEat, snakePace, snakeStart, snakeStep, snakeTurn, type SnakeBite, type SnakeFood } from './snake.ts';
   import { snakeBall, snakeInk, snakeLook, snakeSwiped } from './view.ts';
-  import type { Run } from '../run.ts';
+  import Cards from '../Cards.svelte';
+  import type { Turn } from '../input.ts';
+  import type { Run } from '../run.svelte.ts';
   let { run }: { run: Run } = $props();
 
-  const DIZZY = 900; // how long a crash is looked at before the end card
-  const SAID = 2600; // how long the coach's words stay while the snake moves
+  const SAID = 2.6; // seconds the coach's words stay while the snake moves
 
   // svelte-ignore state_referenced_locally
   const snake = snakeStart(run.g, n => run.rnd(n));
@@ -24,11 +25,11 @@
   let part = 1; // of the step under way
   let meal: SnakeFood | undefined;
   let quiet = 0;
-  let dizzy = 0;
   let drawn = $state.raw({ ...snake });
   let at = $state(1);
   const look = $derived(snakeLook(drawn, at, side));
-  const total = $derived(info(drawn.hand).t);
+  const hand = $derived(drawn.hand as TableCard[]);
+  const total = $derived(info(hand).t);
 
   function draw() {
     drawn = { ...snake };
@@ -47,13 +48,14 @@
     const bite = snakeEat(snake, food);
     if (bite.points) run.points(bite.points);
     if (bite.what === 'right') run.credit(true);
-    if (bite.what === 'wrong') run.credit(false, run.g === 'rl' ? 'Neighbours' : undefined);
     const now = words(bite);
+    /* the quiz asks for wheel order as a number's neighbours. A bust has no square on the chart, as there is no dealer here */
+    if (bite.what === 'wrong') run.credit(false, run.g === 'rl' ? 'Neighbours' : '', run.g === 'rl' ? now : '');
     if (now || run.calm) {
       said = now;
       quiet = SAID;
     }
-    if (snake.over) dizzy = DIZZY;
+    if (snake.over) run.over();
   }
 
   /* the head is seen to reach what it eats halfway into the square */
@@ -64,48 +66,42 @@
     eat(food);
   }
 
-  function frame(ms: number) {
+  function frame(dt: number) {
     if (quiet > 0) {
-      quiet -= ms;
+      quiet -= dt;
       if (quiet <= 0) said = '';
     }
-    if (dizzy > 0) {
-      dizzy -= ms;
-      if (dizzy <= 0) run.over();
-      return;
-    }
-    if (!going) return;
-    part += ms / snakePace(snake);
+    if (!going || snake.over) return;
+    part += (dt * 1000) / snakePace(snake);
     eatNow();
     if (part >= 1 && !snake.over) {
       part = Math.min(part - 1, 0.5);
       meal = snakeStep(snake);
       if (snake.over) {
         part = 1;
-        dizzy = DIZZY;
+        run.over();
       }
     }
     draw();
   }
 
-  function swiped(way: SnakeWay) {
-    if (run.calm || run.paused || snake.over) return;
+  function swiped(way: Turn) {
+    if (snake.over) return;
     snakeTurn(snake, snakeSwiped(way, side));
     begun = true;
     going = true;
   }
 
   function pick(food: SnakeFood) {
-    if (snake.over || run.paused) return;
+    if (snake.over) return;
     eat(food);
     draw();
-    if (snake.over) run.over();
   }
 
-  onMount(() => {
-    if (run.calm) return undefined;
-    const stop = [run.loop(box, frame), run.swipes(box, swiped)];
-    return () => stop.forEach(end => end?.());
+  $effect(() => {
+    if (run.calm) return;
+    const stops = [run.loop(frame), run.swipes(box, swiped)];
+    return () => stops.forEach(stop => stop());
   });
 
   /* back from a pause it waits for a swipe, so nobody returns to a wall */
@@ -125,15 +121,10 @@
   {#if f.card}<b style:color={snakeInk(f)}>{f.card.r}<small>{f.card.s}</small></b>{:else}<b class="snk-ball" style:background={snakeBall(f.n as number)}>{f.n}</b>{/if}
 {/snippet}
 
-<div class="snk" class:side bind:this={box} bind:clientWidth={wide} bind:clientHeight={tall}>
+<div class={['snk', side && 'side']} bind:this={box} bind:clientWidth={wide} bind:clientHeight={tall}>
   <div class="snk-ask">
     {#if run.g === 'bj'}
-      <div class="snk-hand">
-        <small>You</small>
-        <div class="snk-cards" style:--n={drawn.hand.length}>
-          {#each drawn.hand as c}<b class:red={'♥♦'.includes(c.s ?? '')}>{c.r}<small>{c.s}</small></b>{/each}
-        </div>
-      </div>
+      <Cards cards={hand} high={Math.min(56, 150 / hand.length)} />
       <strong class="snk-total">{total}</strong>
       <div class="snk-need"><small>Need {21 - total}</small><b>Eat to exactly 21</b></div>
     {:else}
@@ -150,5 +141,5 @@
   {:else}
     <Felt {look} />
   {/if}
-  <p class="snk-hint" class:on={hint} role="status">{hint}</p>
+  <p class={['snk-hint', hint && 'on']} role="status">{hint}</p>
 </div>
