@@ -1,6 +1,6 @@
 # Casino Trainer: notes for agents
 
-A blackjack and roulette trainer for iPhone that teaches the real odds and shows how casinos play on people. Svelte 5 and TypeScript: a shell and six parts, each built on its own by Vite and joined on one static page. GitHub builds it and puts it on GitHub Pages: a push to `trunk` is live for every player once its tests pass.
+A blackjack and roulette trainer for iPhone that teaches the real odds and shows how casinos play on people. Svelte 5 and TypeScript: a shell and seven parts, each built on its own by Vite and joined on one static page. GitHub builds it and puts it on GitHub Pages: a push to `trunk` is live for every player once its tests pass.
 
 ## Ground rules
 

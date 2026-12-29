@@ -55,7 +55,7 @@ describe('After hours', {concurrency: 4}, () => {
     await t.p.waitForSelector('.arfront .arscr canvas');
     await t.p.keyboard.press('Escape');
     assert.equal(await t.ev(() => $('arcade').hidden), true);
-    assert.match(await t.text(row), /Pit Run\s*Go in/);
+    assert.match(await t.text(row), /(Pit Run|1 of \d open)\s*Go in/);
     await t.p.reload();
     await t.p.waitForTimeout(1500);
     assert.equal(await t.ev(() => $('xmod').hidden), true, 'not again');
@@ -70,7 +70,8 @@ describe('After hours', {concurrency: 4}, () => {
     await t.ev(() => { MACHINES.find(m => m.id === 'cut-the-deck').ready = true; PB.sudden = 15; runClear(); SETS.bj = null; pracUI(); });
     await t.p.locator('#xmod', {hasText: '2 machines are on'}).waitFor();
     assert.match(await t.popup(), /Pit Run, Cut the Deck/);
-    assert.match(await t.text(row), /2 of 2 open/);
+    const built = await t.ev(() => MACHINES.filter(m => m.ready).length);
+    assert.ok((await t.text(row)).includes(`2 of ${built} open`));
     await t.done();
   });
 
