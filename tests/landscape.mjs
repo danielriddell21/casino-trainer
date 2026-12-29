@@ -10,10 +10,10 @@ const SIZES = [[667, 375], [852, 393], [932, 430], [1180, 820], [1280, 800], [14
 // [page, boxes that must be on screen, [upper, lower] pairs that must not overlap]
 const PAGES = {
   'bj play': ['bj', 'play', ['#tbl', '#gst', '#ctl .bchips', '[data-k=deal]'], [['#gst', '#ctl .row3']]],
-  'bj hub': ['bj', 'prac', ['#s_bd .phg', '#s_bd .phero', '#s_bd .lrn .prw', '#s_bd .ptl:last-child', '#s_bd .chl .prw:last-child'], [['#s_bd .phero', '#s_bd .lrn'], ['#s_bd .drl', '#s_bd .chl']]],
+  'bj hub': ['bj', 'prac', ['#s_bd .phg', '#s_bd .phero', '#s_bd .lrn .prw', '#s_bd .ptl:last-child', '#s_bd .chl .prw:last-child', '#s_bd .aft .prw'], [['#s_bd .phero', '#s_bd .lrn'], ['#s_bd .drl', '#s_bd .chl'], ['#s_bd .lrn', '#s_bd .aft']]],
   'bj prac': ['bj', 'prac', ['#s_bd .dtbl', '#s_bd [data-k=dr][data-v=P]', '#s_bd .drow'], [['#s_bd .drow', '#s_bd .dtbl']], 'smart'],
   'rl play': ['rl', 'play', ['#s_rp .laywrap', '#rspin', '#s_rp .rchips', '#rst'], [['#rst', '#s_rp .row3 .btn']]],
-  'rl hub': ['rl', 'prac', ['#s_rq .phg', '#s_rq .phero', '#s_rq .lrn .prw', '#s_rq .ptl:last-child', '#s_rq .chl .prw:last-child'], [['#s_rq .phero', '#s_rq .lrn'], ['#s_rq .drl', '#s_rq .chl']]],
+  'rl hub': ['rl', 'prac', ['#s_rq .phg', '#s_rq .phero', '#s_rq .lrn .prw', '#s_rq .ptl:last-child', '#s_rq .chl .prw:last-child', '#s_rq .aft .prw'], [['#s_rq .phero', '#s_rq .lrn'], ['#s_rq .drl', '#s_rq .chl'], ['#s_rq .lrn', '#s_rq .aft']]],
   'rl prac': ['rl', 'prac', ['#s_rq .dtbl', '#qopts', '#s_rq .drow'], [['#s_rq .drow', '#s_rq .dtbl']], 'croup'],
 };
 
