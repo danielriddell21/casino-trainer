@@ -118,11 +118,11 @@ function snakePut(s: Snake, what: { card?: Card; n?: number }) {
 
 /* a wrong number to lay out: often one that comes up soon, so looking ahead pays */
 function snakeDecoy(s: Snake) {
-  const out = s.food.map(f => f.n);
+  const out = new Set(s.food.map(f => f.n));
   for (;;) {
     const ahead = s.rnd(2) ? 2 + s.rnd(5) : 2 + s.rnd(WHEEL.length - 2);
     const n = WHEEL[(WHEEL.indexOf(s.on) + ahead) % WHEEL.length];
-    if (!out.includes(n)) return n;
+    if (!out.has(n)) return n;
   }
 }
 
@@ -138,7 +138,7 @@ function snakeOther(s: Snake) {
 function snakeClear(s: Snake) {
   const [hx, hy] = s.body[0];
   const away = (f: SnakeFood) => Math.abs(f.at[0] - hx) + Math.abs(f.at[1] - hy);
-  const furthest = s.food.reduce((a, b) => (away(b) > away(a) ? b : a));
+  const furthest = s.food.reduce((a, b) => (away(b) > away(a) ? b : a), s.food[0]);
   s.food = s.food.filter(f => f !== furthest);
 }
 
@@ -253,5 +253,5 @@ export function snakeAuto(s: Snake) {
     const other = s.food.some(f => same(f.at, at) && !same(f.at, goal));
     return { way, cost: Math.abs(at[0] - goal[0]) + Math.abs(at[1] - goal[1]) + (blocked ? 1000 : 0) + (other ? 100 : 0) };
   });
-  snakeTurn(s, ways.reduce((a, b) => (b.cost < a.cost ? b : a)).way);
+  snakeTurn(s, ways.reduce((a, b) => (b.cost < a.cost ? b : a), ways[0]).way);
 }
