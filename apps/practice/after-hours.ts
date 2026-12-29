@@ -38,6 +38,7 @@ export const MACHINES: Machine[] = [
     go: 'mix',
     goText: 'Practise',
     done: () => Math.max(DS.bs || 0, RQ.bs || 0),
+    ready: true,
   },
   {
     id: 'double-time',
