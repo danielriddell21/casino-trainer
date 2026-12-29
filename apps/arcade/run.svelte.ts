@@ -18,9 +18,9 @@ export class Run {
   ended = $state(false);
   last: Ask | null = null; // the question asked last
   /* what was got wrong, in the coach's words, for the card at the end */
-  missed: string[] = [];
+  readonly missed: string[] = [];
   #spilt = 0;
-  #asked: string[] = [];
+  readonly #asked: string[] = [];
   readonly #over: (run: Run) => void;
 
   constructor(id: string, g: 'bj' | 'rl', over: (run: Run) => void, dice: Dice = rnd) {

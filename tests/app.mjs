@@ -31,7 +31,7 @@ export async function phone(browser, {size = [393, 737], context = {}, timeout =
 /* a finger on that phone: touch('touchStart', x, y), then touchMove, then touchEnd */
 export async function touches(p) {
   const cdp = await p.context().newCDPSession(p);
-  return (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x, y}]});
+  return (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{x, y}]});
 }
 
 export async function start() {
@@ -69,7 +69,7 @@ export async function play(t, id, {g = 'bj', dice, fast} = {}) {
   await t.ev(dice => { let i = 0; app.Arcade.room.dice = dice && (n => dice[i++ % dice.length] % n); }, dice);
   if (fast) await t.ev(() => {
     let now = performance.now();
-    globalThis.requestAnimationFrame = f => setTimeout(() => f(now += 48), 4);
+    globalThis.requestAnimationFrame = f => setTimeout(() => { now += 48; f(now); }, 4);
     globalThis.cancelAnimationFrame = clearTimeout;
   });
   await t.p.locator(`[data-k=arcg][data-v=${g}]`).click();

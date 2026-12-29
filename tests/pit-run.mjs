@@ -25,12 +25,21 @@ describe('Pit Run', {concurrency: 4}, () => {
   test('swipes, keys, taps and the buttons all change lane', async () => {
     const t = await enter();
     const finger = await touches(t.p);
-    const swipe = async (...xs) => { await finger('touchStart', 200, 500); for (const x of xs) await finger('touchMove', x, 505); await finger('touchEnd'); };
+    const swipe = async (...xs) => {
+      await finger('touchStart', 200, 500);
+      for (const x of xs) await finger('touchMove', x, 505);
+      await finger('touchEnd');
+    };
     assert.equal(await lane(t), 1);
     await swipe(170); assert.equal(await lane(t), 0);
     await swipe(160, 120, 80); assert.equal(await lane(t), 0, 'there is no lane further left');
     await swipe(230, 260, 300); assert.equal(await lane(t), 1, 'one long swipe is one lane');
     await swipe(230, 200); assert.equal(await lane(t), 1, 'there and back without lifting');
+    await finger('touchStart', 200, 500);
+    await finger('touchMove', 190, 505);
+    await finger('touchCancel');
+    assert.equal(await lane(t), 1, 'the phone took the finger away');
+    await swipe(170); await swipe(230); assert.equal(await lane(t), 1, 'and the next swipe is heard');
     await t.p.keyboard.press('ArrowRight'); assert.equal(await lane(t), 2);
     await t.p.keyboard.press('ArrowUp'); assert.equal(await lane(t), 2);
     await t.p.touchscreen.tap(60, 600); assert.equal(await lane(t), 0);

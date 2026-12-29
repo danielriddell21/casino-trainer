@@ -121,7 +121,7 @@ function pickHand(dice: Dice, want: Wants, asked: string[]) {
 function handName(cards: TableCard[]) {
   const i = info(cards);
   const v = rv(cards[0].r);
-  if (isPair(cards)) return `A pair of ${v === 1 ? 'aces' : `${v}s`}`;
+  if (isPair(cards)) return v === 1 ? 'A pair of aces' : `A pair of ${v}s`;
   return i.soft ? `Soft ${i.t}` : String(i.t);
 }
 function upName(up: TableCard) {
@@ -297,5 +297,5 @@ export function askOf(g: string, dice: Dice, want: Wants, asked: string[]): Ask 
 /* the move a yes or no comes down to, for the strategy chart to remember */
 export function moveOf(q: Ask, pick: string, ok: boolean) {
   if (!q.offer) return pick;
-  return ok ? q.right : q.moves.reduce((worst, m) => (q.worth[m] < q.worth[worst] ? m : worst));
+  return ok ? q.right : q.moves.reduce((worst, m) => (q.worth[m] < q.worth[worst] ? m : worst), q.right);
 }

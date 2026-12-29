@@ -93,7 +93,7 @@ interface Arcade {
   day: number;
   fixed: number;
 }
-export let ARC: Arcade;
+export const ARC = {} as Arcade;
 
 /* what was already saved before After hours came counts too: the days that kept a streak, and the mistakes since put right */
 function arcadeFrom(): Arcade {
@@ -200,6 +200,6 @@ export function arcadeBest(id: string, g: string, score: number) {
 
 /* start.ts calls this once the days and mistakes it counts have been read. Coins of a run the app was closed on go to the pot */
 export function arcadeLoad() {
-  ARC = arcadeFrom();
+  Object.assign(ARC, arcadeFrom());
   arcadePay();
 }

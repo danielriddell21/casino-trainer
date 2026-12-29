@@ -8,7 +8,7 @@ const {open, stop} = await start();
 test.after(stop);
 const HUB = {ct_nav: {g: 'bj', v: 'prac'}};
 const row = '.phub:visible [data-k=after]';
-const arc = (t, f, a) => t.ev(new Function('a', `const run = app.Arcade.room.run; return (${f})(run, a)`), a);
+const arc = (t, f) => t.ev(`(${f})(app.Arcade.room.run)`);
 
 describe('After hours', {concurrency: 4}, () => {
   test('a closed machine gives its clue, and its button starts what opens it', async () => {

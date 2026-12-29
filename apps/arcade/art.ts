@@ -46,7 +46,8 @@ export const coinArt = () => svg(-15, -15, 30, 30,
 export function sprite(art: string) {
   const img = new Image();
   const [w, h] = [/width="([\d.]+)"/, /height="([\d.]+)"/].map(find => Number((find.exec(art) as RegExpExecArray)[1]));
-  img.src = `data:image/svg+xml,${encodeURIComponent(art.replace(` width="${w}" height="${h}"`, ` width="${w * 2.5}" height="${h * 2.5}"`))}`;
+  const size = (k: number) => ` width="${w * k}" height="${h * k}"`;
+  img.src = `data:image/svg+xml,${encodeURIComponent(art.replace(size(1), size(2.5)))}`;
   /* x and y: where the middle of its foot goes */
   return (c: CanvasRenderingContext2D, x: number, y: number, size: number, turn = 0) => {
     if (!img.complete) return;
