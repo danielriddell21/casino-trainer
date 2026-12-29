@@ -137,6 +137,19 @@ describe('Loose Chip', {concurrency: 4}, () => {
     await t.done();
   });
 
+  for (const anim of ['on', 'off']) {
+    test(`the cabinet plays by itself, and stands still with Animations off: ${anim}`, async () => {
+      const t = await app.open({...ARCADE, ct_set: {level: 'score', snd: 'off', anim}});
+      await t.ev(() => arcadeOpen('loose-chip'));
+      const look = () => t.ev(() => document.querySelector('.arfront canvas').toDataURL());
+      await t.p.waitForTimeout(900);
+      const first = await look();
+      await t.p.waitForTimeout(anim === 'on' ? 9000 : 600);
+      assert.equal(await look() === first, anim === 'off');
+      await t.done();
+    });
+  }
+
   test('sideways it fits, and the arrow keys play it', async () => {
     const t = await open('bj', {size: SIDEWAYS});
     await t.asking();
@@ -157,6 +170,7 @@ describe('Loose Chip', {concurrency: 4}, () => {
       await t.ev(() => {
         const run = globalThis.app.Arcade.room.run, ask = run.ask.bind(run);
         run.ask = want => { window.q = ask(want); return window.q; };
+        run.hit = q => ({cards: [...q.cards, {r: '9', s: '♣'}], ask: null}); /* a new hand each time, so q is the one on screen */
       });
       const next = () => t.p.locator('.lcfoot .btn').click();
       await t.p.locator('.lcways button').first().click();
