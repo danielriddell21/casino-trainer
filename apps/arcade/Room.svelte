@@ -4,15 +4,16 @@
   import { Buttons } from '@casino/ui';
   import Cabinet from './Cabinet.svelte';
   import { ears } from './input.ts';
-  import { walk } from './room.ts';
+  import { free, walk } from './room.ts';
   import { room } from './standing.svelte.ts';
 
   const m = $derived(room.machines[room.at]);
   const run = $derived(room.run);
   const best = $derived(m && (room.pot, parts.practice.ARC.best[`${m.id}.${room.g}`]));
-  const listen = (floor: HTMLElement) => ears(floor, () => !room.run, way => {
-    if (way === 'left') walk(1);
-    if (way === 'right') walk(-1);
+  const listen = (floor: HTMLElement) => ears(floor, free, (way, key) => {
+    /* a finger pulls the next machine in, an arrow goes to it */
+    if (way === (key ? 'right' : 'left')) walk(1);
+    if (way === (key ? 'left' : 'right')) walk(-1);
   });
 </script>
 

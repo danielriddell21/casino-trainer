@@ -24,8 +24,8 @@ const FAR = 24; // pixels a finger goes before it is a swipe
 const KEYS: Record<string, Turn> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
 /* Hears a swipe as soon as the finger has gone far enough, and again if it turns without lifting. Works with Swipe gestures off, as it is how the game is
-   played. tap: where a finger that didn't swipe came down, from the box's top left corner */
-export function ears(box: HTMLElement, on: () => boolean, turn: (way: Turn) => void, tap?: (x: number, y: number) => void) {
+   played. key: it was an arrow key. tap: where a finger that didn't swipe came down, from the box's top left corner */
+export function ears(box: HTMLElement, on: () => boolean, turn: (way: Turn, key: boolean) => void, tap?: (x: number, y: number) => void) {
   let from: { x: number; y: number; id: number } | null = null;
   let went = '';
   function down(e: PointerEvent) {
@@ -43,7 +43,7 @@ export function ears(box: HTMLElement, on: () => boolean, turn: (way: Turn) => v
     from.y = e.clientY;
     if (way === went) return;
     went = way;
-    turn(way);
+    turn(way, false);
   }
   function up(e: PointerEvent) {
     if (e.pointerId !== from?.id) return;
@@ -58,7 +58,7 @@ export function ears(box: HTMLElement, on: () => boolean, turn: (way: Turn) => v
   function key(e: KeyboardEvent) {
     if (!KEYS[e.key] || !on()) return;
     e.preventDefault();
-    if (!e.repeat) turn(KEYS[e.key]);
+    if (!e.repeat) turn(KEYS[e.key], true);
   }
   const heard: [EventTarget, string, (e: any) => void][] = [
     [box, 'pointerdown', down],

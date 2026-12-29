@@ -23,6 +23,7 @@ export const MONEY = {
   'apps/shell/events.ts': ['streakRepair'],
   'apps/shell/update.svelte.ts': ['betsKeep', 'betsBack'],
   'apps/practice/practice.ts': ['savePath', 'saveSets'],
+  'apps/practice/after-hours.ts': ['arcadeSave', 'arcadeOwe', 'arcadePay', 'arcadeBest', 'arcadeLoad'],
   'apps/roulette/roulette.ts': ['placeR', 'rTotal', 'rlBook', 'rOk', 'spinR'],
   'apps/shop/shop.ts': ['shBuy', 'shUndo'],
   'apps/career/progress.ts': ['prize', 'save'],

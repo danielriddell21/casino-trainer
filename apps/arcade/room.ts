@@ -1,6 +1,6 @@
 /* The room: which machine the player stands at, going in and out, and what comes before and after a run */
 import { flushSync, mount } from 'svelte';
-import { $, app, haptic, hapWatch, motionOff, parts, xauto, xclose, xmod } from '@casino/state';
+import { $, app, haptic, hapWatch, holdToasts, motionOff, parts, xauto, xclose, xmod } from '@casino/state';
 import CSS from './arcade.css?inline';
 import type { Machine } from './machine.ts';
 import { how, over, paused } from './Popups.svelte';
@@ -68,9 +68,12 @@ function leave() {
   parts.shell.dayUI();
 }
 
+/* nothing is over the machines */
+export const free = () => !room.run && !!$('xmod').hidden;
+
 export function walk(by: number) {
   const to = room.at + by;
-  if (room.run || to < 0 || to >= room.machines.length) return;
+  if (to < 0 || to >= room.machines.length) return;
   room.at = to;
   haptic('tick');
 }
@@ -91,6 +94,7 @@ function start() {
 
 function begin() {
   xclose();
+  holdToasts(true);
   room.run = new Run(room.machines[room.at].id, room.g, finished, room.dice);
 }
 
@@ -107,6 +111,7 @@ function finished(run: Run) {
   if (best.isNew) parts.shell.celebrate();
   const card = { name: room.machines[room.at].name, score: run.score, right: run.right, coins: run.coins, missed: run.missed, best };
   setTimeout(() => {
+    holdToasts(false);
     look();
     xauto(over, card);
   }, run.calm ? 0 : LAST_LOOK);
@@ -159,7 +164,5 @@ function tapped(e: Event) {
 export function keys(e: KeyboardEvent) {
   if (!room.open || !$('xmod').hidden) return false;
   if (e.key === 'Escape') ACTS.arcx('');
-  if (e.key === 'ArrowLeft') walk(-1);
-  if (e.key === 'ArrowRight') walk(1);
   return true;
 }
