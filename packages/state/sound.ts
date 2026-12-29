@@ -191,6 +191,28 @@ function sfxDraw(kind: string, on: BaseAudioContext, t: number) {
         noise(t + d, 0.03, 0.3 - i * 0.03, 'bandpass', 2400 + i * 300, 3);
       });
       break;
+    /* the band of Double Time, all quieter than an answer */
+    case 'kick':
+      tone(130, t, 0.16, 0.3, 'sine', 45);
+      break;
+    case 'clap':
+      noise(t, 0.09, 0.12, 'bandpass', 1700, 1.2);
+      break;
+    case 'hat':
+      noise(t, 0.03, 0.05, 'highpass', 7000, 1);
+      break;
+    case 'bass0':
+      tone(220, t, 0.2, 0.12, 'triangle');
+      break;
+    case 'bass1':
+      tone(174.6, t, 0.2, 0.14, 'triangle');
+      break;
+    case 'bass2':
+      tone(261.6, t, 0.2, 0.11, 'triangle');
+      break;
+    case 'bass3':
+      tone(196, t, 0.2, 0.13, 'triangle');
+      break;
     default:
       clip(kind, t);
   }

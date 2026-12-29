@@ -16,6 +16,7 @@ Shipped: haptics v0.4.0, sounds reworked in v1.1.2 and v1.2.0.
 | Tick | The game switch, the chip bar, page swipes and the sliding switches as they reach another side, by tap or drag (v2.4.1). Also the bet ring, the week bar, the reels, and a prize wheel as each prize passes the pointer |
 | Two notes | Right in Practice, or your turn at a shared table (v2.4.1) |
 | Low note | Wrong in Practice (v2.4.1) |
+| Kick, clap, hat and bass | The band in [Double Time](double-time.md) (v2.5.0). The bass is music, so it follows the Music switch too |
 | Three notes | A badge, a shop item or a floor manager won. One chime, however many come at once (v2.4.1) |
 | Fanfare | A career mission, boss or shift passed (v2.4.1) |
 
