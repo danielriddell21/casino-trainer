@@ -84,6 +84,7 @@ class State {
 
   /* ---- parts that load only when they are needed */
   Career: any = null;
+  Arcade: any = null; // After hours
   Friends: any = null;
   Music: any = null;
   TIPX: any = null; // career mode's extra line on a result, from the manager you won
