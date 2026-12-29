@@ -129,6 +129,19 @@ describe('After hours', {concurrency: 4}, () => {
     await t.done();
   });
 
+  test('a message waits for the end of the run', async () => {
+    const t = await open({...ARCADE, ct_pb: {storm: 15}});
+    await play(t, 'pit-run');
+    await t.ev(() => toast('Badge: First steps'));
+    await t.p.waitForTimeout(200);
+    assert.equal(await t.p.locator('.dtoast').count(), 0);
+    await arc(t, 'r => r.over()');
+    await t.toast(/First steps/);
+    await t.ev(() => toast('And now at once'));
+    await t.toast(/at once/);
+    await t.done();
+  });
+
   test('closing the app in the middle of a run pays what it had earned, once', async () => {
     const t = await open({...ARCADE, ct_pb: {storm: 15}});
     await play(t, 'pit-run');

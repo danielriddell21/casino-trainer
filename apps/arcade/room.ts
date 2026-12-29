@@ -1,6 +1,6 @@
 /* The room: which machine the player stands at, going in and out, and what comes before and after a run */
 import { flushSync, mount } from 'svelte';
-import { $, app, haptic, hapWatch, motionOff, parts, xauto, xclose, xmod } from '@casino/state';
+import { $, app, haptic, hapWatch, holdToasts, motionOff, parts, xauto, xclose, xmod } from '@casino/state';
 import CSS from './arcade.css?inline';
 import type { Machine } from './machine.ts';
 import { how, over, paused } from './Popups.svelte';
@@ -94,6 +94,7 @@ function start() {
 
 function begin() {
   xclose();
+  holdToasts(true);
   room.run = new Run(room.machines[room.at].id, room.g, finished, room.dice);
 }
 
@@ -110,6 +111,7 @@ function finished(run: Run) {
   if (best.isNew) parts.shell.celebrate();
   const card = { name: room.machines[room.at].name, score: run.score, right: run.right, coins: run.coins, missed: run.missed, best };
   setTimeout(() => {
+    holdToasts(false);
     look();
     xauto(over, card);
   }, run.calm ? 0 : LAST_LOOK);
