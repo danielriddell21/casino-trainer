@@ -33,7 +33,7 @@ test('a part never imports from another part, only from the shared packages', ()
   assert.deepEqual(wrong, {
     // the shell opens the parts, and parts.ts names the types of what they promise
     'apps/shell/main.ts': ['blackjack', 'roulette', 'practice', 'history', 'shop'].map(p => '@casino/' + p),
-    'apps/shell/start.ts': ['@casino/career'],
+    'apps/shell/start.ts': ['@casino/career', '@casino/arcade'],
     'packages/state/parts.ts': ['shell', 'blackjack', 'roulette', 'practice', 'history', 'shop'].map(p => `../../apps/${p}/contract.ts`),
   });
   const order = ['@casino/rules', '@casino/state', '@casino/ui'];
@@ -66,7 +66,7 @@ test('AGENTS.md points to every page of conventions', () => {
 
 test('no two files share a name at the top, or the tests would reach the wrong one', () => {
   const holders = {};
-  for (const f of src.filter(f => f.endsWith('.ts') && !/(?:\/career\/)|(?:(?:friends|music)\.ts$)/.test(f))) { // career, friends and the music player keep theirs to themselves: tools/for-tests.ts
+  for (const f of src.filter(f => f.endsWith('.ts') && !/(?:\/(?:career|arcade)\/)|(?:(?:friends|music)\.ts$)/.test(f))) { // career, the arcade, friends and the music player keep theirs to themselves: tools/for-tests.ts
     for (const m of read(f).matchAll(/^(?:export )?(?:(?:async )?function\*?|class|var|let|const) (\w+)/gm)) {
       holders[m[1]] ??= [];
       holders[m[1]].push(f);
@@ -86,6 +86,7 @@ test('GitHub runs every test file', () => {
 test('npm test knows only tests that exist, and every one belongs to an area', () => {
   const named = new Set(AREAS.flatMap(([, tests]) => tests.split(' ')).filter(Boolean));
   assert.deepEqual([...named].filter(n => !SUITES.includes(n)), []);
+  for (const machine of fs.readdirSync(path.join(root, 'apps/arcade'))) named.add(machine);
   assert.deepEqual(SUITES.filter(s => !named.has(s) && !['rules', 'live', 'parts'].includes(s)), [], 'these run only when everything does');
   assert.deepEqual(testsFor('packages/rules/rules.js'), SUITES, 'a file no area knows runs everything');
 });

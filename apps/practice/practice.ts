@@ -4,6 +4,7 @@ import {
   $, addCoin, app, dealSnd, faces, fbOn, gbp, haptic, ls, mk, NAME, parts, pTxt, rankOf, renderCoins, reward, rnd, Screen, SET, sfx, type TableCard,
   upName, xauto, xclose, xmod,
 } from '@casino/state';
+import { arcadeCount, arcadeNews, arcadeRow } from './after-hours.ts';
 import { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units } from './Popups.svelte';
 import { qCat, qMake, type Question } from './questions.ts';
 
@@ -629,6 +630,8 @@ function mistakes(g: string) {
     .sort((a, b) => SR[b].m - SR[a].m);
 }
 
+export const hasMistakes = (g: string) => mistakes(g).length > 0;
+
 function keyLabel(k: string) {
   const p = k.split('|');
   const n = +p[0].slice(1);
@@ -730,6 +733,11 @@ function drillName(g: string) {
 
 function pbKey(k: string, g: string) {
   return g === 'rl' ? `r${k}` : k;
+}
+
+/* the best Storm or Sudden death, at whichever game it was */
+export function gameBest(k: string): number {
+  return Math.max(app.PB[pbKey(k, 'bj')] || 0, app.PB[pbKey(k, 'rl')] || 0);
 }
 
 export function chalPop(k: string) {
@@ -849,12 +857,13 @@ function hub() {
       ['storm', 'Storm', '3 minutes'],
       ['sudden', 'Sudden death', '3 lives'],
     ].map(x => ({ v: x[0], t: x[1], s: x[2], best: app.PB[pbKey(x[0], g)] })),
+    after: arcadeRow(),
   };
 }
 
 export const head = new Screen();
 
-function running() {
+export function running() {
   return !!(special() || SETS[parts.shell.NAV.g]);
 }
 
@@ -865,6 +874,7 @@ export function topNow() {
 export function pracUI() {
   $(parts.shell.NAV.g === 'bj' ? 's_bd' : 's_rq').classList.toggle('ishub', !running());
   head.redraw();
+  arcadeNews();
 }
 
 export function wkStat(pre: string[]) {
@@ -1314,8 +1324,64 @@ function earned(amount: number) {
   return `<span class="rwd">+${pTxt(amount)}${more}</span>`;
 }
 
+/* a hand answered, in a drill or in an After hours game. True if it puts a mistake right */
+export function tallyHand(cards: number[], up: number, a: string, o: Moves, best: string, ok: boolean) {
+  const fixed = ok && mistakes('bj').includes(cellKey(cards, up) as string);
+  rec(cards, up, a, o, best);
+  DS.n++;
+  if (ok) {
+    DS.c++;
+    DS.st++;
+    DS.bs = Math.max(DS.bs || 0, DS.st);
+  } else {
+    DS.st = 0;
+    DS.cost = (DS.cost || 0) + (o[best] - o[a]) * 10;
+  }
+  drUpd();
+  return fixed;
+}
+
+/* the same for a roulette question of this kind, saved under this key */
+export function tallyQuiz(cat: string, key: string, ok: boolean) {
+  RQ.n++;
+  const tc = (RQT[cat] = RQT[cat] || [0, 0]);
+  tc[0]++;
+  if (ok) {
+    tc[1]++;
+  }
+  const wk = (RQW[key] = RQW[key] || [0, 0, 0]);
+  wk[0]++;
+  if (ok) wk[2]++;
+  else {
+    wk[1]++;
+    wk[2] = 0;
+  }
+  ls('ct_rqt', RQT);
+  ls('ct_rqw', RQW);
+  const dq = parts.shell.dh();
+  dq.qn++;
+  if (ok) {
+    dq.qc++;
+  }
+  parts.shell.dhSave();
+  if (ok) {
+    RQ.c++;
+    RQ.st++;
+    RQ.bs = Math.max(RQ.bs, RQ.st);
+  } else {
+    RQ.st = 0;
+  }
+  if (cat === 'pay') {
+    RQ.pst = ok ? (RQ.pst || 0) + 1 : 0;
+    RQ.pbs = Math.max(RQ.pbs || 0, RQ.pst);
+  }
+  qUpd();
+  return ok && wk[1] > 0 && wk[2] === 3;
+}
+
 /* everything an answer counts towards, in both games, and its reward. `from` is the box the coins fly out of. False when a storm has already moved on */
-function answered(ok: boolean, score: Score, amount: number, from: string) {
+function answered(ok: boolean, score: Score, amount: number, from: string, fixed: boolean) {
+  arcadeCount(ok, !PQ.lk && Date.now() - PQ.t < 3000, fixed);
   const fifth = score.st % 5 === 0;
   const right = fifth ? 'win' : 'good';
   const DAY = parts.shell.DAY;
@@ -1350,20 +1416,11 @@ export function drAnswer(a: string) {
   const ok = a === app.DR.best || close;
   const up = rv(app.DR.d.r);
   const mine = app.DR.p.map((c: TableCard) => rv(c.r));
-  rec(mine, up, a, o, app.DR.best);
+  const fixed = tallyHand(mine, up, a, o, app.DR.best, ok);
   const rk0 = cellKey(mine, up);
   if (rk0) {
     RECENT.push(rk0);
     if (RECENT.length > 6) RECENT.shift();
-  }
-  DS.n++;
-  if (ok) {
-    DS.c++;
-    DS.st++;
-    DS.bs = Math.max(DS.bs || 0, DS.st);
-  } else {
-    DS.st = 0;
-    DS.cost = (DS.cost || 0) + loss * 10;
   }
   let head = `<b class="b">✗ Best play: ${NAME[app.DR.best]}</b> <span class="b">(your pick costs ~£${(loss * 10).toFixed(2)} per £10)</span>`;
   if (a === app.DR.best) head = `<b class="g">✓ ${NAME[app.DR.best]}</b>`;
@@ -1393,9 +1450,8 @@ export function drAnswer(a: string) {
   }
   drill.redraw();
   fbOn('fbw', true);
-  drUpd();
   plcAns(ok);
-  if (answered(ok, DS, ramt, 'fb') && ok && DS.st % 5 === 0) {
+  if (answered(ok, DS, ramt, 'fb', fixed) && ok && DS.st % 5 === 0) {
     parts.shell.celebrate();
   }
 }
@@ -1488,46 +1544,14 @@ export function qAnswer(v: string) {
   const ok = v === q.ans;
   const cat = q.cat as string;
   const key = q.key as string;
-  RQ.n++;
-  const tc = (RQT[cat] = RQT[cat] || [0, 0]);
-  tc[0]++;
-  if (ok) {
-    tc[1]++;
-  }
-  const wk = (RQW[key] = RQW[key] || [0, 0, 0]);
-  wk[0]++;
-  if (ok) wk[2]++;
-  else {
-    wk[1]++;
-    wk[2] = 0;
-  }
-  ls('ct_rqt', RQT);
-  ls('ct_rqw', RQW);
-  const dq = parts.shell.dh();
-  dq.qn++;
-  if (ok) {
-    dq.qc++;
-  }
-  parts.shell.dhSave();
-  if (ok) {
-    RQ.c++;
-    RQ.st++;
-    RQ.bs = Math.max(RQ.bs, RQ.st);
-  } else {
-    RQ.st = 0;
-  }
-  if (cat === 'pay') {
-    RQ.pst = ok ? (RQ.pst || 0) + 1 : 0;
-    RQ.pbs = Math.max(RQ.pbs || 0, RQ.pst);
-  }
+  const fixed = tallyQuiz(cat, key, ok);
   const amt = ptEarn(RQ);
   QSAID.pick = v;
   QSAID.look = `fb ${ok ? 'good' : 'bad'}`;
   QSAID.html = (ok ? `<b class="g">✓ Correct.</b>${earned(amt)} ` : qBad(q)) + qExp(q);
   quiz.redraw();
   fbOn('qfbw', true);
-  qUpd();
-  answered(ok, RQ, amt, 'qfb');
+  answered(ok, RQ, amt, 'qfb', fixed);
 }
 
 /* what this area listens for, once the page is there */

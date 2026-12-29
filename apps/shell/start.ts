@@ -2,7 +2,7 @@
 import { initSwipes } from './swipes.ts';
 import { DAY, NH, dayUI, pushGo, pushSync, pushWarm, riskBanner, warmAsk } from './daily.ts';
 import {
-  $, addCoin, app, applyAnim, c2Put, C2S, fetched, ls, parts, PIECES, renderCoins, saveSet, hook, seasonApply, SET, walFmt, xauto, xq,
+  $, addCoin, app, applyAnim, c2Put, C2S, fetched, ls, parts, PIECES, renderCoins, saveSet, hook, seasonApply, SET, toast, walFmt, xauto, xq,
 } from '@casino/state';
 import { NAV, PSC, show } from './nav.ts';
 import { introShow, pnAsk, welShow } from './welcome.ts';
@@ -23,6 +23,22 @@ function careerLoad(cb?: () => void) {
     },
     () => {
       /* no connection: asked for again next time */
+    },
+  );
+}
+
+/* After hours, the arcade behind the Practice hub. id: the machine to stand at */
+export function arcadeOpen(id?: string) {
+  if (app.Arcade) {
+    app.Arcade.enter(id);
+    return;
+  }
+  fetched('arcade', () => import('@casino/arcade')).then(
+    () => {
+      app.Arcade.enter(id);
+    },
+    () => {
+      toast("Couldn't open After hours. Check your connection and try again", { mood: 'sad' });
     },
   );
 }
@@ -207,6 +223,7 @@ export function start() {
     careerLoad();
   }
   app.PB = ls('ct_pb') || {};
+  parts.practice.arcadeLoad();
   applyAnim();
   initSwipes();
   dayUI();

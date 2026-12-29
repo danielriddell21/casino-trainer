@@ -59,3 +59,16 @@ export async function start() {
   }
   return {open, stop: () => browser.close()};
 }
+
+/* Goes into After hours at this machine, with every one of them open, and starts a run. t is what open() gives. dice: what every throw gives in turn, over and
+   over; without them it is real luck. Read the run with t.ev(() => app.Arcade.room.run) and a machine's own state from the page */
+export const ARCADE = {ct_nav: {g: 'bj', v: 'prac'}, ct_arc: {open: ['pit-run', 'loose-chip', 'double-time', 'stack-21', 'snake-eyes', 'cut-the-deck'], seen: []}};
+export async function play(t, id, {g = 'bj', dice} = {}) {
+  await t.ev(id => arcadeOpen(id), id);
+  await t.p.waitForSelector('#arcade .arfront');
+  await t.ev(dice => { let i = 0; app.Arcade.room.dice = dice && (n => dice[i++ % dice.length] % n); }, dice);
+  await t.p.locator(`[data-k=arcg][data-v=${g}]`).click();
+  await t.p.locator('[data-k=arcgo]').click();
+  await t.p.locator('#xmod [data-k=arcbegin]').click();
+  await t.p.waitForSelector('#arcade .argame > *');
+}

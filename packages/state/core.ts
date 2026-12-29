@@ -267,8 +267,8 @@ export function takeCoin(id: string, el: Element) {
     g.remove();
   }, 100);
 }
-export const APPV = '2.4.8';
-export const BUILD = 7;
+export const APPV = '2.5.0';
+export const BUILD = 1;
 
 /* how the £2 chip looks in the equipped set with colour v, for its swatch */
 export function c2Look(v: string) {
@@ -530,7 +530,7 @@ export function ls(k: string, v?: unknown): any {
 /* the saves that are lists, and those that are objects: one of the wrong kind counts as unset */
 const LISTS = ' ct_bdg ct_coins ct_fmu ct_hist ct_m ct_pin ct_rh ct_shu ';
 const OBJECTS =
-  ' ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_me ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk ';
+  ' ct_arc ct_career ct_ck ct_day ct_dh ct_ev ct_gs ct_me ct_nav ct_path ct_pb ct_rpath ct_r ct_rq ct_rqt ct_rqw ct_rs ct_set ct_setc ct_shop ct_sr ct_wk ';
 
 function lsBad(k: string, x: unknown) {
   if (LISTS.includes(` ${k} `)) return !Array.isArray(x);
