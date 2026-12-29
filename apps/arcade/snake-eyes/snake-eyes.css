@@ -1,0 +1,33 @@
+/* Snake Eyes: the question, the felt and the coach's words. Every name starts with snk */
+.snk{display:grid;grid-template:92px minmax(0,1fr) 44px/minmax(0,1fr);gap:10px;width:100%;height:100%;box-sizing:border-box;padding:0 12px 10px;color:#f4efe1;touch-action:none;user-select:none;-webkit-user-select:none}
+.snk p{margin:0}
+.snk-ask{display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid #e0bf6380;border-radius:14px}
+.snk-ask small{font-size:12px;font-weight:700;color:#b5c2b3}
+.snk-hand{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.snk-cards{display:flex;flex:none;width:calc(44px + min(29px*(var(--n) - 1),100px))}
+.snk-cards b{flex:none;box-sizing:border-box;width:44px;height:62px;margin-right:calc((min(29px*(var(--n) - 1),100px))/max(1,var(--n) - 1) - 44px);padding-top:8px;border:1px solid #0003;border-radius:6px;background:#fffdf6;color:#1b1b1b;font-size:22px;font-weight:900;line-height:24px;text-align:center}
+.snk-cards b small{display:block;font-size:16px;line-height:18px;color:inherit}
+.snk-cards b:not(:last-child){padding-left:5px;text-align:left}
+.snk-cards b.red{color:#c8202f}
+.snk-total{font-size:22px;font-weight:900;color:#e0bf63}
+.snk-need{display:flex;flex-direction:column;gap:8px;margin-left:auto;text-align:right}
+.snk-need b{font-size:14px;white-space:nowrap}
+.snk-wheel{display:flex;flex:1;flex-direction:column;gap:6px;text-align:center}
+.snk-wheel b{font-size:18px;font-weight:900}
+.snk-wheel span{font-size:15px;font-weight:700;color:#e0bf63}
+.snk-felt{display:block;width:100%;height:100%;min-height:0}
+.snk-felt text{font-weight:900;text-anchor:middle}
+.snk-hint{justify-self:center;align-self:center;padding:8px 20px;border-radius:20px;background:#08170f;font-size:15px;font-weight:800;text-align:center;visibility:hidden}
+.snk-hint.on{visibility:visible}
+.snk-calm{display:flex;flex-direction:column;justify-content:center;gap:20px;min-height:0;border-radius:14px;background:#1e6d48;text-align:center;font-weight:800}
+.snk-picks{display:grid;grid-template-columns:repeat(3,76px);justify-content:center;gap:16px}
+.snk-picks button{display:grid;place-items:center;height:84px;padding:0;border:0;border-radius:12px;background:#0003;font:inherit;cursor:pointer}
+.snk-picks b{display:block;box-sizing:border-box;width:46px;height:64px;padding-top:9px;border-radius:6px;background:#fffdf6;font-size:23px;font-weight:900;line-height:24px}
+.snk-picks b small{display:block;font-size:16px;line-height:18px}
+.snk-picks .snk-ball{width:54px;height:54px;padding:0;border:2px solid #f4efe1;border-radius:50%;color:#f4efe1;line-height:50px}
+.snk.side{grid-template:minmax(0,1fr) 44px/216px minmax(0,1fr);gap:10px 14px}
+.snk.side .snk-ask{flex-direction:column;justify-content:center;text-align:center}
+.snk.side .snk-hand{flex-direction:column;align-items:center}
+.snk.side .snk-need{margin:0;text-align:center}
+.snk.side .snk-felt,.snk.side .snk-calm{grid-area:1/2/3/3}
+.snk.side .snk-wheel{flex:none}
