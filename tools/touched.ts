@@ -24,7 +24,7 @@ export const AREAS: [RegExp, string][] = [
   [/^apps\/practice\//, 'practice chart gestures landscape events player portrait'],
   [/^apps\/history\//, 'history gestures landscape welcome portrait'],
   [/^apps\/shop\//, 'shop chips music card landscape welcome portrait'],
-  [/^apps\/arcade\//, 'arcade pit-run'],
+  [/^apps\/arcade\//, 'arcade pit-run cut-the-deck'],
   [/^apps\/career\//, 'career music card shop'],
   [/^apps\/shell\/friends\//, `${FRIENDS} seats policy`],
   [/^apps\/shell\/christmas\//, 'christmas'],
