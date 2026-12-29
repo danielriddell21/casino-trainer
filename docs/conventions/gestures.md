@@ -30,6 +30,7 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
 | After hours | Swipe sideways | Goes to the next machine; works with swiping off, and nothing under it moves |
 | Pit Run | Swipe sideways, or tap a lane | Changes lane, one lane a swipe, as soon as the finger has moved 24px; works with swiping off |
+| Cut the Deck, during a run | Swipe any way | Cuts what the finger passes through. Works with swiping off, as it is how the game is played |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 
 With a mouse the same drags work and are held on to until the button is let go, wherever that is (`addSwipe` captures it, v2.4.4). A finger needs no such thing. Every gesture also needs something to click: `tests/mouse.mjs`.

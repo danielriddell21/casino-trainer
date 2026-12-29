@@ -78,6 +78,7 @@ export const MACHINES: Machine[] = [
     go: 'sudden',
     goText: 'Start Sudden death',
     done: () => gameBest('sudden'),
+    ready: true,
   },
 ];
 

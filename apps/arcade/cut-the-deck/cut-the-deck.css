@@ -1,0 +1,74 @@
+/* Cut the Deck: a purple stage with the edge of a table along the bottom, the question on top and what flies up between them */
+.cd{position:absolute;inset:0;container-type:size;display:flex;flex-direction:column;overflow:clip;touch-action:none;
+  background:radial-gradient(75% 74px at 50% 100%,#1e6d48 0 88%,#4a2417 89% 99.5%,transparent),repeating-conic-gradient(from -3deg at 50% 103%,#e0bf630f 0 4deg,transparent 4deg 13deg),#2a1536}
+.cd-top{flex:none;padding:8px 10px 0;position:relative;z-index:1}
+.cd-ask{height:86px;border-radius:14px;background:#0a2a1ce8;border:1px solid #e0bf6388;padding:0 16px}
+.cd-in{height:100%;display:flex;align-items:center;gap:10px;animation:cd-in calc(.25s*var(--spd,1)) ease-out}
+@keyframes cd-in{from{opacity:0;transform:translateY(-8px)}}
+.cd-bet .cd-in{flex-direction:column;justify-content:center;gap:4px;text-align:center}
+.cd-words{flex:1}
+.cd-t{font-size:18px;font-weight:900;line-height:1.2}
+.cd-s{font-size:13.5px;font-weight:600;color:var(--mut);margin-top:3px}
+.cd-bet .cd-s{color:var(--brass);margin:0}
+.cd-d{font-size:12px;font-weight:700;color:var(--mut)}
+.cd-lives{display:flex;justify-content:center;gap:6px;padding-top:10px}
+.cd-lives .chip{width:24px;height:24px;font-size:7px;border-width:3px;transition:opacity .2s}
+.cd-lives .cd-gone{opacity:.25}
+.cd-air{flex:1;min-height:0;position:relative;touch-action:none;cursor:crosshair}
+.cd-fly{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
+.cd-fly>:is(.cd-hand,.cd-ball){position:absolute;translate:-50% -50%}
+.cd-hand{width:92px;height:84px;display:flex;align-items:center;justify-content:center;background:#143c2a;border:2px solid var(--brass);border-radius:12px}
+.cd-hand .arcs{gap:0}
+.cd-ball{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:#17171a;border:2px solid var(--ink);color:var(--ink);font-size:30px;font-weight:900}
+.cd-red{background:#b8222d}
+.cd-zero{background:#1d8a4b}
+/* a half is the whole thing seen through a window that ends at the cut */
+.cd-half{position:absolute;width:160px;height:160px;left:-80px;top:-80px}
+.cd-half>div{position:absolute;inset:0;display:grid;place-items:center}
+.cd-one{clip-path:inset(0 0 49.6% 0);animation:cd-one .7s ease-in both}
+.cd-two{clip-path:inset(49.6% 0 0 0);animation:cd-two .7s ease-in both}
+@keyframes cd-one{from{transform:translateY(-3px)}60%{opacity:1}to{transform:translate(-26px,-46px) rotate(-24deg);opacity:0}}
+@keyframes cd-two{from{transform:translateY(3px)}60%{opacity:1}to{transform:translate(26px,70px) rotate(24deg);opacity:0}}
+.cd-pts{position:absolute;white-space:nowrap;top:-78px;translate:-50%;font-size:22px;font-weight:900;color:var(--spark);-webkit-text-stroke:4px #0008;paint-order:stroke fill;animation:cd-pts .7s ease-out both}
+.cd-pts.cd-bad{color:#ee8f82;font-size:30px}
+@keyframes cd-pts{from{transform:translateY(14px) scale(.7)}25%{transform:none}70%{opacity:1}to{opacity:0}}
+.cd-blade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cd-blade path{fill:#fff;stroke:#ffd76a99;stroke-width:3;stroke-linejoin:round}
+.cd-foot{flex:none;padding:0 12px calc(12px + env(safe-area-inset-bottom));position:relative;z-index:1}
+.cd-said{min-height:46px;width:fit-content;max-width:100%;margin:0 auto;padding:6px 16px;border-radius:16px;background:#000b;display:grid;place-items:center;text-align:center;font-size:14px;font-weight:700;line-height:1.25}
+.cd-said.cd-ok{color:var(--ok)}
+.cd-said.cd-bad{color:var(--red)}
+.cd-say{margin-top:10px}
+/* sideways: the question and the coach stand on the left, and everything flies on the right */
+@container (min-aspect-ratio:1/1){
+  .cd-top{position:absolute;left:0;top:0;width:250px}
+  .cd-ask{height:104px;padding:0 12px}
+  .cd-t{font-size:16px}
+  .cd-air{margin-left:250px}
+  .cd-foot{position:absolute;left:0;bottom:0;width:250px;padding-right:0}
+}
+/* on the cabinet */
+.cd-show{position:absolute;inset:0;overflow:hidden;background:repeating-conic-gradient(from -3deg at 50% 103%,#e0bf630f 0 4deg,transparent 4deg 13deg),#2a1536}
+.cd-show .cd-fly{left:50%;top:50%;animation:cd-up 3s cubic-bezier(.2,.7,.4,1) infinite}
+.cd-show :is(.cd-one,.cd-two){animation-duration:3s;animation-iteration-count:infinite;animation-timing-function:ease-in}
+.cd-show .cd-one{animation-name:cd-show-one}
+.cd-show .cd-two{animation-name:cd-show-two}
+.cd-show .cd-half{rotate:-28deg}
+.cd-show .cd-half>div>div{rotate:28deg}
+@keyframes cd-up{from{transform:translateY(180px)}40%,to{transform:none}}
+@keyframes cd-show-one{0%,50%{transform:none;opacity:1}85%,to{transform:translate(-26px,-46px) rotate(-24deg);opacity:0}}
+@keyframes cd-show-two{0%,50%{transform:none;opacity:1}85%,to{transform:translate(26px,70px) rotate(24deg);opacity:0}}
+.cd-slash{position:absolute;left:50%;top:50%;width:220px;height:5px;margin:-2px 0 0 -110px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #ffd76a99;rotate:-28deg;animation:cd-slash 3s ease-out infinite}
+@keyframes cd-slash{0%,44%{clip-path:inset(-4px 100% -4px 0)}50%{clip-path:inset(-4px 0)}58%,to{clip-path:inset(-4px 0 -4px 100%);opacity:0}}
+.cd-still *{animation:none!important}
+.cd-still .cd-slash{display:none}
+/* the phone's own Reduce Motion counts as Animations off, so the game already lies still. This holds the rest */
+@media (prefers-reduced-motion:reduce){
+.cd-in{animation:none}
+.cd-one{animation:none}
+.cd-two{animation:none}
+.cd-pts{animation:none}
+.cd-show .cd-fly{animation:none}
+.cd-show :is(.cd-one,.cd-two){animation:none}
+.cd-slash{animation:none;display:none}
+}

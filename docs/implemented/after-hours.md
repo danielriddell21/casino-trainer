@@ -20,6 +20,10 @@ Secret games that ask the same things Practice does, in blackjack and roulette.
 
 Counted all the time in `apps/practice/after-hours.ts`, from what was already saved where it could be: the best Storm and Sudden death, the longest run of right answers, quick answers in a row, days practised and mistakes fixed.
 
+## Cut the Deck
+
+Opens with 15 right in one Sudden death. It has [its own page](cut-the-deck.md).
+
 ## Pit Run
 
 - Opens with 15 right in one Storm.
