@@ -1,0 +1,15 @@
+/* Pit Run: the question panel, its three lanes, and the boss */
+.pit{position:absolute;inset:0;overflow:hidden;background:#10291f}.pit canvas{position:absolute;inset:0;width:100%;height:100%}
+.pitq{position:absolute;z-index:2;left:0;right:0;top:0;padding:8px 10px 10px;background:#0a2a1c;border-bottom:2px solid rgba(224,191,99,.55)}
+.pitask{display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 6px}.pitask>span{display:flex;align-items:center;gap:8px}.pitask small{font-size:13px;font-weight:700;color:var(--mut)}.pitask>b{font-size:24px;font-weight:900;color:var(--gold)}
+.pitask p{flex:1;margin:0;text-align:center;font-size:16px;font-weight:700;color:var(--gold)}.pitask p b{display:block;font-size:20px;line-height:1.3;font-weight:900;color:var(--ink)}
+.pitways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.pitways button{height:44px;padding:0 4px;border:0;border-radius:12px;background:var(--look);color:#1b1b1b;font-size:16px;font-weight:900;opacity:.55;position:relative;white-space:nowrap}.pitways button.on{opacity:1;box-shadow:0 0 0 3px #fff}
+.pitboss{position:absolute;z-index:3;left:4px;right:10px;bottom:0;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:pitin calc(.25s*var(--spd)) ease-out}@keyframes pitin{from{transform:translateY(100%)}}.pitboss>.fm{flex:none;margin-bottom:-8px}
+.pitboss p{margin:0 0 26px;padding:10px 14px;border-radius:14px 14px 14px 4px;background:var(--paper);color:#3b3b3b;font-size:15px;line-height:1.3;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.45)}.pitboss p b{display:block;font-size:17px;font-weight:900;color:#1b1b1b}
+.pit.wide .pitq{right:auto;bottom:0;width:min(300px,36%);display:flex;flex-direction:column;justify-content:center;border-bottom:0;border-right:2px solid rgba(224,191,99,.55)}.pit.wide .pitask{height:auto;min-height:120px;flex-wrap:wrap}.pit.wide .pitask p b{font-size:19px}
+.pit.wide .pitboss{left:auto;right:10px;width:min(330px,46%);justify-content:flex-end}
+/* Animations off: the answers fill the page, and the boss has his place under them */
+.pit.calm .pitq{bottom:0;border:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:210px;background:var(--felt-dark)}.pit.calm .pitask{height:96px;flex:none}.pit.calm .pitways button{height:64px;font-size:18px;opacity:1}
+.pit.calm .pitways .yes{box-shadow:0 0 0 3px #fff}.pit.calm .pitways .no,.pit.calm .pitways .off{opacity:.35}.pit.calm .pitboss{bottom:74px}.pitnext{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.pitnext .btn{width:100%}
+.pit.calm.wide .pitq{width:auto;right:0;padding-bottom:0;padding-right:46%}.pit.calm.wide .pitask{min-height:96px}.pit.calm.wide .pitnext{left:auto;width:42%}.pit.calm.wide .pitboss{width:42%}

@@ -2,7 +2,7 @@
 
 Designs: [the two runners](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#artboard-MiniRunners), [the other games](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#artboard-MiniOthers), [ways to find them](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#artboard-MiniUnlock), [the arcade and friends](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#artboard-MiniLobby).
 
-Six arcade games that ask the same things Practice does. Chosen in December 2026, not built. Names, characters and art are our own.
+Six arcade games that ask the same things Practice does. Chosen in December 2026. The arcade and Pit Run are in v2.5.0: see [after hours](../implemented/after-hours.md). The other games each have their own file there once built. Playing with friends is not built. Names, characters and art are our own.
 
 ## The games
 
@@ -19,7 +19,7 @@ Each has a blackjack and a roulette version. The player is a chip with legs.
 
 - Every answer is the coach's. Coins pay like the rest of Practice, and wrong answers go to Mistakes.
 - They speed up only while the player is right.
-- With Animations off, nothing scrolls: the player answers one question at a time. Not drawn yet.
+- With Animations off, nothing scrolls: the player answers one question at a time.
 
 ## Finding them
 
@@ -37,13 +37,11 @@ There is one kind of multiplayer: the [friends table](../implemented/play-with-f
 - Whoever is out early can watch, cheer or fix their mistakes.
 - Stack 21 and Snake Eyes go at each player's own pace, so they never offer to bring the table.
 
-## Before building
+## Before building friends
 
-- Order: the arcade and Pit Run, solo, then the other games, then friends.
-- Best scores in Storm and Sudden death and the longest run of right answers are saved already. Check which of the other counts are, and add the missing ones.
+- It comes after all six games work solo.
 - The table server knows only blackjack and roulette (`ASKS.game` in `workers/tables/room.js`), so races are new work there.
 - Coins won while seated can't be bet until you sit down again. See [play with friends](play-with-friends.md).
-- Swiping between machines and inside the games needs its rows in [gestures.md](../conventions/gestures.md).
 
 ## Dropped
 

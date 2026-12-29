@@ -1,0 +1,28 @@
+/* The arcade room: its bar, the floor with the machines, and what is under them. Each machine brings its own styles for the game */
+#arcade{position:fixed;z-index:46;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#0c1a16;touch-action:none;animation:arin calc(.25s*var(--spd));padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#arcade[hidden]{display:none}@keyframes arin{from{opacity:0}}#arcade.still,#arcade.still *{animation:none!important;transition:none!important}#arcade.stop *{animation-play-state:paused!important}
+.arbar{flex:none;position:relative;z-index:3;display:flex;align-items:center;height:56px;padding:0 10px;background:#0a2a1c}
+.arx{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:16px;position:relative}
+.arttl{position:absolute;left:50%;transform:translateX(-50%);font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;pointer-events:none}
+.arpot{margin-left:auto;font-size:17px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.argame{flex:1;min-height:0;position:relative;overflow:hidden}
+.arfloor{flex:1;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#0c1a16,#10261d 82%,#3b2414 82%,#3b2414 84%,#4d1118 84%)}
+.arlamp{position:absolute;inset:0;background:linear-gradient(#ffe9a8,transparent);opacity:.16;clip-path:polygon(43% 0,57% 0,96% 100%,4% 100%)}
+.arfront,.arside{position:absolute;bottom:3%;left:50%;height:94%;aspect-ratio:248/424;max-width:88%;transform:translateX(-50%);animation:arup calc(.25s*var(--spd)) ease-out}
+@keyframes arup{from{opacity:.3;transform:translateX(-50%) scale(.92)}}
+.arside{height:70%;bottom:9%;opacity:.5;animation:none}.arside.l{left:-6%}.arside.r{left:106%}
+.arcab{position:absolute;inset:0;container-type:size}.arcab svg{position:absolute;inset:0;width:100%;height:100%}.arcab text{font:900 23px system-ui,-apple-system,sans-serif;fill:#2a1f05}.arcab text.ink{fill:#1b1b1b}
+.arscr{position:absolute;left:12.1%;top:26.4%;width:75.8%;aspect-ratio:1;border-radius:5%;overflow:hidden}
+.argo{position:absolute;top:50%;width:44px;height:64px;margin-top:-32px;padding:0 0 6px;border:0;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;font-size:34px;line-height:1}.argo.l{left:6px}.argo.r{right:6px}
+.arfoot{flex:none;background:#0a2a1c;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.ardots{display:flex;justify-content:center;gap:7px}.ardots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.28)}.ardots i.on{width:20px;background:var(--gold)}
+.arseg{display:flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.35)}.arseg button{flex:1;height:44px;border:0;border-radius:999px;background:none;color:var(--ink);font-size:15px;font-weight:800;position:relative}.arseg button.on{background:var(--gold);color:var(--on-gold)}
+.arsay{display:grid;grid-template-columns:1fr auto;align-content:center;height:58px;padding:0 4px}.arsay b{font-size:17px;grid-column:1/-1}.arsay small{font-size:14px;color:var(--mut)}.arsay em{font-style:normal;font-size:14px;font-weight:800;color:var(--gold)}
+.arsay>i{grid-column:1/-1;height:6px;margin-top:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}.arsay>i>i{display:block;height:100%;background:var(--gold)}
+#arcade .btn{min-height:50px;font-size:17px}
+.arcs{display:inline-flex;gap:calc(var(--h)*.08)}.arcs i{display:grid;place-content:center;justify-items:center;width:calc(var(--h)*.71);height:var(--h);border-radius:calc(var(--h)*.12);background:var(--paper);color:#1b1b1b;font-style:normal;font-size:calc(var(--h)*.34);line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}.arcs i.r{color:#c02a30}.arcs b{font-size:calc(var(--h)*.42);font-weight:900}
+@media (orientation:landscape){
+.arbar{height:48px}
+#arcade:not([hidden]):has(.arfoot){display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34%);grid-template-rows:48px minmax(0,1fr)}#arcade:has(.arfoot) .arbar{grid-column:1/-1}
+.arfoot{justify-content:center}
+}

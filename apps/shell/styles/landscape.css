@@ -39,7 +39,7 @@
 #s_bd:not([hidden]),#s_rq:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
 #s_bd .two>div:first-child,#s_rq .two>div:first-child{grid-column:1;grid-row:2;min-height:0}
 #s_bd .drow,#s_rq .drow{grid-column:1;grid-row:1;margin:0;min-height:40px}
-.ishub>.phub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px 14px;padding:0}.phg{grid-area:1/1}.phero{grid-area:2/1/4/2;min-height:0;height:100%;padding:10px 12px}.phub .lrn{grid-area:4/1}.phub .drl{grid-area:1/2/4/3;display:flex;flex-direction:column}.phub .drl .ptg{flex:1}.phub .chl{grid-area:4/2}.phb h3{margin-bottom:4px}.ptl{min-height:52px;justify-content:center}
+.ishub>.phub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px 14px;padding:0}.phg{grid-area:1/1}.phero{grid-area:2/1/3/2;min-height:0;height:100%;padding:10px 12px}.phub .lrn{grid-area:3/1}.phub .aft{grid-area:4/1;align-self:end}.phub .drl{grid-area:1/2/4/3;display:flex;flex-direction:column}.phub .drl .ptg{flex:1}.phub .chl{grid-area:4/2}.phb h3{margin-bottom:4px}.ptl{min-height:52px;justify-content:center}
 @media (max-height:400px){.phero .go{padding:8px 18px;margin-top:4px}.prw{min-height:44px;padding:4px 10px}}
 #s_bd .dtbl,#s_rq .dtbl{height:100%}
 #s_bd .two>div:last-child,#s_rq .two>div:last-child{grid-column:2;grid-row:1/3;justify-content:flex-end}
@@ -53,7 +53,7 @@
 @media (max-width:760px){#shinf{padding:0 4px 0 12px}#shinf .btn{max-width:44%;padding:0 8px;font-size:14px}#shinf b{font-size:15px}#shinf small{font-size:12px;line-height:1.15}}
 @media (min-width:1000px) and (min-height:600px){#shop:not([hidden]){padding:0 max(0px,calc((100vw / var(--zt,1) - 1100px)/2)) 14px;grid-template-rows:60px auto minmax(0,1fr) 72px}#shhd{height:60px}}
 .tdrop{left:calc(var(--dl,8px)/var(--z,1))!important;right:calc(var(--dr,8px)/var(--z,1))!important;top:calc(var(--dt,8px)/var(--z,1))!important;max-height:calc(45vh/var(--z,1))}#tpan{left:calc(var(--pl,8px)/var(--z,1));right:calc(var(--pr,8px)/var(--z,1));bottom:calc(var(--pb,8px)/var(--z,1))}
-@media (max-width:760px){#s_bp #tbl{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,3.2fr) repeat(2,minmax(0,1fr));column-gap:5px}#s_bp #seats .seat .cards{--cw:19px}#s_bp #seats .seat .mh .cards{--cw:13px}.nav button{padding:0 9px;font-size:12.5px;gap:4px}.seg{max-width:180px}#s_bp .bchips .note>b+br+span{display:none}#s_rp .rbar .t{font-size:0}#s_rp .rbar .t::before{content:'On table ';font-size:13px}#s_rp .rbar .t b{font-size:13px}#s_rp .rbar .t b::after{content:none}}
+@media (max-width:760px){.phero .fan{display:none}#s_bp #tbl{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,3.2fr) repeat(2,minmax(0,1fr));column-gap:5px}#s_bp #seats .seat .cards{--cw:19px}#s_bp #seats .seat .mh .cards{--cw:13px}.nav button{padding:0 9px;font-size:12.5px;gap:4px}.seg{max-width:180px}#s_bp .bchips .note>b+br+span{display:none}#s_rp .rbar .t{font-size:0}#s_rp .rbar .t::before{content:'On table ';font-size:13px}#s_rp .rbar .t b{font-size:13px}#s_rp .rbar .t b::after{content:none}}
 .nav>div{height:32px}.nav>div>button{height:32px;font-size:12.5px;padding:0;gap:4px;background:none!important}.nav svg{width:18px;height:18px}
 #cbar{top:0;height:32px}#cchip{left:1px;top:1px;width:30px;height:30px}#cedge{border-width:4px}#cchip svg{inset:7px;width:16px;height:16px}#cbar b{left:36px;line-height:32px;font-size:13.5px}
 /* the cards hang low, clear of the top edge, where a pull down belongs to iOS (Control Centre) */

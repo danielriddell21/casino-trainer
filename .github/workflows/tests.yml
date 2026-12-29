@@ -56,6 +56,9 @@ jobs:
           - landscape player
           - events practice roulette
           - blackjack seats reminders
+          # the arcade and its machines, in the order they are built: one that isn't here yet is passed over
+          - arcade pit-run loose-chip double-time
+          - stack-21 snake-eyes cut-the-deck
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -81,6 +84,7 @@ jobs:
           mkdir -p "$COVER"
           failed=
           for s in $SUITES; do
+            [ -f "tests/$s.mjs" ] || continue
             # noting coverage makes these several times slower, and they only look at the layout
             case $s in landscape|explain) note= ;; *) note=$COVER ;; esac
             COVER=$note node --test "tests/$s.mjs" || failed="$failed $s"

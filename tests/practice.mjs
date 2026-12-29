@@ -16,7 +16,7 @@ async function app(fn, seed = {}) {
       timeout: 30000, load: false, every: {ct_noask: 1},
       store: {ct_intro: 1, ct_srmig: 1, ct_set: {anim: 'off'}, ct_nav: {g: 'bj', v: 'prac'}, ct_day: {last: t, streak: 1, best: 1, goal: 20, cnt: 0, cd: t, wu: t, ask: t, dw: t, dbl: 0, ms: {}, hist: [t]}, ...seed},
     });
-    const load = async () => { await p.waitForTimeout(300); await p.goto(page); await p.evaluate(() => { globalThis.fmCheck = globalThis.shCheck = globalThis.nudge = globalThis.evCheck = () => {}; }); await p.waitForTimeout(900); await p.evaluate(() => { $('xmod').hidden = true; XQ.length = 0; }); };
+    const load = async () => { await p.waitForTimeout(300); await p.goto(page); await p.evaluate(() => { globalThis.fmCheck = globalThis.shCheck = globalThis.nudge = globalThis.evCheck = globalThis.arcadeNews = () => {}; }); await p.waitForTimeout(900); await p.evaluate(() => { $('xmod').hidden = true; XQ.length = 0; }); };
     await load();
     const tap = s => p.locator(s + ':visible').first().click({timeout: 3000});
     const onHub = () => ev(() => $(NAV.g === 'bj' ? 's_bd' : 's_rq').classList.contains('ishub'));

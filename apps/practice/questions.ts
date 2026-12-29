@@ -305,7 +305,7 @@ function callQ(): Question {
 }
 
 /* the wheel in three: Voisins is 9 pockets one side of zero and 7 the other, Tiers the 12 opposite */
-function secOf(n: number) {
+export function secOf(n: number) {
   const at = WHEEL.indexOf(n);
   if (at <= 7 || at >= 28) return 'Voisins';
   return at >= 11 && at <= 22 ? 'Tiers' : 'Orphelins';

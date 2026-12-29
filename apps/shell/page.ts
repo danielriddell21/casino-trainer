@@ -2,7 +2,7 @@
 
 /* the parts that are there from the start. The others are fetched when they are needed */
 export const FIRST = ['blackjack', 'roulette', 'practice', 'history', 'shop'];
-export const LATER = ['career'];
+export const LATER = ['career', 'arcade'];
 
 /* every style, in the order the page has them: where two say something different, the later one wins */
 export const STYLES = [
