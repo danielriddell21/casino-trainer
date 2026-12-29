@@ -27,6 +27,7 @@ Each gesture has one owner. Check a new one against this table and add it to `te
 | A career venue or the shifts, open | Swipe down; to the right in landscape, where it sits at the side | Closes it. A long one scrolls back to its top first |
 | Small strategy card at a career table, once taken | Pull down; to the left in landscape | Opens it |
 | The strategy card open there | Swipe up; sideways | Puts it away; changes side |
+| Stack 21, in After hours | Drag sideways; tap | Moves the falling piece to the column under the finger; drops it. Works with swiping off |
 | Every page, in the Christmas season | Shake the phone | Slides all the snow off (`xMotion`, `xAva`): four hard pushes, each against the last |
 | Shop | Swipe a shelf or the tabs sideways | Scrolls them; leave with ✕ |
 
