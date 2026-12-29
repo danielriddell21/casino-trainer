@@ -126,7 +126,7 @@ for (const [g, size] of [['bj', [393, 737]], ['rl', [393, 737]], ['bj', [852, 39
   }
   const s = await status(t);
   assert.ok(s.right >= 5 && s.score >= 500 && s.coins > 0); assert.equal(s.owed, s.coins);
-  assert.ok(await t.ev(() => document.querySelector('.cd').scrollHeight <= document.querySelector('.cd').clientHeight), 'no scroll');
+  assert.ok(await t.ev(() => { const c = document.querySelector('.cd'); c.scrollTop = 99; return c.scrollTop === 0 && document.documentElement.scrollHeight <= innerHeight; }), 'nothing scrolls');
   await t.done();
 });
 

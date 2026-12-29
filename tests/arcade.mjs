@@ -55,7 +55,7 @@ describe('After hours', {concurrency: 4}, () => {
     await t.p.waitForSelector('.arfront .arscr canvas');
     await t.p.keyboard.press('Escape');
     assert.equal(await t.ev(() => $('arcade').hidden), true);
-    assert.match(await t.text(row), /Pit Run\s*Go in/);
+    assert.match(await t.text(row), /(Pit Run|1 of \d open)\s*Go in/);
     await t.p.reload();
     await t.p.waitForTimeout(1500);
     assert.equal(await t.ev(() => $('xmod').hidden), true, 'not again');

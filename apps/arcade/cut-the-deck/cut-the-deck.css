@@ -1,5 +1,5 @@
 /* Cut the Deck: a purple stage with the edge of a table along the bottom, the question on top and what flies up between them */
-.cd{position:absolute;inset:0;container-type:size;display:flex;flex-direction:column;overflow:hidden;touch-action:none;
+.cd{position:absolute;inset:0;container-type:size;display:flex;flex-direction:column;overflow:clip;touch-action:none;
   background:radial-gradient(75% 74px at 50% 100%,#1e6d48 0 88%,#4a2417 89% 99.5%,transparent),repeating-conic-gradient(from -3deg at 50% 103%,#e0bf630f 0 4deg,transparent 4deg 13deg),#2a1536}
 .cd-top{flex:none;padding:8px 10px 0;position:relative;z-index:1}
 .cd-ask{height:86px;border-radius:14px;background:#0a2a1ce8;border:1px solid #e0bf6388;padding:0 16px}
@@ -63,4 +63,12 @@
 .cd-still *{animation:none!important}
 .cd-still .cd-slash{display:none}
 /* the phone's own Reduce Motion counts as Animations off, so the game already lies still. This holds the rest */
-@media (prefers-reduced-motion:reduce){:is(.cd,.cd-show),:is(.cd,.cd-show) *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){
+.cd-in{animation:none}
+.cd-one{animation:none}
+.cd-two{animation:none}
+.cd-pts{animation:none}
+.cd-show .cd-fly{animation:none}
+.cd-show :is(.cd-one,.cd-two){animation:none}
+.cd-slash{animation:none;display:none}
+}
