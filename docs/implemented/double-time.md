@@ -1,6 +1,6 @@
 # Double Time
 
-Shipped: v2.5.0. One of the machines in [After hours](../ideas/after-hours.md).
+Shipped: v2.5.0. One of the machines in [After hours](after-hours.md).
 
 Designs: [the other games](https://claude.ai/artifact/NmedyQtELuP29YfPBkDx5F#artboard-MiniOthers).
 
