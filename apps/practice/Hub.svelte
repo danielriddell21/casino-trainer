@@ -43,3 +43,9 @@
     {/each}
   </div>
 </div>
+<div class="phb aft">
+  <button class="prw" data-k="after">
+    <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M3 25V5q0-4 4-4h10q4 0 4 4v20z" /><path class="s" d="M6 6h12v8H6z" /><path class="k" d="M3 18h18" /></svg>
+    <span>After hours<small>{of.after.s}</small></span><em>{of.after.open ? 'Go in' : 'Closed'}</em>
+  </button>
+</div>

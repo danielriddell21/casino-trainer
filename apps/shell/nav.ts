@@ -59,7 +59,7 @@ import {
 import { DAY, WARM, creditDay, dayUI, pushOff, pushOn, saveDay, warmAsk, warmDone, warmStart } from './daily.ts';
 import { pcDraw, pinGet, pinSet } from './player-card.ts';
 import { csRender, drawChart } from './strategy-card.ts';
-import { bootRest } from './start.ts';
+import { arcadeOpen, bootRest } from './start.ts';
 
 export function dh() {
   if (!app.DH) app.DH = ls('ct_dh') || {};
@@ -667,6 +667,7 @@ export function init() {
     }
     /* career mode covers the page and has its own buttons */
     if ($('career') && !$('career').hidden) return;
+    if (app.Arcade?.keys(e)) return;
     const k = e.key;
     const K = k.toUpperCase();
     function cl(sel: string) {
@@ -1632,6 +1633,10 @@ export function init() {
         } else {
           parts.practice.begin(NAV.g, v);
         }
+        break;
+      case 'after':
+        xclose();
+        arcadeOpen(v);
         break;
       case 'prstop':
         parts.practice.runStop();

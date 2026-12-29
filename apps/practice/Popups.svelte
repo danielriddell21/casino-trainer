@@ -12,7 +12,7 @@
   interface SudOver { g: string; title: string; run: number; best: Best }
   interface SetOver { g: string; name: string; right: number; coins: number; left: number }
 
-  export { challenge, lock, placed, setOver, stormOver, sudOver, unit, unitOver, units };
+  export { challenge, lock, machineOpen, placed, setOver, stormOver, sudOver, unit, unitOver, units };
 </script>
 
 {#snippet units({ title, list, placement }: Units)}
@@ -107,5 +107,13 @@
       <p class="note">Best run: {best}</p>
     {/if}
     <Buttons of={[{ t: 'Cancel', k: 'xclose' }, { t: 'Start', k: storm ? 'stormgo' : 'sudgo', v: g, pri: true }]} />
+  </Popup>
+{/snippet}
+
+{#snippet machineOpen({ names, id }: { names: string[]; id: string })}
+  <Popup title={names.length > 1 ? `${names.length} machines are on` : `${names[0]} is on`} mood="wink">
+    {#snippet say()}<p>The tables are shut, but I left the arcade open for you. Don't tell the boss.</p>{/snippet}
+    {#if names.length > 1}<p class="note" style="margin:0 0 12px">{names.join(', ')}</p>{/if}
+    <Buttons of={[{ t: 'Later', k: 'xclose' }, { t: 'Take me there', k: 'after', v: id, pri: true }]} />
   </Popup>
 {/snippet}

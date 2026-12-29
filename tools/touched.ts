@@ -24,6 +24,7 @@ export const AREAS: [RegExp, string][] = [
   [/^apps\/practice\//, 'practice chart gestures landscape events player portrait'],
   [/^apps\/history\//, 'history gestures landscape welcome portrait'],
   [/^apps\/shop\//, 'shop chips music card landscape welcome portrait'],
+  [/^apps\/arcade\//, 'arcade pit-run'],
   [/^apps\/career\//, 'career music card shop'],
   [/^apps\/shell\/friends\//, `${FRIENDS} seats policy`],
   [/^apps\/shell\/christmas\//, 'christmas'],
@@ -50,6 +51,9 @@ export const SUITES = [...fs.readdirSync(path.join(root, 'tests')).filter(f => f
 export function testsFor(file: string): string[] {
   const own = /^tests\/([\w-]+)\.mjs$/.exec(file)?.[1];
   if (own && SUITES.includes(own)) return [own];
+  /* a machine in the arcade has a test file with its own name */
+  const machine = /^apps\/arcade\/([\w-]+)\//.exec(file)?.[1];
+  if (machine && SUITES.includes(machine)) return ['arcade', machine];
   const names = AREAS.find(([where]) => where.test(file))?.[1] ?? ALL;
   return names === ALL ? SUITES : names.split(' ').filter(Boolean);
 }
