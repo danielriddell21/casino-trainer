@@ -128,7 +128,7 @@ describe('Loose Chip', {concurrency: 4}, () => {
     await t.answered(); /* the first one, whatever it was */
     const before = (await t.run()).right;
     for (let i = 1; i <= 6; i++) {
-      await t.until(n => window.q && !window.q.done && window.q.lead === document.querySelector('.lcask b').textContent && /^Tap/.test(document.querySelector('.lcsay').textContent), i);
+      await t.until(n => window.q && !window.q.done && window.q.lead === document.querySelector('.lcask b').textContent && document.querySelector('.lcsay').textContent.startsWith('Tap'), i);
       const yes = await t.ev(() => window.q.answers.find(a => a.v === 'yes').right);
       if (yes) await t.jump(); else await t.duck();
       await t.answered();
