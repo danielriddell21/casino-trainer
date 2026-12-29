@@ -1,0 +1,44 @@
+/* Stack 21 fills the box it is given: what comes next on top, the well under it. Sideways the panel stands to the left */
+.s21{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:4px 10px calc(10px + env(safe-area-inset-bottom));touch-action:none;color:var(--ink)}
+.s21-ask{flex:none;height:78px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:14px;background:rgba(10,42,28,.92);border:1px solid rgba(224,191,99,.5);overflow:hidden}
+.s21-next{color:var(--mut);font-size:13px;font-weight:700}
+.s21-say{flex:1;min-width:0;margin-left:6px;line-height:1.3}
+.s21-say b,.s21-say span{display:block}
+.s21-say b{font-size:15px}.s21-say span{font-size:13px;color:var(--mut)}
+.s21-say.bad b{color:var(--red)}
+.s21-well{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:12px;background:#06180f;box-shadow:0 0 0 5px #4a2417;margin:0 5px 5px;cursor:pointer;outline:none}
+.s21-line{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,139,130,.7)}
+.s21-col{position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.12)}
+.s21-col:first-of-type{border-left:0}
+.s21-col.on{background:rgba(224,191,99,.14)}
+.s21-foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--felt-dark);line-height:1.15}
+.s21-foot b{font-size:20px;font-weight:900}.s21-foot small{font-size:12.5px;font-weight:700;color:var(--mut)}
+.s21-foot:has(small) b{font-size:16px}
+.on .s21-foot b{color:var(--spark)}.locked .s21-foot b{color:var(--red)}
+.s21-at{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.s21-at>span{position:absolute;transform:translate(-50%,-50%)}
+.s21-at.locked{filter:grayscale(.8) brightness(.55)}
+.s21-at.gone{animation:s21-gone calc(.45s*var(--spd)) ease-in forwards}
+.s21-at.falls{z-index:30;will-change:transform;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.s21-chip.s21-chip{position:absolute;display:grid;place-items:center;margin:0}
+.s21-ask .s21-chip.s21-chip{position:static;flex:none}
+.s21-ask .s21-card{flex:none}
+.s21-lock{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;fill:var(--red);stroke:var(--red);stroke-width:2.4;pointer-events:none;z-index:31}
+.s21-lock path{fill:none}
+@keyframes s21-gone{30%{filter:brightness(1.6) drop-shadow(0 0 8px var(--spark))}to{opacity:0;filter:brightness(2)}}
+@media (orientation:landscape){
+.s21{flex-direction:row;padding:4px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.s21-ask{width:210px;height:auto;flex-wrap:wrap;align-content:center;padding:12px}
+.s21-next{width:100%}.s21-say{flex:0 0 100%;margin:8px 0 0}
+}
+/* on the cabinet, in any size */
+.s21-demo{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3%;padding:6%;background:#06180f;container-type:size}
+.s21-demo div{display:flex;flex-direction:column-reverse;gap:3cqh;align-items:center}
+.s21-demo i{width:15cqw;height:20cqw;border-radius:2cqw;color:#151515;font:900 6.5cqw/20cqw system-ui,sans-serif;text-align:center}
+.s21-demo i:not([class*=c]){background:var(--paper)}
+.s21-demo i.red{color:#c3262e}
+.s21-demo .fall{animation:s21-fall 3s ease-in infinite}
+@keyframes s21-fall{0%{transform:translateY(-60cqh)}55%,80%{transform:none;filter:none}90%{filter:brightness(1.3) drop-shadow(0 0 6px var(--spark))}100%{transform:none;opacity:0}}
+.s21-demo.still .fall{animation:none}
+.s21-demo i.c2,.s21-demo i.c5,.s21-demo i.c10,.s21-demo i.c25,.s21-demo i.c100{height:15cqw;border:1.2cqw dashed #fff;border-radius:50%;color:#fff;font:900 4.4cqw/12.6cqw system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.s21-demo .fall,.s21-at.gone{animation:none}}

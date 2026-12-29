@@ -58,6 +58,7 @@ export const MACHINES: Machine[] = [
     go: 'mix',
     goText: 'Practise',
     done: () => ARC.days,
+    ready: true,
   },
   {
     id: 'snake-eyes',
